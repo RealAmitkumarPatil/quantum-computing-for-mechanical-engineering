@@ -33,6 +33,9 @@ There is also a **10-act narrated documentary** on the history of quantum mechan
 ├── README.md
 ├── HOSTING_GUIDE.md                 # Free static hosting on GitHub Pages or Cloudflare Pages
 ├── requirements.txt                 # Python dependencies for the simulation projects
+├── LICENSE.md                       # Which license covers what (MIT code, CC BY 4.0 content)
+├── LICENSE-CODE.txt                 # MIT
+├── LICENSE-CONTENT.txt              # Creative Commons Attribution 4.0 International
 ├── .github/workflows/deploy-pages.yml
 ├── curriculum/                      # Lecture notes, slides, quizzes, video prompt scripts, syllabus
 ├── projects/                        # Runnable simulations + notebooks + tests (Projects 1 to 3B)
@@ -61,3 +64,12 @@ Each project folder contains `simulation.py` (the model), `notebook.ipynb` (a gu
 
 ### 3. Publish your own copy
 See [HOSTING_GUIDE.md](HOSTING_GUIDE.md).
+
+---
+
+## License
+
+- **Code** (Python in `projects/`, plus the HTML/CSS/JavaScript of the course site): [MIT](LICENSE-CODE.txt).
+- **Content** (lessons, slides, quizzes, figures, audio, video, written docs): [CC BY 4.0](LICENSE-CONTENT.txt). Please credit the course when you reuse it.
+
+Details and a suggested attribution line are in [LICENSE.md](LICENSE.md).
