@@ -16,15 +16,16 @@ This repository ships [`.github/workflows/deploy-pages.yml`](.github/workflows/d
 
 The workflow is manual by default. To redeploy on every push to `main`, add `push: { branches: ["main"] }` under `on:` in the workflow file.
 
-## Option B: Cloudflare Pages
+## Option B: Cloudflare (free static hosting)
 
-Cloudflare Pages serves static sites on its Free plan (up to 20,000 files, 25 MB per file) and applies the headers in [`web/_headers`](web/_headers).
+Cloudflare serves static sites on its Free plan with no payment method. The repository includes [`wrangler.jsonc`](wrangler.jsonc), which tells Cloudflare to serve the [`web/`](web/index.html) folder as static assets, so the default deploy command works unchanged. Static asset requests are free and unmetered, and [`web/_headers`](web/_headers) is applied automatically.
 
-1. In the Cloudflare dashboard open **Workers & Pages → Create application → Pages → Connect to Git** and select this repository.
-2. Set **Production branch** to `main`, **Framework preset** to `None`, leave the **Build command** empty, and set **Build output directory** to `web`.
-3. Click **Save and Deploy**.
+1. In the Cloudflare dashboard open **Workers & Pages → Create application → Connect to Git** and select this repository (grant access to this one repository only).
+2. Keep the project name equal to the `name` in `wrangler.jsonc` (`quantum-computing-for-mechanical-engineering`).
+3. Leave the **Build command** empty and keep the default **Deploy command** (`npx wrangler deploy`).
+4. Click **Deploy**. Every later push to `main` redeploys automatically.
 
-Alternatively use Direct Upload (or `wrangler pages deploy web`); no build step is required.
+Leave Web Analytics off and skip custom domains (domains cost money). Alternatively, use **Direct Upload** and drag in the `web` folder; no build step is required.
 
 ## Previewing locally
 
