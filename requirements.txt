@@ -1,0 +1,10 @@
+numpy>=2.0
+scipy>=1.13
+matplotlib>=3.8
+qiskit>=2.0
+# qiskit-aer>=0.15  # Optional: planned for Module 2 NISQ noise models
+pytest>=8.0
+jsonschema>=4.20
+nbformat>=5.10
+nbconvert>=7.16
+ipykernel>=6.29
