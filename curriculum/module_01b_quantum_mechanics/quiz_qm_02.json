@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_qm_02",
+  "module": "module_01b_quantum_mechanics",
+  "lesson": "lesson_02_stern_gerlach_and_spin",
+  "title": "Module 2, Lesson 2: The Stern-Gerlach Experiment, Spin-1/2 & Larmor Precession",
+  "questions": [
+    {
+      "id": "qm_l02_q01",
+      "type": "conceptual",
+      "question": "Why did the 1922 Stern-Gerlach experiment shatter classical electromagnetism when silver atoms passed through an inhomogeneous vertical magnet dB_z/dz != 0?",
+      "options": [
+        "Classical silver atoms have no magnetic dipole moment at all.",
+        "Random classical dipole orientations predict a continuous vertical smear proportional to cos(theta), whereas nature produced only two sharp discrete spots (+hbar/2 and -hbar/2).",
+        "The inhomogeneous magnet deflected all atoms strictly downward with zero spread.",
+        "Electron spin takes any real value continuously from -hbar to +hbar."
+      ],
+      "correct_index": 1,
+      "explanation": "In a vertical gradient, classical magnetic force F_z = mu*cos(theta)*(dB_z/dz) predicts a continuous line across all orientations cos(theta) in [-1, 1]. Observing exactly two discrete spots proved spin-1/2 projection is quantized to +/- hbar/2.",
+      "me_analogy": "Imagine tossing spinning magnetic ball bearings of random tilts through a gradient sensor expecting a continuous spread across the target plate, yet every single bearing snaps exclusively to top slot +1 or bottom slot -1."
+    },
+    {
+      "id": "qm_l02_q02",
+      "type": "mathematical",
+      "question": "An initial +z beam enters SG_x (blocking the -x branch), and the surviving +x beam enters a final SG_z analyzer. What percentage of the INITIAL +z flux emerges in the -z output?",
+      "options": [
+        "0% because -z atoms were completely eliminated before SG_x",
+        "25% (50% passes SG_x, and 50% of that surviving beam exits -z at the final SG_z)",
+        "50% of the initial +z beam exits -z",
+        "100% because X reverses Z polarity deterministically"
+      ],
+      "correct_index": 1,
+      "explanation": "From |0> = (|+> + |->)/sqrt(2), SG_x passes |+> with probability 1/2 (50% of initial flux). Then |+> = (|0> + |1>)/sqrt(2) splits 50/50 at the final SG_z, so 0.5 * 0.5 = 0.25 (25% of initial flux) emerges in |-z>.",
+      "me_analogy": "Identical to inserting a 45-degree linear optical polarizer between two crossed vertical/horizontal polarizers: light that was 100% blocked suddenly transmits at (cos^2 45 deg)*(cos^2 45 deg) = 25% intensity."
+    },
+    {
+      "id": "qm_l02_q03",
+      "type": "conceptual",
+      "question": "In Allan Adams's MIT 8.04 thought experiment, if we coherently recombine BOTH the +x and -x beams exiting SG_x (without detecting which path each atom took) and then measure SG_z, what comes out?",
+      "options": [
+        "50% +z and 50% -z because passing through SG_x irreversibly scrambled Z spin.",
+        "100% +z and 0% -z, because re-adding (|+x> + |-x>)/sqrt(2) restores |0> via constructive interference.",
+        "Zero atoms exit because orthogonal +x and -x paths cancel to empty vacuum.",
+        "25% +x and 75% -z."
+      ],
+      "correct_index": 1,
+      "explanation": "Unitary magnetic splitting followed by coherent path recombination preserves phase coherence: (|+> + |->)/sqrt(2) = |0> = |+z>, yielding 100% +z and 0% -z. Only blocking or measuring one intermediate path breaks interference and revives -z.",
+      "me_analogy": "Just like splitting a laser beam in a Mach-Zehnder interferometer or recombining dual acoustic waveguide channels: keeping phase coherence cancels the dark port cleanly to zero, whereas blocking one arm destroys cancellation."
+    },
+    {
+      "id": "qm_l02_q04",
+      "type": "mathematical",
+      "question": "A pure +z (|0>) spin-1/2 beam enters a Stern-Gerlach analyzer tilted by theta = 60 degrees from +Z toward +X. What are P(+) and P(-)?",
+      "options": [
+        "P(+) = 25%, P(-) = 75% (since cos^2 60 deg = 0.25)",
+        "P(+) = 50%, P(-) = 50%",
+        "P(+) = 75%, P(-) = 25% (since half-angle cos^2(60 deg / 2) = cos^2 30 deg = 3/4)",
+        "P(+) = 86.6%, P(-) = 13.4%"
+      ],
+      "correct_index": 2,
+      "explanation": "Spin-1/2 states use the half-angle formula P(+, theta) = cos^2(theta/2) and P(-, theta) = sin^2(theta/2). At theta = 60 deg, theta/2 = 30 deg, so P(+) = (sqrt(3)/2)^2 = 3/4 = 75% and P(-) = (1/2)^2 = 1/4 = 25%.",
+      "me_analogy": "Unlike mechanical stress or Malus's law polarizers that become orthogonal at 90 deg (cos^2 theta), opposite spin states |+z> and |-z> are 180 deg apart in 3D space, explaining the characteristic theta/2 factor."
+    },
+    {
+      "id": "qm_l02_q05",
+      "type": "mathematical",
+      "question": "A spin initially prepared along +X undergoes Larmor precession under H = (hbar * omega_0 / 2) Z. At time t = pi / (2 * omega_0), where does the expectation spin vector <S(t)> point?",
+      "options": [
+        "Still along +X (<S_x> = +hbar/2)",
+        "Along +Y (<S_x> = 0, <S_y> = +hbar/2), precessing one quarter-turn in the XY plane",
+        "Along +Z (<S_z> = +hbar/2)",
+        "Decayed to zero magnitude inside the magnet"
+      ],
+      "correct_index": 1,
+      "explanation": "Under H = (hbar*omega_0/2)*Z, <S_x(t)> = (hbar/2)*cos(omega_0*t) and <S_y(t)> = (hbar/2)*sin(omega_0*t). At omega_0*t = pi/2, cos(pi/2) = 0 and sin(pi/2) = 1, so the spin precesses smoothly by 90 degrees onto +Y without changing <S_z> = 0.",
+      "me_analogy": "Direct quantum twin of a fast flywheel gyroscope precessing horizontally around vertical gravity under constant torque tau = Omega x L without tilting downward."
+    }
+  ]
+}

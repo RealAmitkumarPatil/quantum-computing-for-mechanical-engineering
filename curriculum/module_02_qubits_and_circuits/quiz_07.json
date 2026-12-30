@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_07",
+  "module": "module_02_qubits_and_circuits",
+  "lesson": "lesson_03_noise_decoherence_and_nisq",
+  "title": "Module 2, Lesson 3: Noise, Decoherence & NISQ Hardware Reality",
+  "questions": [
+    {
+      "id": "m02_l03_q01",
+      "type": "conceptual",
+      "question": "Both |+> = (|0> + |1>)/sqrt(2) and a noisy 50/50 mixture rho_mix = diag(0.5, 0.5) yield P(0)=50% and P(1)=50% in Z. How does the density matrix distinguish them?",
+      "options": [
+        "They cannot be distinguished by any measurement or matrix entry.",
+        "Pure |+> has off-diagonal coherences rho_01 = rho_10 = 0.5 and purity Tr(rho^2) = 1.00 (giving 100% |+>), whereas rho_mix has zero off-diagonals and minimal purity Tr(rho^2) = 0.50 (giving 50/50 in every basis).",
+        "rho_mix has Tr(rho^2) = 2.00 while |+> has Tr(rho^2) = 0.50.",
+        "Only |+> has diagonal entries summing to 1."
+      ],
+      "correct_index": 1,
+      "explanation": "Off-diagonal elements encode relative quantum phase coherence. For pure |+>, Tr(rho^2) = 1.00 and <X> = +1; for the incoherent mixture diag(0.5, 0.5), off-diagonals vanish, Tr(rho^2) = 0.25 + 0.25 = 0.50, and <X> = <Y> = <Z> = 0.",
+      "me_analogy": "Like comparing a coherent standing vibration wave against uncorrelated thermal white noise carrying the same total RMS energy—only the coherent mode interferes constructively when rotated."
+    },
+    {
+      "id": "m02_l03_q02",
+      "type": "mathematical",
+      "question": "A superposition |+> undergoes pure dephasing until its off-diagonal coherence factor drops to lambda = 0.40, yielding rho = [[0.5, 0.2], [0.2, 0.5]]. What is its purity Tr(rho^2) and X expectation <X>?",
+      "options": [
+        "Tr(rho^2) = 1.00 and <X> = 1.00",
+        "Tr(rho^2) = 0.50 and <X> = 0.00",
+        "Tr(rho^2) = 0.58 and <X> = 0.40 (giving P(+) = 70%, P(-) = 30%)",
+        "Tr(rho^2) = 0.29 and <X> = 0.20"
+      ],
+      "correct_index": 2,
+      "explanation": "The top-left entry of rho^2 is 0.5^2 + 0.2^2 = 0.29, and bottom-right is 0.2^2 + 0.5^2 = 0.29, so Tr(rho^2) = 0.58. Also <X> = Tr(rho*X) = 0.2 + 0.2 = 0.40, reducing P(+) from 100% to (1 + 0.40)/2 = 70%.",
+      "me_analogy": "Just as phase jitter among vibrating sub-beams attenuates net constructive interference peak, off-diagonal decay pulls the state inward inside the Bloch ball."
+    },
+    {
+      "id": "m02_l03_q03",
+      "type": "conceptual",
+      "question": "How do T1 relaxation and T2 dephasing differ physically, and why is T2 always bounded by T2 <= 2*T1?",
+      "options": [
+        "T1 is energy loss (|1> -> |0>, like viscous structural damping), whereas T2 scrambles phase coherence; since energy decay itself destroys phase via 1/T2 = 1/(2*T1) + 1/T_phi, T2 can never exceed 2*T1.",
+        "T1 only affects diagonal phases while T2 cools the cryostat.",
+        "T2 is always larger than 10*T1 on superconducting chips.",
+        "T1 and T2 are only present when measuring with classical FEA solvers."
+      ],
+      "correct_index": 0,
+      "explanation": "Energy relaxation (T1) damps probability weight toward |0>, while pure dephasing (T_phi) jitters clock phase. Together they satisfy 1/T2 = 1/(2*T1) + 1/T_phi, capping T2 <= 2*T1.",
+      "me_analogy": "T1 mirrors viscous damping draining mechanical amplitude into heat, while T_phi mirrors temperature drift shifting natural frequencies out of phase."
+    },
+    {
+      "id": "m02_l03_q04",
+      "type": "mathematical",
+      "question": "Suppose each noisy CNOT layer has error probability p = 0.005 (99.5% fidelity). Roughly what circuit fidelity (1 - p)^D survives after D = 200 CNOT layers without error correction?",
+      "options": [
+        "99.5%",
+        "90.0%",
+        "100.0% because errors cancel symmetrically",
+        "Approximately 36.7% (0.995^200 ~= e^-1 ~= 0.367)"
+      ],
+      "correct_index": 3,
+      "explanation": "(0.995)^200 ~= 0.367 (about 36.7% probability of zero errors, and by D = 1000 only ~0.67% survives!), explaining why deep NISQ circuits quickly degrade into noise.",
+      "me_analogy": "Like chaining 200 noisy analog sensors with 99.5% transmission efficiency each: cumulative signal decays exponentially as (0.995)^200."
+    },
+    {
+      "id": "m02_l03_q05",
+      "type": "conceptual",
+      "question": "Why does fault-tolerant Quantum Error Correction (QEC) typically require 100 to 1,000+ physical qubits per logical qubit rather than simple 3x wire copying?",
+      "options": [
+        "Because classical computers cannot solve parity checks.",
+        "Because QEC increases T1 relaxation exponentially.",
+        "Because No-Cloning forbids copying unknown superpositions, forcing entanglement across multi-qubit code patches (checking X and Z error syndromes non-destructively) to suppress errors below threshold.",
+        "Because logical qubits only exist on the Bloch equator."
+      ],
+      "correct_index": 2,
+      "explanation": "Because No-Cloning forbids simple copying and qubits suffer both bit-flip (X) and phase-flip (Z) errors, surface codes spread 1 logical qubit over many physical data + ancilla syndrome qubits.",
+      "me_analogy": "Compare building a fail-safe truss with many redundant load-sharing members monitored by strain syndromes rather than trying to photocopy a fragile vibration wave."
+    }
+  ]
+}

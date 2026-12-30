@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_09",
+  "module": "module_03_me_algorithms",
+  "lesson": "lesson_01_hhl_linear_systems",
+  "title": "Module 3, Lesson 1: HHL Algorithm for Linear Systems (Ku = f)",
+  "questions": [
+    {
+      "id": "m03_l01_q01",
+      "type": "mathematical",
+      "question": "For Project 3's toy 2-bar truss stiffness K = [[3, -1], [-1, 3]] and load f = [1, 0]^T, the exact displacement vector is u* = [3/8, 1/8]^T. What is the normalized quantum output state |u> and its Born probability P(0)?",
+      "options": [
+        "|u> = [3/4, 1/4]^T, P(0) = 75%",
+        "|u> = [3/8, 1/8]^T directly without normalization, P(0) = 14%",
+        "|u> = (1/sqrt(10))[3, 1]^T, giving P(0) = 9/10 = 90% and P(1) = 1/10 = 10%.",
+        "|u> = (1/sqrt(2))[1, 1]^T, P(0) = 50%"
+      ],
+      "correct_index": 2,
+      "explanation": "Normalizing [3/8, 1/8]^T by ||u*|| = sqrt(9/64 + 1/64) = sqrt(10)/8 cancels 8 cleanly to yield (1/sqrt(10))[3, 1]^T, so P(0) = 9/10 = 90% and P(1) = 1/10 = 10%.",
+      "me_analogy": "Like dividing modal displacements by total Euclidean norm to inspect relative deformation shape between node 0 and node 1—notice overall scale ||u*|| must be recovered separately."
+    },
+    {
+      "id": "m03_l01_q02",
+      "type": "conceptual",
+      "question": "What are the three core quantum stages inside HHL that invert K|u> = |f> across eigenmodes?",
+      "options": [
+        "Gradient descent, QAOA mixing, and classical Gaussian elimination.",
+        "Quantum Phase Estimation (tag eigenvalues |lambda_j>), controlled ancilla rotation (attach C/lambda_j amplitudes onto |1>_anc), and uncomputing QPE followed by ancilla |1> post-selection.",
+        "Hadamard gates only, followed by cloning |f> 1,000 times.",
+        "T1 damping followed by T2 dephasing."
+      ],
+      "correct_index": 1,
+      "explanation": "HHL uses QPE with e^(iKt) to store eigenvalues lambda_j in a clock register, rotates an ancilla qubit by ~C/lambda_j to invert them, then uncomputes the clock and post-selects ancilla |1>.",
+      "me_analogy": "First decompose the load into natural frequencies (QPE), scale each mode inversely by its stiffness lambda_j, and recombine into displacement shape |u>."
+    },
+    {
+      "id": "m03_l01_q03",
+      "type": "mathematical",
+      "question": "On the toy truss (lambda_1 = 2, lambda_2 = 4, equal 50/50 mode weights in f), setting scale C = lambda_min = 2 gives ancilla |1> success 100% on mode 1 and (2/4)^2 = 25% on mode 2 (overall P_succ = 62.5%). Why does a poorly conditioned FEA mesh with kappa = 10,000 hurt HHL badly?",
+      "options": [
+        "It increases post-selection success to 100%.",
+        "High kappa makes K non-Hermitian.",
+        "High kappa makes QPE finish in 1 step.",
+        "Ancilla success scales down as O(1/kappa^2) (~10^-8 for kappa=10,000), forcing huge repetition/amplitude-amplification cost unless preconditioned."
+      ],
+      "correct_index": 3,
+      "explanation": "Controlled rotation requires C <= lambda_min so C/lambda <= 1 everywhere; stiff modes with lambda_max = kappa*lambda_min get small amplitude 1/kappa, suppressing success probability ~1/kappa^2 (and runtime ~kappa^2).",
+      "me_analogy": "Fine bending/shell FEA meshes exhibit huge condition numbers (kappa ~ h^-2 to h^-4), which slows classical CG too—and hits HHL even harder unless preconditioned."
+    },
+    {
+      "id": "m03_l01_q04",
+      "type": "conceptual",
+      "question": "Why does the 'microscopic straw' readout bottleneck prevent HHL from printing out all N nodal displacements of a 1,000,000-node FEA mesh in O(log N) time?",
+      "options": [
+        "Because HHL returns a quantum state |u>, and projective collapse gives only 1 sample per run—extracting all N explicit amplitudes requires >= O(N) runs and destroys any exponential speedup.",
+        "Because HHL can only output imaginary numbers.",
+        "Because classical computers cannot add logs.",
+        "Because CNOT gates erase |f> automatically before QPE."
+      ],
+      "correct_index": 0,
+      "explanation": "Amplitude-encoded state |u> cannot be cloned or read out wholesale. HHL only preserves polylog(N) speedup when the engineer wants a compact global scalar observable <u|M|u> (like total strain energy).",
+      "me_analogy": "You can prepare a full structural deformation wave inside quantum memory, yet only sip compact scalar averages (like compliance) through the narrow measurement straw."
+    },
+    {
+      "id": "m03_l01_q05",
+      "type": "conceptual",
+      "question": "In addition to condition number kappa and readout collapse, which input bottleneck and hardware requirement further limit practical FEA HHL today?",
+      "options": [
+        "HHL cannot invert 2x2 matrices.",
+        "Arbitrary load vectors |f> assume currently nonexistent QRAM hardware to load in O(log N) steps, and deep controlled-QPE circuits require fault-tolerant QEC far beyond today's NISQ devices.",
+        "Classical AMG-PCG solvers scale exponentially as 2^N.",
+        "Pauli Z does not commute with itself."
+      ],
+      "correct_index": 1,
+      "explanation": "End-to-end exponential speedup requires efficient state preparation (often assuming QRAM), sparse well-conditioned Hamiltonians, scalar outputs, and deep fault-tolerant gates.",
+      "me_analogy": "Even a hypothetical supersonic turbine can't save travel time if boarding passengers takes O(N) hours and requires airport infrastructure not yet built."
+    }
+  ]
+}

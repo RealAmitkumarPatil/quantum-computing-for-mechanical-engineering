@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_qm_01",
+  "module": "module_01b_quantum_mechanics",
+  "lesson": "lesson_01_wave_particle_duality_double_slit",
+  "title": "Module 2, Lesson 1: Wave-Particle Duality & Double-Slit Interference",
+  "questions": [
+    {
+      "id": "qm_l01_q01",
+      "type": "mathematical",
+      "question": "A potassium plate has work function phi = 2.0 eV. What happens when high-intensity red light (photon energy 1.8 eV) shines vs. dim violet light (3.1 eV)?",
+      "options": [
+        "Bright red light warms up electrons to K_max = 1.8 eV; dim violet light produces 0 electrons.",
+        "Red light ejects zero electrons (1.8 < 2.0 eV regardless of brightness); violet light ejects electrons immediately up to K_max = 1.1 eV.",
+        "Both colors eject electrons with kinetic energy equal to intensity divided by frequency.",
+        "Violet light reaches K_max = 5.1 eV by adding photon energy to the work function."
+      ],
+      "correct_index": 1,
+      "explanation": "By Einstein's photoelectric formula K_max = hf - phi, red photons (1.8 eV) carry less energy than the 2.0 eV surface threshold so zero electrons escape at any intensity, whereas each 3.1 eV violet photon ejects an electron with up to 3.1 - 2.0 = 1.1 eV kinetic energy.",
+      "me_analogy": "Like an elastic snap-through latch or mechanical relief valve with threshold opening force: increasing flow pressure below cracking pressure opens zero valves, whereas high-energy impacts cross the threshold instantaneously."
+    },
+    {
+      "id": "qm_l01_q02",
+      "type": "conceptual",
+      "question": "Why can an electron accelerated across 54 V diffract visibly off a crystal lattice while a 40 m/s pitched baseball cannot?",
+      "options": [
+        "Electrons carry electric charge whereas baseballs are neutral, and only charged matter has wavelength.",
+        "Because lambda = h / p, the baseball's huge momentum gives lambda ~ 1.14e-34 m (invisible), while the light electron has lambda ~ 0.167 nm matching atomic spacing.",
+        "Baseballs move below the cutoff frequency phi/h of air molecules.",
+        "Macroscopic objects do not obey Planck's constant in Newtonian mechanics."
+      ],
+      "correct_index": 1,
+      "explanation": "Every particle obeys de Broglie's relation lambda = h / p. A 0.145 kg baseball at 40 m/s has p = 5.8 kg*m/s giving lambda = 1.14e-34 m, far too tiny for any slit, whereas a 54 eV electron has lambda = 0.167 nm matching crystal lattice planes.",
+      "me_analogy": "Just like acoustic or ultrasonic waves: long low-frequency waves diffract easily around meter-scale pillars only when wavelength matches feature size, while sub-micron rays travel in sharp classical lines around doors."
+    },
+    {
+      "id": "qm_l01_q03",
+      "type": "mathematical",
+      "question": "In a single-electron double-slit experiment, each slit alone contributes amplitude |psi_1| = |psi_2| = 0.5 (so P_1 = P_2 = 0.25) at a screen point. What are the total quantum probabilities at a constructive peak (phase diff = 0) and a destructive dark band (phase diff = pi)?",
+      "options": [
+        "0.50 at both points, equal to P_1 + P_2",
+        "1.00 at the constructive peak and 0.00 at the destructive dark band",
+        "0.25 at the peak and 0.25 at the dark band",
+        "0.50 at the peak and 0.00 at the dark band"
+      ],
+      "correct_index": 1,
+      "explanation": "Complex amplitudes add before squaring: at phase diff 0, |0.5 + 0.5|^2 = 1.0^2 = 1.00 (double the classical 0.50 sum); at phase diff pi, |0.5 - 0.5|^2 = 0.00 (strictly zero, even though both slits are open).",
+      "me_analogy": "Identical to two coherent acoustic speakers driven at equal amplitude: where path lengths match in phase, pressure doubles (4x power); where shifted by half a wavelength, acoustic cancellation creates a dead zone."
+    },
+    {
+      "id": "qm_l01_q04",
+      "type": "conceptual",
+      "question": "If you switch on a laser sensor behind Slit 1 to record which slit each electron traversed, what happens to the accumulated detector screen pattern?",
+      "options": [
+        "The bright and dark interference fringes become sharper and twice as tall.",
+        "Electrons stop reaching the screen completely.",
+        "The interference fringes disappear and revert to the classical two-hump sum P_1 + P_2.",
+        "Only Slit 2 stays open for wave interference."
+      ],
+      "correct_index": 2,
+      "explanation": "Measuring which slit the electron passed through removes path indistinguishability, eliminating the interference cross-term 2*Re(psi_1* psi_2) and collapsing the screen pattern to the incoherent sum P_1 + P_2.",
+      "me_analogy": "Like tagging two vibration paths with separate recording labels or damping out phase correlation between two coupled sources: uncorrelated signals add power (P_1 + P_2) without interference nulls."
+    },
+    {
+      "id": "qm_l01_q05",
+      "type": "conceptual",
+      "question": "According to Fourier wave-packet analysis (Shankar Lecture 20), what is the true physical origin of Heisenberg's bound Delta x * Delta p >= hbar / 2?",
+      "options": [
+        "Purely mechanical clumsiness from optical microscope recoil.",
+        "A wave-kinematic Fourier identity: compressing a spatial packet Delta x inherently requires superposing a wider wavenumber band Delta k >= 1/(2 Delta x).",
+        "Thermal vibration noise inside metallic crystal lattices at room temperature.",
+        "Electrons orbiting protons along circular Newtonian tracks with fluctuating friction."
+      ],
+      "correct_index": 1,
+      "explanation": "Because momentum corresponds to spatial wave frequency (p = hbar * k), compressing a wave packet into narrow width Delta x mathematically forces its wavenumber spread Delta k >= 1/(2 Delta x), making Delta x * Delta p >= hbar/2 an intrinsic property of any quantum state.",
+      "me_analogy": "Exact twin of the FFT time-frequency bandwidth limit in impact modal testing: an ultra-short impulse hammer tap (small Delta t) automatically spreads energy across a broad frequency spectrum (large Delta omega)."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_01e",
+  "module": "Module 1: Foundations",
+  "lesson": "Lesson 1.5: Heisenberg Picture, Conservation Laws, CSCO & POVMs",
+  "title": "Self-Grading Quiz — Pictures, Conservation, CSCO & POVMs",
+  "questions": [
+    {
+      "id": "m01_l05_q01",
+      "type": "mathematical",
+      "question": "A qubit starts in |0> and evolves under Rabi Hamiltonian H = (hbar*omega/2) X. Using the Heisenberg observable Z_H(t) = cos(omega*t) Z + sin(omega*t) Y, what is <0| Z_H(pi/3) |0> at omega*t = pi/3 (60 degrees)?",
+      "options": [
+        "0.866",
+        "0.500",
+        "-0.500",
+        "1.000"
+      ],
+      "correct_index": 1,
+      "explanation": "Evaluate <0| Z_H(pi/3) |0> = cos(pi/3)<0|Z|0> + sin(pi/3)<0|Y|0> = 0.500*(1) + (sqrt(3)/2)*(0) = 0.500, matching the Schrodinger expectation |sqrt(3)/2|^2 - |1/2|^2 = 0.500 identically.",
+      "me_analogy": "Like comparing a fixed wall sensor dot-product against a flywheel blade to a co-rotating blade-frame sensor reading: rotating coordinates never changes physical measurements."
+    },
+    {
+      "id": "m01_l05_q02",
+      "type": "conceptual",
+      "question": "Which algebraic condition guarantees that a time-independent observable A has a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
+      "options": [
+        "{A, H} = AH + HA = 0 (A and H anticommute)",
+        "A + H = I (A and H sum to identity)",
+        "[A, H] = AH - HA = 0 (A and H commute)",
+        "det(A) = 0 (A is singular)"
+      ],
+      "correct_index": 2,
+      "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 guarantees A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all time.",
+      "me_analogy": "Just as Noether's theorem in Lagrangian mechanics ties rotational symmetry of the potential directly to conservation of angular momentum."
+    },
+    {
+      "id": "m01_l05_q03",
+      "type": "mathematical",
+      "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a valid Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
+      "options": [
+        "B = diag(+1, -1, 0)",
+        "B = diag(+1, +1, -1)",
+        "B = [[0, 1, 0], [0, 0, 1], [1, 0, 0]] (cyclic shift)",
+        "B = diag(0, 0, +1)"
+      ],
+      "correct_index": 0,
+      "explanation": "B = diag(+1, -1, 0) commutes with K ([K, B] = 0) and splits the degenerate eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, 0) on |2>. B = diag(1,1,-1) fails to separate |0> and |1>, while the cyclic shift does not commute with K.",
+      "me_analogy": "Resolving degenerate transverse bending modes of an axisymmetric cylindrical shaft by introducing a commuting axial-chirality / parity observable."
+    },
+    {
+      "id": "m01_l05_q04",
+      "type": "mathematical",
+      "question": "The symmetric 3-element trine POVM in 2D uses E_m = c |phi_m><phi_m| along 0, 120, and 240 degrees. What normalization constant c is required so sum_m E_m = I, and what detection probabilities does input |0> produce?",
+      "options": [
+        "c = 1/2, giving probabilities (1/2, 1/4, 1/4)",
+        "c = 1/3, giving probabilities (1/3, 1/12, 1/12)",
+        "c = 1, giving probabilities (1, 1/4, 1/4)",
+        "c = 2/3, giving probabilities (2/3, 1/6, 1/6)"
+      ],
+      "correct_index": 3,
+      "explanation": "Because sum_{m=0}^2 |phi_m><phi_m| = (3/2)I in C^2, completeness requires c = 2/3. On |0>, |<0|phi_0>|^2 = 1 and |<0|phi_{1,2}>|^2 = cos^2(120 deg) = 1/4, yielding P = (2/3, 1/6, 1/6) summing to 1.",
+      "me_analogy": "Like calibrating a 3-arm 120-degree delta strain-gauge rosette so the three non-orthogonal strain projections resolve planar identity isotropically."
+    },
+    {
+      "id": "m01_l05_q05",
+      "type": "conceptual",
+      "question": "Why does Ehrenfest's theorem d<p>/dt = <-dV/dx> NOT always imply that the mean position <x>(t) follows Newton's trajectory x_classical(t) under an arbitrary nonlinear potential V(x)?",
+      "options": [
+        "Because Planck's constant hbar makes mass time-dependent in the Heisenberg picture",
+        "Because for cubic or higher-order nonlinear V(x), <-V'(x)> generally differs from -V'(<x>) whenever the wavepacket has finite width",
+        "Because unitary operators U(t) cannot represent non-zero potential energy",
+        "Because the Heisenberg picture drops the imaginary unit i from dynamics"
+      ],
+      "correct_index": 1,
+      "explanation": "Only when V'(x) is affine-linear in x (free particle, uniform gravity, or quadratic harmonic spring) does Taylor linearity guarantee <V'(x)> == V'(<x>). Nonlinear anharmonic springs couple the centroid <x> to higher spread moments <(x - <x>)^2>.",
+      "me_analogy": "Like averaging a nonlinear softening-spring force over a finite thermal displacement distribution: <k(x)> != k(<x>) because variance shifts the effective mean stiffness."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_sci_02",
+  "module": "Module 5: Scientific Computing & ME Algorithms",
+  "lesson": "Lesson 5.3: LCU, Block Encoding & QSVT",
+  "title": "Self-Grading Quiz — LCU, Block Encoding, QSP & QSVT",
+  "questions": [
+    {
+      "id": "m05_l03_q01",
+      "type": "mathematical",
+      "question": "In Worked Example 1, we block-encode K = 3I - X using LCU (alpha = 4) with PREPARE = Ry(pi/3) producing (sqrt(3)/2)|0>_a + (1/2)|1>_a, SELECT applying I on |0>_a and -X on |1>_a, and PREPARE^dag. What operator acts in the top-left |0>_a<0|_a block?",
+      "options": [
+        "(3I - X)/4 = K / 4",
+        "(3I + X)/2",
+        "(I - X)/4",
+        "K = 3I - X without any subnormalization factor"
+      ],
+      "correct_index": 0,
+      "explanation": "Post-selecting on <0|_a yields cos^2(pi/6)*I + sin^2(pi/6)*(-X) = (3/4)I - (1/4)X = (3I - X)/4 = K/4 (matching Project 3B Qiskit Operator to 1.11e-16).",
+      "me_analogy": "Like rescaling a stiff structural matrix by its 1-norm alpha = 4 so it fits strictly inside a unitary rotation envelope."
+    },
+    {
+      "id": "m05_l03_q02",
+      "type": "mathematical",
+      "question": "Suppose an LCU decomposes a Hermitian operator as A = 4*Z + 5*X. What are the 1-norm subnormalization alpha and the PREPARE ancilla amplitudes (c0, c1)?",
+      "options": [
+        "alpha = 20, amplitudes (4/5, 3/5)",
+        "alpha = 9, amplitudes (2/3, sqrt(5)/3)",
+        "alpha = sqrt(41), amplitudes (4/sqrt(41), 5/sqrt(41))",
+        "alpha = 1, amplitudes (1/sqrt(2), 1/sqrt(2))"
+      ],
+      "correct_index": 1,
+      "explanation": "LCU uses 1-norm alpha = |4| + |5| = 9, and PREPARE loads square roots of normalized coefficients: sqrt(4/9) = 2/3 and sqrt(5/9) = sqrt(5)/3 so squaring via PREPARE^dag yields 4/9 Z + 5/9 X = A/9.",
+      "me_analogy": "Splitting total load weight across ancilla probability amplitudes so square-law measurement interference recombines linear matrix weights."
+    },
+    {
+      "id": "m05_l03_q03",
+      "type": "conceptual",
+      "question": "How does Quantum Singular Value Transformation (QSVT) eliminate HHL's O(1/epsilon) phase-estimation precision bottleneck?",
+      "options": [
+        "By running Quantum Phase Estimation with twice as many counting qubits",
+        "By converting A/alpha into classical diagonal entries via measurement",
+        "By alternating block encodings U_A with ancilla phase reflections Pi_phi to apply an odd Chebyshev polynomial approximation of 1/x converging exponentially in degree O(kappa * log(1/epsilon))",
+        "By restricting all stiffness matrices to diagonal identity multiples"
+      ],
+      "correct_index": 2,
+      "explanation": "QSP/QSVT bypasses QPE and QFT^dag completely, reshaping all matrix singular values simultaneously via odd Chebyshev polynomials whose degree scales logarithmically in 1/epsilon.",
+      "me_analogy": "Identical to Conjugate Gradient Chebyshev polynomial spectral filtering in FEA: exponential error decay per polynomial degree rather than linear 1/epsilon vernier binning."
+    },
+    {
+      "id": "m05_l03_q04",
+      "type": "mathematical",
+      "question": "Using scaling estimates at kappa = 100 and error tolerance epsilon = 10^-4, approximately how do HHL relative calls (kappa^2 / epsilon) compare against QSVT calls (kappa * ln(1/epsilon))?",
+      "options": [
+        "HHL ~ 10^8 vs. QSVT ~ 921 (> 100,000x reduction in asymptotic query scaling)",
+        "HHL ~ 921 vs. QSVT ~ 10^8",
+        "Both scale identically at 10^4 calls",
+        "QSVT scales quadratically worse at 10^10 calls"
+      ],
+      "correct_index": 0,
+      "explanation": "HHL: 100^2 / 10^-4 = 10^8; QSVT: 100 * ln(10^4) = 100 * 9.21 = 921! QSVT achieves linear kappa and logarithmic precision scaling.",
+      "me_analogy": "Replacing a slow 1/epsilon time-domain harmonic search with a tight Chebyshev spectral preconditioner on stiff structural meshes."
+    },
+    {
+      "id": "m05_l03_q05",
+      "type": "conceptual",
+      "question": "Even with QSVT's optimal O(kappa * log(1/epsilon)) matrix inversion complexity, why can QSVT still NOT output all N = 10^7 nodal displacements of a finite element engine block mesh in polylog(N) time?",
+      "options": [
+        "Because QSVT matrices must be upper triangular",
+        "Because QSVT still outputs a normalized quantum state |u> subject to readout collapse (the microscopic straw) plus QRAM loading and subnormalization alpha costs",
+        "Because Chebyshev polynomials diverge above kappa = 2",
+        "Because unitary gates cannot invert symmetric positive-definite matrices"
+      ],
+      "correct_index": 1,
+      "explanation": "QSVT improves circuit inversion depth dramatically over HHL, yet leaves input state preparation, LCU subnormalization alpha, and full-vector tomographic readout walls unchanged.",
+      "me_analogy": "Building an ultra-fast optical wave-guide solver inside a sealed box still limits how many numbers you can sip out through a single photon detector straw."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_qm_06",
+  "module": "Module 2: Quantum Mechanics Core",
+  "lesson": "Lesson 2.6: Perturbation Theory, Coherent States & Bloch Bands",
+  "title": "Self-Grading Quiz — Perturbation Theory, Coherent States & Solids",
+  "questions": [
+    {
+      "id": "m02_l06_q01",
+      "type": "mathematical",
+      "question": "A two-state system has H_0 = diag(1, 5) and weak off-diagonal coupling H' = [[0, 0.4], [0.4, 0]]. Using 2nd-order non-degenerate perturbation theory, what is the perturbed ground-state energy E_1 ~ E_1^(0) + E_1^(1) + E_1^(2)?",
+      "options": [
+        "1.0400 (E_1^(1) = 0, E_1^(2) = +0.0400)",
+        "0.9600 (E_1^(1) = 0, E_1^(2) = -0.0400)",
+        "1.4000 (E_1^(1) = +0.4000, E_1^(2) = 0)",
+        "0.8400 (E_1^(1) = 0, E_1^(2) = -0.1600)"
+      ],
+      "correct_index": 1,
+      "explanation": "Because H'_{11} = 0, E_1^(1) = 0. Second-order perturbation gives E_1^(2) = |0.4|^2 / (1 - 5) = 0.16 / (-4) = -0.0400, so E_1 ~ 0.9600 (within 0.04% of the exact 3 - sqrt(4.16) = 0.96039).",
+      "me_analogy": "Coupling two uncoupled vibration modes via a weak cross-stiffness pushes the lower natural frequency downward and the upper frequency upward (level repulsion)."
+    },
+    {
+      "id": "m02_l06_q02",
+      "type": "conceptual",
+      "question": "Why does standard non-degenerate perturbation theory break down immediately when two unperturbed levels have E_m^(0) = E_n^(0) and <m^(0)| H' |n^(0)> != 0?",
+      "options": [
+        "Because Planck's constant becomes zero at degeneracy",
+        "Because Hermitian operators always have purely imaginary eigenvalues when degenerate",
+        "Because energy conservation forbids any matrix element between degenerate states",
+        "The second-order denominator E_n^(0) - E_m^(0) vanishes while the numerator is non-zero, requiring direct diagonalization inside the degenerate subspace first"
+      ],
+      "correct_index": 3,
+      "explanation": "A non-zero perturbation mixing two equal-energy states blows up the 1/(E_n^(0) - E_m^(0)) series. You resolve this by diagonalizing H' first inside that degenerate block (just like coupled twin-beam modes).",
+      "me_analogy": "Two identical-frequency coupled springs mix strongly into symmetric and antisymmetric normal modes even under tiny coupling stiffness."
+    },
+    {
+      "id": "m02_l06_q03",
+      "type": "mathematical",
+      "question": "A Quantum Harmonic Oscillator is prepared in coherent state |alpha> with alpha = 2 (mean excitation <n> = |alpha|^2 = 4). What is the Poisson probability P(n = 4) of measuring exactly 4 energy quanta?",
+      "options": [
+        "e^(-4) * 4^4 / 4! ~ 0.1954 (19.54%)",
+        "1.0000 (100% deterministic at n = 4)",
+        "e^(-2) * 2^4 / 4! ~ 0.0902 (9.02%)",
+        "0.2500 (uniform across n = 0..3)"
+      ],
+      "correct_index": 0,
+      "explanation": "Coherent states follow Poisson Fock statistics P(n) = e^(-|alpha|^2) * |alpha|^(2n) / n!. For alpha = 2, |alpha|^2 = 4 and P(4) = e^(-4) * 256 / 24 ~ 0.19537.",
+      "me_analogy": "Like discrete energy packet arrivals around a classical spring's mean oscillation energy, whose relative jitter 1/|alpha| vanishes at macroscopic amplitudes."
+    },
+    {
+      "id": "m02_l06_q04",
+      "type": "mathematical",
+      "question": "A 1D tight-binding crystal lattice has Bloch dispersion E(k) = E_0 - 2t cos(ka) with E_0 = 5.0 eV and hopping t = 1.2 eV. What is the full allowed bandwidth W = E(pi/a) - E(0)?",
+      "options": [
+        "10.0 eV (band spans 0.0 eV to 10.0 eV)",
+        "2.4 eV (band spans 3.8 eV to 6.2 eV)",
+        "4.8 eV (band spans 2.6 eV to 7.4 eV)",
+        "1.2 eV (single hopping parameter)"
+      ],
+      "correct_index": 2,
+      "explanation": "At k=0, E(0) = 5.0 - 2(1.2) = 2.6 eV; at the Brillouin zone edge k=pi/a, E(pi/a) = 5.0 + 2(1.2) = 7.4 eV. The full bandwidth is W = 4t = 4.8 eV.",
+      "me_analogy": "Directly mirrors the passband frequency width of a 1D periodic mass-spring lattice chain before entering the acoustic attenuation stop-band."
+    },
+    {
+      "id": "m02_l06_q05",
+      "type": "conceptual",
+      "question": "If a periodic crystal lattice has one valence electron per unit cell (with 2 spin orientations allowed per spatial k-state in each Bloch band), is the resulting material an electrical metal or an insulator?",
+      "options": [
+        "An insulator, because every band holds exactly 1 electron per unit cell",
+        "A metal, because 1 electron per cell fills only half of the 2N available spin-orbital states in the lowest band",
+        "Always a wide-gap semiconductor above 4 eV",
+        "Impossible because electrons cannot propagate in periodic potentials"
+      ],
+      "correct_index": 1,
+      "explanation": "Each spatial Bloch band holds 2N states (factor 2 from spin-1/2). With 1 valence electron per unit cell, the band is only 50% filled, leaving infinitesimally adjacent empty k-states for conduction.",
+      "me_analogy": "Only a half-empty traffic lane allows immediate flow under tiny pressure; a 100%-packed lane below a wide band gap acts like a rigid stop-band insulator."
+    }
+  ]
+}

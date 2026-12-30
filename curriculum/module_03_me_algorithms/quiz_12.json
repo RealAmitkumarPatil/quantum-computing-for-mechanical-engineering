@@ -1,0 +1,64 @@
+{
+  "quiz_id": "quiz_12",
+  "module": "module_03_me_algorithms",
+  "lesson": "lesson_04_qlbm_cfd_overview",
+  "title": "Module 3, Lesson 4: Quantum Lattice Boltzmann & CFD Limits",
+  "questions": [
+    {
+      "id": "m03_l04_q01",
+      "type": "conceptual",
+      "question": "In a classical D2Q9 Lattice Boltzmann Method (LBM) solver, which step is purely linear and which step introduces nonlinearity?",
+      "options": [
+        "Both streaming and collision are unitary linear permutations.",
+        "Streaming simply permutes directional particle weights to neighbor cells (linear); BGK collision relaxes toward equilibrium containing (c_i . u)^2 (quadratic nonlinear).",
+        "Collision is linear and streaming squares velocities.",
+        "Neither step uses discrete lattice velocities."
+      ],
+      "correct_index": 1,
+      "explanation": "LBM streaming just shifts particle weights along fixed discrete lattice vectors c_i (a linear permutation), whereas local Maxwell-Boltzmann collision contains u^2 quadratic velocity products.",
+      "me_analogy": "Like convection in Navier-Stokes: moving grid stencils linearly is reversible, while quadratic momentum coupling (u . grad)u drives nonlinearity and turbulence."
+    },
+    {
+      "id": "m03_l04_q02",
+      "type": "conceptual",
+      "question": "Why can NO single unitary quantum gate directly execute f -> f^2 inside one quantum register?",
+      "options": [
+        "Quantum mechanics is strictly linear: scaling input amplitude by 2 scales U(psi) by 2x, whereas quadratic convection scales by 2^2 = 4x.",
+        "Because unitary matrices only allow odd integers.",
+        "Because Hadamard gates cancel squared terms to 1.",
+        "Because LBM grids cannot be represented in 2D."
+      ],
+      "correct_index": 0,
+      "explanation": "Superposition and unitary evolution enforce U(c|psi>) = c U|psi>, making direct nonlinear squaring of amplitudes inside one isolated state impossible (closely tied to No-Cloning).",
+      "me_analogy": "Just like linear spring superposition (double force -> double deflection), linear quantum operators cannot natively generate nonlinear amplitude multiplication."
+    },
+    {
+      "id": "m03_l04_q03",
+      "type": "mathematical",
+      "question": "For the scalar nonlinear damping-convection ODE du/dt = -u + R*u^2 with initial value u(0) = 0.5, how does Carleman truncation behave at R = 0.4 vs. R = 2.5?",
+      "options": [
+        "Higher tensor powers u^k blow up at R = 0.4 and vanish at R = 2.5.",
+        "At R = 0.4 (R*u_0 = 0.2 < 1, weak laminar regime), powers u^k shrink quickly so low-order Carleman tracks accurately; at R = 2.5 (R*u_0 = 1.25 > 1), nonlinearity dominates and Carleman truncation error diverges.",
+        "Carleman linearization is exact at K = 1 for all R > 0.",
+        "Reynolds ratio R has zero impact on Carleman error."
+      ],
+      "correct_index": 1,
+      "explanation": "Carleman linearization converts polynomial nonlinearity into a truncated linear hierarchy y = [u, u^2, ..., u^K]^T. When R*u_0 < 1, decay dominates; when nonlinearity exceeds linear damping (high Re), truncation fails rapidly.",
+      "me_analogy": "Like Stokes creeping flow (linear viscosity wins) versus turbulent boundary layers where convective inertia overwhelms viscous smoothing."
+    },
+    {
+      "id": "m03_l04_q04",
+      "type": "conceptual",
+      "question": "Across Modules 1 to 3, what is the most honest engineering conclusion regarding today's CFD / FEA solvers versus near-term quantum computers?",
+      "options": [
+        "Quantum chips already beat multi-GPU LBM on high-Reynolds aerospace CFD.",
+        "HHL prints 10-million-node FEA deflections in O(log N) total wall-clock time without bottlenecks.",
+        "Classical GPU CFD, preconditioned CG FEA, and MILP Branch-and-Bound dominate industrial engineering today, while quantum algorithms offer principled insight alongside real caveats (QRAM, kappa^2, shot noise, barren plateaus, Re limits).",
+        "Decoherence speeds up variational optimization."
+      ],
+      "correct_index": 2,
+      "explanation": "Honest mechanical engineering quantum literacy recognizes both genuine linear quantum primitives and the exact bottlenecks (readout, state prep, noise, nonlinearity) that make classical HPC superior for mainstream CFD/FEA today.",
+      "me_analogy": "A capable engineer matches the right solver to the physics rather than forcing every nail through a single exotic tool."
+    }
+  ]
+}

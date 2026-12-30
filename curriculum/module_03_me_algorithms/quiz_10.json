@@ -1,0 +1,64 @@
+{
+  "quiz_id": "quiz_10",
+  "module": "module_03_me_algorithms",
+  "lesson": "lesson_02_vqe_minimum_potential_energy",
+  "title": "Module 3, Lesson 2: VQE & Minimum Potential Energy",
+  "questions": [
+    {
+      "id": "m03_l02_q01",
+      "type": "mathematical",
+      "question": "For Project 3's toy truss K = [[3, -1], [-1, 3]] and f = [1, 0]^T, the exact displacement is u* = [3/8, 1/8]^T. What is the exact minimum total potential energy Pi(u*) = (1/2) u*^T K u* - f^T u*?",
+      "options": [
+        "+0.1875 (+3/16)",
+        "-0.3750 (-3/8)",
+        "-0.1875 (-3/16)",
+        "-0.1250 (-1/8)"
+      ],
+      "correct_index": 2,
+      "explanation": "Strain energy (1/2)u*^T K u* = (1/2) u*^T f = (1/2)(3/8) = +3/16 (+0.1875), and load work -f^T u* = -3/8 = -6/16 (-0.3750). Their sum is -3/16 = -0.1875, strictly lower than trial guesses like -0.1250.",
+      "me_analogy": "Like total potential energy Pi in elasticity: equilibrium uniquely sits at the absolute minimum of the convex quadratic energy bowl."
+    },
+    {
+      "id": "m03_l02_q02",
+      "type": "mathematical",
+      "question": "Rewriting K = [[3, -1], [-1, 3]] in Pauli form gives K = 3I - X, so E(theta) = 3 - <psi(theta)|X|psi(theta)>. Using ansatz |psi(theta)> = R_Y(theta)|0> = [cos(theta/2), sin(theta/2)]^T, what is E(theta) at theta = pi/6 (30 deg) and at theta = pi/2 (90 deg)?",
+      "options": [
+        "E(pi/6) = 3.0 and E(pi/2) = 4.0",
+        "E(pi/6) = 2.5 and E(pi/2) = 2.0 (reaching exact lambda_min = 2 at |+>)",
+        "E(pi/6) = 1.5 and E(pi/2) = 1.0",
+        "E(pi/6) = 2.0 and E(pi/2) = 3.0"
+      ],
+      "correct_index": 1,
+      "explanation": "<psi(theta)|X|psi(theta)> = 2*sin(theta/2)*cos(theta/2) = sin(theta). So E(theta) = 3 - sin(theta): at theta = pi/6, 3 - 0.5 = 2.5; at theta = pi/2, 3 - 1 = 2.0 = lambda_min with |psi> = |+> = v_1.",
+      "me_analogy": "Turning the ansatz angle theta behaves just like tuning shape parameters in Rayleigh-Ritz until the Rayleigh quotient hits the fundamental vibration mode lambda_1."
+    },
+    {
+      "id": "m03_l02_q03",
+      "type": "conceptual",
+      "question": "Why does VQE measure <psi|X|psi> instead of reading K = 3I - X directly in the computational Z-basis?",
+      "options": [
+        "Quantum hardware natively measures computational Z bits (0 or 1); applying a Hadamard gate H rotates X eigenstates |+> and |-> onto |0> and |1> so standard Z readout estimates <X>.",
+        "Hadamard gates multiply matrix entries by i automatically.",
+        "Because X matrices have only imaginary eigenvalues.",
+        "Because classical CPUs cannot evaluate 3 - x."
+      ],
+      "correct_index": 0,
+      "explanation": "Projective hardware measurement reads Z-eigenstates |0> and |1>. Since H X H = Z, appending H before measurement converts X-basis outcomes into standard binary Z clicks.",
+      "me_analogy": "Like rotating strain-gauge rosettes 45 degrees before reading axial strain to extract off-axis shear coupling."
+    },
+    {
+      "id": "m03_l02_q04",
+      "type": "conceptual",
+      "question": "Which two hardware/mathematical bottlenecks prevent naive deep VQE from easily scaling to huge unstructured FEA meshes?",
+      "options": [
+        "Unit matrices violate conservation of energy, and classical optimizers cannot solve 1D problems.",
+        "VQE cannot represent complex phases.",
+        "High finite-shot overhead O(1/epsilon^2) to tighten energy precision epsilon, plus barren plateaus where gradient variance decays exponentially as O(2^-n) across deep random circuits.",
+        "Hadamard gates decay linearly to zero after two layers."
+      ],
+      "correct_index": 2,
+      "explanation": "Statistical noise drops slowly as 1/sqrt(N_shots), requiring 100x more shots per 10x error reduction, while deep random multi-qubit circuits produce exponentially flat gradients ~2^-n obscured by shot noise.",
+      "me_analogy": "Imagine trying to minimize structural energy on a gigantic flat plain using noisy strain gauges—tiny true slopes get buried beneath measurement noise."
+    }
+  ]
+}

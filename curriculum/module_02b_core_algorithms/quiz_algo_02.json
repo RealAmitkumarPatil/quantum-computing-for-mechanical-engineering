@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_algo_02",
+  "module": "Module 4: Core Quantum Algorithms & Hardware",
+  "lesson": "Lesson 4.2: QFT, Phase Estimation (QPE) & Shor's Algorithm",
+  "title": "Self-Grading Quiz — QFT vs. FFT, QPE Precision & Shor Period Finding",
+  "questions": [
+    {
+      "id": "m04_l02_q01",
+      "type": "conceptual",
+      "question": "Even though the n-qubit Quantum Fourier Transform uses only O(n^2) gates while classical FFT uses O(n 2^n) operations, why does QFT NOT speed up extracting the full vibration spectrum of a mechanical accelerometer trace?",
+      "options": [
+        "Because QFT cannot compute complex exponential phases e^{2*pi*i*j*k/N}",
+        "Loading N classical samples and reading out all N frequency bins via projective measurement collapse each still require Omega(N = 2^n) operations",
+        "Because QFT has worse gate complexity than O(N^2)",
+        "Because mechanical vibrations have negative frequencies that quantum gates forbid"
+      ],
+      "correct_index": 1,
+      "explanation": "Measuring QFT returns only a single random frequency bin k with probability |X_k|^2. Extracting a full N-bin FFT spectrum requires Omega(N) shots plus O(N) state loading.",
+      "me_analogy": "Like generating an entire frequency spectrum inside an optical cavity instantaneously, yet only being allowed to peek through one single narrow slit per camera trigger."
+    },
+    {
+      "id": "m04_l02_q02",
+      "type": "mathematical",
+      "question": "A 3-qubit Quantum Phase Estimation circuit (2^3 = 8 bins) estimates eigenphase phi = 3/8 = 0.011_2. What probability lands on bin k = 3?",
+      "options": [
+        "0.1250 (uniform across all 8 bins)",
+        "0.6878 (68.78% peak with Dirichlet side lobes)",
+        "0.5000 (split evenly between bins 2 and 3)",
+        "1.0000 (100% deterministic bin k = 3)"
+      ],
+      "correct_index": 3,
+      "explanation": "Because 2^3 * (3/8) = 3 is an exact integer (exact 3-bit dyadic fraction), destructive interference cancels every other bin identically and delivers P(3) = 1.0000.",
+      "me_analogy": "An exact integer gear ratio hits a vernier tooth mark dead-on with zero phase residual."
+    },
+    {
+      "id": "m04_l02_q03",
+      "type": "mathematical",
+      "question": "When the same m = 3 QPE circuit estimates the non-dyadic phase phi = 1/3 (~0.3333), what happens to the Dirichlet measurement probability at nearest bin k = 3 (phi_hat = 0.375)?",
+      "options": [
+        "Spectral leakage gives peak bin k = 3 probability ~68.78% (with remaining weight on neighboring bins like k = 2)",
+        "The circuit halts with an error because 1/3 has an infinite binary expansion",
+        "Bin k = 3 receives 100% probability automatically",
+        "Probability spreads uniformly at 12.5% across all 8 bins"
+      ],
+      "correct_index": 0,
+      "explanation": "Evaluating P(3) = sin^2(pi*(8/3 - 3)) / (64*sin^2(pi*(1/3 - 3/8))) = sin^2(-pi/3)/(64*sin^2(-pi/24)) = 0.6878 (68.78%). Adding guard qubits shrinks failure rate epsilon exponentially.",
+      "me_analogy": "Identical to spectral window leakage in a classical discrete FFT whenever a signal tone falls between discrete frequency bin centers."
+    },
+    {
+      "id": "m04_l02_q04",
+      "type": "mathematical",
+      "question": "In Shor's algorithm factoring N = 15 with base a = 7, the modular period of 7^x mod 15 is r = 4. Using a^{r/2} = 49, what prime factors are produced by gcd(a^{r/2} +/- 1, 15)?",
+      "options": [
+        "gcd(14, 15) = 1 and gcd(16, 15) = 1",
+        "gcd(6, 15) = 3 and gcd(8, 15) = 1 (fails)",
+        "gcd(48, 15) = 3 and gcd(50, 15) = 5",
+        "gcd(342, 15) = 3 and gcd(344, 15) = 1"
+      ],
+      "correct_index": 2,
+      "explanation": "Since r = 4 is even and 7^2 = 49 != -1 (mod 15), 48*50 = 7^4 - 1 is divisible by 15, yielding gcd(48, 15) = 3 and gcd(50, 15) = 5.",
+      "me_analogy": "Extracting the fundamental rotational period r of a modular gear sequence via QPE spectral peaks lets Euclidean subtraction split the composite gear count."
+    },
+    {
+      "id": "m04_l02_q05",
+      "type": "conceptual",
+      "question": "Which resource estimate accurately reflects running full uncompiled Shor's algorithm against 2048-bit RSA encryption on noisy physical hardware?",
+      "options": [
+        "About 50 un-corrected NISQ qubits running in under 1 millisecond",
+        "Roughly 20 million physical superconducting qubits running fault-tolerantly for ~8 hours (Gidney-Ekera 2021), completely beyond NISQ chips",
+        "2,048 logical qubits with zero error correction overhead",
+        "Cannot run even with fault-tolerant error correction"
+      ],
+      "correct_index": 1,
+      "explanation": "While ~4,096 logical qubits suffice algebraically, deep modular exponentiation requires surface-code error correction inflating physical counts to ~20 million noisy physical qubits.",
+      "me_analogy": "Like comparing theoretical rigid-body DOF count against the actual heavily braced structural truss required to hold tolerances under thermal/vibrational noise."
+    }
+  ]
+}

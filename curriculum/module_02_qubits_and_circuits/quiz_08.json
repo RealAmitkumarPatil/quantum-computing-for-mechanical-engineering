@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_08",
+  "module": "module_02_qubits_and_circuits",
+  "lesson": "lesson_04_quantum_walks_and_diffusion",
+  "title": "Module 2, Lesson 4: Quantum Random Walks & Diffusive Transport",
+  "questions": [
+    {
+      "id": "m02_l04_q01",
+      "type": "mathematical",
+      "question": "In the 1D explicit finite-difference heat solver T_j^(k+1) = r*T_(j-1)^k + (1 - 2r)*T_j^k + r*T_(j+1)^k, what is the CFL stability limit on r = alpha*dt/dx^2, and what does r = 0.25 give for RMS width sigma_heat = sqrt(2*r*t) after t = 100 steps?",
+      "options": [
+        "Stability requires r <= 0.5, and at r = 0.25, t = 100 steps gives sigma_heat = sqrt(50) ~= 7.07 cells.",
+        "Stability requires r >= 2.0, giving sigma_heat = 50 cells.",
+        "Any r > 0 is stable, giving ballistic sigma_heat = 100 cells.",
+        "r = 0.5 violates energy conservation."
+      ],
+      "correct_index": 0,
+      "explanation": "Non-negative stencil weights require 1 - 2r >= 0 => r <= 0.5 (CFL limit). With r = 0.25 and t = 100, sigma_heat = sqrt(2 * 0.25 * 100) = sqrt(50) ~= 7.07 cells.",
+      "me_analogy": "At r = 0.5, thermal finite differences reduce literally to a fair coin flip, locking heat conduction onto slow diffusive sqrt(t) scaling."
+    },
+    {
+      "id": "m02_l04_q02",
+      "type": "conceptual",
+      "question": "Why does a discrete-time Hadamard quantum walk spread quadratically faster in width (sigma_QW ~ t) than a classical 1D random walk or heat pulse (sigma_heat ~ sqrt(t))?",
+      "options": [
+        "Because the quantum walker breaks the speed of light.",
+        "Because unitary shifts heat the lattice exponentially.",
+        "Because complex path amplitudes interfere destructively near the center and constructively along twin outer ballistic wave fronts.",
+        "Because Hadamard gates double the lattice spacing at every step."
+      ],
+      "correct_index": 2,
+      "explanation": "Classical probabilities only add positively, piling up near the center at sqrt(t). Unitary complex amplitudes cancel in the middle and reinforce at the outer peaks, spreading linearly as t.",
+      "me_analogy": "Compare diffusive ink spreading passively through still water (~sqrt(t)) against a coherent acoustic wave packet propagating ballistically outward (~t)."
+    },
+    {
+      "id": "m02_l04_q03",
+      "type": "mathematical",
+      "question": "With symmetric initial coin state (|0> + i|1>)/sqrt(2) at x = 0, why does the Hadamard quantum walk produce a symmetric probability profile P(-x) = P(+x) at every step?",
+      "options": [
+        "Only if you measure the coin after every step.",
+        "Because Hadamard has real entries while relative factor +i keeps left- and right-moving amplitudes orthogonal during step 1, yielding |1+i|^2 = |1-i|^2 = 2 and symmetric constructive peaks.",
+        "Because Hadamard outputs 0 amplitude on |1>.",
+        "Because probabilities vanish at all even sites."
+      ],
+      "correct_index": 1,
+      "explanation": "Initializing (|0> + i|1>)/sqrt(2) gives H|coin> = ((1+i)/2)|0> + ((1-i)/2)|1>, whose squared magnitudes both equal 0.50 and keep interference mirror-symmetric between +x and -x.",
+      "me_analogy": "Launching a symmetric pair of 90-degree quadrature oscillators keeps left-traveling and right-traveling wave energy perfectly balanced."
+    },
+    {
+      "id": "m02_l04_q04",
+      "type": "conceptual",
+      "question": "What happens to a 1D quantum walk's spatial profile and spreading exponent if heavy T2 dephasing scrambles the coin phase at every step?",
+      "options": [
+        "It spreads even faster as t^2.",
+        "Probabilities become negative.",
+        "Twin ballistic horns become taller and sharper.",
+        "Path interference disappears, the twin outer horns collapse, and spreading reverts back to classical diffusion (sigma ~ sqrt(t))."
+      ],
+      "correct_index": 3,
+      "explanation": "Decoherence destroys the relative complex phases responsible for interference; without coherence, each step acts like a classical coin toss with diffusive sqrt(t) scaling.",
+      "me_analogy": "Just as random scatterers turn coherent laser light into an ordinary diffusive glow, dephasing turns a ballistic quantum walk back into classical diffusion."
+    },
+    {
+      "id": "m02_l04_q05",
+      "type": "conceptual",
+      "question": "Can a coherent unitary Hadamard quantum walk directly replace classical explicit/implicit solvers to solve dissipative 1D heat transfer equations faster?",
+      "options": [
+        "Yes—heat transfer is unitary, so quantum walks solve parabolic PDEs identically.",
+        "No—heat diffusion is dissipative and entropy-increasing (sigma ~ sqrt(t)), whereas quantum walks are strictly unitary/reversible (sigma ~ t); quantum walks target graph search rather than parabolic heat conduction.",
+        "Yes, whenever r > 0.5.",
+        "Only if Project 2 turns off Born's rule."
+      ],
+      "correct_index": 1,
+      "explanation": "Unitary evolution preserves probability norm and produces ballistic waves, whereas parabolic heat conduction is dissipative. Quantum walks give quadratic speedups on search problems, not free parabolic PDE acceleration.",
+      "me_analogy": "You wouldn't use an undamped wave equation solver pretending to be transient cooling—different physics laws govern ballistic waves vs. diffusive dissipation."
+    }
+  ]
+}

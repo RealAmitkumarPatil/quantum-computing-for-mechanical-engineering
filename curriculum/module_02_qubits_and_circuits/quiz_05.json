@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_05",
+  "module": "module_02_qubits_and_circuits",
+  "lesson": "lesson_01_bloch_sphere_and_gates",
+  "title": "Module 2, Lesson 1: The Bloch Sphere & Single-Qubit Gates",
+  "questions": [
+    {
+      "id": "m02_l01_q01",
+      "type": "conceptual",
+      "question": "On the Bloch sphere |psi(theta, phi)> = cos(theta/2)|0> + e^(i*phi)sin(theta/2)|1>, where do orthogonal states |0> and |1> sit, and why does |psi> appear at (theta, phi)?",
+      "options": [
+        "|0> sits at (+1, 0, 0) and |1> sits at (0, +1, 0) at 90 degrees apart on the sphere.",
+        "|0> sits at North Pole (theta = 0, z = +1) and |1> sits 180 degrees opposite at South Pole (theta = pi, z = -1) because of the half-angle theta/2.",
+        "|0> and |1> both sit at the center (0, 0, 0).",
+        "The Bloch sphere displays both single-qubit and 10-qubit entangled states simultaneously."
+      ],
+      "correct_index": 1,
+      "explanation": "Because the ket uses theta/2, theta = 0 yields |0> (North Pole, <Z> = +1) and theta = pi gives theta/2 = pi/2, yielding |1> (South Pole, <Z> = -1).",
+      "me_analogy": "Just as Rodrigues' half-angle quaternions represent 3D rotations with double cover, spin-1/2 qubits map 90-degree Hilbert orthogonality onto 180-degree opposite Bloch poles."
+    },
+    {
+      "id": "m02_l01_q02",
+      "type": "mathematical",
+      "question": "Which gate sequence transforms |0> cleanly into |+i> = (1/sqrt(2))(|0> + i|1>) at equator point (x, y, z) = (0, +1, 0)?",
+      "options": [
+        "Apply S then H (since S leaves |0> invariant, H|0> gives |+>, ending at x = +1).",
+        "Apply Z then X (giving -|1> at South Pole).",
+        "Apply T twice then Z (giving |0>).",
+        "Apply H first to tip |0> to |+> on +X, then apply S = diag(1, i) to rotate +90 degrees around Z to |+i>."
+      ],
+      "correct_index": 3,
+      "explanation": "H|0> = (1/sqrt(2))[1 ; 1] = |+>. Then S|+> = diag(1, i)(1/sqrt(2))[1 ; 1] = (1/sqrt(2))[1 ; i] = |+i>, which has <Y> = +1 at (0, +1, 0).",
+      "me_analogy": "First tip a gyroscope 90 degrees from vertical (+Z) onto the horizontal X axis, then yaw +90 degrees around Z onto +Y."
+    },
+    {
+      "id": "m02_l01_q03",
+      "type": "mathematical",
+      "question": "Computing the sandwich product H * Z * H (called 'conjugating Z by H') yields which equivalent gate?",
+      "options": [
+        "Pauli X = [[0, 1], [1, 0]] (converts phase flip to bit flip).",
+        "Identity I = [[1, 0], [0, 1]].",
+        "Pauli Y = [[0, -i], [i, 0]].",
+        "Phase gate S = [[1, 0], [0, i]]."
+      ],
+      "correct_index": 0,
+      "explanation": "Z*H = (1/sqrt(2))[[1, 1], [-1, 1]]. Multiplying by H on the left gives (1/2)[[0, 2], [2, 0]] = [[0, 1], [1, 0]] = X.",
+      "me_analogy": "Conjugating a stiffness tensor into a 45-degree rotated frame transforms axial load differences into pure shear coupling—Hadamard swaps the roles of Z and X."
+    },
+    {
+      "id": "m02_l01_q04",
+      "type": "mathematical",
+      "question": "How many consecutive applications of the T gate ([[1, 0], [0, e^(i*pi/4)]]) are needed to equal one S gate, and how many are needed to equal Z?",
+      "options": [
+        "1 T gate = S, and 2 T gates = Z.",
+        "4 T gates = S, and 8 T gates = Z.",
+        "2 T gates = S (45 deg * 2 = 90 deg), and 4 T gates = Z (45 deg * 4 = 180 deg).",
+        "8 T gates = S, and 16 T gates = Z."
+      ],
+      "correct_index": 2,
+      "explanation": "Since T steps phase by pi/4 (+45 deg), T^2 = diag(1, e^(i*pi/2)) = S (+90 deg), T^4 = diag(1, e^(i*pi)) = Z (+180 deg), and T^8 = I.",
+      "me_analogy": "Like an indexing rotary table with 45-degree detents: 2 clicks make a right angle (S), 4 clicks make a half turn (Z), and 8 clicks return home."
+    },
+    {
+      "id": "m02_l01_q05",
+      "type": "conceptual",
+      "question": "Why is it critically misleading to picture a 2-qubit or 10-qubit entangled register as 2 or 10 separate arrows spinning on individual Bloch spheres?",
+      "options": [
+        "Because single-qubit gates cannot rotate Bloch vectors around the Y axis.",
+        "Because the Bloch sphere holds only 3 numbers describing a single unentangled qubit—once qubits entangle in C^(2^n), individual reduced arrows shrink toward the dead center (0, 0, 0) and lose pure phase correlations.",
+        "Because Bloch vectors require real-only amplitudes without complex i.",
+        "Because HZH = -I destroys the sphere radius."
+      ],
+      "correct_index": 1,
+      "explanation": "An n-qubit pure state lives in a 2^n-dimensional space with far more than 3 coordinates. Once entangled (as in a Bell pair), each individual qubit behaves locally like a random 50/50 coin at the dead center (0, 0, 0) of the Bloch sphere.",
+      "me_analogy": "Two mechanically coupled shafts locked in torsion cannot be described completely by looking at each shaft's marginal gauge alone—all joint correlation lives in the coupled 2^n state vector."
+    }
+  ]
+}

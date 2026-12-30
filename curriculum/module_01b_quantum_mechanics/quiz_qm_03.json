@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_qm_03",
+  "module": "module_01b_quantum_mechanics",
+  "lesson": "lesson_03_schrodinger_equation_and_wells",
+  "title": "Module 2, Lesson 3: The Schrodinger Equation, Probability Current & Potential Wells",
+  "questions": [
+    {
+      "id": "qm_l03_q01",
+      "type": "mathematical",
+      "question": "Applying (x_hat * p_hat - p_hat * x_hat) psi(x) with x_hat = x and p_hat = -i * hbar * d/dx uses the calculus product rule. What exact commutator identity results?",
+      "options": [
+        "[x_hat, p_hat] = 0 because scalars and derivatives always commute",
+        "[x_hat, p_hat] = +i * hbar",
+        "[x_hat, p_hat] = -hbar^2",
+        "[x_hat, p_hat] = +2 * hbar"
+      ],
+      "correct_index": 1,
+      "explanation": "Expanding -i*hbar*d/dx(x*psi) gives -i*hbar*(psi + x*psi'), so x*(-i*hbar*psi') minus (-i*hbar*psi - i*hbar*x*psi') leaves +i*hbar*psi(x) identically.",
+      "me_analogy": "Just like applying spatial derivative operator D after multiplication by position x in continuum Galerkin weak forms requires a product-rule integration-by-parts term."
+    },
+    {
+      "id": "qm_l03_q02",
+      "type": "conceptual",
+      "question": "In the quantum continuity equation d(rho)/dt + dJ/dx = 0 derived from the Time-Dependent Schrodinger Equation, what does a non-zero probability current J(x,t) require?",
+      "options": [
+        "Strictly a single stationary eigenstate phi_1(x) exp(-i E_1 t / hbar).",
+        "Infinite potential barriers at both ends of the domain.",
+        "Spatially varying complex phase (for instance, a traveling wave or superposition of two or more energy eigenstates phi_1 + phi_2).",
+        "A non-Hermitian damping term inside the Hamiltonian."
+      ],
+      "correct_index": 2,
+      "explanation": "A single real standing eigenstate phi_n(x)*exp(-i*E_n*t/hbar) has static density |phi_n(x)|^2 and J = 0 everywhere; probability sloshes back and forth (J != 0) only when phase varies spatially or across interfering eigenstates with E_2 != E_1.",
+      "me_analogy": "Exact mathematical twin of 1D compressible fluid mass conservation d(rho)/dt + d(rho*u)/dx = 0: probability only leaves a control volume by flowing across its boundary flux J."
+    },
+    {
+      "id": "qm_l03_q03",
+      "type": "mathematical",
+      "question": "For a particle in a 1D infinite square well [0, L] in its ground state phi_1(x) = sqrt(2/L) sin(pi*x/L), what is the probability of finding the particle inside the middle half [L/4, 3L/4], and how do energies scale?",
+      "options": [
+        "50.0%, with uniform level spacing E_n = n * E_1",
+        "1/2 + 1/pi (~81.83%), with quadratic energy spacing E_n = n^2 * E_1 (1:4:9)",
+        "25.0%, with E_1 = 0 at rest",
+        "68.2%, with E_n = sqrt(n) * E_1"
+      ],
+      "correct_index": 1,
+      "explanation": "Integrating (2/L)*sin^2(pi*x/L) from L/4 to 3L/4 equals 1/2 + 1/pi (~81.83%), sharply concentrated near the center compared to classical uniform 50%, while E_n = n^2 * pi^2 * hbar^2 / (2*m*L^2) follows 1:4:9 scaling.",
+      "me_analogy": "Direct quantum analog of the fundamental half-sine mode shape and natural frequencies of a pinned taut string or simply supported beam, except frequency ratios step linearly in acoustics vs quadratically in Schrodinger energy."
+    },
+    {
+      "id": "qm_l03_q04",
+      "type": "conceptual",
+      "question": "Why can a bound quantum particle in an infinite square well NEVER have zero energy (E = 0)?",
+      "options": [
+        "Because n = 0 produces wavefunction sin(0) = 0 identically everywhere (zero probability, unnormalizable), forcing minimum zero-point curvature E_1 > 0.",
+        "Because thermal room heat continuously shakes the walls.",
+        "Because potential energy V inside the box is negative infinity.",
+        "Because Planck's constant equals zero inside conductors."
+      ],
+      "correct_index": 0,
+      "explanation": "Boundary conditions phi(0)=phi(L)=0 admit sine waves with n = 1, 2, 3, ...; n = 0 gives phi = 0 identically, violating integral |phi|^2 dx = 1. Confinement to width L enforces curvature and non-zero zero-point energy E_1 > 0.",
+      "me_analogy": "Like buckling/vibrating a simply supported column: a flat zero-displacement shape carries no dynamic oscillation mode—the gravest nontrivial shape requires at least one half-sine arch."
+    },
+    {
+      "id": "qm_l03_q05",
+      "type": "conceptual",
+      "question": "Compare the ground state inside a FINITE potential well (height V_0 > E) vs. an INFINITE well of identical width. What changes at the wall boundaries?",
+      "options": [
+        "Inside the finite well, phi must still hit exactly zero at the wall boundary.",
+        "Inside the finite well, phi leaks exponentially as exp(-kappa*|x|) into the classically forbidden walls, making effective wavelength slightly longer and lowering E_1.",
+        "The finite well raises E_1 above the infinite well ground energy.",
+        "Probability density vanishes everywhere inside a finite well."
+      ],
+      "correct_index": 1,
+      "explanation": "For finite V_0 > E, Schrodinger's equation in the walls gives exponential decay exp(-kappa*|x|). Continuity of phi and phi' lets amplitude bleed into the walls, stretching wavelength slightly and reducing kinetic energy so E_1_finite < E_1_inf.",
+      "me_analogy": "Like mounting a vibrating beam on elastic spring supports instead of rigid knife-edges: the beam bends slightly into the compliant mounts, lengthening effective mode wavelength and lowering fundamental frequency."
+    }
+  ]
+}

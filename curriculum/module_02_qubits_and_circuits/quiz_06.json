@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_06",
+  "module": "module_02_qubits_and_circuits",
+  "lesson": "lesson_02_tensor_products_and_entanglement",
+  "title": "Module 2, Lesson 2: Multi-Qubit Tensor Products & Entanglement",
+  "questions": [
+    {
+      "id": "m02_l02_q01",
+      "type": "mathematical",
+      "question": "What is the 4-component tensor product |1> tensor |+> (where |1> = [0 ; 1] and |+> = (1/sqrt(2))[1 ; 1])?",
+      "options": [
+        "(1/sqrt(2))[1 ; 1 ; 0 ; 0]",
+        "(1/sqrt(2))[1 ; 0 ; 1 ; 0]",
+        "(1/sqrt(2))[0 ; 0 ; 1 ; 1] = (|10> + |11>)/sqrt(2)",
+        "[0 ; 1 ; 1 ; 1]"
+      ],
+      "correct_index": 2,
+      "explanation": "By the Kronecker product rule, a_0 = 0 scales the top half [1; 1] to [0; 0], and a_1 = 1 scales the bottom half to (1/sqrt(2))[1; 1], yielding (1/sqrt(2))[0 ; 0 ; 1 ; 1].",
+      "me_analogy": "Instead of stacking two 2-element vectors end to end (4 independent sliders), tensor multiplication pairs every row of block 1 with every row of block 2."
+    },
+    {
+      "id": "m02_l02_q02",
+      "type": "conceptual",
+      "question": "If you double the number of nodes in a 1D spring-mass chain from 10 to 20, the state vector doubles (10 -> 20). What happens when you grow a quantum register from 10 to 20 qubits?",
+      "options": [
+        "The complex amplitude vector grows multiplicatively by 2^10 = 1,024x, exploding from 2^10 = 1,024 slots to 2^20 = 1,048,576 slots.",
+        "The amplitude vector merely doubles from 10 to 20 slots.",
+        "It shrinks by 1/sqrt(2) due to shot noise.",
+        "It stays fixed at 4 slots because CNOT uses 2x2 matrices."
+      ],
+      "correct_index": 0,
+      "explanation": "An n-qubit Hilbert space has dimension 2^n. Going from 10 to 20 qubits multiplies dimension by 2^10 = 1,024 (1,024 -> 1,048,576 amplitudes).",
+      "me_analogy": "Classical FEA scales linearly in nodal DOFs (O(N)); multi-qubit quantum states form an exponential lookup table across all 2^n bitstrings."
+    },
+    {
+      "id": "m02_l02_q03",
+      "type": "mathematical",
+      "question": "Starting from |00>, you apply (H tensor I) followed by CNOT (qubit 1 control, qubit 2 target). What final 2-qubit state is produced?",
+      "options": [
+        "(|00> + |01>)/sqrt(2) (separable)",
+        "(|00> + |11>)/sqrt(2) (maximally entangled Bell state |Phi_+>)",
+        "|11> (fully flipped)",
+        "(|00> + |01> + |10> + |11>)/2 (unentangled |+>|+>)"
+      ],
+      "correct_index": 1,
+      "explanation": "(H tensor I)|00> = (|00> + |10>)/sqrt(2). CNOT leaves |00> unchanged and flips the target of |10> to give |11>, yielding (|00> + |11>)/sqrt(2).",
+      "me_analogy": "First create a 50/50 split on master switch 1, then wire CNOT so switch 2 locks tightly to switch 1's state—producing shared correlation rather than independent states."
+    },
+    {
+      "id": "m02_l02_q04",
+      "type": "mathematical",
+      "question": "Apply the determinant test (ad - bc) to check which of the following normalized 2-qubit vectors [a, b, c, d]^T is ENTANGLED:",
+      "options": [
+        "[1/2, 1/2, 1/2, 1/2]^T (here ad - bc = 1/4 - 1/4 = 0)",
+        "[3/5, 0, 4i/5, 0]^T (here ad - bc = 0 - 0 = 0)",
+        "[0, 1/sqrt(2), 0, -1/sqrt(2)]^T (here ad - bc = 0 - 0 = 0)",
+        "[1/sqrt(2), 0, 0, -1/sqrt(2)]^T (here ad - bc = -1/2 != 0)"
+      ],
+      "correct_index": 3,
+      "explanation": "A 2-qubit state factors cleanly into |a> tensor |b> if and only if ad - bc = 0. Only [1/sqrt(2), 0, 0, -1/sqrt(2)]^T (the Bell state |Phi_->) has ad - bc = -1/2 != 0, proving it cannot factor.",
+      "me_analogy": "Checking rank-1 outer-product factorizability via ad - bc = 0 is identical to testing whether a 2x2 mode matrix comes from a single outer product u v^T."
+    },
+    {
+      "id": "m02_l02_q05",
+      "type": "conceptual",
+      "question": "Alice and Bob share the Bell state |Phi_+> = (|00> + |11>)/sqrt(2) miles apart. Why can't Alice send a faster-than-light signal to Bob by measuring her qubit?",
+      "options": [
+        "Because measuring |Phi_+> always returns 00 with 100% probability.",
+        "Because quantum mechanics slows light down inside optical fibers.",
+        "Because Bob's local Z probabilities remain completely uncontrollable 50% |0> and 50% |1> regardless of Alice's choice—instant correlation only appears after Alice and Bob compare their classical logs.",
+        "Because CNOT reverses the entanglement automatically upon measurement."
+      ],
+      "correct_index": 2,
+      "explanation": "Summing Bob's Born marginal odds gives P(Bob=0) = P(00)+P(10) = 50% and P(Bob=1) = 50%, independent of Alice. Since Alice cannot choose her random collapsed bit, no superluminal message is transmitted.",
+      "me_analogy": "Like mailing two sealed matching colored cards—each recipient sees a random 50/50 draw until they compare notes via ordinary communication."
+    }
+  ]
+}

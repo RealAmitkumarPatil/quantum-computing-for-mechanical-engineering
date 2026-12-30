@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_sci_01",
+  "module": "Module 5: Scientific Computing & ME Algorithms",
+  "lesson": "Lesson 5.1: Hamiltonian Simulation & Trotter-Suzuki Splitting",
+  "title": "Self-Grading Quiz — BCH Error, Lie-Trotter vs. Strang-Suzuki & Compilation",
+  "questions": [
+    {
+      "id": "m05_l01_q01",
+      "type": "conceptual",
+      "question": "Why does splitting exp(-i(H_A + H_B)*dt) into exp(-i*H_A*dt)*exp(-i*H_B*dt) introduce error for H_A = Z and H_B = 0.8*X?",
+      "options": [
+        "Because H_A and H_B do not commute ([Z, X] = 2iY != 0), so Baker-Campbell-Hausdorff adds a nonzero O(dt^2) commutator term",
+        "Because Pauli matrices X and Z are non-Hermitian",
+        "Because matrix exponentials are never unitary",
+        "Because dt must equal an integer multiple of 2*pi"
+      ],
+      "correct_index": 0,
+      "explanation": "By BCH, exp(A*dt)exp(B*dt) = exp((A+B)dt + 0.5*dt^2[A,B] + ...). Since [Z, 0.8X] = 1.6iY != 0, first-order splitting incurs local O(dt^2) error.",
+      "me_analogy": "Rotating a 3D beam element around X then Z differs from simultaneous combined rotation by the non-commuting cross-coupling bracket."
+    },
+    {
+      "id": "m05_l01_q02",
+      "type": "mathematical",
+      "question": "For a fixed simulation time t = 2, a 2nd-order Strang-Suzuki integrator gives global error 0.04 at r = 10 steps. Approximately how many steps r' are needed to cut the error 16x smaller down to 0.0025?",
+      "options": [
+        "160 steps (linear 16x scaling)",
+        "40 steps (quadratic sqrt(16) = 4x scaling)",
+        "20 steps (2x scaling)",
+        "2,560 steps (quadratic 16^2 scaling)"
+      ],
+      "correct_index": 1,
+      "explanation": "Strang-Suzuki global error scales as O(t^3 / r^2). Cutting error 16x requires scaling r by sqrt(16) = 4x, from r=10 to r'=40 steps (matching Project 3B's log-log slope ~2.008).",
+      "me_analogy": "Identical to 2nd-order Velocity-Verlet / Strang advection-diffusion splitting in structural dynamics and CFD: halving dt cuts global error by 4x."
+    },
+    {
+      "id": "m05_l01_q03",
+      "type": "mathematical",
+      "question": "When compiling one Trotter sub-step exp(-i * theta * (Z0 x Z1 x Z2 x Z3)) into single-qubit rotations and CNOTs via a parity staircase, how many CNOT gates are required?",
+      "options": [
+        "16 CNOTs (all-to-all pairs)",
+        "4 CNOTs (one per qubit)",
+        "6 CNOTs (3 forward parity CNOTs + 3 reverse uncompute CNOTs)",
+        "1 CNOT regardless of qubit count"
+      ],
+      "correct_index": 2,
+      "explanation": "Computing parity across k=4 qubits takes k-1=3 CNOTs onto target qubit 0, followed by RZ(2*theta), and 3 reverse CNOTs to uncompute cleanly: 2*(4-1) = 6 CNOTs.",
+      "me_analogy": "Like folding a multi-node parity checksum down a chain to apply a single scalar phase multiplier, then unfolding identically."
+    },
+    {
+      "id": "m05_l01_q04",
+      "type": "conceptual",
+      "question": "Why does implementing r steps of 2nd-order Strang-Suzuki (exp(-iH_A dt/2) exp(-iH_B dt) exp(-iH_A dt/2)) cost almost the EXACT same gate count as r steps of 1st-order Lie-Trotter?",
+      "options": [
+        "Because all odd terms in H_B vanish automatically",
+        "Because adjacent half-steps exp(-iH_A dt/2)*exp(-iH_A dt/2) merge directly into a single exp(-iH_A dt) rotation between steps",
+        "Because Qiskit automatically drops half-angle gates",
+        "Because Strang-Suzuki skips H_B every odd step"
+      ],
+      "correct_index": 1,
+      "explanation": "Expanding S_2^r merges every adjacent trailing and leading half-step into full steps, yielding 2r+1 total sub-blocks vs. 2r for Lie-Trotter while cutting error from slope 1 to slope 2!",
+      "me_analogy": "Just like Velocity-Verlet leapfrog merging two consecutive half-step velocity kicks between time steps into one full-step kick."
+    },
+    {
+      "id": "m05_l01_q05",
+      "type": "conceptual",
+      "question": "If you double Trotter steps r indefinitely on a real noisy NISQ chip (non-zero gate error p > 0), what happens to the total output fidelity?",
+      "options": [
+        "It improves monotonically to 100% accuracy regardless of p",
+        "It stays flat at (1 - p)",
+        "Unitary splitting error keeps shrinking, while hardware gate noise (1 - p)^D degrades total fidelity into a U-shaped error trade-off",
+        "Hardware noise cancels Trotter commutator error automatically"
+      ],
+      "correct_index": 2,
+      "explanation": "Smaller dt shrinks algorithmic Trotter error, yet increases total circuit depth D proportional to r, amplifying hardware decoherence (1-p)^D—requiring fault-tolerant QEC for long evolutions.",
+      "me_analogy": "Like over-refining an explicit FEA mesh on fixed-precision noisy analog hardware: truncation error drops while floating-point/sensor drift accumulates."
+    }
+  ]
+}

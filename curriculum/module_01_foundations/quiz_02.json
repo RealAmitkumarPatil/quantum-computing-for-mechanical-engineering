@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_02",
+  "module": "module_01_foundations",
+  "lesson": "lesson_02_hermitian_operators_and_observables",
+  "title": "Module 1, Lesson 2: Hermitian Operators, Observables & Expectation Values",
+  "questions": [
+    {
+      "id": "m01_l02_q01",
+      "type": "conceptual",
+      "question": "Which 2x2 matrix is a valid Hermitian observable (satisfying A = A^dagger), guaranteeing strictly real measurement eigenvalues and mutually orthogonal eigenstates?",
+      "options": [
+        "[[0, i], [i, 0]]",
+        "[[1, 1], [0, -1]]",
+        "Pauli Y = [[0, -i], [i, 0]]",
+        "[[i, 0], [0, -i]]"
+      ],
+      "correct_index": 2,
+      "explanation": "To form the Hermitian adjoint A^dagger, mirror A across its main diagonal and flip every +i <-> -i. For Pauli Y = [[0, -i], [i, 0]], the transpose is [[0, i], [-i, 0]] and complex conjugation restores [[0, -i], [i, 0]] = Y. By the spectral theorem, every Hermitian operator has strictly real eigenvalues (here +1 and -1) and orthogonal eigenstates.",
+      "me_analogy": "Just as real symmetric stiffness (K) and stress (sigma) matrices always satisfy K = K^T to yield real frequencies/principal stresses, complex quantum observables satisfy A = A^dagger so diagonal entries stay real and eigenvalues never pick up imaginary units."
+    },
+    {
+      "id": "m01_l02_q02",
+      "type": "mathematical",
+      "question": "A 2D plate has plane-stress tensor sigma = [[100, 40], [40, 40]] MPa. Using the directional 'sandwich' sigma_nn = n^T sigma n along unit cut normal n = [3/5, 4/5]^T, what is the normal stress sigma_nn?",
+      "options": [
+        "70 MPa",
+        "100 MPa",
+        "120 MPa",
+        "56 MPa"
+      ],
+      "correct_index": 1,
+      "explanation": "First compute the traction vector t = sigma * n = [100*(3/5) + 40*(4/5), 40*(3/5) + 40*(4/5)]^T = [60 + 32, 24 + 32]^T = [92, 56]^T MPa. Then take the dot product with n^T: (3/5)*(92) + (4/5)*(56) = (276 + 224)/5 = 500/5 = 100 MPa (which also matches 120*0.80 + 20*0.20 = 100 MPa from the principal eigenbasis!).",
+      "me_analogy": "Computing n^T sigma n in continuum mechanics follows the exact same sandwich recipe as computing a quantum expectation value <psi|A|psi>: multiply the operator matrix by the vector on the right, then project onto the dual vector on the left."
+    },
+    {
+      "id": "m01_l02_q03",
+      "type": "mathematical",
+      "question": "Recall the complex state |+i> = (1/sqrt(2))(|0> + i|1>). Applying the Pauli Y matrix [[0, -i], [i, 0]] to |+i> yields what result (and eigenvalue)?",
+      "options": [
+        "+1 |+i> (eigenvalue +1)",
+        "-1 |+i> (eigenvalue -1)",
+        "+i |-i> (imaginary eigenvalue +i)",
+        "0 (annihilated)"
+      ],
+      "correct_index": 0,
+      "explanation": "Multiplying row by column: top slot = (-i)*(i/sqrt(2)) = -i^2/sqrt(2) = +1/sqrt(2); bottom slot = (i)*(1/sqrt(2)) = i/sqrt(2). Thus Y|+i> = (1/sqrt(2))[1, i]^T = +1|+i>, proving |+i> is an exact eigenstate of Y with eigenvalue +1.",
+      "me_analogy": "Just as multiplying the stress tensor sigma by a principal direction n_1 stretches it purely along itself without twisting (sigma n_1 = sigma_1 n_1), Pauli Y maps |+i> cleanly back onto itself scaled by real eigenvalue +1."
+    },
+    {
+      "id": "m01_l02_q04",
+      "type": "mathematical",
+      "question": "For the normalized qubit state |psi> = (3/5)|0> + (4i/5)|1>, what is the expectation value <Z> = <psi|Z|psi>, and what values can any single Z measurement actually return?",
+      "options": [
+        "<Z> = +0.28, and a single shot can directly return +0.28.",
+        "<Z> = 0.00, and every single shot returns +1 or -1.",
+        "<Z> = -0.28, and every single shot returns -0.28.",
+        "<Z> = -7/25 (-0.28), while every single shot strictly collapses to +1 or -1."
+      ],
+      "correct_index": 3,
+      "explanation": "Using either <psi|Z|psi> = (3/5)^2 - |4i/5|^2 = 9/25 - 16/25 = -7/25 = -0.28 or Born's weighted average (+1)(0.36) + (-1)(0.64) = -0.28 gives <Z> = -0.28. However, like rolling a fair die whose average is 3.5, every individual measurement strictly returns one of Z's eigenvalues (+1 or -1), never -0.28.",
+      "me_analogy": "Expectation value <Z> is the long-run sample average over many tensile/coin-flip coupons (which need not match any single coupon), whereas an individual shot returns only a discrete allowed eigenvalue—unlike deterministic classical gauges."
+    },
+    {
+      "id": "m01_l02_q05",
+      "type": "conceptual",
+      "question": "Given [X, Z] = -2iY and <Y> = +0.96 on |psi> = (3/5)|0> + (4i/5)|1>, what does the Robertson-Heisenberg uncertainty relation Delta_X * Delta_Z >= (1/2)|<[X, Z]>| tell us?",
+      "options": [
+        "Only noisy NISQ hardware has Delta_X * Delta_Z >= 0.96; a perfect noiseless quantum computer would achieve Delta_X = Delta_Z = 0 simultaneously.",
+        "The uncertainty product satisfies Delta_X * Delta_Z >= 0.96 (saturated at 1.00 * 0.96 = 0.96), and because [X, Z] != 0, no quantum state can ever have Delta_X = 0 and Delta_Z = 0 at the same time.",
+        "Since <X> = 0, Delta_X must also equal 0.",
+        "X and Z share identical eigenvectors because they both have eigenvalues +1 and -1."
+      ],
+      "correct_index": 1,
+      "explanation": "With [X, Z] = -2iY, the uncertainty lower bound is (1/2)*|< -2iY >| = |<Y>| = 0.96. For |psi>, Delta_X = sqrt(1 - 0^2) = 1.00 and Delta_Z = sqrt(1 - (-0.28)^2) = 0.96, saturating 1.00 * 0.96 = 0.96. Because X and Z do not commute ([X, Z] != 0), intrinsic quantum uncertainty forbids simultaneous zero spread even on ideal zero-noise hardware.",
+      "me_analogy": "Just as finite 3D rigid-body rotations R_z R_x != R_x R_z depend on sequence order, non-commuting observables X and Z share no common principal axes—sharpening one to zero scatter forces the other into maximum spread."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "quiz_id": "quiz_algo_01",
+  "module": "Module 4: Core Quantum Algorithms & Hardware",
+  "lesson": "Lesson 4.1: Phase Kickback, Deutsch-Jozsa & Grover Search",
+  "title": "Self-Grading Quiz — Reversible Logic, Phase Kickback & Grover",
+  "questions": [
+    {
+      "id": "m04_l01_q01",
+      "type": "mathematical",
+      "question": "A reversible oracle U_f maps |x>|y> -> |x>|y XOR f(x)> and acts on control |x> paired with ancilla |-> = (|0> - |1>)/sqrt(2). What state exits when f(x) = 1?",
+      "options": [
+        "|x>|0> (XOR collapses the ancilla)",
+        "+|x>|+> (ancilla flips to |+>)",
+        "-|x>|-> (a -1 phase kicks onto control |x> while |-> stays unchanged)",
+        "0 (destructive cancellation erases the state)"
+      ],
+      "correct_index": 2,
+      "explanation": "Applying XOR 1 swaps |0> and |1>, turning (|0> - |1>)/sqrt(2) into (|1> - |0>)/sqrt(2) = -|->. Factoring out the -1 stamps (-1)^{f(x)} cleanly onto |x>.",
+      "me_analogy": "Like lock-in phase tagging: the target reference channel stays intact while the sign kicks backward onto the input superposition."
+    },
+    {
+      "id": "m04_l01_q02",
+      "type": "mathematical",
+      "question": "In Grover's search on N = 8 items (3 qubits) with 1 marked item, sin(theta) = 1/sqrt(8). After k* = 2 Grover iterations, what is the exact marked-state probability P_w(2) = sin^2(5*theta)?",
+      "options": [
+        "25/32 (~78.13%)",
+        "121/128 (~94.53%)",
+        "100.00% (exact certainty like N=4)",
+        "1/8 (12.50%)"
+      ],
+      "correct_index": 1,
+      "explanation": "After k=1, sin(3*theta) = 5/(2*sqrt(8)) giving 25/32 = 78.125%. After k*=2, sin(5*theta) = 11/(8*sqrt(2)), yielding 121/128 = 94.53125%.",
+      "me_analogy": "Two back-to-back mirror reflections rotate the amplitude vector 4*theta closer to the target axis, peaking near 90 degrees."
+    },
+    {
+      "id": "m04_l01_q03",
+      "type": "conceptual",
+      "question": "Why does Bennett's reversible computing rule require uncomputing temporary ancilla qubits before running further interference gates (like the Grover diffuser)?",
+      "options": [
+        "Because ancillas violate energy conservation if left in |1>",
+        "Because Qiskit forbids circuits with more than two ancilla wires",
+        "Because uncomputing speeds up classical transistor clocks by 2x",
+        "Dirty ancillas whose values depend on x become entangled with x and act like which-way detectors, destroying quantum interference"
+      ],
+      "correct_index": 3,
+      "explanation": "If |x1>|0>_anc and |x2>|1>_anc carry different orthogonal ancilla states, their off-diagonal coherence vanishes when ancillas are traced out, collapsing interference exactly like a slit detector.",
+      "me_analogy": "Like cleaning temporary modal coordinate offsets back to zero before superposing boundary deflections so constraint forces cancel cleanly."
+    },
+    {
+      "id": "m04_l01_q04",
+      "type": "mathematical",
+      "question": "For N = 16 items (n = 4 qubits), the optimal Grover stopping count is k* = 3 (P_w = 96.13%). What happens if you run k = 4 iterations instead?",
+      "options": [
+        "Over-rotation sweeps past 90 degrees and drops P_w(4) down to ~58.17%",
+        "Probability climbs monotonically closer to 99.9%",
+        "The circuit automatically freezes at 96.13%",
+        "Qubit decoherence forces P_w(4) = 0% mathematically"
+      ],
+      "correct_index": 0,
+      "explanation": "With sin(theta) = 1/4 (theta = 14.48 deg), k*=3 sits at 7*theta = 101.3 deg (96.13%), while k=4 moves to 9*theta = 130.3 deg where sin^2 drops to 0.5817!",
+      "me_analogy": "Rotating a tuned crank past top-dead-center pushes the piston back down rather than higher."
+    },
+    {
+      "id": "m04_l01_q05",
+      "type": "conceptual",
+      "question": "When benchmarking unstructured search against classical methods for a mechanical engineering component catalog of N = 10^6 entries, what is the BBBV limit and real trade-off?",
+      "options": [
+        "Grover beats gradient-based FEA topology optimization exponentially",
+        "Grover solves all N = 10^6 problems in O(1) constant time regardless of oracle depth",
+        "Grover requires Omega(sqrt(N)) ~ 785 sequential oracle steps (strictly quadratic limit) and loses to O(log N) classical sorted binary search plus QRAM loading costs",
+        "Grover needs zero error correction even for 1,000 sequential Toffoli layers"
+      ],
+      "correct_index": 2,
+      "explanation": "By the BBBV lower bound, O(sqrt(N)) is mathematically optimal for unstructured search. Whenever classical structure (sorted trees, gradients, MILP bounds) exists, classical solvers beat Grover.",
+      "me_analogy": "Searching an unsorted parts bin takes O(sqrt(N)) quantum mirror turns, but an indexed CAD parts database already finds any part in log2(10^6) ~ 20 steps classically."
+    }
+  ]
+}
