@@ -1,6 +1,6 @@
 # Hosting the Course Site for Free
 
-The course site in [`web/`](web/index.html) is a **100% static bundle**: no backend, no accounts, no third-party CDNs or external `<script src=...>` calls, and no ads, payments, or analytics trackers. Any static host can serve it.
+The course site in [`web/`](web/index.html) is a **100% static bundle**: no backend, no accounts, no third-party CDNs or external script includes, and no ads, payments, or analytics trackers. Any static host can serve it.
 
 All internal links are relative (`audio/...`, `media/...`, `assets/...`, `./course_index.json`), so the site works from a sub-path such as `https://<username>.github.io/<repo-name>/` with no configuration changes.
 
