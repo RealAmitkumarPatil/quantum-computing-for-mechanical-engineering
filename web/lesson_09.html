@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 1: HHL Algorithm for Linear Systems (Ku = f)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_sci_01.html">← Lesson 5.1 (Trotter–Suzuki)</a> <a class="back-link" href="lesson_sci_02.html">Next: Lesson 5.3 (LCU &amp; QSVT) →</a>
+          <span class="course-badge">Module 5 · Lesson 5.2 + Project 3 Part A</span>
+          <strong style="font-size:0.93rem;">HHL Linear Systems Solver (Ku = f) & Engineering Caveats</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — HHL Circuit Flow (QPE, Rotate, Post-Select)</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_19_hhl_eigenvalue_inversion.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Readout Bottleneck & Condition Number Limits</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_20_hhl_straw_caveats.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Project 3 HHL Verification &amp; Condition Number κ Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit 4-Qubit HHL)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Results below match <code>projects/project_03_truss_fea_hhl_qaoa/simulation.py</code>, running an explicit 4-qubit Qiskit HHL circuit (2 clock + 1 system + 1 ancilla) hitting fidelity <code>1.000000</code> with <code>u*/||u*||</code>.</div>
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/project_03_hhl_vqe_truss.png" alt="Project 3 HHL 4-qubit probabilities and VQE convergence plots">
+          <figcaption><strong>Project 3 Part A (Left):</strong> 4-qubit HHL Qiskit Statevector &amp; 20,000-shot Sampler reproduce exact <code>90.0% / 10.0%</code> DOF probabilities with <code>P_succ = 62.5%</code>.</figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/lesson_09_hhl_kappa_scaling.png" alt="Toy 2-bar truss output and condition number kappa suppression curve">
+          <figcaption><strong>Right:</strong> Worst-case ancilla success decays as <span class="math">1/κ²</span>, dropping to <span class="math">10⁻⁸</span> when fine mesh conditioning hits <span class="math">κ = 10⁴</span>.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Truss Check (K = [[3,−1],[−1,3]], f = [1,0])</th><th>Exact Value</th><th>Project 3 Verification</th></tr></thead>
+          <tbody>
+            <tr><td>Exact Displacement u* &amp; Norm ||u*||</td><td><code>[0.375, 0.125], √10/8</code></td><td>Exact spectral decomposition λ₁=2, λ₂=4</td></tr>
+            <tr><td>HHL Post-Selected |u⟩ Probabilities</td><td><code>90.0% / 10.0%</code></td><td>Qiskit 4-qubit Statevector fidelity = <code>1.000000</code></td></tr>
+            <tr><td>Ancilla |1⟩ Success Rate (C = 2)</td><td><code>62.5% (5/8)</code></td><td>20,000-shot Sampler matches 0.624 ✓</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps HHL Condition Number κ &amp; 2-Mode Inversion Lab</strong>
+          <canvas id="l09-canvas" width="760" height="230" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Stiff Eigenvalue Ratio κ = λ₂/λ₁: <span id="l09-kap-val" style="color:var(--accent);">2.0</span>
+              <input id="l09-kap" type="range" min="1.0" max="50.0" step="0.5" value="2.0" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Rotation Scale C / λ_min: <span id="l09-c-val" style="color:var(--teal);">1.00</span>
+              <input id="l09-c" type="range" min="0.20" max="1.00" step="0.05" value="1.00" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <div class="explorer-metrics" id="l09-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-amp-mechanical-engineering-bridge-modal-inversion-of-ku-f">0. Warm-Up &amp; Mechanical Engineering Bridge: Modal Inversion of <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span></a><a href="#sec-1-exact-hand-calculation-on-project-3-s-canonical-2-bar-truss">1. Exact Hand Calculation on Project 3's Canonical 2-Bar Truss</a><a href="#sec-2-inside-the-hhl-quantum-circuit-the-three-unitary-stages">2. Inside the HHL Quantum Circuit: The Three Unitary Stages</a><a href="#sec-3-worked-examples-ancilla-success-scale-recovery-amp-unequal-diagonal-stiffness">3. Worked Examples: Ancilla Success, Scale Recovery &amp; Unequal Diagonal Stiffness</a><a href="#sec-4-scott-aaronson-s-four-fine-print-engineering-caveats">4. Scott Aaronson's Four Fine-Print Engineering Caveats</a><a href="#sec-5-physics-integrity-check-amp-classical-vs-hhl-solver-matrix">5. Physics Integrity Check &amp; Classical vs. HHL Solver Matrix</a><a href="#sec-6-formula-quick-reference-cheat-sheet">6. Formula Quick-Reference Cheat Sheet</a><a href="#sec-7-common-misconceptions-amp-pitfalls">7. Common Misconceptions &amp; Pitfalls</a><a href="#sec-8-self-check-practice-problems">8. Self-Check Practice Problems</a><a href="#sec-summary-checklist">Summary Checklist</a></nav>
+<p><strong>Course Bridge:</strong> In Finite Element Analysis (FEA), whether you analyze a two-bar aerospace bracket, a 3D turbine blade, or steady thermal conduction, static equilibrium boils down to one linear matrix equation:</p>
+<div class="math-block"><strong>K</strong><strong>u</strong> = <strong>f</strong></div>
+<p>where <span class="math"><strong>K</strong></span> is the <span class="math">N × N</span> symmetric stiffness matrix, <span class="math"><strong>f</strong></span> is the applied nodal load vector, and <span class="math"><strong>u</strong></span> is the unknown nodal displacement vector. Classical computers solve sparse <span class="math">N</span>-node meshes using Gaussian elimination, sparse Cholesky factorization (<code>CHOLMOD</code>), or Algebraic Multigrid Preconditioned Conjugate Gradient (<code>AMG-PCG</code>).</p>
+<p>In 2009, <strong>Aram Harrow, Avinatan Hassidim, and Seth Lloyd (HHL)</strong> discovered a quantum algorithm that prepares a normalized quantum state <span class="math">| u⟩</span> proportional to <span class="math"><strong>K</strong><sup>-1</sup><strong>f</strong></span> in runtime scaling as <span class="math">O(log(N)  s<sup>2</sup> κ<sup>2</sup> / ε)</span>—logarithmic in the number of degrees of freedom <span class="math">N</span>! That headline exponential dependence on <span class="math">log(N)</span> ignited massive excitement across computational mechanics, followed by an equally important wave of rigorous engineering scrutiny. As <strong>Scott Aaronson</strong> famously emphasized in his <em>"Fine Print"</em> critique, an exponential <span class="math">log(N)</span> claim only translates into practical acceleration when four demanding hardware and algorithmic conditions are satisfied simultaneously.</p>
+<p>In this textbook chapter—paired directly with <strong>Project 3 Part A</strong> (<code>projects/project_03_truss_fea_hhl_qaoa/</code>)—you will derive HHL step by step from familiar structural modal superposition, execute exact hand calculations on Project 3's two-bar truss, trace every quantum gate in Qiskit's 4-qubit HHL circuit, prove the exact ancilla post-selection probability and scale-factor recovery formula, and master the four engineering bottlenecks separating asymptotic theory from finite-element reality.</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li><strong>Solve <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> via spectral modal inversion</strong>, decomposing any force vector <span class="math"><strong>f</strong></span> into orthonormal structural eigenmodes <span class="math"><strong>v</strong><sub>j</sub></span> and dividing each modal participation factor by its stiffness eigenvalue <span class="math">λ<sub>j</sub></span>.</li><li><strong>Trace the three unitary stages of HHL</strong>—Quantum Phase Estimation (<strong>QPE</strong>), controlled ancilla rotation by <span class="math">2arcsin(C/λ<sub>j</sub>)</span>, and QPE uncomputation with post-selection onto <span class="math">| 1⟩<sub>anc</sub></span>—verified numerically on a 4-qubit Qiskit circuit.</li><li><strong>Compute exact ancilla success probabilities (<span class="math">P<sub>succ</sub></span>) and physical displacement scales (<span class="math">‖<strong>u</strong><sup>*</sup>‖</span>)</strong>, including why the normalization constant <span class="math">C ≤ λ<sub>min</sub></span> causes success to collapse as <span class="math">O(1/κ<sup>2</sup>)</span> on stiff/flexible mixed meshes.</li><li><strong>Apply Scott Aaronson's four engineering caveats</strong>—output readout ("microscopic straw"), condition number growth (<span class="math">κ ∝ h<sup>-2</sup>–h<sup>-4</sup></span> on continuum meshes), QRAM state preparation, and matrix sparsity <span class="math">s</span> plus quantum error correction (<strong>QEC</strong>)—to benchmark HHL fairly against classical <code>AMG-PCG</code>.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-amp-mechanical-engineering-bridge-modal-inversion-of-ku-f" class="notes-h2">0. Warm-Up &amp; Mechanical Engineering Bridge: Modal Inversion of <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span></h2>
+<p>Before touching a single quantum gate, recall from structural vibrations and elasticity (Module 1, Lesson 1.2) that any real symmetric, positive-definite stiffness matrix <span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup> ≻ 0</span> possesses <span class="math">N</span> real, strictly positive eigenvalues <span class="math">0 &lt; λ<sub>1</sub> ≤ λ<sub>2</sub> ≤ … ≤ λ<sub>N</sub></span> and a complete set of mutually orthonormal unit eigenvectors (mode shapes) <span class="math">{<strong>v</strong><sub>1</sub>, …, <strong>v</strong><sub>N</sub>}</span> satisfying:</p>
+<div class="math-block"><strong>K</strong><strong>v</strong><sub>j</sub> = λ<sub>j</sub> <strong>v</strong><sub>j</sub>,      <strong>v</strong><sub>i</sub><sup>T</sup> <strong>v</strong><sub>j</sub> = δ<sub>ij</sub></div>
+<p>In spectral matrix form, this gives the <strong>eigendecomposition</strong> of stiffness and its exact inverse compliance operator:</p>
+<div class="math-block"><strong>K</strong> = ∑<sub>j=1</sub><sup>N</sup> λ<sub>j</sub> <strong>v</strong><sub>j</sub> <strong>v</strong><sub>j</sub><sup>T</sup> ⇒ <strong>K</strong><sup>-1</sup> = ∑<sub>j=1</sub><sup>N</sup> <span class="frac"><span class="num">1</span><span class="den">λ<sub>j</sub></span></span> <strong>v</strong><sub>j</sub> <strong>v</strong><sub>j</sub><sup>T</sup></div>
+<p>Now expand any applied nodal force vector <span class="math"><strong>f</strong></span> in that modal basis, <span class="math"><strong>f</strong> = ∑<sub>j=1</sub><sup>N</sup> β̃<sub>j</sub> <strong>v</strong><sub>j</sub></span> where <span class="math">β̃<sub>j</sub> = <strong>v</strong><sub>j</sub><sup>T</sup> <strong>f</strong></span> is the force projection onto mode <span class="math">j</span> (in Newtons). Applying <span class="math"><strong>K</strong><sup>-1</sup></span> simply divides each modal force component by its modal stiffness <span class="math">λ<sub>j</sub></span>:</p>
+<div class="math-block"><strong>u</strong><sup>*</sup> = <strong>K</strong><sup>-1</sup><strong>f</strong> = ∑<sub>j=1</sub><sup>N</sup> <span class="frac"><span class="num">β̃<sub>j</sub></span><span class="den">λ<sub>j</sub></span></span> <strong>v</strong><sub>j</sub></div>
+<p>Think about the physical intuition: <strong>soft modes</strong> (small eigenvalue <span class="math">λ<sub>1</sub></span>, like the sway mode of a tall cantilever) deflect hugely per Newton of load, while <strong>stiff modes</strong> (large <span class="math">λ<sub>N</sub></span>, like axial compression of a stubby strut) barely budge.</p>
+<p>To translate this vector into quantum amplitudes, normalize the input load to a unit ket <span class="math">| f⟩ = <strong>f</strong>/‖<strong>f</strong>‖ = ∑<sub>j=1</sub><sup>N</sup> β<sub>j</sub> | v<sub>j</sub>⟩</span> with <span class="math">β<sub>j</sub> = β̃<sub>j</sub> / ‖<strong>f</strong>‖</span> satisfying <span class="math">∑<sub>j</sub> |β<sub>j</sub>|<sup>2</sup> = 1</span>. Then HHL prepares the normalized quantum displacement ket:</p>
+<div class="math-block">| u⟩ = <span class="frac"><span class="num"><strong>K</strong><sup>-1</sup>| f⟩</span><span class="den">‖<strong>K</strong><sup>-1</sup>| f⟩‖</span></span> = <span class="frac"><span class="num">∑<sub>j=1</sub><sup>N</sup> (β<sub>j</sub> / λ<sub>j</sub>)| v<sub>j</sub>⟩</span><span class="den">√(∑<sub>j=1</sub><sup>N</sup> |β<sub>j</sub> / λ<sub>j</sub>|<sup>2</sup>)</span></span></div>
+<p>Notice carefully what changed and what stayed identical: <span class="math">| u⟩</span> preserves the <strong>exact directional ratio</strong> of every nodal displacement <span class="math">u<sub>0</sub> : u<sub>1</sub> : … : u<sub>N-1</sub></span>, while dividing out the overall Euclidean length <span class="math">‖<strong>u</strong><sup>*</sup>‖</span>.</p>
+<hr class="notes-rule">
+<h2 id="sec-1-exact-hand-calculation-on-project-3-s-canonical-2-bar-truss" class="notes-h2">1. Exact Hand Calculation on Project 3's Canonical 2-Bar Truss</h2>
+<p>Let us walk step by step through <strong>Project 3 Part A</strong> (<code>CANONICAL_K</code> and <code>CANONICAL_F</code> in <code>simulation.py</code>). Consider a 2-DOF symmetric elastic truss system with coupled springs (<span class="math">k<sub>ground</sub> = 2</span>, <span class="math">k<sub>coupling</sub> = 1</span>, dimensionless units):</p>
+<div class="math-block"><strong>K</strong> = <span class="mat mat-2"><span>3</span><span>-1</span><span>-1</span><span>3</span></span>,      <strong>f</strong> = <span class="mat mat-1"><span>1</span><span>0</span></span></div>
+<h3>Worked Example 1 — Spectral Solution &amp; Quantum Displacement State <span class="math">| u⟩</span></h3>
+<p><strong>Step 1: Find eigenvalues and orthonormal modes of <span class="math"><strong>K</strong></span>.</strong> Compute the characteristic polynomial <span class="math">det(<strong>K</strong> - λ I) = 0</span>:</p>
+<div class="math-block">(3 - λ)<sup>2</sup> - (-1)<sup>2</sup> = λ<sup>2</sup> - 6λ + 8 = (λ - 2)(λ - 4) = 0</div>
+<p>Thus <span class="math">λ<sub>1</sub> = 2</span> (softest mode) and <span class="math">λ<sub>2</sub> = 4</span> (stiffest mode), giving spectral condition number:</p>
+<div class="math-block">κ = <span class="frac"><span class="num">λ<sub>max</sub></span><span class="den">λ<sub>min</sub></span></span> = <span class="frac"><span class="num">4</span><span class="den">2</span></span> = 2</div>
+<p>Solving <span class="math">(<strong>K</strong> - λ<sub>j</sub> I)<strong>v</strong><sub>j</sub> = <strong>0</strong></span> and normalizing to unit length yields:</p>
+<ul><li><strong>In-phase sway mode (<span class="math">λ<sub>1</sub> = 2</span>):</strong> <span class="math"><strong>v</strong><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = | +⟩</span></li><li><strong>Out-of-phase stretch mode (<span class="math">λ<sub>2</sub> = 4</span>):</strong> <span class="math"><strong>v</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = | -⟩</span></li></ul>
+<p><strong>Step 2: Expand normalized load <span class="math">| f⟩ = [1, 0]<sup>T</sup> = | 0⟩</span> in the eigenbasis.</strong> Compute the inner products <span class="math">β<sub>j</sub> = ⟨ v<sub>j</sub> | f⟩</span>:</p>
+<div class="math-block">β<sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(1· 1 + 1· 0) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>,      β<sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(1· 1 - 1· 0) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span></div>
+<p>Check: <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>v</strong><sub>1</sub> + <span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>v</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[1, 1]<sup>T</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>[1, -1]<sup>T</sup> = [1, 0]<sup>T</sup> = | f⟩</span>, and <span class="math">|β<sub>1</sub>|<sup>2</sup> + |β<sub>2</sub>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> = 1</span>.</p>
+<p><strong>Step 3: Divide each modal amplitude by <span class="math">λ<sub>j</sub></span>.</strong> Since <span class="math">‖<strong>f</strong>‖ = 1</span>, exact classical displacement is:</p>
+<div class="math-block"><strong>u</strong><sup>*</sup> = <span class="frac"><span class="num">β<sub>1</sub></span><span class="den">λ<sub>1</sub></span></span><strong>v</strong><sub>1</sub> + <span class="frac"><span class="num">β<sub>2</sub></span><span class="den">λ<sub>2</sub></span></span><strong>v</strong><sub>2</sub> = <span class="frac"><span class="num">1/√2</span><span class="den">2</span></span>·<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> + <span class="frac"><span class="num">1/√2</span><span class="den">4</span></span>·<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = <span class="mat mat-1"><span>1/4</span><span>1/4</span></span> + <span class="mat mat-1"><span>1/8</span><span>-1/8</span></span> = <span class="mat mat-1"><span>3/8</span><span>1/8</span></span> = <span class="mat mat-1"><span>0.375</span><span>0.125</span></span></div>
+<p>Verify directly by matrix multiplication:</p>
+<div class="math-block"><strong>K</strong><strong>u</strong><sup>*</sup> = <span class="mat mat-2"><span>3</span><span>-1</span><span>-1</span><span>3</span></span><span class="mat mat-1"><span>3/8</span><span>1/8</span></span> = <span class="mat mat-1"><span>9/8 - 1/8</span><span>-3/8 + 3/8</span></span> = <span class="mat mat-1"><span>1</span><span>0</span></span> = <strong>f</strong>    ✓</div>
+<p><strong>Step 4: Normalize <span class="math"><strong>u</strong><sup>*</sup></span> to obtain quantum output state <span class="math">| u⟩</span>.</strong> Compute Euclidean norm <span class="math">‖<strong>u</strong><sup>*</sup>‖</span>:</p>
+<div class="math-block">‖<strong>u</strong><sup>*</sup>‖ = √((<span class="frac"><span class="num">3</span><span class="den">8</span></span>)<sup>2</sup> + (<span class="frac"><span class="num">1</span><span class="den">8</span></span>)<sup>2</sup>) = √(<span class="frac"><span class="num">9 + 1</span><span class="den">64</span></span>) = <span class="frac"><span class="num">√(10)</span><span class="den">8</span></span> ≈ 0.395285</div>
+<p>Dividing <span class="math"><strong>u</strong><sup>*</sup></span> by <span class="math">√(10)/8</span> cancels <span class="math">8</span> cleanly:</p>
+<div class="math-block">| u⟩ = <span class="frac"><span class="num">1</span><span class="den">√(10)</span></span><span class="mat mat-1"><span>3</span><span>1</span></span> = <span class="frac"><span class="num">3</span><span class="den">√(10)</span></span>| 0⟩ + <span class="frac"><span class="num">1</span><span class="den">√(10)</span></span>| 1⟩</div>
+<p>By the Born rule, measuring the system qubit of <span class="math">| u⟩</span> produces:</p>
+<div class="math-block">P(0) = (<span class="frac"><span class="num">3</span><span class="den">√(10)</span></span>)<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">10</span></span> = <strong>90.0%</strong>,      P(1) = (<span class="frac"><span class="num">1</span><span class="den">√(10)</span></span>)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">10</span></span> = <strong>10.0%</strong></div>
+<hr class="notes-rule">
+<h2 id="sec-2-inside-the-hhl-quantum-circuit-the-three-unitary-stages" class="notes-h2">2. Inside the HHL Quantum Circuit: The Three Unitary Stages</h2>
+<p>How does a physical quantum processor perform division by eigenvalues <span class="math">λ<sub>j</sub></span> without classically inverting a matrix? It uses three registers:</p>
+<ol><li><strong>System register (<span class="math">| b⟩<sub>sys</sub></span>):</strong> <span class="math">n<sub>s</sub> = ⌈log<sub>2</sub> N⌉</span> qubits storing <span class="math">| f⟩</span> at entry and <span class="math">| u⟩</span> at exit (<span class="math">1</span> qubit for our <span class="math">2 × 2</span> truss).</li><li><strong>Clock / Phase register (<span class="math">| 0⟩<sub>clock</sub><sup>⊗ m</sup></span>):</strong> <span class="math">m</span> ancilla qubits acting as a binary frequency counter for <strong>Quantum Phase Estimation (QPE)</strong> (<span class="math">2</span> qubits in Project 3).</li><li><strong>Ancilla flag qubit (<span class="math">| 0⟩<sub>anc</sub></span>):</strong> <span class="math">1</span> output indicator qubit whose <span class="math">| 1⟩</span> branch accepts the inverted amplitude <span class="math">C/λ<sub>j</sub></span>.</li></ol>
+<p>Total qubits for Project 3's exact HHL circuit: <span class="math">1 + 2 + 1 = <strong>4 qubits</strong></span>.</p>
+<h3>Stage 1: Quantum Phase Estimation (QPE) Frequency Tagging</h3>
+<p>Recall from Lesson 1.3 that any Hermitian stiffness matrix <span class="math"><strong>K</strong></span> generates unitary Hamiltonian time evolution <span class="math">U(t<sub>0</sub>) = e<sup>i<strong>K</strong> t<sub>0</sub></sup></span> whose eigenvectors <span class="math">| v<sub>j</sub>⟩</span> simply pick up a complex clock phase:</p>
+<div class="math-block">U(t<sub>0</sub>)| v<sub>j</sub>⟩ = e<sup>iλ<sub>j</sub> t<sub>0</sub></sup>| v<sub>j</sub>⟩</div>
+<p>By choosing a discrete QPE evolution time <span class="math">t<sub>0</sub></span> such that the phases <span class="math">φ<sub>j</sub> = <span class="frac"><span class="num">λ<sub>j</sub> t<sub>0</sub></span><span class="den">2π</span></span> ∈ [0, 1)</span> map onto exact <span class="math">m</span>-bit binary fractions <span class="math">λ<sub>j</sub><sup>bin</sup> = 2<sup>m</sup> φ<sub>j</sub></span>, QPE applies controlled-<span class="math">U<sup>2<sup>k</sup></sup>(t<sub>0</sub>)</span> gates followed by the inverse Quantum Fourier Transform (<span class="math">QFT†</span>). In our Project 3 circuit with <span class="math">m = 2</span> clock qubits and <span class="math">t<sub>0</sub> = <span class="frac"><span class="num">π</span><span class="den">4</span></span></span>:</p>
+<ul><li>For <span class="math">λ<sub>1</sub> = 2</span>: <span class="math">φ<sub>1</sub> = <span class="frac"><span class="num">2 · (π/4)</span><span class="den">2π</span></span> = <span class="frac"><span class="num">1</span><span class="den">4</span></span> ⇒ 2<sup>2</sup> · <span class="frac"><span class="num">1</span><span class="den">4</span></span> = <strong>1</strong> = | 01⟩<sub>clock</sub></span></li><li>For <span class="math">λ<sub>2</sub> = 4</span>: <span class="math">φ<sub>2</sub> = <span class="frac"><span class="num">4 · (π/4)</span><span class="den">2π</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> ⇒ 2<sup>2</sup> · <span class="frac"><span class="num">1</span><span class="den">2</span></span> = <strong>2</strong> = | 10⟩<sub>clock</sub></span></li></ul>
+<p>Starting from <span class="math">| Ψ<sub>0</sub>⟩ = | f⟩<sub>sys</sub>| 00⟩<sub>clock</sub>| 0⟩<sub>anc</sub></span>, QPE transforms every unknown superposition of modes simultaneously in one coherent step:</p>
+<div class="math-block">| Ψ<sub>1</sub>⟩ = (β<sub>1</sub> | v<sub>1</sub>⟩ | 01⟩<sub>clock</sub> + β<sub>2</sub> | v<sub>2</sub>⟩ | 10⟩<sub>clock</sub>)| 0⟩<sub>anc</sub></div>
+<p>More generally for <span class="math">N</span> modes: <span class="math">| Ψ<sub>1</sub>⟩ = ∑<sub>j=1</sub><sup>N</sup> β<sub>j</sub> | v<sub>j</sub>⟩ | λ̃<sub>j</sub>⟩<sub>clock</sub>| 0⟩<sub>anc</sub></span>. Each eigenmode now carries its own digital stiffness label <span class="math">λ̃<sub>j</sub></span>!</p>
+<h3>Stage 2: Controlled Ancilla Rotation (<span class="math">C/λ<sub>j</sub></span>)</h3>
+<p>Why can't we directly multiply amplitudes by <span class="math">C/λ<sub>j</sub></span> on the system register alone? Because dividing amplitudes shrinks the norm, which violates unitarity (<span class="math">U† U = I</span>). Instead, HHL <strong>embeds the shrinkage coherently into a single 1-qubit rotation</strong> <span class="math">R<sub>Y</sub>(θ<sub>j</sub>)</span> on the ancilla qubit, conditioned on the clock register value <span class="math">λ̃<sub>j</sub></span>:</p>
+<div class="math-block">R<sub>Y</sub>(θ<sub>j</sub>)| 0⟩<sub>anc</sub> = cos(<span class="frac"><span class="num">θ<sub>j</sub></span><span class="den">2</span></span>)| 0⟩<sub>anc</sub> + sin(<span class="frac"><span class="num">θ<sub>j</sub></span><span class="den">2</span></span>)| 1⟩<sub>anc</sub></div>
+<p>Choosing rotation angle <span class="math">θ<sub>j</sub> = 2arcsin(<span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>)</span> forces <span class="math">sin(θ<sub>j</sub>/2) = <span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span></span> and <span class="math">cos(θ<sub>j</sub>/2) = √(1 - (C/λ<sub>j</sub>)<sup>2</sup>)</span>. Notice the hard mathematical constraint from <span class="math">|sin(θ<sub>j</sub>/2)| ≤ 1</span>:</p>
+<div class="math-block">0 &lt; C ≤ λ<sub>min</sub></div>
+<p>Applying those controlled <span class="math">R<sub>Y</sub></span> gates produces the joint entangled state:</p>
+<div class="math-block">| Ψ<sub>2</sub>⟩ = ∑<sub>j=1</sub><sup>N</sup> β<sub>j</sub> | v<sub>j</sub>⟩ | λ̃<sub>j</sub>⟩<sub>clock</sub> (√(1 - <span class="frac"><span class="num">C<sup>2</sup></span><span class="den">λ<sub>j</sub><sup>2</sup></span></span>)| 0⟩<sub>anc</sub> + <span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>| 1⟩<sub>anc</sub>)</div>
+<h3>Stage 3: Uncomputing QPE &amp; Post-Selection onto <span class="math">| 1⟩<sub>anc</sub></span></h3>
+<p>If we tried to discard the clock register right now, its entanglement with <span class="math">| v<sub>j</sub>⟩</span> would collapse different modes and kill quantum interference! Therefore, HHL runs <strong>inverse QPE</strong> (<span class="math">QPE†</span>)—inverting <span class="math">QFT†</span> into <span class="math">QFT</span> and running controlled-<span class="math">U<sup>-2<sup>k</sup></sup>(t<sub>0</sub>)</span> gates—to erase every clock register back cleanly to <span class="math">| 00⟩<sub>clock</sub></span>:</p>
+<div class="math-block">| Ψ<sub>3</sub>⟩ = ∑<sub>j=1</sub><sup>N</sup> β<sub>j</sub> | v<sub>j</sub>⟩ | 00⟩<sub>clock</sub> (√(1 - <span class="frac"><span class="num">C<sup>2</sup></span><span class="den">λ<sub>j</sub><sup>2</sup></span></span>)| 0⟩<sub>anc</sub> + <span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>| 1⟩<sub>anc</sub>)</div>
+<p>Now we measure only the <strong>ancilla qubit</strong>. Whenever the detector clicks <code>1</code> (called <strong>post-selection</strong>), the <span class="math">| 0⟩<sub>anc</sub></span> garbage branch is projected away, leaving the pure, unentangled system state:</p>
+<div class="math-block">| Ψ<sub>post</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√(P<sub>succ</sub>)</span></span> ∑<sub>j=1</sub><sup>N</sup> β<sub>j</sub> <span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>| v<sub>j</sub>⟩<sub>sys</sub> = | u⟩<sub>sys</sub></div>
+<p>All factors of <span class="math">C</span> cancel inside <span class="math">| u⟩</span>—yet <span class="math">C</span> governs <strong>how often the ancilla says <code>1</code></strong>, which directly yields physical displacement norm <span class="math">‖<strong>u</strong><sup>*</sup>‖</span>!</p>
+<hr class="notes-rule">
+<h2 id="sec-3-worked-examples-ancilla-success-scale-recovery-amp-unequal-diagonal-stiffness" class="notes-h2">3. Worked Examples: Ancilla Success, Scale Recovery &amp; Unequal Diagonal Stiffness</h2>
+<h3>Worked Example 2 — Project 3 Ancilla Success Rate &amp; Physical Displacement Scale Recovery</h3>
+<p>Take our canonical truss (<span class="math">λ<sub>1</sub> = 2, λ<sub>2</sub> = 4, β<sub>1</sub> = β<sub>2</sub> = 1/√2, ‖<strong>f</strong>‖ = 1</span>) with maximal valid scale <span class="math">C = λ<sub>min</sub> = 2</span>.</p>
+<ol><li><strong>Mode 1 (<span class="math">λ<sub>1</sub> = 2</span>):</strong> <span class="math">θ<sub>1</sub> = 2arcsin(2/2) = π ⇒ sin(θ<sub>1</sub>/2) = 1.0</span>, <span class="math">cos(θ<sub>1</sub>/2) = 0</span>. Mode 1 passes into <span class="math">| 1⟩<sub>anc</sub></span> with <span class="math">100%</span> weight!</li><li><strong>Mode 2 (<span class="math">λ<sub>2</sub> = 4</span>):</strong> <span class="math">θ<sub>2</sub> = 2arcsin(2/4) = π/3 ⇒ sin(θ<sub>2</sub>/2) = 0.5</span>, <span class="math">cos(θ<sub>2</sub>/2) = √3/2</span>. Mode 2 enters <span class="math">| 1⟩<sub>anc</sub></span> with <span class="math">(0.5)<sup>2</sup> = 25%</span> weight.</li><li><strong>Total post-selection probability <span class="math">P<sub>succ</sub></span>:</strong> <div class="math-block">P<sub>succ</sub> = P(anc=1) = ∑<sub>j=1</sub><sup>2</sup> |β<sub>j</sub> <span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1.0)<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>(0.5)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> + <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <span class="frac"><span class="num">5</span><span class="den">8</span></span> = <strong>62.5%</strong></div>
+<p>In <code>simulation.py</code> (<code>solve_truss_hhl</code>), 20,000 Qiskit <code>StatevectorSampler</code> shots yield <span class="math">P<sub>succ</sub> ≈ 0.624</span> and conditional statevector fidelity <span class="math">ℱ = <strong>1.000000</strong></span>!</p></li><li><strong>Recovering physical meters <span class="math">‖<strong>u</strong><sup>*</sup>‖</span> from <span class="math">P<sub>succ</sub></span>:</strong> <p>Because unnormalized post-selected norm squared equals <span class="math">P<sub>succ</sub> = ∑<sub>j</sub> |β<sub>j</sub> C/λ<sub>j</sub>|<sup>2</sup> = <span class="frac"><span class="num">C<sup>2</sup></span><span class="den">‖<strong>f</strong>‖<sup>2</sup></span></span>∑<sub>j</sub> |β̃<sub>j</sub>/λ<sub>j</sub>|<sup>2</sup> = <span class="frac"><span class="num">C<sup>2</sup></span><span class="den">‖<strong>f</strong>‖<sup>2</sup></span></span>‖<strong>u</strong><sup>*</sup>‖<sup>2</sup></span>, rearranging gives the <strong>exact HHL magnitude recovery law</strong>:</p>
+<div class="math-block">‖<strong>u</strong><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>√(<span class="frac"><span class="num">5</span><span class="den">8</span></span>) = <span class="frac"><span class="num">√(10)</span><span class="den">8</span></span> ≈ 0.395285    ✓</div></li></ol>
+<h3>Worked Example 3 — Unequal Stiffness Matrix (<span class="math">λ<sub>1</sub> = 3, λ<sub>2</sub> = 8</span>) &amp; Total Structural Compliance</h3>
+<p>To see how HHL handles unequal weights and scalar post-processing, solve:</p>
+<div class="math-block"><strong>K</strong><sub>2</sub> = <span class="mat mat-2"><span>4</span><span>-2</span><span>-2</span><span>7</span></span>,      <strong>f</strong><sub>2</sub> = <span class="mat mat-1"><span>1</span><span>2</span></span></div>
+<ol><li><strong>Eigenvalues &amp; modes:</strong> Recall the <span class="math">2× 2</span> characteristic polynomial <span class="math">λ<sup>2</sup> - Tr(<strong>K</strong><sub>2</sub>)λ + det(<strong>K</strong><sub>2</sub>) = 0</span>. Here <span class="math">Tr(<strong>K</strong><sub>2</sub>) = 11</span> and <span class="math">det(<strong>K</strong><sub>2</sub>) = 28 - 4 = 24 ⇒ λ<sup>2</sup> - 11λ + 24 = (λ - 3)(λ - 8) = 0</span>, so <span class="math">λ<sub>1</sub> = 3, λ<sub>2</sub> = 8</span>, condition number <span class="math">κ = 8/3 ≈ 2.667</span>. Solving <span class="math">(<strong>K</strong><sub>2</sub> - 3I)<strong>v</strong><sub>1</sub> = <strong>0</strong></span> gives <span class="math">[x - 2y = 0]</span>: <div class="math-block"><strong>v</strong><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>2</span><span>1</span></span>,      <strong>v</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>-1</span><span>2</span></span></div></li><li><strong>Exact classical solution &amp; load normalization:</strong> <span class="math">‖<strong>f</strong><sub>2</sub>‖ = √(1<sup>2</sup> + 2<sup>2</sup>) = √5</span>. Modal weights of <span class="math">| f<sub>2</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span>[1, 2]<sup>T</sup></span> are exact Pythagorean fractions: <div class="math-block">β<sub>1</sub> = <strong>v</strong><sub>1</sub><sup>T</sup>| f<sub>2</sub>⟩ = <span class="frac"><span class="num">2· 1 + 1· 2</span><span class="den">5</span></span> = <span class="frac"><span class="num">4</span><span class="den">5</span></span> = 0.80,      β<sub>2</sub> = <strong>v</strong><sub>2</sub><sup>T</sup>| f<sub>2</sub>⟩ = <span class="frac"><span class="num">-1· 1 + 2· 2</span><span class="den">5</span></span> = <span class="frac"><span class="num">3</span><span class="den">5</span></span> = 0.60</div>
+<p>Exact displacement vector:</p>
+<div class="math-block"><strong>u</strong><sub>2</sub><sup>*</sup> = √5(<span class="frac"><span class="num">0.8</span><span class="den">3</span></span><strong>v</strong><sub>1</sub> + <span class="frac"><span class="num">0.6</span><span class="den">8</span></span><strong>v</strong><sub>2</sub>) = <span class="frac"><span class="num">4</span><span class="den">15</span></span><span class="mat mat-1"><span>2</span><span>1</span></span> + <span class="frac"><span class="num">3</span><span class="den">40</span></span><span class="mat mat-1"><span>-1</span><span>2</span></span> = <span class="mat mat-1"><span>55/120</span><span>50/120</span></span> = <span class="mat mat-1"><span>11/24</span><span>5/12</span></span> ≈ <span class="mat mat-1"><span>0.4583</span><span>0.4167</span></span></div></li><li><strong>HHL ancilla probability (<span class="math">C = λ<sub>1</sub> = 3</span>):</strong> <div class="math-block">P<sub>succ</sub> = (0.80 · 1)<sup>2</sup> + (0.60 · <span class="frac"><span class="num">3</span><span class="den">8</span></span>)<sup>2</sup> = 0.6400 + 0.050625 = <strong>0.690625  (69.06%)</strong></div>
+<p>Checking magnitude recovery: <span class="math">‖<strong>u</strong><sub>2</sub><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong><sub>2</sub>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>) = <span class="frac"><span class="num">√5</span><span class="den">3</span></span>√(0.690625) ≈ 0.61942 = √((11/24)<sup>2</sup> + (5/12)<sup>2</sup>)  ✓</span>.</p></li><li><strong>Extracting a legal scalar observable—total structural compliance:</strong> Suppose the engineer only needs global structural compliance <span class="math">C<sub>comp</sub> = <strong>f</strong><sub>2</sub><sup>T</sup> <strong>u</strong><sub>2</sub><sup>*</sup> = <strong>u</strong><sub>2</sub><sup>*T</sup><strong>K</strong><sub>2</sub><strong>u</strong><sub>2</sub><sup>*</sup></span>. Classically, <span class="math">C<sub>comp</sub> = 1·<span class="frac"><span class="num">11</span><span class="den">24</span></span> + 2·<span class="frac"><span class="num">5</span><span class="den">12</span></span> = <span class="frac"><span class="num">31</span><span class="den">24</span></span> ≈ 1.2917</span>. On a quantum computer, a <strong>SWAP test</strong> (a tiny circuit using one ancilla Hadamard and a controlled-<code>SWAP</code> gate to turn inner-product overlap into ancilla click odds) between <span class="math">| f<sub>2</sub>⟩</span> and post-selected <span class="math">| u<sub>2</sub>⟩</span> measures <span class="math">|⟨ f<sub>2</sub>| u<sub>2</sub>⟩|<sup>2</sup></span> in <span class="math">O(1/ε<sup>2</sup>)</span> shots without printing individual entries of <span class="math"><strong>u</strong><sub>2</sub><sup>*</sup></span>!</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-4-scott-aaronson-s-four-fine-print-engineering-caveats" class="notes-h2">4. Scott Aaronson's Four Fine-Print Engineering Caveats</h2>
+<p>Why doesn't every aerospace or automotive company run ANSYS or Abaqus on a quantum computer? Because HHL's famous <span class="math">O(log(N)  s<sup>2</sup> κ<sup>2</sup>/ε)</span> runtime carries <strong>four strict engineering caveats</strong> (<em>Aaronson, Nature Physics 2015</em>) that dramatically narrow where speedups exist.</p>
+<h3>Caveat 1: Output Readout Bottleneck ("The Microscopic Straw")</h3>
+<p>HHL does <strong>not</strong> print an <span class="math">N</span>-element displacement array <span class="math">[u<sub>1</sub>, u<sub>2</sub>, …, u<sub>N</sub>]<sup>T</sup></span> onto your screen. It creates an <span class="math">n<sub>s</sub> = log<sub>2</sub> N</span> qubit state <span class="math">| u⟩</span> inside Hilbert space. If <span class="math">N = 10<sup>6</sup></span> DOFs, extracting all <span class="math">10<sup>6</sup></span> nodal deflections requires full state tomography—at least <span class="math">Ω(N)</span> measurements—which <strong>completely destroys any <span class="math">log N</span> exponential speedup</strong>! <strong>Rule of thumb:</strong> HHL can only help when your deliverable is a <strong>single scalar functional</strong> <span class="math">⟨ u| M̂| u⟩</span>, such as global structural compliance, average tip displacement, or scattering cross-section.</p>
+<h3>Caveat 2: Condition Number Blow-Up (<span class="math">κ ∝ h<sup>-2</sup>–h<sup>-4</sup></span> on Continuum Meshes)</h3>
+<p>Because ancilla constraint <span class="math">C ≤ λ<sub>min</sub></span> caps rotation amplitudes at <span class="math">C/λ<sub>j</sub></span>, any component along a stiff mode <span class="math">λ<sub>max</sub></span> gets amplitude <span class="math">1/κ</span>. Squaring that amplitude collapses post-selection probability to <span class="math">O(1/κ<sup>2</sup>)</span>. Even with <strong>Amplitude Amplification</strong> (boosting <span class="math">κ<sup>2</sup></span> down to <span class="math">κ</span> at extra circuit depth), standard linear HHL scales polynomially in <span class="math">κ</span>.</p>
+<h3>Worked Example 4 — Why Refining a 2D/3D Finite-Element Mesh Crushes Naive HHL</h3>
+<p>Consider discretizing a 1D axial bar or 2D Poisson heat plate of domain length <span class="math">L</span> using uniform finite-element grid spacing <span class="math">h = L / M</span> (for <span class="math">M</span> elements per axis, total nodes <span class="math">N ∝ M<sup>d</sup></span> in <span class="math">d</span> spatial dimensions). For second-order elliptic PDEs (<span class="math">∇<sup>2</sup> u = f</span>), eigenvalues span <span class="math">λ<sub>min</sub> ∼ (π/L)<sup>2</sup></span> (fixed geometry) to <span class="math">λ<sub>max</sub> ∼ 4/h<sup>2</sup></span> (element mesh scale), giving:</p>
+<div class="math-block">κ(h) ≈ <span class="frac"><span class="num">4 L<sup>2</sup></span><span class="den">π<sup>2</sup> h<sup>2</sup></span></span> = O(M<sup>2</sup>) = O(N<sup>2/d</sup>)</div>
+<p>Let us plug numbers for two engineering meshes:</p>
+<ol><li><strong>1D Bar with <span class="math">M = 100</span> elements (<span class="math">h/L = 10<sup>-2</sup></span>):</strong> <span class="math">κ ≈ <span class="frac"><span class="num">4</span><span class="den">π<sup>2</sup></span></span>(100)<sup>2</sup> ≈ <strong>4,053</strong></span>. Raw worst-mode HHL ancilla success is <span class="math">1/κ<sup>2</sup> ≈ <strong>6.1 × 10<sup>-8</sup></strong></span>—over <strong>16 million shots per valid post-selected sample</strong>!</li><li><strong>4th-order Bending Plate/Shell (<span class="math">EI∇<sup>4</sup> w = q</span>):</strong> Condition number grows quartically as <span class="math">κ ∝ h<sup>-4</sup></span>, making <span class="math">κ<sup>2</sup> ∝ h<sup>-8</sup></span>! By contrast, classical <strong>Algebraic Multigrid Preconditioned Conjugate Gradient (<code>AMG-PCG</code>)</strong> achieves mesh-independent <span class="math">O(1)</span> conditioning (<span class="math">κ<sub>precond</sub> ≈ O(1)</span>), solving million-node sparse meshes in <span class="math">O(N)</span> wall-clock operations!</li></ol>
+<h3>Caveat 3: Input Loading &amp; Sparsity (<span class="math">s</span> and Unbuilt QRAM)</h3>
+<p>Preparing <span class="math">| f⟩ = <strong>f</strong>/‖<strong>f</strong>‖</span> in <span class="math">O(log N)</span> steps requires either a closed-form analytical force profile or <strong>Quantum RAM (QRAM)</strong> hardware able to query classical memory in quantum superposition—large-scale fault-tolerant QRAM does <strong>not exist</strong>, and loading <span class="math">N</span> arbitrary sensor loads with ordinary gates costs <span class="math">O(N)</span>, wiping out speedup before QPE even begins. Similarly, simulating <span class="math">e<sup>i<strong>K</strong>t</sup></span> efficiently requires <span class="math"><strong>K</strong></span> to have <span class="math">O(s)</span> nonzeros per row (<span class="math">s</span>-sparse); dense Boundary Element (<strong>BEM</strong>) matrices break <span class="math">O(s<sup>2</sup>)</span> efficiency.</p>
+<h3>Caveat 4: QEC Circuit Depth &amp; Precision (<span class="math">O(1/ε)</span> or <span class="math">O(1/ε<sup>2</sup>)</span>)</h3>
+<p>Controlled Hamiltonian simulation <span class="math">e<sup>i<strong>K</strong>t<sub>0</sub></sup></span> inside QPE plus uncomputation generates huge two-qubit gate depths—far beyond un-error-corrected NISQ coherence limits (<code>Lesson 3.3</code>). HHL is fundamentally a <strong>fault-tolerant</strong> algorithm requiring logical qubits protected by Quantum Error Correction (<strong>QEC</strong>).</p>
+<hr class="notes-rule">
+<h2 id="sec-5-physics-integrity-check-amp-classical-vs-hhl-solver-matrix" class="notes-h2">5. Physics Integrity Check &amp; Classical vs. HHL Solver Matrix</h2>
+<table class="eng-table"><thead><tr><th>Evaluation Dimension</th><th>Classical <code>AMG-PCG</code> / <code>CHOLMOD</code></th><th>Fault-Tolerant HHL (<span class="math">| u⟩</span>)</th></tr></thead><tbody><tr><td><strong>Asymptotic Runtime</strong></td><td><span class="math">O(N s √κ)</span> (or <span class="math">O(N)</span> with Multigrid!)</td><td><span class="math">O(log(N)  s<sup>2</sup> κ<sup>2</sup> / ε)</span> (conditional on QRAM + scalar readout)</td></tr><tr><td><strong>Output Format</strong></td><td>Full <span class="math">N</span>-vector <span class="math"><strong>u</strong><sup>*</sup></span> (all stresses, strains, plots)</td><td>Quantum ket <span class="math">| u⟩</span> <span class="math">→</span> single scalar <span class="math">⟨ u| M̂| u⟩</span> only ("straw")</td></tr><tr><td><strong>Refined Mesh (<span class="math">κ ∝ h<sup>-2</sup></span>)</strong></td><td>Preconditioners collapse <span class="math">κ<sub>eff</sub> → O(1)</span></td><td>Unpreconditioned scaling degrades rapidly as <span class="math">κ<sup>2</sup></span></td></tr><tr><td><strong>Data Input Loading</strong></td><td>Standard DRAM / SSD array reads</td><td>Closed-form analytic PDE source or unbuilt QRAM</td></tr><tr><td><strong>Hardware Regime</strong></td><td>Runs today on laptops &amp; GPU clusters</td><td>Demands fault-tolerant <strong>QEC</strong> logical qubits</td></tr></tbody></table>
+<p><strong>Engineering Verdict:</strong> Classical <code>AMG-PCG</code> and sparse direct solvers remain <strong>unrivaled for industrial <span class="math">10<sup>6</sup>–10<sup>8</sup></span> DOF structural meshes</strong> where engineers inspect stress contours everywhere. HHL remains a milestone <strong>fault-tolerant quantum primitive</strong>—worth studying to know both how linear inversion works coherently <em>and</em> when not to trust quantum speedup hype.</p>
+<hr class="notes-rule">
+<h2 id="sec-6-formula-quick-reference-cheat-sheet" class="notes-h2">6. Formula Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Equation / Formula</th><th>Physical / ME Meaning</th></tr></thead><tbody><tr><td><strong>Spectral Solve</strong></td><td><span class="math"><strong>u</strong><sup>*</sup> = ∑<sub>j=1</sub><sup>N</sup> <span class="frac"><span class="num"><strong>v</strong><sub>j</sub><sup>T</sup><strong>f</strong></span><span class="den">λ<sub>j</sub></span></span><strong>v</strong><sub>j</sub></span></td><td>Invert each structural mode independently</td></tr><tr><td><strong>QPE Phase Mapping</strong></td><td><span class="math">e<sup>i<strong>K</strong>t<sub>0</sub></sup>| v<sub>j</sub>⟩ = e<sup>iλ<sub>j</sub> t<sub>0</sub></sup>| v<sub>j</sub>⟩</span>, <span class="math">φ<sub>j</sub> = <span class="frac"><span class="num">λ<sub>j</sub> t<sub>0</sub></span><span class="den">2π</span></span></span></td><td>Tag mode <span class="math">| v<sub>j</sub>⟩</span> with binary frequency <span class="math">λ̃<sub>j</sub></span></td></tr><tr><td><strong>Ancilla Rotation</strong></td><td><span class="math">θ<sub>j</sub> = 2arcsin(<span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>)</span>, <span class="math">0 &lt; C ≤ λ<sub>min</sub></span></td><td>Embed inverse eigenvalue amplitude coherently</td></tr><tr><td><strong>Ancilla Success Prob.</strong></td><td><span class="math">P<sub>succ</sub> = ∑<sub>j=1</sub><sup>N</sup> |β<sub>j</sub><span class="frac"><span class="num">C</span><span class="den">λ<sub>j</sub></span></span>|<sup>2</sup> ≥ <span class="frac"><span class="num">C<sup>2</sup></span><span class="den">λ<sub>max</sub><sup>2</sup></span></span></span></td><td>Drops as <span class="math">O(1/κ<sup>2</sup>)</span> for stiffest modes</td></tr><tr><td><strong>Magnitude Recovery</strong></td><td><span class="math">‖<strong>u</strong><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>)</span></td><td>Recover meter displacement scale from hit rate</td></tr><tr><td><strong>2D/3D FEA Mesh <span class="math">κ</span></strong></td><td><span class="math">κ(h) ≈ <span class="frac"><span class="num">4L<sup>2</sup></span><span class="den">π<sup>2</sup> h<sup>2</sup></span></span> = O(h<sup>-2</sup>)</span></td><td>Grid refinement hurts unpreconditioned HHL</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-common-misconceptions-amp-pitfalls" class="notes-h2">7. Common Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Reality Check (Why It Breaks)</th></tr></thead><tbody><tr><td><strong>"HHL gives all million nodal stresses in <span class="math">log N</span> time."</strong></td><td>Reading out <span class="math">N</span> components via measurement takes <span class="math">Ω(N)</span> shots due to wavefunction collapse + No-Cloning. You only extract global scalars <span class="math">⟨ u| M̂| u⟩</span>.</td></tr><tr><td><strong>"Quantum amplitudes give physical displacement meters directly."</strong></td><td>Quantum state <span class="math">| u⟩</span> always has unit norm <span class="math">1</span>. You must track <span class="math">‖<strong>f</strong>‖</span>, <span class="math">C</span>, and measured ancilla success rate <span class="math">P<sub>succ</sub></span> via <span class="math">‖<strong>u</strong><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>)</span>.</td></tr><tr><td><strong>"QPE's clock register can just be thrown away right after Stage 2."</strong></td><td>Tracing/ignoring an entangled clock register destroys modal coherence! Stage 3 <strong>must uncompute QPE</strong> back to <span class="math">| 0… 0⟩</span> before reading <span class="math">| u⟩</span>.</td></tr><tr><td><strong>"Every sparse matrix gets exponential HHL speedup."</strong></td><td>Only if <span class="math"><strong>K</strong></span> is well-conditioned (<span class="math">κ = O(polylog  N)</span>) <em>and</em> <span class="math">| f⟩</span> prepares fast <em>and</em> the target output is a low-precision scalar observable.</td></tr><tr><td><strong>"We can run large FEA HHL circuits on 2026 NISQ chips."</strong></td><td>Multi-register controlled Hamiltonian evolution (<span class="math">e<sup>i<strong>K</strong>t<sub>0</sub></sup></span>) plus <span class="math">QPE†</span> exceeds NISQ coherence; practical HHL needs full QEC.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-8-self-check-practice-problems" class="notes-h2">8. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Hand Spectral &amp; Quantum Inversion (<span class="math"><strong>K</strong><sub>a</sub><strong>u</strong> = <strong>f</strong><sub>a</sub></span>)</h3>
+<p>Consider a decoupled diagonal-plus-symmetric stiffness test case <span class="math"><strong>K</strong><sub>a</sub> = <span class="mat mat-2"><span>5</span><span>-3</span><span>-3</span><span>5</span></span></span> and load vector <span class="math"><strong>f</strong><sub>a</sub> = <span class="mat mat-1"><span>2</span><span>0</span></span></span>. (a) Find eigenvalues <span class="math">λ<sub>1</sub> &lt; λ<sub>2</sub></span>, condition number <span class="math">κ</span>, and orthonormal eigenvectors <span class="math"><strong>v</strong><sub>1</sub>, <strong>v</strong><sub>2</sub></span>. (b) Compute exact classical <span class="math"><strong>u</strong><sub>a</sub><sup>*</sup></span> and verify <span class="math"><strong>K</strong><sub>a</sub><strong>u</strong><sub>a</sub><sup>*</sup> = <strong>f</strong><sub>a</sub></span>. (c) Find normalized quantum state <span class="math">| u<sub>a</sub>⟩</span> and Born measurement probabilities <span class="math">P(0)</span> and <span class="math">P(1)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Eigenvalues:</strong> <span class="math">det(<strong>K</strong><sub>a</sub> - λ I) = (5 - λ)<sup>2</sup> - 9 = λ<sup>2</sup> - 10λ + 16 = (λ - 2)(λ - 8) = 0</span>. <p>So <span class="math">λ<sub>1</sub> = 2</span>, <span class="math">λ<sub>2</sub> = 8</span>, and <span class="math">κ = <span class="frac"><span class="num">8</span><span class="den">2</span></span> = <strong>4</strong></span>. Orthonormal eigenvectors are <span class="math"><strong>v</strong><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span> and <span class="math"><strong>v</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, -1]<sup>T</sup></span>.</p></li><li><strong>Exact classical solve:</strong> <span class="math"><strong>f</strong><sub>a</sub> = √2<strong>v</strong><sub>1</sub> + √2<strong>v</strong><sub>2</sub></span> (<span class="math">‖<strong>f</strong><sub>a</sub>‖ = 2</span>). Divide by <span class="math">λ<sub>1</sub> = 2, λ<sub>2</sub> = 8</span>: <div class="math-block"><strong>u</strong><sub>a</sub><sup>*</sup> = <span class="frac"><span class="num">√2</span><span class="den">2</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> + <span class="frac"><span class="num">√2</span><span class="den">8</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = <span class="mat mat-1"><span>1/2</span><span>1/2</span></span> + <span class="mat mat-1"><span>1/8</span><span>-1/8</span></span> = <span class="mat mat-1"><span>5/8</span><span>3/8</span></span></div>
+<p>Verify: <span class="math"><strong>K</strong><sub>a</sub><strong>u</strong><sub>a</sub><sup>*</sup> = [5(5/8) - 3(3/8),  -3(5/8) + 5(3/8)]<sup>T</sup> = [16/8,  0]<sup>T</sup> = [2, 0]<sup>T</sup> = <strong>f</strong><sub>a</sub> ✓</span>.</p></li><li><strong>Quantum probabilities:</strong> <span class="math">‖<strong>u</strong><sub>a</sub><sup>*</sup>‖ = <span class="frac"><span class="num">√(5<sup>2</sup> + 3<sup>2</sup>)</span><span class="den">8</span></span> = <span class="frac"><span class="num">√(34)</span><span class="den">8</span></span></span>, so: <div class="math-block">| u<sub>a</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√(34)</span></span><span class="mat mat-1"><span>5</span><span>3</span></span> ⇒ P(0) = <span class="frac"><span class="num">25</span><span class="den">34</span></span> ≈ <strong>73.53%</strong>,      P(1) = <span class="frac"><span class="num">9</span><span class="den">34</span></span> ≈ <strong>26.47%</strong></div></li></ol></div></details>
+<h3>Problem 2 — HHL Rotation Angles, Ancilla Success &amp; Scale Check</h3>
+<p>Using <span class="math"><strong>K</strong><sub>a</sub></span>, <span class="math"><strong>f</strong><sub>a</sub></span> from Problem 1 and maximum valid ancilla constant <span class="math">C = λ<sub>1</sub> = 2</span>: (a) Compute exact QPE time step <span class="math">t<sub>0</sub></span> for a 3-qubit clock (<span class="math">m=3</span>) so <span class="math">λ<sub>2</sub> = 8</span> never overflows clock phase <span class="math">φ &lt; 1</span> (say mapping <span class="math">λ<sub>2</sub> = 8</span> to <span class="math">| 100⟩</span>, i.e. <span class="math">φ<sub>2</sub> = 1/2</span>). What binary state encodes <span class="math">λ<sub>1</sub> = 2</span>? (b) Compute rotation angles <span class="math">θ<sub>1</sub>, θ<sub>2</sub></span> and exact ancilla success probability <span class="math">P<sub>succ</sub></span>. (c) Verify the magnitude recovery rule <span class="math">‖<strong>u</strong><sub>a</sub><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong><sub>a</sub>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>QPE clock mapping:</strong> Setting <span class="math">φ<sub>2</sub> = <span class="frac"><span class="num">8 t<sub>0</sub></span><span class="den">2π</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span> gives <span class="math">t<sub>0</sub> = <span class="frac"><span class="num">π</span><span class="den">8</span></span></span>. For <span class="math">m=3</span> clock qubits (<span class="math">2<sup>3</sup> = 8</span> bins), <span class="math">λ<sub>2</sub> = 8 → 8 · <span class="frac"><span class="num">1</span><span class="den">2</span></span> = 4 = | 100⟩<sub>clock</sub></span>, and <span class="math">λ<sub>1</sub> = 2 → φ<sub>1</sub> = <span class="frac"><span class="num">2(π/8)</span><span class="den">2π</span></span> = <span class="frac"><span class="num">1</span><span class="den">8</span></span> ⇒ 8· <span class="frac"><span class="num">1</span><span class="den">8</span></span> = 1 = | 001⟩<sub>clock</sub></span>.</li><li><strong>Ancilla rotation &amp; <span class="math">P<sub>succ</sub></span>:</strong> Load weights <span class="math">β<sub>1</sub> = β<sub>2</sub> = 1/√2</span>. With <span class="math">C = 2</span>: <p><span class="math">θ<sub>1</sub> = 2arcsin(2/2) = <strong>π rad</strong></span>; <span class="math">θ<sub>2</sub> = 2arcsin(2/8) = 2arcsin(0.25) ≈ <strong>0.50536 rad</strong></span>.</p>
+<div class="math-block">P<sub>succ</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1)<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">1</span><span class="den">4</span></span>)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> + <span class="frac"><span class="num">1</span><span class="den">32</span></span> = <span class="frac"><span class="num">17</span><span class="den">32</span></span> = <strong>53.125%</strong></div></li><li><strong>Scale verification:</strong> <span class="math">‖<strong>u</strong><sub>a</sub><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong><sub>a</sub>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>) = <span class="frac"><span class="num">2</span><span class="den">2</span></span>√(<span class="frac"><span class="num">17</span><span class="den">32</span></span>) = √(<span class="frac"><span class="num">34</span><span class="den">64</span></span>) = <span class="frac"><span class="num">√(34)</span><span class="den">8</span></span> ≈ 0.72887 ✓</span>.</li></ol></div></details>
+<h3>Problem 3 — What Goes Wrong Without Uncomputation?</h3>
+<p>Suppose an engineer skips <strong>Stage 3 uncomputation</strong> on Problem 2 and measures <span class="math">| u<sub>a</sub>⟩</span> in the computational basis <span class="math">{| 0⟩, | 1⟩}</span> <em>before</em> resetting the clock register (effectively tracing out the clock register <span class="math">| λ̃<sub>j</sub>⟩</span>). Compute the reduced density matrix <span class="math">ρ<sub>sys</sub></span> conditioned on <span class="math">anc=1</span>! Does it match the pure state <span class="math">| u<sub>a</sub>⟩⟨ u<sub>a</sub>|</span>, or does the off-diagonal interference disappear?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><p>Before uncomputing, the post-selected (<span class="math">anc=1</span>) system + clock state is:</p>
+<div class="math-block">|Ψ<sub>2,anc=1</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√(P<sub>succ</sub>)</span></span>(β<sub>1</sub><span class="frac"><span class="num">C</span><span class="den">λ<sub>1</sub></span></span>| v<sub>1</sub>⟩| 001⟩ + β<sub>2</sub><span class="frac"><span class="num">C</span><span class="den">λ<sub>2</sub></span></span>| v<sub>2</sub>⟩| 100⟩)</div>
+<p>Because clock states <span class="math">| 001⟩</span> and <span class="math">| 100⟩</span> are orthogonal (<span class="math">⟨ 001| 100⟩ = 0</span>), forming the full outer product <span class="math">|Ψ⟩⟨Ψ|</span> and summing diagonal clock branches (the <strong>partial trace</strong>, which multiplies cross terms <span class="math">| v<sub>1</sub>⟩⟨ v<sub>2</sub>|</span> by <span class="math">⟨ 100| 001⟩ = 0</span>) destroys all cross-mode interference, leaving a <strong>classical incoherent mixture</strong>:</p>
+<div class="math-block">ρ<sub>sys</sub> = <span class="frac"><span class="num">16</span><span class="den">17</span></span>| v<sub>1</sub>⟩⟨ v<sub>1</sub>| + <span class="frac"><span class="num">1</span><span class="den">17</span></span>| v<sub>2</sub>⟩⟨ v<sub>2</sub>|</div>
+<p>Evaluating its diagonal probabilities in <span class="math">{| 0⟩, | 1⟩}</span> gives <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">16</span><span class="den">17</span></span> + <span class="frac"><span class="num">1</span><span class="den">17</span></span>) = <strong>50% / 50%</strong></span>—completely destroying the true <span class="math">73.53% / 26.47%</span> truss solution! <strong>Uncomputation is mathematically mandatory</strong> to preserve eigenmode interference.</p></div></details>
+<h3>Problem 4 — Mesh-Refinement Audit: HHL vs. Preconditioned Conjugate Gradient</h3>
+<p>A mechanical engineer solves a 2D steady heat conduction grid of <span class="math">1000 × 1000</span> nodes (<span class="math">N = 10<sup>6</sup></span>, <span class="math">h = 10<sup>-3</sup> L</span>, condition number <span class="math">κ ≈ 4 × 10<sup>5</sup></span>) and wants the temperature at <strong>every node</strong> to plot thermal stress contours. Evaluate HHL vs. classical <code>AMG-PCG</code> quantitatively across (i) condition number post-selection and (ii) readout cost.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Condition-number penalty:</strong> Without quantum preconditioning, raw HHL ancilla worst-case post-selection rate scales as <span class="math">P<sub>succ</sub> ∼ κ<sup>-2</sup> ≈ (4× 10<sup>5</sup>)<sup>-2</sup> ≈ <strong>6.25 × 10<sup>-12</sup></strong></span> (or <span class="math">∼ κ ≈ 4× 10<sup>5</sup></span> multiplicative circuit repetitions even with Amplitude Amplification).</li><li><strong>Readout straw (<span class="math">10<sup>6</sup></span> contour nodes):</strong> Extracting all <span class="math">N = 10<sup>6</sup></span> nodal temperatures to <span class="math">1%</span> precision cannot be done in <span class="math">log N</span> shots—tomography requires at least <span class="math">Ω(N) = 10<sup>6</sup>+</span> repetitions, erasing any exponential advantage in <span class="math">N</span>.</li><li><strong>Verdict:</strong> Classical <strong><code>AMG-PCG</code></strong> preconditions <span class="math">κ<sub>eff</sub> → O(1)</span> and solves the full <span class="math">10<sup>6</sup></span>-node sparse heat field deterministically in milliseconds—HHL should <strong>not</strong> be claimed faster here.</li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-summary-checklist" class="notes-h2">Summary Checklist</h2>
+<ul><li>Modal superposition solves <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> via <span class="math"><strong>u</strong><sup>*</sup> = ∑<sub>j</sub> (<strong>v</strong><sub>j</sub><sup>T</sup><strong>f</strong>/λ<sub>j</sub>)<strong>v</strong><sub>j</sub></span>.</li><li>Project 3's 2-bar truss (<span class="math">κ = 2</span>) gives exact <span class="math"><strong>u</strong><sup>*</sup> = [3/8, 1/8]<sup>T</sup></span>, <span class="math">| u⟩ = <span class="frac"><span class="num">1</span><span class="den">√(10)</span></span>[3, 1]<sup>T</sup></span> (<span class="math">90%/10%</span>), and <span class="math">P<sub>succ</sub> = 62.5%</span>.</li><li>HHL operates via <strong>QPE</strong> <span class="math">→</span> controlled ancilla rotation <span class="math">θ<sub>j</sub> = 2arcsin(C/λ<sub>j</sub>)</span> <span class="math">→</span> <strong><span class="math">QPE†</span> uncomputation</strong> + post-selection onto <span class="math">| 1⟩<sub>anc</sub></span>, yielding physical norm via <span class="math">‖<strong>u</strong><sup>*</sup>‖ = <span class="frac"><span class="num">‖<strong>f</strong>‖</span><span class="den">C</span></span>√(P<sub>succ</sub>)</span>.</li><li>Practical FEA deployment is strictly constrained by Aaronson's four caveats: readout straw (<span class="math">⟨ u| M̂| u⟩</span> scalars only), <span class="math">κ ∝ h<sup>-2</sup></span> mesh blow-up, QRAM/sparsity, and fault-tolerant QEC depth.</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 4, Lesson 1 · Quantum Linear Solvers for Ku = f",
+    "audioSrc": "audio/l09_slide_01.mp3",
+    "narration": "Welcome to Module 4, where quantum circuits meet real mechanical engineering solvers! Today we tackle HHL—solving static finite-element equations K u equals f inside quantum amplitudes—paired directly with our honest engineering checklist of caveats!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>HHL Algorithm for Linear Systems (Ku = f)</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Solving 2-Bar Truss FEA in Quantum Amplitudes — With Honest Caveats</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>HHL Goal:</strong> Prepare normalized displacement state <code>|u⟩ = K⁻¹|f⟩ / ||⋯||</code>.</li>\n                <li><strong>Core Trick:</strong> Decompose load into stiffness eigenmodes, divide by <code>λ_j</code> via ancilla rotation!</li>\n                <li><strong>Four Caveats:</strong> Condition number <code>κ²</code>, sparsity <code>s</code>, QRAM loading, and \"straw\" readout.</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.1 Three Pillars: Spectral Ku=f, 3-Stage HHL, Four FEA Caveats\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Spectral Solve</text>\n      <rect x=\"24\" y=\"48\" width=\"72\" height=\"40\" rx=\"5\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"60\" y=\"72\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">K u = f</text>\n      <text x=\"60\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">u = ∑(β_j/λ_j)v_j</text>\n      <text x=\"60\" y=\"138\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Divide weights</text>\n      <text x=\"60\" y=\"154\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">by stiffness λ_j</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. HHL Stages</text>\n      <text x=\"180\" y=\"56\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">QPE (tag λ_j)</text>\n      <text x=\"180\" y=\"74\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">↓ Rotate C/λ_j</text>\n      <text x=\"180\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">↓ Pick anc=|1⟩</text>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">90% / 10% |u⟩</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Matches Project 3</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">to 1.000 fidelity</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">3. 4 Caveats</text>\n      <text x=\"300\" y=\"58\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">• Condition κ²</text>\n      <text x=\"300\" y=\"76\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">• Sparsity s</text>\n      <text x=\"300\" y=\"94\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">• QRAM input</text>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">• Straw Readout!</text>\n      <text x=\"300\" y=\"140\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">Scalars only,</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">never full mesh</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#475569\">Inverting Ku = f inside quantum amplitudes—plus honest engineering limits</text>\n    </svg><div class=\"svg-caption\">HHL turns modal inversion into QPE + controlled rotation, bounded by 4 engineering caveats</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Spectral Solve",
+    "subtitle": "Worked Example 0 · Toy 2-Bar Truss Modes & Born Odds",
+    "audioSrc": "audio/l09_slide_02.mp3",
+    "narration": "Let's solve our toy two-bar truss by hand first! Take stiffness K equals three minus-one, minus-one three, and load f equals one-zero. Decompose load into fifty-fifty modes, divide by stiffness eigenvalues two and four, and out pops u-star equals three-eighths, one-eighth—giving ninety percent and ten percent quantum Born odds!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 0: Exact Ku* = f by Hand</h3>\n              <p style=\"margin:0;\">Nodes 0 &amp; 1 of our 2-bar truss have stiffness K = <span class=\"mat mat-2\"><span>3</span><span>−1</span><span>−1</span><span>3</span></span>, modes v₁=(1/√2)<span class=\"mat mat-1\"><span>1</span><span>1</span></span> (λ₁=2), v₂=(1/√2)<span class=\"mat mat-1\"><span>1</span><span>−1</span></span> (λ₂=4), and load f = <span class=\"mat mat-1\"><span>1</span><span>0</span></span> on Node 0:</p>\n              <div class=\"math-block\">\n                1) Split f = (1/√2)v₁ + (1/√2)v₂ · Divide each by λ₁=2, λ₂=4:<br>\n                &nbsp; u* = (1/2√2)(1/√2)<span class=\"mat mat-1\"><span>1</span><span>1</span></span> + (1/4√2)(1/√2)<span class=\"mat mat-1\"><span>1</span><span>−1</span></span> = <span class=\"mat mat-1\"><span>1/4</span><span>1/4</span></span> + <span class=\"mat mat-1\"><span>1/8</span><span>−1/8</span></span> = <strong><span class=\"mat mat-1\"><span>3/8</span><span>1/8</span></span></strong><br>\n                2) Divide by ||u*|| = √10/8 ⇒ <strong>|u⟩ = (1/√10)[3; 1] ⇒ P(0)=90%, P(1)=10%</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Toy 2-Bar Truss Spectral Modes v1 and v2\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Truss K = [[3,−1],[−1,3]]</text>\n      <line x1=\"34\" y1=\"68\" x2=\"148\" y2=\"68\" stroke=\"#475569\" stroke-width=\"3\"/>\n      <line x1=\"56\" y1=\"68\" x2=\"91\" y2=\"112\" stroke=\"#0f4c81\" stroke-width=\"3\"/>\n      <line x1=\"126\" y1=\"68\" x2=\"91\" y2=\"112\" stroke=\"#0f766e\" stroke-width=\"3\"/>\n      <circle cx=\"91\" cy=\"112\" r=\"5\" fill=\"#b45309\"/>\n      <line x1=\"91\" y1=\"112\" x2=\"132\" y2=\"112\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/>\n      <text x=\"136\" y=\"116\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b91c1c\">f=[1;0]</text>\n      <text x=\"91\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">v₁=(1/√2)[1;1], λ₁ = 2</text>\n      <text x=\"91\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">v₂=(1/√2)[1;−1], λ₂ = 4</text>\n      <text x=\"91\" y=\"194\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">Condition κ = 4/2 = 2</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Exact Spectral Solution</text>\n      <text x=\"269\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">f = (v₁ + v₂)/√2</text>\n      <text x=\"269\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">Divide by λ₁=2, λ₂=4:</text>\n      <text x=\"269\" y=\"112\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">u* = [3/8 ; 1/8]</text>\n      <rect x=\"200\" y=\"132\" width=\"138\" height=\"62\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"269\" y=\"153\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">||u*|| = √10 / 8</text>\n      <text x=\"269\" y=\"173\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">|u⟩ = (1/√10)[3; 1]</text>\n      <text x=\"269\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">P(0)=90% · P(1)=10% ✓</text>\n    </svg><div class=\"svg-caption\">Dividing each load mode weight by its eigenvalue solves Ku = f directly</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. 3-Stage HHL",
+    "subtitle": "How Quantum Phase Estimation, Rotation & Post-Selection Work",
+    "audioSrc": "audio/l09_slide_03.mp3",
+    "narration": "How does HHL run that modal inversion on qubits? Three clean stages! First, Quantum Phase Estimation tags each mode with its stiffness eigenvalue in a clock register. Second, a controlled rotation scales ancilla amplitude by C over lambda. Third, uncompute the clock and post-select ancilla one—leaving exact ket u!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Three Stages Inside HHL</h3>\n              <ol style=\"margin:0;\">\n                <li><strong>QPE (Phase Clock):</strong> Runs <code>e^(iKt)</code> (t₀=π/4) so eigenvalues λ₁=2, λ₂=4 land cleanly in binary clock qubits <code>|01⟩</code>, <code>|10⟩</code>.</li>\n                <li><strong>Helper Ancilla Rotation:</strong> Turns an extra helper (\"ancilla\") qubit by <code>θ = 2 arcsin(C/λ_j)</code>—putting <code>sin(θ/2) = C/λ_j</code> amplitude onto <code>|1⟩_anc</code>!</li>\n                <li><strong>Uncompute &amp; Keep anc = 1:</strong> Reverses QPE so <code>|v₁⟩</code> &amp; <code>|v₂⟩</code> interfere cleanly, leaving <code>[3/4; 1/4]/√(5/8) = <strong>|u⟩ = [3; 1]/√10</strong></code>!</li>\n              </ol>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"HHL 3-Stage Circuit Architecture QPE Rotation Uncompute\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Stage 1: QPE (Frequency Analyzer on e^(iKt))</text>\n      <text x=\"180\" y=\"50\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Σ β_j |v_j⟩|00⟩  →  Σ β_j |v_j⟩|λ_j⟩  (clock tags λ₁=2, λ₂=4)</text>\n\n      <rect x=\"8\" y=\"78\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"98\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Stage 2: Controlled Ancilla Rotation by 2 arcsin(C / λ_j)</text>\n      <text x=\"180\" y=\"119\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Puts C/λ_j amplitude onto |1⟩_anc (100% on λ₁=2, 50% on λ₂=4)</text>\n\n      <rect x=\"8\" y=\"148\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">Stage 3: Uncompute QPE &amp; Post-Select Ancilla = |1⟩</text>\n      <text x=\"180\" y=\"189\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Erases clock to |00⟩; keeps |u⟩ = (1/√10)(3|0⟩ + |1⟩) whenever anc = 1!</text>\n    </svg><div class=\"svg-caption\">HHL leaves displacement ratios encoded cleanly in quantum amplitudes</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "4. 🎬 Video: HHL Flow",
+    "subtitle": "Conceptual Video Checkpoint 1 · QPE Tagging & Ancilla Inversion (8s)",
+    "takeaway": "Conceptual visualization: HHL separates modal weights via QPE, scales inversely by eigenvalue via ancilla rotation, and post-selects |1> to leave |u>.",
+    "narration": "HHL splits load into stiffness modes, tags eigenvalues in phase clocks, scales each weight by one over lambda, and post-selects to leave the inverted solution!"
+  },
+  {
+    "id": "slide-05",
+    "kind": "slide",
+    "shortLabel": "5. P_succ = 62.5%",
+    "subtitle": "Worked Example 1 · Exact Ancilla Success Probability",
+    "audioSrc": "audio/l09_slide_05.mp3",
+    "narration": "Let's check ancilla post-selection odds on our truss! Setting C equal to lambda-min equals two gives one hundred percent ancilla success on soft mode two, and zero point five squared—twenty-five percent—on stiff mode four. Averaging both modes yields exact sixty-two point five percent success!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Counting Post-Selection Odds</h3>\n              <p style=\"margin:0;\">Pick maximum safe constant <code>C = λ_min = 2</code> (so <code>C/λ_j ≤ 1</code> everywhere):</p>\n              <div class=\"math-block\">\n                • Mode 1 (50% of f): C/λ₁ = 2/2 = 1.0 ⇒ <strong>100% ancilla |1⟩</strong><br>\n                • Mode 2 (50% of f): C/λ₂ = 2/4 = 0.5 ⇒ (0.5)² = <strong>25% ancilla |1⟩</strong><br>\n                • Total P<sub>succ</sub> = 0.5(1.0) + 0.5(0.25) = <strong>5/8 = 62.5%</strong> (Project 3 matches!)\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ancilla Success Probability Calculation C = 2 gives 62.5%\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"170\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Mode 1 (50% of f)</text>\n      <text x=\"91\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">λ₁ = 2, C = 2</text>\n      <text x=\"91\" y=\"86\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">C / λ₁ = 2 / 2 = 1.0</text>\n      <rect x=\"26\" y=\"114\" width=\"130\" height=\"40\" rx=\"7\" fill=\"#047857\"/>\n      <text x=\"91\" y=\"138\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">100% Ancilla Success</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"170\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Mode 2 (50% of f)</text>\n      <text x=\"269\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">λ₂ = 4, C = 2</text>\n      <text x=\"269\" y=\"86\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">C / λ₂ = 2 / 4 = 0.5</text>\n      <rect x=\"204\" y=\"114\" width=\"130\" height=\"40\" rx=\"7\" fill=\"#b45309\"/>\n      <text x=\"269\" y=\"138\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">(0.5)² = 25% Success</text>\n\n      <text x=\"180\" y=\"203\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Combined P_succ = 0.5(1.00) + 0.5(0.25) = 0.625 (62.5%!) ✓</text>\n    </svg><div class=\"svg-caption\">Stiffer eigenvalues pass ancilla post-selection quadratically less often</div></div></div>"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. Condition κ²",
+    "subtitle": "Caveat 1 · Why Fine Structural Meshes Crush Post-Selection",
+    "audioSrc": "audio/l09_slide_06.mp3",
+    "narration": "Now watch what happens on an ill-conditioned shell or bending mesh! Because rotation requires C at or below lambda-min, any mode near lambda-max scales down as one over kappa—causing ancilla success probability to collapse like one over kappa squared! At kappa equals ten thousand, raw success drops to one in one hundred million!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 1: Condition Number κ = λ<sub>max</sub> / λ<sub>min</sub></h3>\n              <p style=\"margin:0;\">Since controlled rotation requires <code>C ≤ λ_min</code>, stiff modes near <code>λ_max</code> receive tiny amplitude <code>1/κ</code>, shrinking post-selection probability as <strong>O(1/κ²)</strong>. Even with quantum amplitude amplification, fine meshes (element spacing <code>h → κ ~ h⁻² to h⁻⁴</code>) slow HHL sharply unless preconditioned!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Condition Number kappa Sensitivity in Fine FEA Meshes\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Why High Mesh Condition Number κ Chokes HHL</text>\n\n      <text x=\"24\" y=\"66\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">Toy Truss (κ = 2)</text>\n      <rect x=\"160\" y=\"51\" width=\"166\" height=\"22\" rx=\"4\" fill=\"#047857\"/>\n      <text x=\"243\" y=\"66\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">P_succ ≥ 25% (Fast!)</text>\n\n      <text x=\"24\" y=\"104\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Moderate κ = 100</text>\n      <rect x=\"160\" y=\"89\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"192\" y=\"104\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">1 / κ² = 0.01% (10⁴ tries!)</text>\n\n      <text x=\"24\" y=\"142\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Shell Mesh κ = 10⁴</text>\n      <rect x=\"160\" y=\"127\" width=\"6\" height=\"22\" rx=\"2\" fill=\"#b91c1c\"/>\n      <text x=\"174\" y=\"142\" text-anchor=\"start\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">10⁻⁸ (Needs preconditioner)</text>\n\n      <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Stiff modes shrink C/λ_max = 1/κ; pass odds drop as 1/κ²!</text>\n    </svg><div class=\"svg-caption\">Ill-conditioned shell/bending FEA meshes (κ ~ 10⁴) throttle raw HHL success</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Scale Factor ||u*||",
+    "subtitle": "Recovering Physical Displacement Magnitude from Ancilla Success",
+    "audioSrc": "audio/l09_slide_07.mp3",
+    "narration": "Watch one subtle normalization catch! Physical vector three-eighths, one-eighth carries real deflection scale, whereas quantum ket u divides out overall length root ten over eight! To recover true meter deflections, you must also measure ancilla success probability separately!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Missing Scale Factor Catch: |u⟩ Lost ||u*||!</h3>\n              <p style=\"margin:0;\">Every quantum state has unit norm <code>1</code>, so <code>|u⟩</code> discards physical deflection scale. Recover exact length via <strong>||u*|| = (||f|| / C) · √P<sub>succ</sub></strong>: here <code>(1/2)√(5/8) = √(5/32) = √(10/64) = <strong>√10/8</strong></code>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Scale Recovery Caveat: Quantum State |u> Normalizes Away ||u*||\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Physical Vector u*</text>\n      <text x=\"91\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">u* = [0.375 ; 0.125]</text>\n      <text x=\"91\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Carries exact meters/mm</text>\n      <text x=\"91\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">magnitude ||u*|| = √10/8</text>\n      <text x=\"91\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Double f → Double u*</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Normalized |u⟩</text>\n      <text x=\"269\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">|u⟩ = [3 ; 1]/√10</text>\n      <text x=\"269\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Divided away length ||u*||!</text>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Only preserves ratios 3 : 1</text>\n      <text x=\"269\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">Recover ||u*|| via P_succ!</text>\n    </svg><div class=\"svg-caption\">Amplitudes encode shape ratios cleanly; global magnitude comes from P_succ</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "8. 🎬 Video: Straw Readout",
+    "subtitle": "Conceptual Video Checkpoint 2 · Microscopic Straw & κ Bottleneck (9s)",
+    "takeaway": "Conceptual visualization: HHL compresses N numbers inside O(log N) qubits, yet projective measurement acts like a tiny straw returning only one scalar summary.",
+    "narration": "Beware the microscopic straw! HHL hides displacements inside amplitudes—reading every node kills the speedup, while stiff meshes choke success as condition number kappa grows!"
+  },
+  {
+    "id": "slide-09",
+    "kind": "slide",
+    "shortLabel": "9. Straw Readout",
+    "subtitle": "Caveat 2 · Global Scalar Readouts vs. Full Nodal Vectors",
+    "audioSrc": "audio/l09_slide_09.mp3",
+    "narration": "Beware the microscopic straw bottleneck! HHL can build a million-node displacement wave inside just twenty qubits, yet projective measurement collapses every run to one scalar sample! Trying to print out every individual nodal deflection costs linear or worse N runs, erasing any exponential speedup!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 2: The \"Microscopic Straw\" Bottleneck</h3>\n              <ul>\n                <li>HHL compresses an <code>N = 10⁶</code> vector into <code>20</code> qubits—yet No-Cloning + Collapse give just <strong>1 random index bit per shot</strong>!</li>\n                <li>Printing all <code>N</code> explicit displacements demands <code>≥ O(N)</code> runs, wiping out speedup. Only compact scalar weighted averages <code>⟨u|M|u⟩</code> (like total strain energy or tip deflection) avoid reading every node!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Microscopic Straw Readout vs Full FEA Vector Readout\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Full Mesh Printout ✗</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Goal: Print all N = 10⁶</text>\n      <text x=\"91\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">nodal deflections</text>\n      <text x=\"91\" y=\"116\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">Collapse yields 1 index/shot</text>\n      <text x=\"91\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">Needs ≥ O(N / ε²) runs</text>\n      <text x=\"91\" y=\"178\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Kills O(log N) speedup!</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Scalar Observables ✓</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Goal: Extract ONE number</text>\n      <text x=\"269\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">like ⟨u|M|u⟩</text>\n      <text x=\"269\" y=\"116\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">E.g. Total strain energy</text>\n      <text x=\"269\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">or mean compliance</text>\n      <text x=\"269\" y=\"178\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Preserves polylog(N) claim!</text>\n    </svg><div class=\"svg-caption\">Never treat HHL as a magical replacement for printing full nodal FEA contours</div></div></div>"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. 4 Caveats Audit",
+    "subtitle": "Caveats 3 & 4 · QRAM Loading, Sparsity & QEC Hardware Overhead",
+    "audioSrc": "audio/l09_slide_10.mp3",
+    "narration": "Let's check all four real engineering caveats together! Beyond condition number kappa-squared and the readout straw, arbitrary loads f assume unbuilt QRAM hardware, matrices must stay sparse, and controlled QPE requires deep fault-tolerant error correction!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveats 3 &amp; 4: QRAM &amp; Fault Tolerance</h3>\n              <p style=\"margin:0;\">End-to-end <code>O(log N)</code> runtime requires all four conditions simultaneously: unbuilt quantum RAM (<strong>QRAM</strong>) to upload arbitrary vectors <code>|f⟩</code> fast, sparse <code>K</code> (at most <code>s</code> nonzeros per row), low <code>κ</code>, and fault-tolerant QEC deep enough to survive controlled QPE!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four End-to-End HHL Input and Hardware Bottlenecks\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"22\" y=\"36\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">1. QRAM State Loading: Arbitrary f takes O(N) without QRAM</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"22\" y=\"87\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">2. Sparsity s: Dense matrices ruin fast e^(iKt)</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"22\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">3. Condition κ: Runtime grows O(κ²); fine meshes degrade</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"22\" y=\"189\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">4. QEC Needed: Deep controlled-QPE exceeds NISQ depth limits</text>\n    </svg><div class=\"svg-caption\">Every one of Aaronson's four HHL caveats governs practical mechanical FEA</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Baseline Audit",
+    "subtitle": "Physics Integrity Check · Preconditioned CG vs. HHL",
+    "audioSrc": "audio/l09_slide_11.mp3",
+    "narration": "Always benchmark fairly! Classical algebraic multigrid preconditioned conjugate gradient solvers handle millions of nodes and print every nodal stress cleanly in seconds. HHL remains an exciting fault-tolerant primitive specifically when you only need a compact scalar readout like total compliance!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Classical Multigrid PCG Still Rules Full-Field FEA</h3>\n              <p style=\"margin:0;\">Classical direct solvers (CHOLMOD) and iterative Algebraic Multigrid Preconditioned Conjugate Gradient (AMG-PCG) solve million-DOF industrial meshes deterministically and print every nodal stress cleanly. HHL stays a specialized fault-tolerant primitive for scalar expectations.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Honest Comparison: Classical Preconditioned CG vs HHL\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical AMG + PCG</text>\n      <text x=\"91\" y=\"70\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">O(N s √κ) runtime</text>\n      <text x=\"91\" y=\"98\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Prints ALL N nodes cleanly</text>\n      <text x=\"91\" y=\"126\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Multigrid shrinks κ → O(1)</text>\n      <rect x=\"26\" y=\"156\" width=\"130\" height=\"32\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Industrial FEA Winner</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Fault-Tolerant HHL</text>\n      <text x=\"269\" y=\"70\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">O(log(N) s² κ²) runtime</text>\n      <text x=\"269\" y=\"98\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Outputs compact scalars only</text>\n      <text x=\"269\" y=\"126\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Needs QRAM + deep QEC</text>\n      <rect x=\"204\" y=\"156\" width=\"130\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"269\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Scalar Research Frontier</text>\n    </svg><div class=\"svg-caption\">Compare quantum claims directly against mature classical sparse solvers</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. 3-8 Truss & Compliance",
+    "subtitle": "Deeper Worked Example · Unequal Stiffness (3, 8) & SWAP Readout",
+    "audioSrc": "audio/l09_slide_extra1.mp3",
+    "narration": "Let's verify unequal stiffness weights and total compliance! On our unequal-stiffness truss with eigenvalues three and eight and Pythagorean load weights zero point eight and zero point six, HHL recovers ancilla probability sixty-nine point zero six percent, physical length directly, and global compliance via a single swap test!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Unequal Modes &amp; Global Compliance SWAP</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Truss K₂ = [[4,−2],[−2,7]]:</strong> Eigenvalues <span class=\"math\">λ₁ = 3, λ₂ = 8</span>; load <span class=\"math\">[1; 2]</span> has Pythagorean mode weights <span class=\"math\">0.8, 0.6</span>.</li>\n                <li><strong>HHL Success (C = 3):</strong> <span class=\"math\">P_succ = 0.64 + (0.6·3/8)² = 69.06%</span>, recovering <span class=\"math\">||u*||</span> exact!</li>\n                <li><strong>Valid Scalar:</strong> Total compliance <span class=\"math\">C_comp = 31/24</span> uses 1 SWAP overlap!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Unequal Stiffness 3-8 Truss & Compliance SWAP Readout\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">K₂ = [[4,−2],[−2,7]]</text>\n      <text x=\"91\" y=\"62\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">λ₁ = 3, λ₂ = 8 (κ = 2.67)</text>\n      <text x=\"91\" y=\"88\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">f₂ = [1; 2] → β = (0.8, 0.6)</text>\n      <text x=\"91\" y=\"118\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">u* = [11/24 ; 5/12]</text>\n      <text x=\"91\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">P_succ = 69.06% ✓</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">(||f||/C)√P_succ = ||u*|| exact</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Valid Scalar: Compliance</text>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">C_comp = fᵀ u* = 31/24</text>\n      <text x=\"269\" y=\"96\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">= ||f|| · ||u*|| · ⟨f|u⟩</text>\n      <rect x=\"202\" y=\"120\" width=\"134\" height=\"36\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"269\" y=\"142\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#ffffff\">SWAP Test Overlap ✓</text>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Avoids reading N floats!</text>\n    </svg><div class=\"svg-caption\">Compliance is a valid scalar target—printing N nodes is not</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. Mesh κ ∝ h⁻²",
+    "subtitle": "Why FEA Mesh Refinement Drives κ ≈ 4L²/(π²h²)",
+    "audioSrc": "audio/l09_slide_extra2.mp3",
+    "narration": "Why does mesh refinement punish unpreconditioned HHL so severely? On a finite-element bar or plate with grid spacing h, condition number scales like h to the minus two, or h to the minus four for bending shells! Even one hundred elements drive kappa above four thousand—crushing raw success unless preconditioned!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Finite-Element Mesh Refinement vs. HHL</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>2nd-Order Elliptic Grid:</strong> Refining spacing <span class=\"math\">h = L/M</span> scales <span class=\"math\">κ ≈ 4L²/(π²h²) = O(M²)</span>.</li>\n                <li><strong>M = 100 Elements:</strong> <span class=\"math\">κ = 4,053</span> crushes raw <span class=\"math\">1/κ² = 6.1 × 10⁻⁸</span> (&gt;16M tries/hit!).</li>\n                <li><strong>Classical Preconditioning:</strong> <code>AMG-PCG</code> collapses <span class=\"math\">κ_eff → O(1)</span> cleanly!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Mesh Refinement Condition Number Explosion h^-2 vs AMG-PCG\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Elliptic FEA Mesh Scaling: κ(h) ≈ 4L² / (π² h²)</text>\n      <text x=\"180\" y=\"54\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">M = 100 elements → κ = 4,053 → 1/κ² = 6.1 × 10⁻⁸ (&gt;16M tries!)</text>\n\n      <rect x=\"8\" y=\"84\" width=\"166\" height=\"126\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"91\" y=\"108\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Bending Plate ∇⁴w</text>\n      <text x=\"91\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">κ ∝ h⁻⁴ → κ² ∝ h⁻⁸</text>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#78350f\">Unpreconditioned HHL</text>\n      <text x=\"91\" y=\"186\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#78350f\">throttled by stiffness!</text>\n\n      <rect x=\"186\" y=\"84\" width=\"166\" height=\"126\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"108\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Classical AMG-PCG</text>\n      <text x=\"269\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#047857\">κ_precond → O(1) ✓</text>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#065f46\">Solves 10⁷-DOF meshes</text>\n      <text x=\"269\" y=\"186\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#065f46\">in O(N) CPU/GPU time</text>\n    </svg><div class=\"svg-caption\">Shell plates scale h⁻⁴ (κ² ∝ h⁻⁸) without classical preconditioning</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Project 3 HHL Lab",
+    "subtitle": "Quiz 9 & Interactive HHL Truss + Condition Number κ Lab",
+    "audioSrc": "audio/l09_slide_12.mp3",
+    "narration": "In our Lab tab right below, inspect Project 3's four-qubit Qiskit HHL circuit achieving one point zero fidelity and matching twenty thousand shots cleanly! Take Quiz 9 and play with our interactive condition number canvas!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Inspect Project 3 HHL Plots &amp; Take Quiz 9!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 9 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open HHL Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 9 and HHL Project 3 Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Project 3 Part A: 4-Qubit HHL Verified!</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Project 3 HHL fidelity = 1.000000 with exact truss</text>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Ancilla P_succ = 62.5% (20,000 shots match 90%/10%)</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Next Up: VQE &amp; Minimum Potential Energy (Lesson 4.2)</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Quiz 9 &amp; HHL Lab ↓</text>\n    </svg><div class=\"svg-caption\">4-qubit Qiskit HHL circuit matches exact truss [3/8, 1/8] to 1.000 fidelity</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m03_l01_q01",
+    "type": "mathematical",
+    "question": "For Project 3's toy 2-bar truss stiffness K = [[3, -1], [-1, 3]] and load f = [1, 0]^T, the exact displacement vector is u* = [3/8, 1/8]^T. What is the normalized quantum output state |u> and its Born probability P(0)?",
+    "options": [
+      "|u> = [3/4, 1/4]^T, P(0) = 75%",
+      "|u> = [3/8, 1/8]^T directly without normalization, P(0) = 14%",
+      "|u> = (1/sqrt(10))[3, 1]^T, giving P(0) = 9/10 = 90% and P(1) = 1/10 = 10%.",
+      "|u> = (1/sqrt(2))[1, 1]^T, P(0) = 50%"
+    ],
+    "correct_index": 2,
+    "explanation": "Normalizing [3/8, 1/8]^T by ||u*|| = sqrt(9/64 + 1/64) = sqrt(10)/8 cancels 8 cleanly to yield (1/sqrt(10))[3, 1]^T, so P(0) = 9/10 = 90% and P(1) = 1/10 = 10%.",
+    "me_analogy": "Like dividing modal displacements by total Euclidean norm to inspect relative deformation shape between node 0 and node 1—notice overall scale ||u*|| must be recovered separately.",
+    "hint": "Divide [3/8, 1/8]^T by Euclidean length sqrt(9/64 + 1/64) = sqrt(10)/8: factor 8 cancels cleanly to give (1/sqrt(10))[3, 1]^T, giving Born odds 9/10 = 90% and 1/10 = 10%!"
+  },
+  {
+    "id": "m03_l01_q02",
+    "type": "conceptual",
+    "question": "What are the three core quantum stages inside HHL that invert K|u> = |f> across eigenmodes?",
+    "options": [
+      "Gradient descent, QAOA mixing, and classical Gaussian elimination.",
+      "Quantum Phase Estimation (tag eigenvalues |lambda_j>), controlled ancilla rotation (attach C/lambda_j amplitudes onto |1>_anc), and uncomputing QPE followed by ancilla |1> post-selection.",
+      "Hadamard gates only, followed by cloning |f> 1,000 times.",
+      "T1 damping followed by T2 dephasing."
+    ],
+    "correct_index": 1,
+    "explanation": "HHL uses QPE with e^(iKt) to store eigenvalues lambda_j in a clock register, rotates an ancilla qubit by ~C/lambda_j to invert them, then uncomputes the clock and post-selects ancilla |1>.",
+    "me_analogy": "First decompose the load into natural frequencies (QPE), scale each mode inversely by its stiffness lambda_j, and recombine into displacement shape |u>.",
+    "hint": "Think of the three steps in order: (1) QPE tags eigenvalues lambda_j, (2) controlled rotation scales amplitudes by ~C/lambda_j onto |1>_anc, (3) uncompute QPE and keep anc=|1>."
+  },
+  {
+    "id": "m03_l01_q03",
+    "type": "mathematical",
+    "question": "On the toy truss (lambda_1 = 2, lambda_2 = 4, equal 50/50 mode weights in f), setting scale C = lambda_min = 2 gives ancilla |1> success 100% on mode 1 and (2/4)^2 = 25% on mode 2 (overall P_succ = 62.5%). Why does a poorly conditioned FEA mesh with kappa = 10,000 hurt HHL badly?",
+    "options": [
+      "It increases post-selection success to 100%.",
+      "High kappa makes K non-Hermitian.",
+      "High kappa makes QPE finish in 1 step.",
+      "Ancilla success scales down as O(1/kappa^2) (~10^-8 for kappa=10,000), forcing huge repetition/amplitude-amplification cost unless preconditioned."
+    ],
+    "correct_index": 3,
+    "explanation": "Controlled rotation requires C <= lambda_min so C/lambda <= 1 everywhere; stiff modes with lambda_max = kappa*lambda_min get small amplitude 1/kappa, suppressing success probability ~1/kappa^2 (and runtime ~kappa^2).",
+    "me_analogy": "Fine bending/shell FEA meshes exhibit huge condition numbers (kappa ~ h^-2 to h^-4), which slows classical CG too—and hits HHL even harder unless preconditioned.",
+    "hint": "Rotation needs C <= lambda_min, so stiff modes have ratio lambda_min / lambda_max = 1/kappa. Squaring amplitude drops ancilla success as O(1/kappa^2)!"
+  },
+  {
+    "id": "m03_l01_q04",
+    "type": "conceptual",
+    "question": "Why does the 'microscopic straw' readout bottleneck prevent HHL from printing out all N nodal displacements of a 1,000,000-node FEA mesh in O(log N) time?",
+    "options": [
+      "Because HHL returns a quantum state |u>, and projective collapse gives only 1 sample per run—extracting all N explicit amplitudes requires >= O(N) runs and destroys any exponential speedup.",
+      "Because HHL can only output imaginary numbers.",
+      "Because classical computers cannot add logs.",
+      "Because CNOT gates erase |f> automatically before QPE."
+    ],
+    "correct_index": 0,
+    "explanation": "Amplitude-encoded state |u> cannot be cloned or read out wholesale. HHL only preserves polylog(N) speedup when the engineer wants a compact global scalar observable <u|M|u> (like total strain energy).",
+    "me_analogy": "You can prepare a full structural deformation wave inside quantum memory, yet only sip compact scalar averages (like compliance) through the narrow measurement straw.",
+    "hint": "You cannot clone |u> and each run yields only 1 bit via collapse; printing N explicit deflections needs >= O(N) runs, wiping out polylog(N) unless you want a single scalar <u|M|u>."
+  },
+  {
+    "id": "m03_l01_q05",
+    "type": "conceptual",
+    "question": "In addition to condition number kappa and readout collapse, which input bottleneck and hardware requirement further limit practical FEA HHL today?",
+    "options": [
+      "HHL cannot invert 2x2 matrices.",
+      "Arbitrary load vectors |f> assume currently nonexistent QRAM hardware to load in O(log N) steps, and deep controlled-QPE circuits require fault-tolerant QEC far beyond today's NISQ devices.",
+      "Classical AMG-PCG solvers scale exponentially as 2^N.",
+      "Pauli Z does not commute with itself."
+    ],
+    "correct_index": 1,
+    "explanation": "End-to-end exponential speedup requires efficient state preparation (often assuming QRAM), sparse well-conditioned Hamiltonians, scalar outputs, and deep fault-tolerant gates.",
+    "me_analogy": "Even a hypothetical supersonic turbine can't save travel time if boarding passengers takes O(N) hours and requires airport infrastructure not yet built.",
+    "hint": "Fast input loading of arbitrary load vector f requires unbuilt QRAM hardware, and deep controlled-QPE needs full fault-tolerant error correction."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 19, 2: 20};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const kEl = document.getElementById("l09-kap");
+        const cEl = document.getElementById("l09-c");
+        const outEl = document.getElementById("l09-metrics");
+        const cv9 = document.getElementById("l09-canvas");
+        const ctx9 = cv9.getContext("2d");
+        function drawHHL9(kap, cr) {
+          const w = cv9.width, h = cv9.height;
+          ctx9.clearRect(0, 0, w, h);
+          const p0 = Math.pow((1 + 1/kap), 2) / (2 * (1 + 1/(kap*kap)));
+          const p1 = 1 - p0;
+          ctx9.fillStyle = "#e2e8f0"; ctx9.font = "bold 12px Inter,sans-serif"; ctx9.textAlign = "left";
+          ctx9.fillText("Post-Selected |u⟩ Probabilities (Left) vs. Log10 Ancilla Success 1/κ² Wall (Right)", 20, 24);
+          const bx = 28, bw = 270;
+          const bBars = [
+            {lbl: `P(Node 0) = ${(p0*100).toFixed(1)}%`, val: p0, col: "#38bdf8", y0: 56},
+            {lbl: `P(Node 1) = ${(p1*100).toFixed(1)}%`, val: p1, col: "#2dd4bf", y0: 118},
+          ];
+          bBars.forEach(b => {
+            ctx9.fillStyle = "#cbd5e1"; ctx9.font = "12px Inter,sans-serif"; ctx9.fillText(b.lbl, bx, b.y0);
+            ctx9.fillStyle = "#1e293b"; ctx9.fillRect(bx, b.y0 + 8, bw, 22);
+            ctx9.fillStyle = b.col; ctx9.fillRect(bx, b.y0 + 8, b.val * bw, 22);
+          });
+          ctx9.fillStyle = "#94a3b8"; ctx9.font = "11px Inter,sans-serif";
+          ctx9.fillText(`At κ = 2.0 (Project 3): 90.0% / 10.0% exact!`, bx, 198);
+          const gx = 360, gy = 188, gw = 365, gh = 132;
+          ctx9.strokeStyle = "#475569"; ctx9.beginPath(); ctx9.moveTo(gx, gy-gh); ctx9.lineTo(gx, gy); ctx9.lineTo(gx+gw, gy); ctx9.stroke();
+          ctx9.strokeStyle = "#f59e0b"; ctx9.lineWidth = 2.5; ctx9.beginPath();
+          for (let i = 0; i <= 98; i++) {
+            const kk = 1 + (i / 98) * 49;
+            const pwWorst = Math.pow(cr / kk, 2);
+            const logY = Math.max(-4, Math.log10(pwWorst));
+            const px = gx + ((kk - 1)/49)*gw, py = gy - ((logY + 4)/4)*gh;
+            if (i === 0) ctx9.moveTo(px, py); else ctx9.lineTo(px, py);
+          }
+          ctx9.stroke();
+          const curPw = Math.pow(cr / kap, 2);
+          const curLog = Math.max(-4, Math.log10(curPw));
+          const mx = gx + ((kap - 1)/49)*gw, my = gy - ((curLog + 4)/4)*gh;
+          ctx9.fillStyle = "#f43f5e"; ctx9.beginPath(); ctx9.arc(mx, my, 6, 0, 2*Math.PI); ctx9.fill();
+          ctx9.fillStyle = "#94a3b8"; ctx9.font = "10.5px Inter,sans-serif";
+          ctx9.fillText("100%", gx - 32, gy - gh + 8); ctx9.fillText("0.01%", gx - 34, gy + 2);
+          ctx9.fillText("κ=1", gx, gy + 14); ctx9.fillText("κ=50", gx + gw - 28, gy + 14);
+          ctx9.fillStyle = "#fbbf24"; ctx9.fillText(`Worst (C/κ)² = ${(curPw*100).toFixed(3)}%`, gx + 120, gy + 14);
+        }
+        function updL09() {
+          const kap = Number(kEl.value), cr = Number(cEl.value);
+          document.getElementById("l09-kap-val").textContent = kap.toFixed(1);
+          document.getElementById("l09-c-val").textContent = cr.toFixed(2);
+          drawHHL9(kap, cr);
+          const pEqual = 0.5 * (cr * cr + (cr / kap) * (cr / kap));
+          const pWorst = (cr / kap) * (cr / kap);
+          const normU0 = (1 + 1 / kap) / Math.sqrt(2 * (1 + 1 / (kap * kap)));
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Equal-Load P_succ</strong><br><span style="color:var(--accent); font-weight:700;">${(pEqual*100).toFixed(2)}%</span></div>
+            <div class="metric-tile"><strong>Worst-Mode (C/κ)²</strong><br><span style="color:${pWorst<0.02?'var(--red)':'var(--teal)'}; font-weight:700;">${(pWorst*100).toFixed(3)}%</span></div>
+            <div class="metric-tile"><strong>Avg Runs Per Stiff Hit</strong><br>${Math.round(1 / pWorst).toLocaleString()}×</div>
+            <div class="metric-tile"><strong>Node 0 Prob P(0)</strong><br><span style="color:var(--emerald); font-weight:700;">${(normU0*normU0*100).toFixed(1)}% (exact: 90% @ κ=2)</span></div>`;
+        }
+        kEl.addEventListener("input", updL09); cEl.addEventListener("input", updL09); updL09();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 5, Lesson 5.1: Hamiltonian Simulation & Trotter–Suzuki</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_algo_03.html">← Module 4: Lesson 4.3</a> <a class="back-link" href="lesson_09.html">Lesson 5.2: HHL →</a>
+          <span class="course-badge">Module 5 · Lesson 5.1</span>
+          <strong style="font-size:0.93rem;">Hamiltonian Simulation & Trotter–Suzuki</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact SciPy &amp; Qiskit Lie–Trotter vs. Strang–Suzuki Verification</h2>
+        <span class="exact-badge">Verified in project_03b/simulation.py</span>
+      </div>
+      <p>Exact comparisons against scipy.linalg.expm confirm 1st-order Lie–Trotter (empirical log-log slope 1.0068) vs. 2nd-order symmetric Strang–Suzuki (empirical slope 2.0076) and zero Qiskit circuit discrepancy (&lt; 10⁻¹⁵).</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_03b_trotter_convergence.png" alt="Lie-Trotter vs Strang-Suzuki trajectory and convergence"><figcaption>Left: Non-commuting H = Z + 0.8X superposition survival P(|+⟩, t) at r=4 showing Strang hugging expm closely. Right: Exact log-log spectral norm slopes 1.01 (Lie) vs 2.01 (Strang).</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--accent);">Interactive Lab: 1st-Order Lie–Trotter vs. 2nd-Order Strang–Suzuki (H = Z + 0.8 X)</h3>
+  <div class="explorer-controls">
+    <label>Trotter Steps r: <strong id="s01-r-val">4 steps</strong>
+      <input id="s01-r" type="range" min="1" max="16" step="1" value="4" style="width:100%;">
+    </label>
+    <label>Evolution Horizon T_max: <strong id="s01-t-val">2.0</strong>
+      <input id="s01-t" type="range" min="0.5" max="3.5" step="0.25" value="2.0" style="width:100%;">
+    </label>
+  </div>
+  <canvas id="s01-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Step Size Δt = T_max / r: <strong id="s01-dt">0.5000</strong></div>
+    <div class="metric-tile">Lie–Trotter ||U₁ − U_ex||₂ Error: <strong id="s01-e1" style="color:var(--red);">0.29666</strong></div>
+    <div class="metric-tile">Strang–Suzuki ||U₂ − U_ex||₂ Error: <strong id="s01-e2" style="color:var(--emerald);">0.04877</strong></div>
+    <div class="metric-tile">Discrete Unitarity ||U†U − I||: <strong>0.00e+0 (Exact)</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-rotating-left-then-tilting-up-does-not-equal-rotating-both-together">0. Basic Algebra Warm-Up: Rotating Left Then Tilting Up Does NOT Equal Rotating Both Together!</a><a href="#sec-1-mechanical-engineering-bridge-symplectic-leapfrog-amp-strang-pde-splitting">1. Mechanical Engineering Bridge: Symplectic Leapfrog &amp; Strang PDE Splitting</a><a href="#sec-2-multi-term-hamiltonians-amp-scaling-gate-depth-r-vs-t">2. Multi-Term Hamiltonians &amp; Scaling Gate Depth (<span class="math">r</span> vs. <span class="math">t, ε</span>)</a><a href="#sec-3-compiling-pauli-string-exponentials-into-hardware-circuits-cnot-staircases">3. Compiling Pauli-String Exponentials Into Hardware Circuits (<code>CNOT</code> Staircases)</a><a href="#sec-4-chapter-cheat-sheet-amp-common-pitfalls">4. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-5-self-check-practice-problems">5. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 5 — Scientific Computing &amp; Mechanical Engineering Quantum Algorithms <strong>Estimated Reading &amp; Problem Time:</strong> 75–90 minutes <strong>University Alignment:</strong> UC Berkeley Math 275 (Lin Lin), MIT 8.370, Stanford CS 269Q <strong>Paired Interactive Lab:</strong> <code>web/lesson_sci_01.html</code> (<code>Lie–Trotter vs. Strang–Suzuki Operator Splitting Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Explain <strong>why Hamiltonian simulation</strong> (<span class="math">U(t) = e<sup>-iĤt/ħ</sup></span>) is the universal subroutine driving Quantum Phase Estimation, HHL finite-element linear solvers (<span class="math">e<sup>i<strong>K</strong>t</sup></span>), and quantum materials dynamics.</li><li>Derive <strong>Baker–Campbell–Hausdorff (BCH) splitting errors</strong> showing why <span class="math">e<sup>-i(H<sub>A</sub> + H<sub>B</sub>)Δ t</sup> ≠ e<sup>-iH<sub>A</sub>Δ t</sup>e<sup>-iH<sub>B</sub>Δ t</sup></span> whenever non-commuting mechanical/quantum operators satisfy <span class="math">[H<sub>A</sub>, H<sub>B</sub>] ≠ 0</span>.</li><li>Construct <strong>1st-order Lie–Trotter</strong> (<span class="math">S<sub>1</sub>(Δ t) = e<sup>-iH<sub>A</sub>Δ t</sup>e<sup>-iH<sub>B</sub>Δ t</sup></span>, global error <span class="math">O(t<sup>2</sup>/r)</span>) and <strong>2nd-order symmetric Strang–Suzuki</strong> (<span class="math">S<sub>2</sub>(Δ t) = e<sup>-iH<sub>A</sub>Δ t/2</sup>e<sup>-iH<sub>B</sub>Δ t</sup>e<sup>-iH<sub>A</sub>Δ t/2</sup></span>, global error <span class="math">O(t<sup>3</sup>/r<sup>2</sup>)</span>) circuits, verifying log-log convergence slopes (<span class="math">1.0</span> vs. <span class="math">2.0</span>) and strict unitarity (<span class="math">U† U = I</span>).</li><li>Compile multi-qubit <strong>Pauli-string exponentials</strong> (<span class="math">e<sup>-iθ Z⊗ Z⊗ X</sup></span>) into native hardware <code>CNOT</code> staircases + single-qubit <span class="math">R<sub>Z</sub>(2θ)</span> rotations, bridging directly to <strong>symplectic leapfrog and Strang PDE operator splitting</strong> in continuum mechanics.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-rotating-left-then-tilting-up-does-not-equal-rotating-both-together" class="notes-h2">0. Basic Algebra Warm-Up: Rotating Left Then Tilting Up Does NOT Equal Rotating Both Together!</h2>
+<p>Suppose a robot wrist starts pointing along <span class="math">+z</span> (<code>|0&gt;</code>), and you want to run a combined rotation generated by <strong>two non-commuting axes</strong> simultaneously (<span class="math">Ĥ = H<sub>A</sub> + H<sub>B</sub> = 1.0 Z + 0.8 X</span>).</p>
+<p>Why can't a quantum compiler just evaluate <code>expm(-i * (H_A + H_B) * t)</code> as a single native microchip gate? Because real hardware only executes simple 1-qubit (<code>RZ</code>, <code>RX</code>) and 2-qubit (<code>CNOT</code>, <code>ZZ</code>) operations—NOT arbitrary <span class="math">2<sup>n</sup> × 2<sup>n</sup></span> stiffness matrices directly!</p>
+<p>And remember scalar numbers vs. matrices (<strong>Lesson 1.2</strong>):</p>
+<ul><li>For ordinary scalars (<span class="math">a, b ∈ ℝ</span>): <span class="math">e<sup>a+b</sup> = e<sup>a</sup> e<sup>b</sup></span> <strong>always</strong>.</li><li>For non-commuting matrices (<span class="math">[A, B] = AB - BA ≠ 0</span>): <strong>Baker–Campbell–Hausdorff (BCH)</strong> adds commutator errors!</li></ul>
+<div class="math-block">e<sup>A Δ t</sup>  e<sup>B Δ t</sup> = exp((A + B)Δ t + <span class="frac"><span class="num">Δ t<sup>2</sup></span><span class="den">2</span></span>[A, B] + O(Δ t<sup>3</sup>))</div>
+<p>Divide total time <span class="math">t</span> into <span class="math">r</span> tiny steps <span class="math">Δ t = t/r</span>:</p>
+<ul><li>Each single step commits local error <span class="math">O(Δ t<sup>2</sup>) = O(t<sup>2</sup> / r<sup>2</sup>)</span>.</li><li>Multiplying <span class="math">r</span> steps accumulates global error <span class="math">r × O(t<sup>2</sup> / r<sup>2</sup>) = <strong>O(t<sup>2</sup> / r)</strong></span>!</li></ul>
+<p>Even better: <strong>sandwich <span class="math">H<sub>B</sub></span> symmetrically between half-steps of <span class="math">H<sub>A</sub></span></strong> (<code>Strang–Suzuki</code>):</p>
+<div class="math-block">S<sub>2</sub>(Δ t) = e<sup>-i H<sub>A</sub> Δ t / 2</sup>  e<sup>-i H<sub>B</sub> Δ t</sup>  e<sup>-i H<sub>A</sub> Δ t / 2</sup></div>
+<p>Check the <span class="math">Δ t<sup>2</sup></span> commutator term! Because going forward (<span class="math">+H<sub>A</sub>/2 → +H<sub>B</sub> → +H<sub>A</sub>/2</span>) matches running backward (<span class="math">S<sub>2</sub>(-Δ t) = S<sub>2</sub>(Δ t)<sup>-1</sup></span>), <strong>time-reversal symmetry forces ALL even error powers (<span class="math">Δ t<sup>2</sup>, Δ t<sup>4</sup>, …</span>) to vanish identically!</strong> Global error drops immediately to <strong><span class="math">O(t<sup>3</sup> / r<sup>2</sup>)</span></strong>!</p>
+<h3>0.1 Worked Example 1: Non-Commuting <span class="math">2× 2</span> Splitting at <span class="math">t = 1, r = 4</span> (Project 3B Check)</h3>
+<p>Test our exact Hamiltonian <span class="math">Ĥ = H<sub>A</sub> + H<sub>B</sub></span> with <span class="math">H<sub>A</sub> = 1.0  Z</span> and <span class="math">H<sub>B</sub> = 0.8  X</span> over <span class="math">t = 1.0</span> split into <span class="math">r = 4</span> substeps (<span class="math">Δ t = 0.25</span>):</p>
+<ol><li>Compute the non-zero commutator: <div class="math-block">[H<sub>A</sub>, H<sub>B</sub>] = 0.8[Z, X] = 0.8(2iY) = <strong>1.6i  Y</strong>,      ‖[(-i H<sub>A</sub>), (-i H<sub>B</sub>)]‖<sub>2</sub> = ‖[H<sub>A</sub>, H<sub>B</sub>]‖<sub>2</sub> = <strong>1.600</strong></div></li><li>Run Project 3B (<code>projects/project_03b_trotter_qsvt_scientific_computing/simulation.py</code>) in Qiskit (<code>RZ</code> + <code>RX</code> gates) and compare spectral norm error <span class="math">‖ U<sub>approx</sub> - e<sup>-iHt</sup>‖<sub>2</sub></span> (as well as superposition survival <span class="math">P(|+⟩) = |⟨ +|U(t)|+⟩|<sup>2</sup></span>, since diagonal <span class="math">H<sub>A</sub> = Z</span> makes <span class="math">P(|0⟩)</span> blind to the half-step conjugation <span class="math">U<sub>2</sub> = A<sub>1/2</sub><sup>-1</sup> U<sub>1</sub> A<sub>1/2</sub></span>): <ul><li><strong>1st-Order Lie–Trotter (<span class="math">r=4</span>):</strong> Error <span class="math">= <strong>0.15073</strong></span> (<span class="math">15.1%</span> matrix error!).</li><li><strong>2nd-Order Strang–Suzuki (<span class="math">r=4</span>):</strong> Error <span class="math">= <strong>0.01236</strong></span> (<span class="math">1.24%</span> — <strong><span class="math">12.2×</span> smaller error</strong> using just <span class="math">1</span> extra half-rotation merged cleanly between adjacent steps!).</li></ul></li></ol>
+<p>Notice a subtle <strong>circuit-merging bonus</strong> inside Strang splitting: when multiplying <span class="math">S<sub>2</sub>(Δ t)<sup>r</sup></span>, the trailing <span class="math">e<sup>-iH<sub>A</sub>Δ t/2</sup></span> of step <span class="math">k</span> and leading <span class="math">e<sup>-iH<sub>A</sub>Δ t/2</sup></span> of step <span class="math">k+1</span> <strong>merge into a single full step <span class="math">e<sup>-iH<sub>A</sub>Δ t</sup></span>!</strong> So <span class="math">r</span> Strang steps cost almost the <strong>exact same gate count</strong> (<span class="math">2r + 1</span> sub-layers vs. <span class="math">2r</span>) as <span class="math">r</span> first-order Lie–Trotter steps while cutting error quadratically!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-mechanical-engineering-bridge-symplectic-leapfrog-amp-strang-pde-splitting" class="notes-h2">1. Mechanical Engineering Bridge: Symplectic Leapfrog &amp; Strang PDE Splitting</h2>
+<p>Every computational mechanics engineer using <strong>explicit structural dynamics</strong>, <strong>advection–diffusion CFD</strong>, or <strong>molecular dynamics</strong> already relies on the exact classical twin of Trotter–Suzuki splitting!</p>
+<p>Consider 1D damped/advected heat transport or Hamiltonian structural dynamics where the PDE generator splits cleanly into two parts that are trivial to solve separately:</p>
+<div class="math-block"><span class="frac"><span class="num">∂ u</span><span class="den">∂ t</span></span> = (ℒ<sub>advect</sub> + ℒ<sub>diffuse</sub>) u</div>
+<ul><li><strong>Forward Euler / Non-Symplectic Step:</strong> Breaks energy conservation and suffers <span class="math">O(Δ t)</span> drift.</li><li><strong>Velocity-Verlet / Störmer–Verlet Leapfrog (Classical Strang Splitting):</strong> Advance half-step position <span class="math">→</span> full-step momentum kick <span class="math">→</span> half-step position (<span class="math">ℒ<sub>A</sub>(Δ t/2) ℒ<sub>B</sub>(Δ t) ℒ<sub>A</sub>(Δ t/2)</span>)! Just like Strang–Suzuki on quantum qubits: <ol><li>Preserves exact phase-space volume (<strong>symplectic <span class="math">↔</span> unitary</strong> <span class="math">U† U = I</span>)!</li><li>Cancels 2nd-order local error via palindrome symmetry!</li><li>Achieves clean <span class="math">O(Δ t<sup>2</sup>)</span> global convergence slope <code>2.0</code> on a log-log mesh refinement study!</li></ol></li></ul>
+<p>Verify Project 3B's log-log convergence test (<code>benchmark_trotter_convergence</code> over <span class="math">r ∈ {2, 4, 8, 16, 32, 64}</span>):</p>
+<ul><li><strong>Lie–Trotter empirical log-log slope:</strong> <strong><code>1.0068</code></strong> (<span class="math">≈ 1.00</span>)</li><li><strong>Strang–Suzuki empirical log-log slope:</strong> <strong><code>2.0076</code></strong> (<span class="math">≈ 2.00</span>)</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-2-multi-term-hamiltonians-amp-scaling-gate-depth-r-vs-t" class="notes-h2">2. Multi-Term Hamiltonians &amp; Scaling Gate Depth (<span class="math">r</span> vs. <span class="math">t, ε</span>)</h2>
+<p>Most real problems—quantum chemistry molecules, Ising spin lattices, or FEA stiffness matrices <span class="math"><strong>K</strong> = ∑<sub>γ=1</sub><sup>L</sup> H<sub>γ</sub></span> inside HHL's <span class="math">e<sup>i<strong>K</strong>t</sup></span>—decompose into <span class="math">L</span> Pauli terms rather than just 2!</p>
+<ol><li><strong>1st-Order Multi-Term Lie–Trotter:</strong> <div class="math-block">S<sub>1</sub>(Δ t) = ∏<sub>γ=1</sub><sup>L</sup> e<sup>-i H<sub>γ</sub> Δ t</sup></div>
+<p>Error scales cleanly with the <strong>sum of pairwise commutator norms</strong>:</p>
+<div class="math-block">‖ S<sub>1</sub>(t/r)<sup>r</sup> - e<sup>-iHt</sup>‖ ≤ <span class="frac"><span class="num">t<sup>2</sup></span><span class="den">2r</span></span>∑<sub>a &lt; b</sub> ‖ [H<sub>a</sub>, H<sub>b</sub>] ‖ ≤ ε ⇒ r = O(<span class="frac"><span class="num">t<sup>2</sup></span><span class="den">ε</span></span>)</div></li><li><strong>2nd-Order Symmetric Palindrome (Strang–Suzuki):</strong> Run forward <span class="math">1 → L</span> at <span class="math">Δ t/2</span>, then backward <span class="math">L → 1</span> at <span class="math">Δ t/2</span>: <div class="math-block">S<sub>2</sub>(Δ t) = (∏<sub>γ=1</sub><sup>L</sup> e<sup>-i H<sub>γ</sub> Δ t/2</sup>)(∏<sub>γ=L</sub><sup>1</sup> e<sup>-i H<sub>γ</sub> Δ t/2</sup>)</div>
+<p>Global error shrinks to <strong><span class="math">O(t<sup>3</sup> / r<sup>2</sup>)</span></strong>, so achieving target tolerance <span class="math">ε</span> requires only:</p>
+<div class="math-block">r = O(<span class="frac"><span class="num">t<sup>3/2</sup></span><span class="den">√ε</span></span>)</div></li></ol>
+<h3>2.1 Worked Example 2: Required Steps <span class="math">r</span> for <span class="math">100×</span> Tighter Precision (<span class="math">ε → ε/100</span>)</h3>
+<p>Suppose a 1st-order Lie–Trotter simulation at <span class="math">t = 2</span> requires <span class="math">r<sub>1</sub> = 20</span> steps to hit spectral error <span class="math">ε = 0.05</span>, while 2nd-order Strang already achieves <span class="math">ε = 0.05</span> with only baseline <span class="math">r<sub>2</sub>(t=2) ≈ 2–4</span> steps. Now your aerospace tolerance demands <strong>100× tighter accuracy</strong> (<span class="math">ε&#x27; = 0.0005</span>):</p>
+<ul><li><strong>Under 1st-Order Lie–Trotter (<span class="math">r ∝ 1/ε</span>):</strong> Multiplying precision by <span class="math">100×</span> multiplies circuit depth by <strong><span class="math">100× ⇒ r<sub>1</sub>&#x27; = 2,000</span> steps</strong>!</li><li><strong>Under 2nd-Order Strang–Suzuki (<span class="math">r ∝ 1/√ε</span>):</strong> Multiplying precision by <span class="math">100×</span> multiplies baseline <span class="math">r<sub>2</sub> ≈ 2–4</span> by only <strong><span class="math">√(100) = 10×</span></strong>, needing only <strong><span class="math">∼ 20–40</span> steps</strong> for <span class="math">ε = 0.0005</span>!</li></ul>
+<p>Wait—check <strong>higher-order Suzuki fractal formulas</strong> (<span class="math">2k</span>-th order): Suzuki also showed how to build <span class="math">4</span>th-order (<span class="math">S<sub>4</sub></span>) and <span class="math">6</span>th-order (<span class="math">S<sub>6</sub></span>) symmetric products recursively, shrinking error to <span class="math">O(Δ t<sup>2k</sup>)</span>. The trade-off? Each <span class="math">2k</span>-th order stage multiplies sub-step gate count by <span class="math">5<sup>k-1</sup></span> (<code>5</code> stages for 4th order, <code>25</code> stages for 6th order), so <strong>Strang 2nd-order or 4th-order</strong> usually hits the practical sweet spot in both quantum simulation and classical PDE integrators!</p>
+<hr class="notes-rule">
+<h2 id="sec-3-compiling-pauli-string-exponentials-into-hardware-circuits-cnot-staircases" class="notes-h2">3. Compiling Pauli-String Exponentials Into Hardware Circuits (<code>CNOT</code> Staircases)</h2>
+<p>How do you compile an arbitrary multi-qubit interaction term like <span class="math">H<sub>γ</sub> = c  (Z ⊗ Z ⊗ Z)</span> or <span class="math">c  (X ⊗ Y ⊗ Z)</span> into actual <code>RX</code>, <code>RZ</code>, and <code>CNOT</code> gates on a chip?</p>
+<p>Watch the <strong>Parity-Staircase Circuit Identity</strong> (<strong>UC Berkeley Math 275</strong>, <strong>Stanford CS 269Q</strong>):</p>
+<ol><li>First look at an all-<span class="math">Z</span> interaction <span class="math">e<sup>-i θ (Z<sub>0</sub> ⊗ Z<sub>1</sub> ⊗ Z<sub>2</sub>)</sup></span> acting on computational basis state <span class="math">| b<sub>2</sub> b<sub>1</sub> b<sub>0</sub>⟩</span>: <p>Because <span class="math">Z| b⟩ = (-1)<sup>b</sup>| b⟩</span>, the product eigenvalue depends ONLY on the <strong>3-bit parity</strong> <span class="math">b<sub>0</sub> ⊕ b<sub>1</sub> ⊕ b<sub>2</sub> ∈ {0, 1}</span>!</p></li><li>Compute that parity onto qubit <span class="math">0</span> using two <code>CNOT</code>s (<code>CNOT(2→1)</code> then <code>CNOT(1→0)</code>): qubit <span class="math">0</span> now holds <span class="math">| b<sub>0</sub> ⊕ b<sub>1</sub> ⊕ b<sub>2</sub>⟩</span>.</li><li>Apply a <strong>single-qubit rotation</strong> <span class="math">R<sub>Z</sub>(2θ)</span> on qubit <span class="math">0</span> (recall <span class="math">R<sub>Z</sub>(2θ) = diag(e<sup>-iθ</sup>, e<sup>+iθ</sup>)</span> flips sign cleanly by <span class="math">(-1)<sup>b<sub>0</sub>⊕ b<sub>1</sub>⊕ b<sub>2</sub></sup></span>!).</li><li><strong>Uncompute the <code>CNOT</code> staircase strictly in reverse</strong> (<code>CNOT(1→0)</code> then <code>CNOT(2→1)</code>) so all qubits restore cleanly back to <span class="math">| b<sub>2</sub> b<sub>1</sub> b<sub>0</sub>⟩</span> with exact phase <span class="math">e<sup>-iθ (-1)<sup>b<sub>0</sub>⊕ b<sub>1</sub>⊕ b<sub>2</sub></sup></sup></span>!</li></ol>
+<h3>3.1 Worked Example 3: Compiling <span class="math">e<sup>-iθ (X ⊗ Z)</sup></span> Using Basis Change Gates</h3>
+<p>What if an interaction term mixes <span class="math">X</span> and <span class="math">Z</span>, such as <span class="math">e<sup>-iθ (X<sub>1</sub> ⊗ Z<sub>0</sub>)</sup></span>? Recall from Module 3 that Hadamard transforms <span class="math">X</span> into <span class="math">Z</span> (<span class="math">H Z H = X</span>), so <span class="math">e<sup>-iθ X</sup> = H e<sup>-iθ Z</sup> H</span>:</p>
+<ol><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> from <span class="math">X</span>-basis into <span class="math">Z</span>-basis (note: for a Pauli <span class="math">Y</span> factor, watch gate order carefully so the sign stays <span class="math">+Y</span>: since <span class="math">R<sub>X</sub>(-π/2)  Z  R<sub>X</sub>(+π/2) = +Y</span> and <span class="math">(S H)  Z  (H S†) = +Y</span>, apply <code>RX(+pi/2)</code> — or <code>H</code> then <code>S†</code> — <em>before</em> <code>RZ(2*theta)</code> and <code>RX(-pi/2)</code> — or <code>S</code> then <code>H</code> — <em>after</em>!).</li><li>Apply the <span class="math">2</span>-qubit <span class="math">Z⊗ Z</span> parity staircase: <code>CNOT(1 → 0)</code>, single-qubit <code>RZ(2*theta, 0)</code>, <code>CNOT(1 → 0)</code>.</li><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> cleanly back!</li></ol>
+<p>Total cost for <strong>any</strong> <span class="math">k</span>-local Pauli interaction: strictly <strong><span class="math">2(k - 1)</span> <code>CNOT</code>s + <span class="math">1</span> <code>RZ</code> + local basis changes</strong>!</p>
+<h3>3.2 Worked Example 4: Why HHL &amp; Trotter Need Quantum Error Correction (QEC) for Large Meshes</h3>
+<p>Remember Lesson 5.2 (HHL for <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>): HHL computes <span class="math">e<sup>i <strong>K</strong> t</sup></span> inside controlled-<span class="math">U<sup>2<sup>j</sup></sup></span> phase estimation! Suppose a 10-qubit (<span class="math">1,024</span> degrees of freedom, <code>DOF</code>) stiffness matrix <span class="math"><strong>K</strong></span> splits into <span class="math">L = 12</span> Pauli terms simulated up to <span class="math">t = 20</span> with <span class="math">r = 100</span> Strang steps:</p>
+<ul><li>Controlled Pauli strings multiply two-qubit gates across <code>100</code> Strang steps <span class="math">×</span> <code>2</code> forward/backward sweeps <span class="math">×</span> <code>12</code> Pauli terms <span class="math">×</span> <code>~6</code> controlled CNOTs per multi-qubit term to roughly <strong><span class="math">100 × 2 × 12 × 6 ≈ 14,400</span> CNOT gates</strong>—far deeper than today's un-corrected NISQ coherence ceiling (<span class="math">D ∼ 50–300</span> gates from Lesson 3.3!).</li><li>Moreover, <strong>Lin Lin (UC Berkeley Math 275)</strong> emphasizes a key limitation of product formulas: while <strong>commutator scaling</strong> makes Trotter surprisingly fast on geometrically local 1D/3D lattice physics, long-range dense matrices suffer high <span class="math">O(t<sup>1+1/2k</sup>/ε<sup>1/2k</sup>)</span> precision cost—motivating <strong>Linear Combination of Unitaries (<code>LCU</code>), Block Encoding, and Quantum Singular Value Transformation (<code>QSVT</code>)</strong> in Lesson 5.3 with optimal logarithmic <strong><span class="math">O(log(1/ε))</span></strong> precision scaling!</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-4-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">4. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>BCH Splitting Error</strong></td><td><span class="math">e<sup>AΔ t</sup>e<sup>BΔ t</sup> = e<sup>(A+B)Δ t + <span class="frac"><span class="num">Δ t<sup>2</sup></span><span class="den">2</span></span>[A,B] + …</sup></span></td><td>Non-commuting matrix order bias</td></tr><tr><td><strong>1st-Order Lie–Trotter</strong></td><td><span class="math">S<sub>1</sub>(t/r)<sup>r</sup></span>: global error <span class="math">O(t<sup>2</sup>/r)</span>, slope <strong><code>1.0</code></strong></td><td>Forward Euler operator splitting</td></tr><tr><td><strong>2nd-Order Strang–Suzuki</strong></td><td><span class="math">S<sub>2</sub>(Δ t) = e<sup>-iH<sub>A</sub><span class="frac"><span class="num">Δ t</span><span class="den">2</span></span></sup>e<sup>-iH<sub>B</sub>Δ t</sup>e<sup>-iH<sub>A</sub><span class="frac"><span class="num">Δ t</span><span class="den">2</span></span></sup></span>, error <span class="math">O(t<sup>3</sup>/r<sup>2</sup>)</span></td><td>Symplectic Verlet/leapfrog PDE splitting (slope <strong><code>2.0</code></strong>)</td></tr><tr><td><strong>Pauli Compilation</strong></td><td><code>H</code>/<code>RX</code> basis change + <code>CNOT</code> parity staircase + <span class="math">R<sub>Z</sub>(2θ)</span> + reverse</td><td>Converts <span class="math">e<sup>-iθ P<sub>1</sub>⊗…⊗ P<sub>k</sub></sup></span> into microchip gates</td></tr><tr><td><strong>Precision Cost</strong></td><td>Lie: <span class="math">O(1/ε)</span> steps; Strang: <span class="math">O(1/√ε)</span> steps</td><td>Quadratic depth savings for smooth wave dynamics</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"Matrix exponentials split identically: <span class="math">e<sup>-i(A+B)t</sup> = e<sup>-iAt</sup>e<sup>-iBt</sup></span>."</em></td><td>False whenever <span class="math">[A, B] ≠ 0</span>! Only commuting Hamiltonians split without Trotter error.</td></tr><tr><td><em>"Strang–Suzuki costs twice as many gates per step as Lie–Trotter."</em></td><td>Almost zero overhead! Adjacent half-steps <span class="math">e<sup>-iH<sub>A</sub>Δ t/2</sup>e<sup>-iH<sub>A</sub>Δ t/2</sup></span> merge directly into one full step <span class="math">e<sup>-iH<sub>A</sub>Δ t</sup></span>!</td></tr><tr><td><em>"Higher <span class="math">r</span> always helps on real noisy NISQ hardware."</em></td><td>False! Increasing Trotter steps <span class="math">r</span> shrinks <em>algorithmic</em> splitting error while multiplying <em>hardware gate noise</em> <span class="math">(1-p)<sup>D</sup></span> — creating a hardware U-shaped error curve!</td></tr><tr><td><em>"Trotterization destroys norm conservation like classical Explicit Euler."</em></td><td>Never! Every product of unitary exponentials remains <strong>strictly unitary</strong> (<span class="math">U† U = I</span>) at every finite <span class="math">Δ t</span>.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-self-check-practice-problems" class="notes-h2">5. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (BCH Commutator Check):</strong> Let <span class="math">H<sub>A</sub> = 2 Z</span> and <span class="math">H<sub>B</sub> = 1.5 X</span>. Compute <span class="math">[H<sub>A</sub>, H<sub>B</sub>]</span> cleanly and explain why Lie–Trotter <span class="math">e<sup>-iH<sub>A</sub>Δ t</sup>e<sup>-iH<sub>B</sub>Δ t</sup></span> has zero error ONLY if <span class="math">H<sub>B</sub></span> is switched to <span class="math">Z</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Using <span class="math">[Z, X] = 2iY</span>, compute <span class="math">[H<sub>A</sub>, H<sub>B</sub>] = (2)(1.5)[Z, X] = 3(2iY) = <strong>6i Y</strong> ≠ 0</span>.</li><li>The non-zero commutator spawns a <span class="math"><span class="frac"><span class="num">Δ t<sup>2</sup></span><span class="den">2</span></span>[(-iH<sub>A</sub>), (-iH<sub>B</sub>)]</span> error term in BCH. Replacing <span class="math">H<sub>B</sub></span> with any multiple of <span class="math">Z</span> makes <span class="math">[H<sub>A</sub>, H<sub>B</sub>] = 0</span>, killing all BCH commutator terms identically!</li></ol></div></details>
+<p><strong>Problem 2 (Strang Half-Step Merging):</strong> Write out the expanded 2-step Strang–Suzuki product <span class="math">S<sub>2</sub>(Δ t)<sup>2</sup></span> for <span class="math">H = H<sub>A</sub> + H<sub>B</sub></span> and count how many total exponential sub-blocks remain after merging adjacent identical operators.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><span class="math">S<sub>2</sub>(Δ t)<sup>2</sup> = (e<sup>-iH<sub>A</sub>Δ t/2</sup>e<sup>-iH<sub>B</sub>Δ t</sup>e<sup>-iH<sub>A</sub>Δ t/2</sup>)(e<sup>-iH<sub>A</sub>Δ t/2</sup>e<sup>-iH<sub>B</sub>Δ t</sup>e<sup>-iH<sub>A</sub>Δ t/2</sup>)</span>.</li><li>Combining the center pair <span class="math">e<sup>-iH<sub>A</sub>Δ t/2</sup>e<sup>-iH<sub>A</sub>Δ t/2</sup> = e<sup>-iH<sub>A</sub>Δ t</sup></span> yields <strong><span class="math">5</span> sub-blocks</strong>: <span class="math">e<sup>-iH<sub>A</sub>Δ t/2</sup>  e<sup>-iH<sub>B</sub>Δ t</sup>  e<sup>-iH<sub>A</sub>Δ t</sup>  e<sup>-iH<sub>B</sub>Δ t</sup>  e<sup>-iH<sub>A</sub>Δ t/2</sup></span> (only 1 extra half-block compared to 1st-order's 4 sub-blocks!).</li></ol></div></details>
+<p><strong>Problem 3 (Step Scaling with Tolerance):</strong> At fixed total time <span class="math">t = 2</span>, a 2nd-order Strang simulation achieves error <span class="math">ε<sub>0</sub> = 0.04</span> using <span class="math">r = 10</span> steps (<span class="math">Δ t = 0.2</span>). Approximately how many steps <span class="math">r&#x27;</span> are required to cut error <span class="math">16×</span> smaller to <span class="math">ε&#x27; = 0.0025</span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Because Strang global error scales as <span class="math">ε ∝ t<sup>3</sup> / r<sup>2</sup> ∝ 1/r<sup>2</sup></span>, cutting error by <span class="math">16×</span> requires increasing <span class="math">r</span> by <span class="math">√(16) = 4×</span>.</li><li>Therefore <span class="math">r&#x27; ≈ 4 × 10 = <strong>40 steps</strong></span> (whereas 1st-order Lie–Trotter would require <span class="math">16 × 10 = 160</span>!).</li></ol></div></details>
+<p><strong>Problem 4 (Pauli-String CNOT Count):</strong> How many <code>CNOT</code> gates are needed to compile one Trotter sub-step of a 4-qubit diagonal interaction <span class="math">e<sup>-iθ (Z<sub>0</sub> ⊗ Z<sub>1</sub> ⊗ Z<sub>2</sub> ⊗ Z<sub>3</sub>)</sup></span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Using the compute-rotate-uncompute parity staircase on <span class="math">k = 4</span> qubits takes <span class="math">k - 1 = 3</span> <code>CNOT</code>s forward (<code>3→2→1→0</code>), <span class="math">1</span> single-qubit <code>RZ(2*theta)</code> on qubit <span class="math">0</span>, and <span class="math">k - 1 = 3</span> <code>CNOT</code>s in reverse (<code>0←1←2←3</code>).</li><li>Total two-qubit gates: <span class="math">2(4 - 1) = <strong>6 CNOTs</strong></span> cleanly!</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "Hamiltonian Simulation Engine",
+    "narration": "Welcome to Module 5, Lesson 1! Hamiltonian simulation—exponentiating a matrix H into a unitary time propagator—is the engine inside phase estimation, HHL finite element solvers, and quantum chemistry.",
+    "audioSrc": "audio/sci01_slide_01.mp3",
+    "html": "<h3>Why exp(−iHt) Drives Quantum SciComp</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Powers QPE eigenenergies, HHL exp(i<strong>K</strong>t), and lattice dynamics</li><li>Hardware only runs 1Q rotations &amp; 2Q entangling gates</li><li>Must split H = H<sub>A</sub> + H<sub>B</sub> without breaking unitarity</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Why Hamiltonian Simulation Matters\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">Hamiltonian Propagator U(t) = exp(−i H t / ħ)</text>\n        <rect x=\"30\" y=\"64\" width=\"90\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"75\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">QPE Clocks</text>\n        <text x=\"75\" y=\"110\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">Chemistry E₀</text>\n        <rect x=\"135\" y=\"64\" width=\"90\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n        <text x=\"180\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">HHL FEA</text>\n        <text x=\"180\" y=\"110\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">exp(i K t)</text>\n        <rect x=\"240\" y=\"64\" width=\"90\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#b45309\"/>\n        <text x=\"285\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">Materials</text>\n        <text x=\"285\" y=\"110\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">Spin waves</text>\n        <text x=\"180\" y=\"164\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f172a\">Must decompose H = H_A + H_B into microchip gates!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Baker–Campbell–Hausdorff Error",
+    "narration": "Because quantum chips cannot run arbitrary matrix exponentials directly, we split H into hardware terms. When matrices fail to commute, Baker–Campbell–Hausdorff creates order-dt squared step errors that accumulate linearly with delta t.",
+    "audioSrc": "audio/sci01_slide_02.mp3",
+    "html": "<h3>1st-Order Lie–Trotter</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">e<sup>AΔt</sup>e<sup>BΔt</sup> = exp((A+B)Δt + ½Δt²[A,B] + …)</div><ul><li>Non-commuting [H<sub>A</sub>, H<sub>B</sub>] ≠ 0 creates O(Δt²) step bias</li><li>Accumulates over r steps to global error <strong>O(t² / r)</strong> (slope 1)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"BCH Commutator Error Formula\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Non-Commuting Matrices [A, B] ≠ 0</text>\n        <rect x=\"28\" y=\"64\" width=\"304\" height=\"48\" rx=\"8\" fill=\"#ffffff\" stroke=\"#b91c1c\"/>\n        <text x=\"180\" y=\"93\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">e^(A Δt) e^(B Δt) = exp((A+B)Δt + ½ Δt² [A,B] + …)</text>\n        <text x=\"180\" y=\"142\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#7f1d1d\">1st-Order Lie–Trotter: r steps → O(t² / r)</text>\n        <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Only commuting operators split with zero Trotter error!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "2nd-Order Strang–Suzuki",
+    "narration": "Sandwiching H_B symmetrically between two half-steps of H_A creates the second-order Strang–Suzuki formula. Time-reversal symmetry wipes out every even error power cleanly, dropping global error quadratically!",
+    "audioSrc": "audio/sci01_slide_03.mp3",
+    "html": "<h3>Time-Reversal Kills Even Errors</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">S₂(Δt) = e<sup>−iH_A Δt/2</sup> e<sup>−iH_B Δt</sup> e<sup>−iH_A Δt/2</sup></div><ul><li>Palindrome S₂(−Δt) = S₂(Δt)⁻¹ cancels Δt², Δt⁴ identically</li><li>Global error shrinks quadratically to <strong>O(t³ / r²)</strong>!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"2nd-Order Strang-Suzuki Palindrome\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#047857\">Symmetric Strang–Suzuki Splitting S₂(Δt)</text>\n        <rect x=\"26\" y=\"66\" width=\"94\" height=\"52\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"73\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">e^(−iH_A Δt/2)</text>\n        <rect x=\"133\" y=\"66\" width=\"94\" height=\"52\" rx=\"7\" fill=\"#fef3c7\" stroke=\"#b45309\"/>\n        <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">e^(−iH_B Δt)</text>\n        <rect x=\"240\" y=\"66\" width=\"94\" height=\"52\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"287\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">e^(−iH_A Δt/2)</text>\n        <text x=\"180\" y=\"152\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Time-reversal kills ALL even Δt², Δt⁴ terms → O(t³ / r²)!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "Worked Example 1: r = 4 Check",
+    "narration": "In Worked Example 1 for Z plus zero point eight X at four steps, Lie–Trotter suffers fifteen point one percent error, whereas Strang–Suzuki plunges twelve-point-two-times lower to one point two four percent!",
+    "audioSrc": "audio/sci01_slide_04.mp3",
+    "html": "<h3>Project 3B Qiskit & SciPy Match</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Test H = Z + 0.8 X ([Z, 0.8X] = 1.6i Y) at t = 1, r = 4</li><li>Lie–Trotter error = <strong>0.15073</strong> (15.1%)</li><li>Strang–Suzuki error = <strong>0.01236</strong> (<strong>12.2× more accurate!</strong>)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: r=4 Error Drop\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 1: H = Z + 0.8 X at t = 1, r = 4 (Project 3B)</text>\n        <rect x=\"64\" y=\"62\" width=\"84\" height=\"106\" fill=\"#b91c1c\"/>\n        <rect x=\"212\" y=\"158\" width=\"84\" height=\"10\" fill=\"#047857\"/>\n        <text x=\"106\" y=\"54\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">0.15073 (15.1%)</text>\n        <text x=\"254\" y=\"148\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">0.01236 (1.24%)</text>\n        <text x=\"106\" y=\"184\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Lie–Trotter S₁</text>\n        <text x=\"254\" y=\"184\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">Strang S₂ (12.2× lower!)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "Half-Step Merging Trick",
+    "narration": "Even better, multiplying Strang steps merges trailing and leading half-steps together into full steps—meaning second-order accuracy costs practically the same gate count as first-order!",
+    "audioSrc": "audio/sci01_slide_05.mp3",
+    "html": "<h3>Practically Free Quadratic Accuracy</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Adjacent e<sup>−iH_A Δt/2</sup> · e<sup>−iH_A Δt/2</sup> fuse into e<sup>−iH_A Δt</sup></li><li>r Strang steps take 2r + 1 blocks vs. 2r for Lie–Trotter!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Adjacent Half-Step Merging\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Adjacent Half-Step Merging Across r Steps</text>\n        <text x=\"180\" y=\"80\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">[A/2 · B · A/2] · [A/2 · B · A/2] · …</text>\n        <text x=\"180\" y=\"114\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">= A/2 · B · A · B · A · … · B · A/2</text>\n        <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#047857\">Only 2r + 1 blocks vs. 2r — virtually identical gate count!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Symplectic PDE Splitting Bridge",
+    "narration": "Mechanical engineers already use this exact trick under another name: symplectic Velocity-Verlet leapfrog and Strang PDE splitting! Project 3B verifies log-log error slopes of one point zero zero seven versus two point zero zero eight cleanly.",
+    "audioSrc": "audio/sci01_slide_06.mp3",
+    "html": "<h3>Verlet Leapfrog & Empirical Slopes</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Mirrors Velocity–Verlet &amp; Strang CFD advection–diffusion splitting</li><li>Log-log slopes (Project 3B): Lie = <strong>1.0068</strong>, Strang = <strong>2.0076</strong></li><li>Preserves strict U†U = I phase-space volume!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Symplectic Verlet & Log-Log Slopes\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">ME Bridge: Symplectic Leapfrog = Unitary Strang Splitting</text>\n        <line x1=\"52\" y1=\"162\" x2=\"314\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <line x1=\"52\" y1=\"54\" x2=\"52\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <text x=\"36\" y=\"112\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#475569\" transform=\"rotate(-90 36 112)\">Error (log)</text>\n        <text x=\"183\" y=\"176\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#475569\">Step Size dt = t / r (log)</text>\n        <line x1=\"66\" y1=\"74\" x2=\"302\" y2=\"118\" stroke=\"#b91c1c\" stroke-width=\"2.6\"/>\n        <line x1=\"66\" y1=\"90\" x2=\"302\" y2=\"154\" stroke=\"#047857\" stroke-width=\"2.8\"/>\n        <text x=\"214\" y=\"88\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">Lie Slope = 1.007</text>\n        <text x=\"214\" y=\"138\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Strang Slope = 2.008</text>\n        <text x=\"180\" y=\"191\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Exact U†U = I phase-volume conservation at every Δt!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Worked Ex 2: Precision Scaling",
+    "narration": "When aerospace tolerances tighten one-hundred-fold, first-order Lie–Trotter needs one hundred times more steps, while second-order Strang needs only ten times more steps!",
+    "audioSrc": "audio/sci01_slide_07.mp3",
+    "html": "<h3>100× Tighter Tolerance Trade-Off</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>100× tighter ε: Lie costs 100× steps (20 → <strong>2,000</strong>)</li><li>Strang costs only √100 = <strong>10×</strong> steps (O(t<sup>3/2</sup>/√ε))</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Tolerance Scaling S1 vs S2\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 2: 100× Tighter Error Tolerance</text>\n        <rect x=\"28\" y=\"64\" width=\"140\" height=\"106\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"98\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Lie O(1/ε)</text>\n        <text x=\"98\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">20 → 2,000 steps</text>\n        <text x=\"98\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">(100× depth blowup!)</text>\n        <rect x=\"192\" y=\"64\" width=\"140\" height=\"106\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\"/>\n        <text x=\"262\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Strang O(1/√ε)</text>\n        <text x=\"262\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">10× step increase</text>\n        <text x=\"262\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">~20–40 steps total!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Higher-Order Suzuki Fractals",
+    "narration": "Higher-order Suzuki fractals achieve fourth and sixth order accuracy, though their five-to-the-k-minus-one stage multiplier makes second or fourth order the practical sweet spot.",
+    "audioSrc": "audio/sci01_slide_08.mp3",
+    "html": "<h3>S₄ & S₆ Recursive Cost</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Symmetric 4th-order S₄ cuts error to O(Δt⁴) at 5× stage cost</li><li>6th-order S₆ multiplies depth by 25× per step</li><li>S₂ and S₄ remain the practical engineering workhorses</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Higher-Order Suzuki Fractals\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Higher-Order Suzuki S₄ &amp; S₆ Fractal Trade-Off</text>\n        <text x=\"180\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">S₄ error drops to O(Δt⁴), yet costs 5× S₂ sub-stages</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">S₆ error drops to O(Δt⁶), yet costs 25× S₂ sub-stages</text>\n        <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">S₂ / S₄ hits practical sweet spot in QC &amp; PDEs</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Worked Ex 3: Pauli Compilation",
+    "narration": "To compile multi-qubit Pauli exponentials onto silicon or ions, rotate local bases into Z, run a CNOT parity staircase onto one target qubit, apply one RZ rotation, and uncompute in reverse!",
+    "audioSrc": "audio/sci01_slide_09.mp3",
+    "html": "<h3>CNOT Staircase Circuits</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Basis rotation: <code>H</code> for X, or <code>RX(+π/2)</code> before / <code>RX(−π/2)</code> after for Y</li><li>Forward <code>CNOT</code> parity ladder + <code>RZ(2θ)</code> + reverse <code>CNOT</code>s</li><li>Exact cost for k-local Pauli string: strictly <strong>2(k−1) CNOTs</strong>!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Pauli String CNOT Staircase\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 3: Compile exp(−iθ X₁ ⊗ Z₀)</text>\n        <text x=\"32\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">q₁</text>\n        <text x=\"32\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">q₀</text>\n        <line x1=\"48\" y1=\"80\" x2=\"312\" y2=\"80\" stroke=\"#0f172a\" stroke-width=\"2\"/>\n        <line x1=\"48\" y1=\"132\" x2=\"312\" y2=\"132\" stroke=\"#0f172a\" stroke-width=\"2\"/>\n        <rect x=\"66\" y=\"64\" width=\"28\" height=\"32\" rx=\"4\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"80\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">H</text>\n        <line x1=\"126\" y1=\"80\" x2=\"126\" y2=\"132\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <circle cx=\"126\" cy=\"80\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"126\" cy=\"132\" r=\"7\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <rect x=\"156\" y=\"116\" width=\"52\" height=\"32\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#b45309\"/>\n        <text x=\"182\" y=\"136\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#92400e\">RZ(2θ)</text>\n        <line x1=\"238\" y1=\"80\" x2=\"238\" y2=\"132\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <circle cx=\"238\" cy=\"80\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"238\" cy=\"132\" r=\"7\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <rect x=\"268\" y=\"64\" width=\"28\" height=\"32\" rx=\"4\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"282\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">H</text>\n        <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Strict cost: 2(k − 1) CNOTs for any k-local Pauli string</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "Worked Ex 4: HHL Depth Reality",
+    "narration": "Simulating a ten-qubit finite element stiffness matrix for HHL already costs tens of thousands of two-qubit gates—motivating fault-tolerant QEC and Lesson 5.3's logarithmic-precision QSVT.",
+    "audioSrc": "audio/sci01_slide_10.mp3",
+    "html": "<h3>Motivating QSVT</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>10-qubit FEA exp(i<strong>K</strong>t) takes ~14,400 CNOTs at r=100</li><li>Exceeds NISQ coherence limits ⇒ requires QEC</li><li>Pushes algorithms toward logarithmic O(log(1/ε)) QSVT</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"HHL Depth Wall vs QSVT Motivation\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"180\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">Worked Ex 4: HHL Stiffness Matrix Simulation Depth</text>\n        <text x=\"180\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">10-qubit FEA K (1,024 DOFs, L=12 Paulis, r=100):</text>\n        <text x=\"180\" y=\"112\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">~14,400 Controlled CNOT Gates!</text>\n        <text x=\"180\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Demands QEC — motivates logarithmic O(log(1/ε)) QSVT!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Interactive Trotter–Suzuki Lab",
+    "narration": "Experiment with the live Trotter–Suzuki simulator below to vary step count r and compare Lie and Strang trajectories alongside exact log-log convergence curves.",
+    "audioSrc": "audio/sci01_slide_11.mp3",
+    "html": "<h3>Trajectories & Convergence Slopes</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Adjust step count r and time t on H = Z + 0.8 X</li><li>Verify slope 1.0 vs. slope 2.0 convergence visually!</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open Trotter Splitting Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive Trotter Splitting Lab\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Live Lie–Trotter vs. Strang–Suzuki Lab</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1. Vary Trotter steps r = 1..16 under H = Z + 0.8 X</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">2. Watch S₂(Δt) lock onto exact unitary dynamics</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">3. Verify log-log slopes 1.0 vs. 2.0 live!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Four Operator-Splitting Pitfalls",
+    "narration": "Watch four common pitfalls: non-commuting operators split with error, Strang merges half-steps cheaply, noisy chips exhibit a U-shaped fidelity curve as r increases, and unitarity always holds.",
+    "audioSrc": "audio/sci01_slide_12.mp3",
+    "html": "<h3>Verify Before Compiling</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Non-commuting operators incur BCH commutator bias</li><li>Half-step merging keeps Strang depth nearly flat</li><li>Large r on NISQ hits U-shaped (1−p)<sup>D</sup> hardware noise</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four Splitting Pitfalls\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Pitfalls to Avoid</text>\n        <text x=\"26\" y=\"72\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">1. exp(A+B) ≠ exp(A)exp(B) whenever [A, B] ≠ 0</text>\n        <text x=\"26\" y=\"102\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">2. Strang merges half-steps — almost zero extra gates!</text>\n        <text x=\"26\" y=\"132\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">3. Large r on noisy chips hits U-shaped (1−p)^D error</text>\n        <text x=\"26\" y=\"162\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">4. Trotter stays strictly unitary (U†U=I) at any Δt</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Summary & Quiz 5.1",
+    "narration": "Complete Quiz 5.1 below, then move into Lesson 5.2 to see HHL solve finite element linear systems—followed by Lesson 5.3's modern QSVT breakthrough!",
+    "audioSrc": "audio/sci01_slide_13.mp3",
+    "html": "<h3>Next: HHL Linear Systems (5.2)</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>BCH, Strang splitting, symplectic PDEs &amp; CNOT staircases mastered</li><li>Take Quiz 5.1, then proceed to Lesson 5.2 (HHL)!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 5.1 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Summary & Path to HHL\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Completed Lesson 5.1 &amp; Project 3B Trotter Suite</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Test yourself with Quiz 5.1 below</text>\n        <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Next: Lesson 5.2 — HHL Linear FEA (Ku = f),</text>\n        <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">then Lesson 5.3 (LCU Block Encoding &amp; QSVT!)</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m05_l01_q01",
+    "type": "conceptual",
+    "question": "Why does splitting exp(-i(H_A + H_B)*dt) into exp(-i*H_A*dt)*exp(-i*H_B*dt) introduce error for H_A = Z and H_B = 0.8*X?",
+    "options": [
+      "Because H_A and H_B do not commute ([Z, X] = 2iY != 0), so Baker-Campbell-Hausdorff adds a nonzero O(dt^2) commutator term",
+      "Because Pauli matrices X and Z are non-Hermitian",
+      "Because matrix exponentials are never unitary",
+      "Because dt must equal an integer multiple of 2*pi"
+    ],
+    "correct_index": 0,
+    "explanation": "By BCH, exp(A*dt)exp(B*dt) = exp((A+B)dt + 0.5*dt^2[A,B] + ...). Since [Z, 0.8X] = 1.6iY != 0, first-order splitting incurs local O(dt^2) error.",
+    "me_analogy": "Rotating a 3D beam element around X then Z differs from simultaneous combined rotation by the non-commuting cross-coupling bracket.",
+    "hint": "Check [Z, X] = 2iY inside the Baker-Campbell-Hausdorff series."
+  },
+  {
+    "id": "m05_l01_q02",
+    "type": "mathematical",
+    "question": "For a fixed simulation time t = 2, a 2nd-order Strang-Suzuki integrator gives global error 0.04 at r = 10 steps. Approximately how many steps r' are needed to cut the error 16x smaller down to 0.0025?",
+    "options": [
+      "160 steps (linear 16x scaling)",
+      "40 steps (quadratic sqrt(16) = 4x scaling)",
+      "20 steps (2x scaling)",
+      "2,560 steps (quadratic 16^2 scaling)"
+    ],
+    "correct_index": 1,
+    "explanation": "Strang-Suzuki global error scales as O(t^3 / r^2). Cutting error 16x requires scaling r by sqrt(16) = 4x, from r=10 to r'=40 steps (matching Project 3B's log-log slope ~2.008).",
+    "me_analogy": "Identical to 2nd-order Velocity-Verlet / Strang advection-diffusion splitting in structural dynamics and CFD: halving dt cuts global error by 4x.",
+    "hint": "Strang global error scales as 1/r^2 -> take sqrt(16) = 4x more steps."
+  },
+  {
+    "id": "m05_l01_q03",
+    "type": "mathematical",
+    "question": "When compiling one Trotter sub-step exp(-i * theta * (Z0 x Z1 x Z2 x Z3)) into single-qubit rotations and CNOTs via a parity staircase, how many CNOT gates are required?",
+    "options": [
+      "16 CNOTs (all-to-all pairs)",
+      "4 CNOTs (one per qubit)",
+      "6 CNOTs (3 forward parity CNOTs + 3 reverse uncompute CNOTs)",
+      "1 CNOT regardless of qubit count"
+    ],
+    "correct_index": 2,
+    "explanation": "Computing parity across k=4 qubits takes k-1=3 CNOTs onto target qubit 0, followed by RZ(2*theta), and 3 reverse CNOTs to uncompute cleanly: 2*(4-1) = 6 CNOTs.",
+    "me_analogy": "Like folding a multi-node parity checksum down a chain to apply a single scalar phase multiplier, then unfolding identically.",
+    "hint": "Forward parity ladder uses (k - 1) CNOTs, then RZ, then (k - 1) reverse CNOTs."
+  },
+  {
+    "id": "m05_l01_q04",
+    "type": "conceptual",
+    "question": "Why does implementing r steps of 2nd-order Strang-Suzuki (exp(-iH_A dt/2) exp(-iH_B dt) exp(-iH_A dt/2)) cost almost the EXACT same gate count as r steps of 1st-order Lie-Trotter?",
+    "options": [
+      "Because all odd terms in H_B vanish automatically",
+      "Because adjacent half-steps exp(-iH_A dt/2)*exp(-iH_A dt/2) merge directly into a single exp(-iH_A dt) rotation between steps",
+      "Because Qiskit automatically drops half-angle gates",
+      "Because Strang-Suzuki skips H_B every odd step"
+    ],
+    "correct_index": 1,
+    "explanation": "Expanding S_2^r merges every adjacent trailing and leading half-step into full steps, yielding 2r+1 total sub-blocks vs. 2r for Lie-Trotter while cutting error from slope 1 to slope 2!",
+    "me_analogy": "Just like Velocity-Verlet leapfrog merging two consecutive half-step velocity kicks between time steps into one full-step kick.",
+    "hint": "Write out S_2(dt)*S_2(dt) and combine the adjacent exp(-i*H_A*dt/2) rotations."
+  },
+  {
+    "id": "m05_l01_q05",
+    "type": "conceptual",
+    "question": "If you double Trotter steps r indefinitely on a real noisy NISQ chip (non-zero gate error p > 0), what happens to the total output fidelity?",
+    "options": [
+      "It improves monotonically to 100% accuracy regardless of p",
+      "It stays flat at (1 - p)",
+      "Unitary splitting error keeps shrinking, while hardware gate noise (1 - p)^D degrades total fidelity into a U-shaped error trade-off",
+      "Hardware noise cancels Trotter commutator error automatically"
+    ],
+    "correct_index": 2,
+    "explanation": "Smaller dt shrinks algorithmic Trotter error, yet increases total circuit depth D proportional to r, amplifying hardware decoherence (1-p)^D—requiring fault-tolerant QEC for long evolutions.",
+    "me_analogy": "Like over-refining an explicit FEA mesh on fixed-precision noisy analog hardware: truncation error drops while floating-point/sensor drift accumulates.",
+    "hint": "Smaller dt reduces algorithmic error while circuit depth D grows hardware gate noise (1-p)^D."
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const s01R = document.getElementById("s01-r");
+const s01T = document.getElementById("s01-t");
+const s01Cv = document.getElementById("s01-canvas");
+function cMul(a, b) { return [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]]; }
+function cAdd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+function cSub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+function matMulC(A, B) {
+  const C = [[[0,0],[0,0]],[[0,0],[0,0]]];
+  for (let i=0;i<2;i++) for (let j=0;j<2;j++) for (let k=0;k<2;k++) C[i][j] = cAdd(C[i][j], cMul(A[i][k], B[k][j]));
+  return C;
+}
+function rotZ(a) { return [[[Math.cos(a), -Math.sin(a)], [0,0]], [[0,0], [Math.cos(a), Math.sin(a)]]]; }
+function rotX(b) { return [[[Math.cos(b), 0], [0, -Math.sin(b)]], [[0, -Math.sin(b)], [Math.cos(b), 0]]]; }
+function exactUnitary(t) {
+  const om = Math.sqrt(1.64), c = Math.cos(om * t), s = Math.sin(om * t) / om;
+  return [
+    [[c, -s], [0, -0.8 * s]],
+    [[0, -0.8 * s], [c, s]]
+  ];
+}
+function stepUnitary(dt, r, strang) {
+  let U = [[[1,0],[0,0]],[[0,0],[1,0]]];
+  const rz = rotZ(1.0 * dt), rzH = rotZ(0.5 * dt), rx = rotX(0.8 * dt);
+  const step = strang ? matMulC(rzH, matMulC(rx, rzH)) : matMulC(rz, rx);
+  for (let k=0; k<r; k++) U = matMulC(step, U);
+  return U;
+}
+function pPlusFromU(U) {
+  const s = cAdd(cAdd(U[0][0], U[0][1]), cAdd(U[1][0], U[1][1]));
+  return 0.25 * (s[0]*s[0] + s[1]*s[1]);
+}
+function exactPPlus(t) {
+  const om = Math.sqrt(1.64), c = Math.cos(om * t), s = Math.sin(om * t) / om;
+  return c*c + (0.8 * s) * (0.8 * s);
+}
+function specNormDiff(A, B) {
+  const D = [
+    [cSub(A[0][0], B[0][0]), cSub(A[0][1], B[0][1])],
+    [cSub(A[1][0], B[1][0]), cSub(A[1][1], B[1][1])]
+  ];
+  let froSq = 0;
+  for (let i=0;i<2;i++) for (let j=0;j<2;j++) froSq += D[i][j][0]*D[i][j][0] + D[i][j][1]*D[i][j][1];
+  const det = cSub(cMul(D[0][0], D[1][1]), cMul(D[0][1], D[1][0]));
+  const detSq = det[0]*det[0] + det[1]*det[1];
+  const disc = Math.max(0, froSq*froSq - 4*detSq);
+  return Math.sqrt(0.5 * (froSq + Math.sqrt(disc)));
+}
+function drawSci01() {
+  const ctx = s01Cv.getContext("2d");
+  const W = s01Cv.width, H = s01Cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const r = Number(s01R.value), T = Number(s01T.value);
+  const dt = T / r;
+  document.getElementById("s01-r-val").textContent = `${r} step${r>1?"s":""}`;
+  document.getElementById("s01-t-val").textContent = T.toFixed(2);
+  document.getElementById("s01-dt").textContent = dt.toFixed(4);
+
+  const ox = 58, oy = 274, pw = 455, ph = 212;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText(`Superposition P(|+⟩, t) for H = Z + 0.8 X (r = ${r})`, ox + pw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, 48); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.font = "10px system-ui"; ctx.textAlign = "right";
+  [0, 0.5, 1.0].forEach((tick) => {
+    const ty = oy - tick * ph;
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(ox, ty); ctx.lineTo(ox + pw, ty); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillText(tick.toFixed(1), ox - 6, ty + 3);
+  });
+  ctx.textAlign = "center";
+  [0, 0.5, 1.0].forEach((f) => {
+    ctx.fillStyle = "#64748b"; ctx.fillText((f * T).toFixed(2), ox + f * pw, oy + 14);
+  });
+
+  // Exact P(|+>) curve
+  ctx.strokeStyle = "#0f4c81"; ctx.lineWidth = 2.8; ctx.beginPath();
+  for (let i=0;i<=100;i++) {
+    const t = (i/100)*T, p = exactPPlus(t);
+    const px = ox + (t/T)*pw, py = oy - p*ph;
+    if (i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Lie & Strang trajectory points P(|+>)
+  const e1Pts = [], e2Pts = [];
+  for (let k=0; k<=r; k++) {
+    const t = k * dt;
+    e1Pts.push([t, pPlusFromU(stepUnitary(dt, k, false))]);
+    e2Pts.push([t, pPlusFromU(stepUnitary(dt, k, true))]);
+  }
+  ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 2.1; ctx.setLineDash([5, 3]); ctx.beginPath();
+  e1Pts.forEach(([t, p], i) => { const px = ox + (t/T)*pw, py = oy - p*ph; if (i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "#047857"; ctx.lineWidth = 2.4; ctx.beginPath();
+  e2Pts.forEach(([t, p], i) => { const px = ox + (t/T)*pw, py = oy - p*ph; if (i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  ctx.stroke();
+
+  const uExT = exactUnitary(T);
+  const err1Spec = specNormDiff(stepUnitary(dt, r, false), uExT);
+  const err2Spec = specNormDiff(stepUnitary(dt, r, true), uExT);
+  document.getElementById("s01-e1").textContent = err1Spec.toFixed(5);
+  document.getElementById("s01-e2").textContent = err2Spec.toFixed(5);
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("Time t (blue=Exact, red=Lie-Trotter, green=Strang-Suzuki)", ox + pw/2, 310);
+
+  // Right: Exact Log-Log Spectral Norm Error across r = 2, 4, 8, 16
+  const bx = 585, bw = 335, by = 274, bh = 212;
+  ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("Spectral Norm ||U − U_ex||₂ (Log-Log)", bx + bw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(bx, 48); ctx.lineTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke();
+  ctx.font = "9.5px system-ui"; ctx.textAlign = "right";
+  [-4, -2, 0].forEach((p10) => {
+    const ly = (p10 + 4.5) / 4.5;
+    const ty = by - ly * (bh - 14);
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(bx, ty); ctx.lineTo(bx + bw, ty); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillText(`10^${p10}`, bx - 4, ty + 3);
+  });
+  const rSet = [2, 4, 8, 16];
+  ctx.textAlign = "center";
+  rSet.forEach((rv) => {
+    const lx = (Math.log10(rv) - Math.log10(2)) / (Math.log10(16) - Math.log10(2));
+    ctx.fillStyle = "#64748b"; ctx.fillText(`r=${rv}`, bx + 20 + lx * (bw - 40), by + 14);
+  });
+  [[false, "#b91c1c", "Slope ≈ −1 (Lie)"], [true, "#047857", "Slope ≈ −2 (Strang)"]].forEach(([str, col, lbl], li) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+    rSet.forEach((rv, i) => {
+      const err = Math.max(1e-4, specNormDiff(stepUnitary(T / rv, rv, str), uExT));
+      const lx = (Math.log10(rv) - Math.log10(2)) / (Math.log10(16) - Math.log10(2));
+      const ly = (Math.log10(err) + 4.5) / 4.5;
+      const px = bx + 20 + lx * (bw - 40), py = by - Math.min(1, Math.max(0, ly)) * (bh - 14);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = col; ctx.font = "bold 10.5px system-ui"; ctx.textAlign = "left";
+    ctx.fillText(lbl, bx + 16, by - 26 + li * 16);
+  });
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("Trotter Steps r = 2 → 16 (log scale)", bx + bw/2, 310);
+}
+s01R.addEventListener("input", drawSci01);
+s01T.addEventListener("input", drawSci01);
+drawSci01();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

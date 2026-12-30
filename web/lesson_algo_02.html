@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 4.2: QFT, Phase Estimation (QPE) & Shor's Algorithm</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_algo_01.html">← Lesson 4.1</a> <a class="back-link" href="lesson_algo_03.html">Lesson 4.3 →</a>
+          <span class="course-badge">Module 4 · Lesson 4.2</span>
+          <strong style="font-size:0.93rem;">QFT, Phase Estimation (QPE) & Shor</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit QFT vs. np.fft.ifft &amp; QPE Dirichlet Verification</h2>
+        <span class="exact-badge">Verified in project_02b/simulation.py</span>
+      </div>
+      <p>Our explicit O(n²) QFT circuit agrees identically with orthonormal classical FFT (max error 1.76×10⁻¹⁶), while QPE circuits verify exact dyadic phase recovery (φ=3/8 → 1.000) and Dirichlet side-lobe leakage (φ=1/3 → 68.78%).</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_02b_qft_qpe_spectrum.png" alt="QPE dyadic vs non-dyadic Dirichlet leakage"><figcaption>Left: Exact 3-bit dyadic QPE (φ=3/8) concentrating 100.0% in bin k=3. Right: Non-dyadic φ=1/3 matching the exact Dirichlet kernel (68.78% peak at bin 3).</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--teal);">Interactive Lab: QPE Dirichlet Phase Precision Explorer</h3>
+  <div class="explorer-controls">
+    <label>True Eigenphase φ ∈ [0, 1): <strong id="a02-phi-val">0.3333</strong>
+      <input id="a02-phi" type="range" min="0.00" max="0.98" step="0.005" value="0.333" style="width:100%;">
+    </label>
+    <label>Counting Qubits m (N = 2ᵐ bins): <strong id="a02-m-val">3 (8 bins)</strong>
+      <input id="a02-m" type="range" min="2" max="6" step="1" value="3" style="width:100%;">
+    </label>
+  </div>
+  <canvas id="a02-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Peak Bin k* / 2ᵐ: <strong id="a02-est">3 / 8 = 0.3750</strong></div>
+    <div class="metric-tile">Peak Bin Probability P(k*): <strong id="a02-pmax">68.78%</strong></div>
+    <div class="metric-tile">Phase Error |φ − k*/2ᵐ|: <strong id="a02-err">0.0417</strong></div>
+    <div class="metric-tile">Max Controlled Power (U^2^(m-1)): <strong id="a02-depth">U⁴ (O(2ᵐ))</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-clock-rotations-gear-ratios-amp-vernier-scales">0. Basic Algebra Warm-Up: Clock Rotations, Gear Ratios &amp; Vernier Scales</a><a href="#sec-1-honest-engineering-reality-why-qft-does-not-replace-classical-mechanical-ffts">1. Honest Engineering Reality: Why QFT Does NOT Replace Classical Mechanical FFTs</a><a href="#sec-2-quantum-phase-estimation-qpe-the-vernier-eigenvalue-clock">2. Quantum Phase Estimation (QPE): The Vernier Eigenvalue Clock</a><a href="#sec-3-shor-s-order-finding-amp-factoring-algorithm">3. Shor's Order-Finding &amp; Factoring Algorithm</a><a href="#sec-4-chapter-cheat-sheet-amp-common-pitfalls">4. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-5-self-check-practice-problems">5. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 4 — Core Quantum Algorithms, Cryptography &amp; Physical Hardware <strong>Estimated Reading &amp; Problem Time:</strong> 75–90 minutes <strong>University Alignment:</strong> MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford CS 269Q, Caltech Ph 219 <strong>Paired Interactive Lab:</strong> <code>web/lesson_algo_02.html</code> (<code>QFT vs. FFT &amp; QPE Dirichlet Phase Precision Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Write the <strong>Quantum Fourier Transform (QFT)</strong> unitary transformation <span class="math">| j⟩ ↦ <span class="frac"><span class="num">1</span><span class="den">√N</span></span>∑<sub>k=0</sub><sup>N-1</sup> e<sup>2π i j k / N</sup>| k⟩</span>, trace its product representation and <span class="math">O(n<sup>2</sup>)</span> circuit decomposition (<code>H</code> + controlled-<span class="math">R<sub>k</sub></span> rotations + bit-reversal <code>SWAP</code>s), and match it to exact machine precision against classical <code>np.fft.ifft</code>.</li><li>State clearly <strong>why QFT (<span class="math">O(n<sup>2</sup>)</span> gates) does NOT speed up classical vibration FFTs (<span class="math">O(n 2<sup>n</sup>)</span>)</strong>: classical vibration sensors need all <span class="math">N = 2<sup>n</sup></span> spectral peaks simultaneously, whereas QFT measurement collapses to 1 random frequency bin unless repeated <span class="math">Ω(2<sup>n</sup>)</span> shots!</li><li>Build <strong>Quantum Phase Estimation (QPE)</strong> step by step using <span class="math">m</span> counting qubits, controlled modular powers <span class="math">U<sup>2<sup>j</sup></sup></span>, and inverse <span class="math">QFT†</span>, distinguishing exact <strong>dyadic phase recovery</strong> (<span class="math">φ = 3/8 ⇒ 100%</span>) from non-dyadic <strong>Dirichlet spectral leakage</strong> (<span class="math">φ = 1/3 ⇒ 68.78%</span> peak bin).</li><li>Explain how <strong>Shor's Factoring Algorithm</strong> converts integer factoring (<span class="math">N = p q</span>) into <strong>modular period finding</strong> (<span class="math">f(x) = a<sup>x</sup>  mod  N</span>), extracts period <span class="math">r</span> from QPE + continued fractions, and assess realistic fault-tolerant RSA-2048 hardware costs (~20 million noisy physical qubits per Gidney–Ekerå).</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-clock-rotations-gear-ratios-amp-vernier-scales" class="notes-h2">0. Basic Algebra Warm-Up: Clock Rotations, Gear Ratios &amp; Vernier Scales</h2>
+<p>Mechanical engineers run Fast Fourier Transforms (FFTs) every week to extract natural frequencies from accelerometer time signals: you feed <span class="math">N</span> time samples <span class="math">x<sub>0</sub>, …, x<sub>N-1</sub></span> into a computer and receive <span class="math">N</span> frequency bins <span class="math">X<sub>0</sub>, …, X<sub>N-1</sub></span>.</p>
+<p>Notice what the <strong>Quantum Fourier Transform (QFT)</strong> does on <span class="math">n</span> qubits (<span class="math">N = 2<sup>n</sup></span> basis amplitudes):</p>
+<div class="math-block">QFT<sub>N</sub> | j⟩ = <span class="frac"><span class="num">1</span><span class="den">√N</span></span>∑<sub>k=0</sub><sup>N-1</sup> e<sup>2π i j k / N</sup> | k⟩</div>
+<p>Notice the phase factor <span class="math">ω<sub>N</sub> = e<sup>2π i / N</sup></span>! On an <span class="math">N = 8</span>-hour clock face, advancing by <span class="math">ω<sub>8</sub> = e<sup>2π i / 8</sup></span> steps by <span class="math">45<sup>∘</sup> = <span class="frac"><span class="num">1</span><span class="den">8</span></span></span> of a circle, and raising to integer power <span class="math">jk</span> winds smoothly around the complex unit circle.</p>
+<h3>0.1 Worked Example 1: Exact <span class="math">N = 4</span> (<span class="math">2</span>-Qubit) QFT Matrix &amp; Inverse Symmetry</h3>
+<p>For <span class="math">n = 2</span> qubits (<span class="math">N = 4</span>), the primitive 4th root of unity is <span class="math">ω<sub>4</sub> = e<sup>2π i / 4</sup> = i</span>. Compute the <span class="math">4× 4</span> QFT matrix entry <span class="math">(k, j)</span> via <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span> i<sup>j k</sup></span>:</p>
+<div class="math-block">F<sub>4</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>1</span><span>1</span><span>1</span><span>1</span><span>1</span><span>i</span><span>-1</span><span>-i</span><span>1</span><span>-1</span><span>1</span><span>-1</span><span>1</span><span>-i</span><span>-1</span><span>i</span></span></div>
+<p>Test it on basis vector <span class="math">| 1⟩ = [0, 1, 0, 0]<sup>T</sup></span> (column 1):</p>
+<div class="math-block">F<sub>4</sub>| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 0⟩ + i| 1⟩ - | 2⟩ - i| 3⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩) ⊗ <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</div>
+<p>Look carefully at that factored product on the right!! Even though <span class="math">F<sub>4</sub>| 1⟩</span> is spread across all 4 basis strings, <strong>every computational basis input <span class="math">| j⟩</span> exits the QFT as a completely unentangled single-qubit product state!</strong></p>
+<p>Check Column <span class="math">j = 1</span> (<span class="math">| 01⟩</span>, so <span class="math">j<sub>1</sub> = 0, j<sub>2</sub> = 1</span>) against the general <strong>binary-fraction product factorization</strong>—where <span class="math">0.j<sub>2</sub> = <span class="frac"><span class="num">j<sub>2</sub></span><span class="den">2</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span> and <span class="math">0.j<sub>1</sub> j<sub>2</sub> = <span class="frac"><span class="num">j<sub>1</sub></span><span class="den">2</span></span> + <span class="frac"><span class="num">j<sub>2</sub></span><span class="den">4</span></span> = <span class="frac"><span class="num">1</span><span class="den">4</span></span></span>, matching <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩) ⊗ <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span> identically:</p>
+<div class="math-block">QFT<sub>N</sub>| j<sub>1</sub> j<sub>2</sub>… j<sub>n</sub>⟩ = <span class="frac"><span class="num">(| 0⟩ + e<sup>2π i (0.j<sub>n</sub>)</sup>| 1⟩)</span><span class="den">√2</span></span> ⊗ <span class="frac"><span class="num">(| 0⟩ + e<sup>2π i (0.j<sub>n-1</sub> j<sub>n</sub>)</sup>| 1⟩)</span><span class="den">√2</span></span> ⊗ … ⊗ <span class="frac"><span class="num">(| 0⟩ + e<sup>2π i (0.j<sub>1</sub>… j<sub>n</sub>)</sup>| 1⟩)</span><span class="den">√2</span></span></div>
+<p>Because each qubit needs 1 Hadamard (<code>H</code>) plus controlled-<span class="math">R<sub>k</sub></span> phase rotations (<span class="math">diag(1, e<sup>2π i / 2<sup>k</sup></sup>)</span>) from less significant qubits—followed by <code>SWAP</code>s to reverse qubit order—the total gate count is just:</p>
+<div class="math-block">n Hadamards + <span class="frac"><span class="num">n(n-1)</span><span class="den">2</span></span> Controlled Phases + ⌊<span class="frac"><span class="num">n</span><span class="den">2</span></span>⌋ SWAPs = <strong>O(n<sup>2</sup>)</strong></div>
+<p><em>(For <span class="math">n = 3</span> qubits in Project 2B's <code>build_qft_circuit</code>, exact Qiskit gate count is <span class="math">3 H + 3 CP + 1 SWAP = <strong>7 gates</strong></span>, matching <code>np.fft.ifft(..., norm=&quot;ortho&quot;)</code> to <span class="math">1.76 × 10<sup>-16</sup></span>!)</em></p>
+<hr class="notes-rule">
+<h2 id="sec-1-honest-engineering-reality-why-qft-does-not-replace-classical-mechanical-ffts" class="notes-h2">1. Honest Engineering Reality: Why QFT Does NOT Replace Classical Mechanical FFTs</h2>
+<p>Stop right here and debunk the single biggest hype myth in quantum engineering headlines: <em>"Because QFT takes <span class="math">O(n<sup>2</sup>) = O((log N)<sup>2</sup>)</span> gates while classical FFT takes <span class="math">O(Nlog N) = O(n 2<sup>n</sup>)</span> flops, quantum computers will run vibration FFTs exponentially faster!"</em></p>
+<p>Look closely at what happens when you compare <strong>data access</strong> and <strong>readout</strong>:</p>
+<ol><li><strong>State Loading Wall:</strong> To run QFT on <span class="math">N = 10<sup>6</sup></span> accelerometer samples <span class="math">x<sub>j</sub></span> from a rotating gearbox, you must first load all <span class="math">10<sup>6</sup></span> floats into quantum amplitudes <span class="math">∑<sub>j</sub> x<sub>j</sub>| j⟩</span>—costing <span class="math">Ω(N)</span> time unless data is generated inside a compact quantum circuit!</li><li><strong>Readout Wall (Projective Collapse):</strong> After QFT finishes in <span class="math">O(n<sup>2</sup>)</span> gates, measuring all <span class="math">n</span> qubits returns <strong>1 single frequency bin index <span class="math">k</span></strong> randomly weighted by <span class="math">| X<sub>k</sub>|<sup>2</sup></span>! Recovering all <span class="math">N</span> frequency spectrum bins or small harmonics requires <span class="math">Ω(N)</span> repetitions—erasing the exponential speedup completely!</li></ol>
+<p><strong>Where QFT <em>IS</em> Transformative:</strong> Inside algorithms like <strong>Phase Estimation (QPE)</strong>, <strong>Shor's Period Finding</strong>, and <strong>HHL</strong> where a single dominant <strong>hidden eigenphase or period</strong> carries high probability and can be read out cleanly in <strong>one or a few shots</strong>!</p>
+<hr class="notes-rule">
+<h2 id="sec-2-quantum-phase-estimation-qpe-the-vernier-eigenvalue-clock" class="notes-h2">2. Quantum Phase Estimation (QPE): The Vernier Eigenvalue Clock</h2>
+<p>In Lesson 5.2 (HHL) and quantum chemistry, we are given a unitary matrix <span class="math">U</span> and an unknown eigenstate <span class="math">|ψ⟩</span> satisfying:</p>
+<div class="math-block">U|ψ⟩ = e<sup>2π i φ</sup>|ψ⟩,      φ ∈ [0, 1)</div>
+<p>How do we extract the continuous phase <span class="math">φ</span> onto <span class="math">m</span> classical digital bits? <strong>Kitaev / Cleve–Ekert Quantum Phase Estimation</strong> works like an <span class="math">m</span>-dial <strong>binary gear-ratio vernier clock</strong>:</p>
+<ol><li><strong>Superpose <span class="math">m</span> Counting Qubits:</strong> Prepare <span class="math">| +⟩<sup>⊗ m</sup> ⊗ |ψ⟩</span>.</li><li><strong>Apply Controlled Powers <span class="math">U<sup>2<sup>j</sup></sup></span> (<span class="math">j = 0, …, m-1</span>):</strong> By <strong>Phase Kickback</strong> from Lesson 4.1, whenever counting qubit <span class="math">j</span> is <span class="math">| 1⟩</span>, applying <span class="math">U<sup>2<sup>j</sup></sup></span> to <span class="math">|ψ⟩</span> kicks <span class="math">(e<sup>2π i φ</sup>)<sup>2<sup>j</sup></sup> = e<sup>2π i (2<sup>j</sup> φ)</sup></span> backward onto counting qubit <span class="math">j</span>! <ul><li>Qubit <span class="math">m-1</span> controls <span class="math">U<sup>2<sup>m-1</sup></sup></span> (fastest spinning gear—resolves the least significant fractional bit <span class="math">0.φ<sub>m</sub></span>!).</li><li>Qubit <span class="math">0</span> controls <span class="math">U<sup>2<sup>0</sup></sup> = U</span> (slowest gear—resolves <span class="math">0.φ<sub>1</sub></span>!).</li></ul>
+<p>Combined across all <span class="math">m</span> counting qubits, the state becomes <strong>identically</strong>:</p>
+<div class="math-block"><span class="frac"><span class="num">1</span><span class="den">√(2<sup>m</sup>)</span></span>∑<sub>x=0</sub><sup>2<sup>m</sup> - 1</sup> e<sup>2π i φ x</sup>| x⟩ ⊗ |ψ⟩</div></li><li><strong>Apply Inverse <span class="math">QFT†</span> to Counting Register:</strong> Look at that sum! It is the <strong>exact QFT of phase <span class="math">φ</span></strong>! Running <span class="math">QFT†</span> collapses the frequency spectrum right onto binary integer <span class="math">k ≈ 2<sup>m</sup> φ</span> with Dirichlet-kernel probability:</li></ol>
+<div class="math-block">P(k) = <span class="frac"><span class="num">1</span><span class="den">2<sup>2m</sup></span></span> | ∑<sub>x=0</sub><sup>2<sup>m</sup> - 1</sup> e<sup>2π i (φ - k/2<sup>m</sup>)x</sup> |<sup>2</sup> = <span class="frac"><span class="num">sin<sup>2</sup>(π (2<sup>m</sup> φ - k))</span><span class="den">2<sup>2m</sup>sin<sup>2</sup>(π(φ - k/2<sup>m</sup>))</span></span></div>
+<h3>2.1 Worked Example 2 &amp; 3: Exact Dyadic (<span class="math">φ = 3/8</span>) vs. Non-Dyadic (<span class="math">φ = 1/3</span>) Leakage</h3>
+<p>Verify both regimes in Project 2B (<code>simulate_qpe_phase</code>) with <span class="math">m = 3</span> counting qubits (<span class="math">2<sup>m</sup> = 8</span> bins):</p>
+<p><strong>Worked Example 2 (Exact Binary Fraction <span class="math">φ = <span class="frac"><span class="num">3</span><span class="den">8</span></span> = 0.011<sub>2</sub></span>):</strong> Because <span class="math">2<sup>3</sup> φ = 3</span> is an <strong>exact integer</strong>, the phase matches bin <span class="math">k = 3</span> cleanly:</p>
+<div class="math-block">P(3) = <strong>1.0000</strong>    (100.0% in bin  011<sub>2</sub> ⇒ φ̂ = 3/8 = 0.375)</div>
+<p>Every other bin <span class="math">k ≠ 3</span> receives exact destructive interference <span class="math">P(k) = 0</span>!</p>
+<p><strong>Worked Example 3 (Non-Dyadic Phase <span class="math">φ = <span class="frac"><span class="num">1</span><span class="den">3</span></span> ≈ 0.3333</span>):</strong> No 3-bit integer equals <span class="math">8/3 = 2.6667</span>, so spectral leakage spreads weight across neighboring bins! Evaluate the exact Dirichlet formula for nearest bin <span class="math">k = 3</span> (<span class="math">φ̂ = 0.375</span>, difference <span class="math">φ - 3/8 = -1/24</span>):</p>
+<div class="math-block">P(3) = <span class="frac"><span class="num">sin<sup>2</sup>(π · (-1/3))</span><span class="den">64sin<sup>2</sup>(-π/24)</span></span> = <span class="frac"><span class="num">0.75</span><span class="den">64 × 0.017037</span></span> ≈ <strong>0.6878</strong>    (68.78%)</div>
+<p>Neighbor bin <span class="math">k = 2</span> (<span class="math">φ̂ = 0.250</span>, residual <span class="math">φ - 2/8 = 1/12</span>) captures <span class="math">P(2) = <span class="frac"><span class="num">sin<sup>2</sup>(2π/3)</span><span class="den">64sin<sup>2</sup>(π/12)</span></span> ≈ <strong>17.49%</strong></span>. Notice the <strong>standard QPE precision bound</strong> (<strong>MIT 8.370</strong> / <strong>Nielsen–Chuang</strong>): to read <span class="math">φ</span> to <strong><span class="math">t</span> accurate bits</strong> with success probability at least <span class="math">1 - ε</span>, allocate:</p>
+<div class="math-block">m = t + ⌈ log<sub>2</sub>(2 + <span class="frac"><span class="num">1</span><span class="den">2ε</span></span>)⌉</div>
+<ul><li>High precision <span class="math">δ ≪ 1</span> pushes circuit depth linearly in <span class="math">1/δ</span> (motivating Module 5 Lesson 5.3's <strong>Quantum Singular Value Transformation, QSVT</strong>, which achieves logarithmic <span class="math">O(log(1/δ))</span> precision!).</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-3-shor-s-order-finding-amp-factoring-algorithm" class="notes-h2">3. Shor's Order-Finding &amp; Factoring Algorithm</h2>
+<p>Why did <strong>Peter Shor (1994)</strong> ignite modern quantum computing? Because public-key RSA encryption protecting online banking and HTTPS relies on the classical hardness of factoring a huge <span class="math">L</span>-bit composite integer <span class="math">N = p · q</span> (sub-exponential <span class="math">O(e<sup>c L<sup>1/3</sup></sup>)</span> classically vs. <span class="math">O(L<sup>3</sup>)</span> quantum!).</p>
+<p>Look at <strong>Shor's reduction</strong> from factoring to modular period finding (<strong>UC Berkeley CS 191</strong>, <strong>Caltech Ph 219</strong>):</p>
+<ol><li>Pick a random integer <span class="math">a &lt; N</span> coprime to <span class="math">N</span> (<span class="math">gcd(a, N) = 1</span>, otherwise <span class="math">gcd</span> already factored <span class="math">N</span>!).</li><li>Consider the periodic modular exponentiation sequence: <div class="math-block">f(x) = a<sup>x</sup>  mod  N,      f(x + r) = f(x)</div>
+<p>Notice that because modular multiplication <span class="math">U<sub>a</sub>| y⟩ = | a y  mod  N⟩</span> is reversible whenever <span class="math">gcd(a, N) = 1</span>, its eigenvalues are exact <span class="math">r</span>-th roots of unity <span class="math">e<sup>2π i s / r</sup></span> (<span class="math">s = 0, …, r-1</span>)!</p></li><li>Run QPE on <span class="math">U<sub>a</sub></span> (initialized on <span class="math">| 1⟩</span>—because <span class="math">| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√r</span></span>∑<sub>s=0</sub><sup>r-1</sup>| u<sub>s</sub>⟩</span> is automatically an exact equal superposition of all <span class="math">r</span> eigenstates, QPE needs <strong>zero prior knowledge of <span class="math">r</span></strong> and randomly samples one harmonic <span class="math">s/r</span> cleanly!). Measuring the counting register yields an integer <span class="math">k</span> close to <span class="math">2<sup>m</sup> <span class="frac"><span class="num">s</span><span class="den">r</span></span></span>.</li><li>Run the fast classical <strong>Continued Fractions algorithm</strong> (repeating integer-floor division + inversion steps to generate the closest rational convergent <span class="math">p<sub>n</sub>/q<sub>n</sub></span>) on <span class="math">k / 2<sup>m</sup></span> to recover fraction <span class="math">s/r</span>, extracting period <span class="math">r</span>.</li><li>Whenever <span class="math">r</span> is <strong>even</strong> AND <span class="math">a<sup>r/2</sup> ≢ -1  mod  N</span>: <div class="math-block">(a<sup>r/2</sup> - 1)(a<sup>r/2</sup> + 1) ≡ a<sup>r</sup> - 1 ≡ 0  mod  N ⇒ factors  = <strong>gcd(a<sup>r/2</sup> ± 1,  N)</strong></div></li></ol>
+<h3>3.1 Worked Example 4: Factoring <span class="math">N = 15</span> by Hand (Period <span class="math">r = 4</span>)</h3>
+<p>Walk through the classic textbook demonstration (<span class="math">N = 15</span>, random base <span class="math">a = 7</span>, <span class="math">gcd(7, 15) = 1</span>):</p>
+<ol><li>Compute modular powers <span class="math">7<sup>x</sup>  mod  15</span>: <ul><li><span class="math">x=0: 7<sup>0</sup> = <strong>1</strong></span></li><li><span class="math">x=1: 7<sup>1</sup> = <strong>7</strong></span></li><li><span class="math">x=2: 7<sup>2</sup> = 49 ≡ <strong>4</strong></span> (<span class="math">49 = 3× 15 + 4</span>)</li><li><span class="math">x=3: 7<sup>3</sup> = 7 · 7<sup>2</sup> ≡ 7· 4 = 28 ≡ <strong>13</strong></span> (<span class="math">28 = 15 + 13</span>)</li><li><span class="math">x=4: 7<sup>4</sup> = 7 · 7<sup>3</sup> ≡ 7· 13 = 91 ≡ <strong>1</strong></span> (<span class="math">91 = 6× 15 + 1</span>)!</li></ul>
+<p>Period is <strong><span class="math">r = 4</span></strong>.</p></li><li>Suppose an <span class="math">m=4</span> (<span class="math">2<sup>4</sup> = 16</span>) QPE circuit measures <span class="math">k = 12</span>, giving rational phase <span class="math">12/16 = 3/4 ⇒</span> denominator reads period <strong><span class="math">r = 4</span></strong>!</li><li>Check factoring conditions: <span class="math">r = 4</span> is even, and <span class="math">a<sup>r/2</sup> = 7<sup>2</sup> = 49 ≡ 4 ≢ -1  mod 15</span>.</li><li>Compute Euclidean greatest common divisors: <div class="math-block">gcd(7<sup>2</sup> - 1,  15) = gcd(48,  15) = <strong>3</strong>,      gcd(7<sup>2</sup> + 1,  15) = gcd(50,  15) = <strong>5</strong></div>
+<p><span class="math">15 = 3 × 5</span> factored cleanly!</p></li></ol>
+<h3>3.2 Honest Cryptographic &amp; Mechanical Reality Check</h3>
+<p>Does Shor's algorithm factor RSA-2048 keys on today's NISQ hardware? <strong>Nowhere close!</strong></p>
+<ul><li><strong>Record Hardware Runs vs. RSA-2048:</strong> Even factoring <span class="math">N = 21</span> on physical qubits required pre-compiled shortcuts; full fault-tolerant RSA-2048 factoring (<strong>Gidney &amp; Ekerå, 2021</strong>) requires roughly <strong>~20 million noisy physical superconducting qubits</strong> running for <strong>~8 hours</strong> using surface-code error correction (<code>10^-3</code> physical gate error).</li><li><strong>Zero Impact on Finite Element Acceleration:</strong> Shor's algorithm relies on special cyclic group structure (<span class="math">ℤ<sub>N</sub><sup>×</sup></span>); mechanical engineering continuum PDEs (<span class="math"><strong>K</strong><strong>u</strong>=<strong>f</strong></span> or Navier–Stokes) do not hide modular periods for Shor to exploit!</li></ul>
+<h3>3.3 Iterative QPE (Single-Ancilla Kitaev Readout) &amp; Eigenenergy Applications</h3>
+<p>Look at a practical circuit-compression trick taught in <strong>MIT 8.370</strong> and <strong>Stanford CS 269Q</strong>: do you actually <em>need</em> <span class="math">m = 11</span> wide counting qubits alongside your target molecule or FEA stiffness register?</p>
+<p><strong>Kitaev's Iterative QPE</strong> replaces all <span class="math">m</span> counting qubits with <strong>1 single reusable ancilla qubit</strong>, extracting binary digits of <span class="math">φ = 0.φ<sub>1</sub>φ<sub>2</sub>…φ<sub>m</sub></span> <strong>backward one bit at a time</strong> from least significant (<span class="math">φ<sub>m</sub></span>) to most significant (<span class="math">φ<sub>1</sub></span>)!</p>
+<ul><li><strong>Step 1 (LSB <span class="math">φ<sub>m</sub></span>):</strong> Apply <span class="math">H</span>, controlled-<span class="math">U<sup>2<sup>m-1</sup></sup></span>, rotate away zero prior fractional phase, <span class="math">H</span>, measure classical bit <span class="math">b<sub>m</sub></span>.</li><li><strong>Step <span class="math">k</span> (Higher Bits):</strong> Apply <span class="math">H</span>, controlled-<span class="math">U<sup>2<sup>m-k</sup></sup></span>, cancel the already-measured tail <span class="math">0.0b<sub>m-k+2</sub>… b<sub>m</sub></span> using a classical software-conditioned single-qubit <span class="math">R<sub>Z</sub></span> rotation, <span class="math">H</span>, measure <span class="math">b<sub>m-k+1</sub></span>!</li></ul>
+<p>Iterative QPE cuts qubit width drastically (saving <span class="math">m - 1</span> expensive error-corrected registers) while preserving the identical <span class="math">O(1/δ)</span> sequential <span class="math">U</span>-power depth—and still serves as a workhorse inside fault-tolerant molecular ground-state chemistry (<span class="math">U = e<sup>-iĤτ</sup></span>, where <span class="math">φ = -E<sub>j</sub>τ / (2πħ)</span> yields ground-state energy <span class="math">E<sub>0</sub></span> to sub-millihartree accuracy, i.e., <span class="math">&lt; 0.001</span> atomic Hartree energy units!) and early HHL prototypes. Meanwhile, <strong>Iterative Classical FFT vs. QPE</strong> reinforces the exact engineering boundary: whenever you seek <strong>one scalar eigenphase</strong> generated by an operator exponential <span class="math">e<sup>-iĤt</sup></span> acting on a prepared eigenstate, QPE delivers logarithmic spatial registers and polynomial frequency accuracy; whenever you seek <strong>all <span class="math">N</span> vibration amplitudes</strong> of an arbitrary time signal, classical NumPy/GPU FFT wins cleanly.</p>
+<hr class="notes-rule">
+<h2 id="sec-4-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">4. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>QFT Definition</strong></td><td><span class="math">QFT| j⟩ = <span class="frac"><span class="num">1</span><span class="den">√N</span></span>∑<sub>k</sub> e<sup>2π i jk/N</sup>| k⟩</span></td><td>Unitary spectral transform in <span class="math">O(n<sup>2</sup>)</span> gates</td></tr><tr><td><strong>QFT vs. FFT Readout</strong></td><td><span class="math">O(n<sup>2</sup>)</span> gates vs. <span class="math">Ω(2<sup>n</sup>)</span> full-spectrum reads</td><td>Cannot replace classical FFT for multi-peak vibration spectra</td></tr><tr><td><strong>QPE Precision</strong></td><td><span class="math">m = t + ⌈log<sub>2</sub>(2 + <span class="frac"><span class="num">1</span><span class="den">2ε</span></span>)⌉</span></td><td>Binary vernier gear-ratio clock resolving <span class="math">e<sup>2π iφ</sup></span></td></tr><tr><td><strong>Dirichlet Peak</strong></td><td><span class="math">P(k) = <span class="frac"><span class="num">sin<sup>2</sup>(π(2<sup>m</sup>φ - k))</span><span class="den">2<sup>2m</sup>sin<sup>2</sup>(π(φ - k/2<sup>m</sup>))</span></span></span></td><td>Exact <span class="math">1.000</span> on dyadic fractions; spreads around nearest bin otherwise</td></tr><tr><td><strong>Shor Period Trick</strong></td><td><span class="math">a<sup>r</sup> ≡ 1  mod  N ⇒ gcd(a<sup>r/2</sup>± 1, N)</span></td><td>Extracts hidden group period via QPE + continued fractions</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"QFT makes general signal-processing vibration FFTs exponentially faster."</em></td><td>False! Measuring QFT outputs 1 single random bin; loading <span class="math">N</span> samples + reading <span class="math">N</span> frequencies still takes <span class="math">Ω(N)</span>.</td></tr><tr><td><em>"QPE always returns the exact phase on a single shot."</em></td><td>Only when <span class="math">φ = k/2<sup>m</sup></span> is an exact dyadic fraction! Arbitrary <span class="math">φ</span> exhibits Dirichlet spectral leakage unless extra precision ancillas are added.</td></tr><tr><td><em>"Shor's algorithm works for speeding up any optimization or FEA problem."</em></td><td>Never! Shor exploits cyclic modular arithmetic order-finding—completely separate from structural mechanics.</td></tr><tr><td><em>"Today's 100-qubit chips can factor RSA-2048."</em></td><td>False! Uncompiled fault-tolerant RSA-2048 estimates stand at ~20 million physical qubits for ~8 hours.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-self-check-practice-problems" class="notes-h2">5. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (QFT Gate Count &amp; Matrix):</strong> How many Hadamard (<code>H</code>), controlled-phase (<code>CP</code>), and <code>SWAP</code> gates does our explicit QFT circuit use on <span class="math">n = 5</span> qubits? Also evaluate <span class="math">F<sub>4</sub>| 2⟩</span> directly from the <span class="math">4× 4</span> QFT matrix.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Gates for <span class="math">n=5</span>: <span class="math">5</span> Hadamards <span class="math">+ <span class="frac"><span class="num">5(4)</span><span class="den">2</span></span> = 10</span> controlled-phase gates <span class="math">+ ⌊ 5/2⌋ = 2</span> SWAPs <span class="math">= <strong>17 gates</strong></span> total.</li><li>Reading column <span class="math">j=2</span> of <span class="math">F<sub>4</sub></span>: <span class="math">F<sub>4</sub>| 2⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 0⟩ - | 1⟩ + | 2⟩ - | 3⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩) ⊗ <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩) = | +⟩ ⊗ | -⟩</span>!</li></ol></div></details>
+<p><strong>Problem 2 (QPE Allocation Budget):</strong> You need <span class="math">t = 8</span> bits of phase precision (<span class="math">δ = 2<sup>-8</sup> ≈ 0.0039</span>) with at least <span class="math">90%</span> success probability (<span class="math">ε = 0.10</span>). Using <span class="math">m = t + ⌈log<sub>2</sub>(2 + <span class="frac"><span class="num">1</span><span class="den">2ε</span></span>)⌉</span>, how many total counting qubits <span class="math">m</span> are required?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Evaluate <span class="math">2 + <span class="frac"><span class="num">1</span><span class="den">2(0.10)</span></span> = 2 + 5 = 7</span>. Since <span class="math">log<sub>2</sub>(7) ≈ 2.807</span>, <span class="math">⌈ 2.807⌉ = 3</span> extra guard qubits.</li><li>Total counting qubits: <span class="math">m = 8 + 3 = <strong>11 counting qubits</strong></span> (requiring controlled-<span class="math">U<sup>1024</sup></span> in the deepest stage!).</li></ol></div></details>
+<p><strong>Problem 3 (Dirichlet Spectral Leakage):</strong> Suppose a <span class="math">m = 2</span>-qubit QPE circuit (<span class="math">2<sup>2</sup> = 4</span> bins) measures eigenphase <span class="math">φ = 1/8 = 0.125</span> (halfway between bin <span class="math">0</span> and bin <span class="math">1</span>). Using the Dirichlet formula, compute <span class="math">P(0)</span> and <span class="math">P(1)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>For <span class="math">k=0</span> (<span class="math">φ - 0 = 1/8</span>), <span class="math">sin<sup>2</sup>(π/8) = <span class="frac"><span class="num">1 - cos(π/4)</span><span class="den">2</span></span> = <span class="frac"><span class="num">2-√2</span><span class="den">4</span></span> ≈ 0.14645</span>, giving <span class="math">P(0) = <span class="frac"><span class="num">sin<sup>2</sup>(π/2)</span><span class="den">16sin<sup>2</sup>(π/8)</span></span> = <span class="frac"><span class="num">1</span><span class="den">16 × 0.14645</span></span> ≈ <strong>42.68%</strong></span>.</li><li>By symmetry at <span class="math">k=1</span> (<span class="math">φ - 1/4 = -1/8</span>), <span class="math">P(1) = P(0) ≈ <strong>42.68%</strong></span>, while bins <span class="math">2</span> and <span class="math">3</span> split the remaining tails (<span class="math"><span class="frac"><span class="num">1</span><span class="den">16sin<sup>2</sup>(3π/8)</span></span> ≈ <strong>7.32%</strong></span> each): <span class="math">2(42.68% + 7.32%) = <strong>100.00%</strong></span>.</li></ol></div></details>
+<p><strong>Problem 4 (Shor's Factoring Arithmetic):</strong> Factor <span class="math">N = 21</span> using base <span class="math">a = 2</span> by finding the period <span class="math">r</span> of <span class="math">2<sup>x</sup>  mod  21</span> and computing <span class="math">gcd(2<sup>r/2</sup> ± 1,  21)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Compute powers of <span class="math">2  mod  21</span>: <span class="math">2<sup>1</sup>=2,  2<sup>2</sup>=4,  2<sup>3</sup>=8,  2<sup>4</sup>=16,  2<sup>5</sup>=32 ≡ 11,  2<sup>6</sup> = 2· 2<sup>5</sup> ≡ 2· 11 = 22 ≡ <strong>1</strong>  mod 21</span>! So period is <strong><span class="math">r = 6</span></strong>.</li><li>Since <span class="math">r = 6</span> is even and <span class="math">2<sup>3</sup> = 8 ≢ -1  mod 21</span>, evaluate <span class="math">gcd(8 - 1, 21) = gcd(7, 21) = <strong>7</strong></span> and <span class="math">gcd(8 + 1, 21) = gcd(9, 21) = <strong>3</strong></span>, factoring <span class="math">21 = 3 × 7</span>!</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "QFT Clock Phases",
+    "narration": "Welcome to Lesson 4.2! The Quantum Fourier Transform maps basis integers onto complex unit-circle phases across two to the n amplitudes inside just n qubits.",
+    "audioSrc": "audio/algo02_slide_01.mp3",
+    "html": "<h3>Unit-Circle Winding</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>QFT<sub>N</sub>|j⟩ = N<sup>−½</sup> ∑ e<sup>2πijk/N</sup>|k⟩</li><li>Clock phase step ω<sub>N</sub> = e<sup>2πi/N</sup></li><li>Stores 2<sup>n</sup> Fourier coefficients in n qubits</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Clock Phase Roots of Unity\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">QFT Winding Clock: ω_N = e^(2πi/N)</text>\n        <circle cx=\"114\" cy=\"118\" r=\"56\" fill=\"#ffffff\" stroke=\"#0f4c81\" stroke-width=\"2\"/>\n        <line x1=\"114\" y1=\"118\" x2=\"170\" y2=\"118\" stroke=\"#0f4c81\" stroke-width=\"2.4\"/>\n        <line x1=\"114\" y1=\"118\" x2=\"154\" y2=\"78\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n        <line x1=\"114\" y1=\"118\" x2=\"114\" y2=\"62\" stroke=\"#b45309\" stroke-width=\"2.4\"/>\n        <text x=\"174\" y=\"122\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">1</text>\n        <text x=\"158\" y=\"76\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">ω₈</text>\n        <text x=\"118\" y=\"56\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">i</text>\n        <text x=\"268\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">QFT |j⟩ = N^−½ ∑ e^(2πijk/N) |k⟩</text>\n        <text x=\"268\" y=\"128\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">N = 2ⁿ amplitudes inside</text>\n        <text x=\"268\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">n qubits cleanly!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Worked Ex 1: O(n²) Circuit",
+    "narration": "In Worked Example 1, applying the four-by-four QFT matrix to state one produces a completely unentangled product state! Generalizing this factorization slashes circuit cost down to order n-squared gates.",
+    "audioSrc": "audio/algo02_slide_02.mp3",
+    "html": "<h3>Product Factorization</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>F<sub>4</sub>|1⟩ factors into |−⟩ ⊗ (|0⟩ + i|1⟩)/√2 — <strong>zero entanglement</strong>!</li><li>Only n Hadamards + n(n−1)/2 controlled phases + ⌊n/2⌋ SWAPs</li><li>Gate scaling: <strong>O(n²)</strong> instead of O(n 2<sup>n</sup>)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Product Factorization & O(n^2) Circuit\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 1: N = 4 QFT Exits Unentangled!</text>\n        <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">F₄|1⟩ = ½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)</text>\n        <text x=\"180\" y=\"106\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">= |−⟩ ⊗ (|0⟩ + i|1⟩)/√2</text>\n        <rect x=\"44\" y=\"128\" width=\"272\" height=\"48\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Total Circuit Depth: O(n²)</text>\n        <text x=\"180\" y=\"167\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">n H + n(n−1)/2 CP + ⌊n/2⌋ SWAP</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "Project 2B QFT Verification",
+    "narration": "Our explicit three-qubit Qiskit QFT circuit in Project 2B uses just seven gates and matches NumPy's inverse FFT to one point seven six times ten to the minus sixteen.",
+    "audioSrc": "audio/algo02_slide_03.mp3",
+    "html": "<h3>7-Gate Exact Equivalence</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Explicit 3-qubit Qiskit QFT matches <code>np.fft.ifft</code> to <strong>1.76×10⁻¹⁶</strong></li><li>Inverse QFT† restores arbitrary complex states identically</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Project 2B QFT vs np.fft.ifft\"><rect x=\"16\" y=\"16\" width=\"328\" height=\"188\" rx=\"12\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#047857\">Exact Qiskit QFT Verification (Project 2B)</text>\n        <rect x=\"42\" y=\"74\" width=\"276\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#047857\"/>\n        <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">3-Qubit QFT: 7 Gates Total</text>\n        <text x=\"180\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Max diff vs np.fft.ifft: 1.76 × 10⁻¹⁶</text>\n        <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">QFT† · QFT = I verified on 2, 3, 4 qubits!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "The Vibration FFT Myth",
+    "narration": "Here is the vital engineering reality check: why doesn't an n-squared QFT replace mechanical vibration FFTs? Loading N samples and reading out all N spectral peaks still takes order N steps because one shot reveals just one frequency bin!",
+    "audioSrc": "audio/algo02_slide_04.mp3",
+    "html": "<h3>Loading & Readout Walls</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li><strong>Loading wall:</strong> Encoding N accel. samples costs Ω(N)</li><li><strong>Readout wall:</strong> QFT emits 1 random bin per shot</li><li>Recovering all N vibration peaks erases speedup completely!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QFT vs Classical FFT Readout Wall\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"92\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Classical FFT (O(n2ⁿ))</text>\n        <text x=\"92\" y=\"80\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Outputs ALL N bins</text>\n        <text x=\"92\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">[X₀, X₁, …, X_N−1]</text>\n        <text x=\"92\" y=\"142\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#047857\">Best for accel. spectra!</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"268\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Quantum QFT (O(n²))</text>\n        <text x=\"268\" y=\"80\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">1 shot → 1 random bin</text>\n        <text x=\"268\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">Read all N ⇒ Ω(N) shots</text>\n        <text x=\"268\" y=\"142\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b91c1c\">Cannot replace vibration FFT</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "Quantum Phase Estimation",
+    "narration": "Where QFT shines is Quantum Phase Estimation: controlled powers of U kick eigenphases back onto m counting qubits, and inverse QFT collapses the binary vernier clock right onto k equals two to the m phi.",
+    "audioSrc": "audio/algo02_slide_05.mp3",
+    "html": "<h3>Binary Vernier Clock</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">H<sup>⊗m</sup> → Ctrl-U<sup>2ʲ</sup> Kickback → QFT†</div><ul><li>Fastest gear U<sup>2^(m−1)</sup> resolves LSB; U¹ resolves MSB</li><li>Extracts eigenphase φ ∈ [0, 1) onto m classical bits</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QPE Circuit Controlled-U Powers & IQFT\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">QPE Vernier Clock: U|ψ⟩ = e^(2πiφ)|ψ⟩</text>\n        <rect x=\"30\" y=\"64\" width=\"60\" height=\"48\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"60\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">H^⊗m</text>\n        <rect x=\"122\" y=\"64\" width=\"96\" height=\"48\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"170\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Ctrl-U^(2ʲ)</text>\n        <rect x=\"250\" y=\"64\" width=\"80\" height=\"48\" rx=\"7\" fill=\"#fef3c7\" stroke=\"#b45309\"/>\n        <text x=\"290\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">QFT†</text>\n        <text x=\"180\" y=\"152\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f172a\">Phase Kickback creates Fourier comb → QFT† collapses to k ≈ 2^mφ</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Worked Example 2: Exact 3/8",
+    "narration": "In Worked Example 2 with three counting qubits, an exact dyadic phase of three-eighths cancels every other bin cleanly to deliver one hundred percent probability in bin three.",
+    "audioSrc": "audio/algo02_slide_06.mp3",
+    "html": "<h3>100% Dyadic Recovery</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>With m = 3 counting qubits (8 bins), φ = 3/8 = 0.011₂</li><li>2³ × (3/8) = exact integer <strong>3</strong></li><li>Destructive interference sets P(3) = <strong>1.0000</strong>!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 2: Exact Dyadic 3/8 QPE\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 2: Exact Dyadic φ = 3/8 (m = 3)</text>\n        <line x1=\"40\" y1=\"162\" x2=\"320\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <rect x=\"148\" y=\"54\" width=\"30\" height=\"108\" fill=\"#0f4c81\"/>\n        <text x=\"163\" y=\"48\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">P(3) = 1.000!</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">2³ × (3/8) = exact integer 3 (011₂) → Zero leakage!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Worked Example 3: φ = 1/3",
+    "narration": "In Worked Example 3, non-dyadic phase one-third causes Dirichlet spectral leakage, peaking at sixty-eight point seven eight percent in bin three—motivating guard qubits and exponential-precision QSVT in Module 5.",
+    "audioSrc": "audio/algo02_slide_07.mp3",
+    "html": "<h3>Dirichlet Spectral Leakage</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>8/3 = 2.667 falls between discrete bins 2 and 3</li><li>Nearest bin k = 3 captures <strong>68.78%</strong>; bin 2 gets 17.49%</li><li>Precision formula: m = t + ⌈log₂(2 + 1/(2ε))⌉</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 3: Dirichlet Spectral Leakage 1/3\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 3: Non-Dyadic φ = 1/3 Dirichlet Leakage</text>\n        <line x1=\"40\" y1=\"162\" x2=\"320\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <rect x=\"78\" y=\"152\" width=\"24\" height=\"10\" fill=\"#94a3b8\"/>\n        <rect x=\"114\" y=\"138\" width=\"24\" height=\"24\" fill=\"#0f766e\"/>\n        <rect x=\"150\" y=\"76\" width=\"24\" height=\"86\" fill=\"#0f4c81\"/>\n        <rect x=\"186\" y=\"150\" width=\"24\" height=\"12\" fill=\"#94a3b8\"/>\n        <text x=\"162\" y=\"68\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">P(3)=68.78%</text>\n        <text x=\"126\" y=\"130\" text-anchor=\"middle\" font-size=\"9\" fill=\"#0f766e\">17.49%</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#b45309\">Add t + ⌈log₂(2+1/2ε)⌉ bits; depth scales O(1/δ)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Shor's Order-Finding Reduction",
+    "narration": "Shor's algorithm converts factoring N into finding the period r of a to the x mod N via QPE and continued fractions, then splits primes with Euclidean greatest common divisors.",
+    "audioSrc": "audio/algo02_slide_08.mp3",
+    "html": "<h3>Modular Arithmetic Engine</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Period r of f(x) = a<sup>x</sup> mod N solves composite factoring</li><li>QPE + Continued Fractions extract denominator r</li><li>If r even &amp; a<sup>r/2</sup> ≢ −1: factors = gcd(a<sup>r/2</sup> ± 1, N)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Shor Order-Finding Flow\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Shor's Reduction: Factoring N → Period of a^x mod N</text>\n        <rect x=\"26\" y=\"56\" width=\"136\" height=\"50\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"94\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">1. QPE on U_a|y⟩=|ay mod N⟩</text>\n        <rect x=\"198\" y=\"56\" width=\"136\" height=\"50\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"266\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">2. Continued Fractions → r</text>\n        <rect x=\"52\" y=\"124\" width=\"256\" height=\"56\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#047857\"/>\n        <text x=\"180\" y=\"148\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">3. If r even &amp; a^(r/2) ≢ −1 (mod N):</text>\n        <text x=\"180\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">gcd(a^(r/2) ± 1, N) splits prime factors!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Worked Example 4: Factor N = 15",
+    "narration": "In Worked Example 4, factoring fifteen with base seven finds period r equals four, giving gcd of forty-eight and fifteen equals three, and gcd of fifty and fifteen equals five!",
+    "audioSrc": "audio/algo02_slide_09.mp3",
+    "html": "<h3>Base a = 7 Hand Walkthrough</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>7<sup>x</sup> mod 15 cycles [1, 7, 4, 13, 1] ⇒ period <strong>r = 4</strong></li><li>7² = 49 ≢ −1 (mod 15) passes cleanly</li><li>gcd(48, 15) = <strong>3</strong> and gcd(50, 15) = <strong>5</strong>!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 4: Factoring 15 with a=7\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 4: Factoring N = 15 (Base a = 7)</text>\n        <text x=\"180\" y=\"72\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">7⁰=1, 7¹=7, 7²=4, 7³=13, 7⁴=1 (mod 15) ⇒ r = 4</text>\n        <text x=\"180\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">QPE bin 12/16 = 3/4 ⇒ period r = 4</text>\n        <rect x=\"44\" y=\"124\" width=\"272\" height=\"52\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#047857\"/>\n        <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">gcd(49 − 1, 15) = gcd(48, 15) = 3</text>\n        <text x=\"180\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">gcd(49 + 1, 15) = gcd(50, 15) = 5</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "RSA-2048 & Iterative QPE",
+    "narration": "Be realistic on scale: factoring RSA-2048 demands roughly twenty million physical qubits running surface codes for eight hours—while Kitaev's iterative QPE reuses a single ancilla qubit to save register width.",
+    "audioSrc": "audio/algo02_slide_10.mp3",
+    "html": "<h3>Hardware Realism</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Fault-tolerant RSA-2048 needs <strong>~20M physical qubits</strong> (~8h)</li><li>Kitaev Iterative QPE reuses <strong>1 ancilla qubit</strong> sequentially</li><li>Zero cyclic modular shortcuts in structural FEA/CFD</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"RSA-2048 Resource vs Kitaev Iterative QPE\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"92\" y=\"36\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">RSA-2048 Cost</text>\n        <text x=\"92\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7f1d1d\">~20M Qubits</text>\n        <text x=\"92\" y=\"106\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">~8 hours QEC</text>\n        <text x=\"92\" y=\"138\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">No impact on FEA!</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"268\" y=\"36\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Iterative QPE</text>\n        <text x=\"268\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">1 Ancilla Qubit</text>\n        <text x=\"268\" y=\"106\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Extracts φₘ → φ₁</text>\n        <text x=\"268\" y=\"138\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Saves m−1 registers!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Interactive QPE Precision Lab",
+    "narration": "Experiment with the interactive QPE phase explorer below to slide eigenphase phi and counting bits m and watch dyadic spikes turn into Dirichlet side lobes.",
+    "audioSrc": "audio/algo02_slide_11.mp3",
+    "html": "<h3>Dyadic vs. Leakage Live</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Tune true phase φ and counting register m = 2..6</li><li>Inspect exact Dirichlet peaks &amp; controlled-U gate depth!</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open QPE Phase Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive QPE Dirichlet Explorer\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Live QPE Phase Precision Simulator</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1. Sweep true phase φ ∈ [0, 1) (try 0.375 vs 0.333)</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">2. Vary counting qubits m = 2..6 (4 to 64 bins)</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">3. Inspect peak bin, error &amp; controlled-U depth!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Four QFT/QPE Pitfalls",
+    "narration": "Avoid four traps: QFT cannot dump full vibration spectra, non-dyadic phases leak across bins, high QPE precision costs one over delta unitary powers, and Shor has zero direct use in FEA.",
+    "audioSrc": "audio/algo02_slide_12.mp3",
+    "html": "<h3>Engineering Checkpoints</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>QFT never outputs N classical FFT bins in O(polylog N)</li><li>Non-dyadic φ spreads weight across Dirichlet lobes</li><li>QPE precision δ costs O(1/δ) sequential U applications</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four QFT/QPE Pitfalls\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Pitfalls to Avoid</text>\n        <text x=\"26\" y=\"72\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">1. QFT collapses to 1 random bin (never beats vibration FFT)</text>\n        <text x=\"26\" y=\"102\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">2. Non-dyadic phases leak into Dirichlet side lobes</text>\n        <text x=\"26\" y=\"132\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">3. QPE precision δ still costs O(1/δ) controlled-U powers</text>\n        <text x=\"26\" y=\"162\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">4. Shor needs modular periodicity (absent in FEA/CFD)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Summary & Quiz 4.2",
+    "narration": "Finish Quiz 4.2 below, then explore Lesson 4.3 for BB84 quantum cryptography and the cryogenic mechanical engineering behind real qubit hardware!",
+    "audioSrc": "audio/algo02_slide_13.mp3",
+    "html": "<h3>Next: BB84 & Hardware</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>QFT (O(n²)), QPE vernier clocks &amp; Shor period-finding complete</li><li>Take Quiz 4.2, then move to Lesson 4.3 (BB84 &amp; Cryostats)!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 4.2 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Summary & Path to BB84 & Hardware\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Completed Lesson 4.2 &amp; QFT/QPE Project 2B</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Test yourself with Quiz 4.2 below</text>\n        <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Next: Lesson 4.3 — BB84 Quantum Cryptography &amp;</text>\n        <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">15 mK Qubit Hardware Systems Engineering!</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m04_l02_q01",
+    "type": "conceptual",
+    "question": "Even though the n-qubit Quantum Fourier Transform uses only O(n^2) gates while classical FFT uses O(n 2^n) operations, why does QFT NOT speed up extracting the full vibration spectrum of a mechanical accelerometer trace?",
+    "options": [
+      "Because QFT cannot compute complex exponential phases e^{2*pi*i*j*k/N}",
+      "Loading N classical samples and reading out all N frequency bins via projective measurement collapse each still require Omega(N = 2^n) operations",
+      "Because QFT has worse gate complexity than O(N^2)",
+      "Because mechanical vibrations have negative frequencies that quantum gates forbid"
+    ],
+    "correct_index": 1,
+    "explanation": "Measuring QFT returns only a single random frequency bin k with probability |X_k|^2. Extracting a full N-bin FFT spectrum requires Omega(N) shots plus O(N) state loading.",
+    "me_analogy": "Like generating an entire frequency spectrum inside an optical cavity instantaneously, yet only being allowed to peek through one single narrow slit per camera trigger.",
+    "hint": "What does measuring a single QFT output register actually return on one shot?"
+  },
+  {
+    "id": "m04_l02_q02",
+    "type": "mathematical",
+    "question": "A 3-qubit Quantum Phase Estimation circuit (2^3 = 8 bins) estimates eigenphase phi = 3/8 = 0.011_2. What probability lands on bin k = 3?",
+    "options": [
+      "0.1250 (uniform across all 8 bins)",
+      "0.6878 (68.78% peak with Dirichlet side lobes)",
+      "0.5000 (split evenly between bins 2 and 3)",
+      "1.0000 (100% deterministic bin k = 3)"
+    ],
+    "correct_index": 3,
+    "explanation": "Because 2^3 * (3/8) = 3 is an exact integer (exact 3-bit dyadic fraction), destructive interference cancels every other bin identically and delivers P(3) = 1.0000.",
+    "me_analogy": "An exact integer gear ratio hits a vernier tooth mark dead-on with zero phase residual.",
+    "hint": "Compute 2^3 * (3/8) — is it an exact integer bin index?"
+  },
+  {
+    "id": "m04_l02_q03",
+    "type": "mathematical",
+    "question": "When the same m = 3 QPE circuit estimates the non-dyadic phase phi = 1/3 (~0.3333), what happens to the Dirichlet measurement probability at nearest bin k = 3 (phi_hat = 0.375)?",
+    "options": [
+      "Spectral leakage gives peak bin k = 3 probability ~68.78% (with remaining weight on neighboring bins like k = 2)",
+      "The circuit halts with an error because 1/3 has an infinite binary expansion",
+      "Bin k = 3 receives 100% probability automatically",
+      "Probability spreads uniformly at 12.5% across all 8 bins"
+    ],
+    "correct_index": 0,
+    "explanation": "Evaluating P(3) = sin^2(pi*(8/3 - 3)) / (64*sin^2(pi*(1/3 - 3/8))) = sin^2(-pi/3)/(64*sin^2(-pi/24)) = 0.6878 (68.78%). Adding guard qubits shrinks failure rate epsilon exponentially.",
+    "me_analogy": "Identical to spectral window leakage in a classical discrete FFT whenever a signal tone falls between discrete frequency bin centers.",
+    "hint": "Plug phi=1/3, m=3, k=3 into sin^2(pi*(8*phi - k)) / (64 * sin^2(pi*(phi - k/8)))."
+  },
+  {
+    "id": "m04_l02_q04",
+    "type": "mathematical",
+    "question": "In Shor's algorithm factoring N = 15 with base a = 7, the modular period of 7^x mod 15 is r = 4. Using a^{r/2} = 49, what prime factors are produced by gcd(a^{r/2} +/- 1, 15)?",
+    "options": [
+      "gcd(14, 15) = 1 and gcd(16, 15) = 1",
+      "gcd(6, 15) = 3 and gcd(8, 15) = 1 (fails)",
+      "gcd(48, 15) = 3 and gcd(50, 15) = 5",
+      "gcd(342, 15) = 3 and gcd(344, 15) = 1"
+    ],
+    "correct_index": 2,
+    "explanation": "Since r = 4 is even and 7^2 = 49 != -1 (mod 15), 48*50 = 7^4 - 1 is divisible by 15, yielding gcd(48, 15) = 3 and gcd(50, 15) = 5.",
+    "me_analogy": "Extracting the fundamental rotational period r of a modular gear sequence via QPE spectral peaks lets Euclidean subtraction split the composite gear count.",
+    "hint": "Check r = 4 -> 7^2 = 49, then evaluate gcd(49 - 1, 15) and gcd(49 + 1, 15)."
+  },
+  {
+    "id": "m04_l02_q05",
+    "type": "conceptual",
+    "question": "Which resource estimate accurately reflects running full uncompiled Shor's algorithm against 2048-bit RSA encryption on noisy physical hardware?",
+    "options": [
+      "About 50 un-corrected NISQ qubits running in under 1 millisecond",
+      "Roughly 20 million physical superconducting qubits running fault-tolerantly for ~8 hours (Gidney-Ekera 2021), completely beyond NISQ chips",
+      "2,048 logical qubits with zero error correction overhead",
+      "Cannot run even with fault-tolerant error correction"
+    ],
+    "correct_index": 1,
+    "explanation": "While ~4,096 logical qubits suffice algebraically, deep modular exponentiation requires surface-code error correction inflating physical counts to ~20 million noisy physical qubits.",
+    "me_analogy": "Like comparing theoretical rigid-body DOF count against the actual heavily braced structural truss required to hold tolerances under thermal/vibrational noise.",
+    "hint": "Compare logical qubit count (~4,096) against surface-code physical overhead (~20M)."
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const a02Phi = document.getElementById("a02-phi");
+const a02M = document.getElementById("a02-m");
+const a02Cv = document.getElementById("a02-canvas");
+function drawAlgo02() {
+  const ctx = a02Cv.getContext("2d");
+  const W = a02Cv.width, H = a02Cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const phi = Number(a02Phi.value), m = Number(a02M.value), M = 1 << m;
+  document.getElementById("a02-phi-val").textContent = phi.toFixed(4);
+  document.getElementById("a02-m-val").textContent = `${m} (${M} bins)`;
+  document.getElementById("a02-depth").textContent = `U^${1 << (m - 1)} (O(2^${m}))`;
+
+  const probs = [];
+  let bestK = 0, bestP = -1;
+  for (let k = 0; k < M; k++) {
+    const delta = phi - k / M;
+    let p = 0;
+    if (Math.abs(delta) < 1e-10 || Math.abs(Math.abs(delta) - 1) < 1e-10) p = 1.0;
+    else {
+      const num = Math.sin(Math.PI * M * delta);
+      const den = M * Math.sin(Math.PI * delta);
+      p = (num / den) * (num / den);
+    }
+    probs.push(p);
+    if (p > bestP) { bestP = p; bestK = k; }
+  }
+  const est = bestK / M;
+  document.getElementById("a02-est").textContent = `${bestK} / ${M} = ${est.toFixed(4)}`;
+  document.getElementById("a02-pmax").textContent = `${(bestP * 100).toFixed(2)}%`;
+  document.getElementById("a02-err").textContent = Math.abs(phi - est).toFixed(4);
+
+  const ox = 65, oy = 278, pw = 840, ph = 215;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText(`QPE Measurement Probability Distribution P(k) across 2^${m} = ${M} Bins`, ox + pw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, 48); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+
+  const step = pw / M, bw = Math.max(3, step * 0.72);
+  ctx.font = "10px system-ui"; ctx.textAlign = "right";
+  [0, 0.5, 1.0].forEach((tick) => {
+    const ty = oy - tick * (ph - 8);
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(ox, ty); ctx.lineTo(ox + pw, ty); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillText(`${Math.round(tick * 100)}%`, ox - 6, ty + 3);
+  });
+  ctx.textAlign = "center";
+  probs.forEach((p, k) => {
+    const bh = Math.min(1.0, p) * (ph - 8);
+    const bx = ox + k * step + (step - bw) / 2;
+    ctx.fillStyle = k === bestK ? "#0f4c81" : "#14b8a6";
+    ctx.fillRect(bx, oy - bh, bw, bh);
+    if (M <= 16 || k % Math.max(1, Math.floor(M / 8)) === 0) {
+      ctx.fillStyle = k === bestK ? "#0f4c81" : "#64748b";
+      ctx.font = k === bestK ? "bold 10px system-ui" : "9.5px system-ui";
+      ctx.fillText(`${k}`, bx + bw / 2, oy + 14);
+    }
+  });
+  // Vertical dashed line aligned cleanly with bar centers
+  const xTrue = Math.min(ox + pw - 2, ox + (phi * M + 0.5) * step);
+  ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(xTrue, 46); ctx.lineTo(xTrue, oy); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#b91c1c"; ctx.font = "bold 11px system-ui";
+  ctx.fillText(`True φ = ${phi.toFixed(3)}`, Math.min(ox + pw - 50, Math.max(ox + 50, xTrue)), 42);
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("Estimated Phase Bin Index k / 2ᵐ (0 → 1)", ox + pw / 2, 310);
+}
+a02Phi.addEventListener("input", drawAlgo02);
+a02M.addEventListener("input", drawAlgo02);
+drawAlgo02();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

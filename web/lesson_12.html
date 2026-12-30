@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 4: Quantum Lattice Boltzmann & CFD Limits</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_11.html">← Lesson 5.5 (QAOA)</a> <a class="back-link" href="tutor.html">Open Socratic Course Tutor →</a>
+          <span class="course-badge">Module 5 · Lesson 5.6 (Course Finale)</span>
+          <strong style="font-size:0.93rem;">Quantum Lattice Boltzmann, Carleman Bounds & Solver Matrix</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (4 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — LBM Nonlinearity vs Carleman Tensor Ladder</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_25_lbm_carleman_ladder.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — High-Re CFD Limits & Classical GPU Advantage</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_26_laminar_cavity_vs_blowup.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (4 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 4</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Carleman Nonlinear ODE Verification &amp; Reynolds Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (RK4 vs. Carleman Orders K=2, 4)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Left/right benchmarks solve <code>du/dt = −u + R u²</code> with exact 4th-order Runge-Kutta against Carleman linear matrix orders <code>K=2</code> and <code>K=4</code> across weak laminar (<code>R=0.4</code>) vs. high-convection (<code>R=2.5</code>) regimes.</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/lesson_12_qlbm_carleman_re.png" alt="Carleman linearization order K=2 and K=4 vs exact RK4 for R=0.4 and R=2.5">
+          <figcaption><strong>Left (Weak Laminar R = 0.4, R u₀ = 0.20 &lt; 1):</strong> Truncated Carleman orders track exact RK4 closely. <strong>Right (High-Re R = 2.5, R u₀ = 1.25 &gt; 1):</strong> Nonlinear inertia amplifies upward while truncated <span class="math">K=2, 4</span> peel away downward.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>ME Engineering Workflow</th><th>Best Classical Solver</th><th>Honest Quantum Reality</th></tr></thead>
+          <tbody>
+            <tr><td>Static FEA Ku = f</td><td><code>AMG-PCG / Sparse Cholesky</code></td><td>HHL gated by QRAM, κ², and readout straw</td></tr>
+            <tr><td>Modal / Min Potential</td><td><code>Lanczos / CG</code></td><td>VQE shallow-circuit fits NISQ; limited by shots &amp; 2⁻ⁿ</td></tr>
+            <tr><td>Discrete Truss Sizing</td><td><code>MILP Branch-and-Bound</code></td><td>QAOA heuristic; SWAP depth &amp; soft-penalty leakage</td></tr>
+            <tr><td>Nonlinear Cavity CFD</td><td><code>Multi-GPU LBM / FVM</code></td><td>Blocked at high Re by Carleman blowup O(N^K)</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps Carleman Divergence Lab vs. Exact Analytical Solution (du/dt = −u + R u², u₀ = 0.5)</strong>
+          <canvas id="l12-canvas" width="760" height="230" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Reynolds Nonlinearity Ratio R: <span id="l12-r-val" style="color:var(--accent);">0.40</span>
+              <input id="l12-r" type="range" min="0.1" max="3.0" step="0.1" value="0.4" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Truncation Order K: <span id="l12-k-val" style="color:var(--teal);">4</span>
+              <input id="l12-k" type="range" min="1" max="6" step="1" value="4" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <div class="explorer-metrics" id="l12-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-amp-mechanical-engineering-bridge-inside-d2q9-lattice-boltzmann">0. Warm-Up &amp; Mechanical Engineering Bridge: Inside D2Q9 Lattice Boltzmann</a><a href="#sec-1-two-quantum-workarounds-and-why-both-hit-severe-bottlenecks">1. Two Quantum Workarounds — And Why Both Hit Severe Bottlenecks</a><a href="#sec-2-exact-reynolds-threshold-r-u0-lt-1-amp-why-turbulence-breaks-carleman">2. Exact Reynolds Threshold (<span class="math">R u<sub>0</sub> &lt; 1</span>) &amp; Why Turbulence Breaks Carleman</a><a href="#sec-3-course-wide-synthesis-honest-me-solver-decision-matrix">3. Course-Wide Synthesis: Honest ME Solver Decision Matrix</a><a href="#sec-4-formula-quick-reference-cheat-sheet">4. Formula Quick-Reference Cheat Sheet</a><a href="#sec-5-common-misconceptions-amp-pitfalls">5. Common Misconceptions &amp; Pitfalls</a><a href="#sec-6-self-check-practice-problems">6. Self-Check Practice Problems</a><a href="#sec-summary-checklist">Summary Checklist</a></nav>
+<p><strong>Course Bridge:</strong> Across Modules 1–4, we bridged linear algebra, real quantum wave experiments, Bloch spheres, noise channels, and discrete variational circuits straight to structural FEA (<code>HHL</code>, <code>VQE</code>, <code>QAOA</code>). Our course finale turns to <strong>Computational Fluid Dynamics (CFD)</strong>—where mechanical engineers simulate aerodynamics, pipe flow, and turbomachinery via the Navier–Stokes equations or the <strong>Lattice Boltzmann Method (LBM)</strong>.</p>
+<p>Why is fluid mechanics famously harder for quantum computers than static structural elasticity (<span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>)? One word: <strong>nonlinearity</strong>. When air or water accelerates around an airfoil, fluid carries its own momentum via convective inertia <span class="math">(<strong>u</strong>·∇)<strong>u</strong></span>—doubling speed multiplies convective acceleration by <strong><span class="math">2<sup>2</sup> = 4×</span></strong>. Yet every single closed quantum gate <span class="math">U</span> in nature is <strong>strictly linear</strong> (<span class="math">U(2|ψ⟩) = 2 U|ψ⟩</span>, the same linearity behind No-Cloning!).</p>
+<p>In this closing textbook chapter, you will walk through classical <strong>D2Q9</strong> Lattice Boltzmann streaming and collision, expose the exact unitary linearity barrier, derive <strong>Carleman Linearization</strong> up to order <span class="math">K</span> on nonlinear fluid equation <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup></span>, diagnose why high Reynolds numbers (<span class="math">R u<sub>0</sub> ≥ 1</span>) trigger truncation breakdown and <span class="math">O(N<sup>K</sup>)</span> qubit blow-up, and assemble a complete <strong>Course Synthesis Decision Matrix</strong> uniting classical and quantum engineering tools honestly.</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li><strong>Separate D2Q9 Lattice Boltzmann into linear streaming vs. quadratic collision</strong>, computing discrete moments (<span class="math">ρ, ρ<strong>u</strong></span>), speed of sound (<span class="math">c<sub>s</sub><sup>2</sup> = 1/3</span>), and kinematic viscosity <span class="math">ν = c<sub>s</sub><sup>2</sup>(τ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>)Δ t</span>.</li><li><strong>Prove mathematically why closed quantum circuits forbid direct quadratic collision</strong>, contrasting <span class="math">U(c|ψ⟩) = c U|ψ⟩</span> against <span class="math">(<strong>u</strong>·∇)<strong>u</strong> ∝ u<sup>2</sup></span> and explaining why measure-and-reload hybrid LBM costs <span class="math">O(N/ε<sup>2</sup>)</span> per time tick.</li><li><strong>Derive Carleman Linearization matrix hierarchies</strong> (<span class="math"><strong>y</strong> = [u, u<sup>2</sup>, …, u<sup>K</sup>]<sup>T</sup></span>) on scalar convective model <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup></span>, computing exact trajectories against the Bernoulli analytical solution and 4th-order Runge–Kutta (<strong>RK4</strong>).</li><li><strong>Apply the <span class="math">R u<sub>0</sub> &lt; 1</span> convergence threshold</strong>, proving why finite-order Carleman tracks laminar flows (<span class="math">R = 0.4</span>) tightly yet breaks down completely before finite-time convective blow-up (<span class="math">R = 2.5</span>) while tensor memory explodes as <span class="math">O(N<sup>K</sup>)</span>.</li><li><strong>Select the optimal solver across an entire ME toolkit</strong> using an honest benchmark matrix spanning static FEA, modal buckling, discrete sizing, CFD, and molecular quantum chemistry.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-amp-mechanical-engineering-bridge-inside-d2q9-lattice-boltzmann" class="notes-h2">0. Warm-Up &amp; Mechanical Engineering Bridge: Inside D2Q9 Lattice Boltzmann</h2>
+<p>Instead of solving Navier–Stokes velocity-pressure PDEs directly, the <strong>D2Q9</strong> (<em>2 dimensions, 9 discrete velocity directions</em>) Lattice Boltzmann Method evolves 9 non-negative directional fluid distribution functions <span class="math">f<sub>0</sub>, f<sub>1</sub>, …, f<sub>8</sub></span> at every mesh cell <span class="math"><strong>x</strong></span> across discrete time ticks <span class="math">Δ t = 1</span>:</p>
+<ul><li>Rest particle (<span class="math">i = 0</span>): <span class="math"><strong>c</strong><sub>0</sub> = (0, 0)</span>, lattice weight <span class="math">w<sub>0</sub> = <span class="frac"><span class="num">4</span><span class="den">9</span></span></span>.</li><li>Orthogonal cardinal directions (<span class="math">i = 1..4</span>): <span class="math"><strong>c</strong><sub>i</sub> = (± 1, 0), (0, ± 1)</span>, weight <span class="math">w<sub>i</sub> = <span class="frac"><span class="num">1</span><span class="den">9</span></span></span>.</li><li>Diagonal directions (<span class="math">i = 5..8</span>): <span class="math"><strong>c</strong><sub>i</sub> = (± 1, ± 1)</span>, weight <span class="math">w<sub>i</sub> = <span class="frac"><span class="num">1</span><span class="den">36</span></span></span>.</li></ul>
+<p>Notice normalization and lattice isotropy hold cleanly: <span class="math">∑<sub>i=0</sub><sup>8</sup> w<sub>i</sub> = <span class="frac"><span class="num">4</span><span class="den">9</span></span> + <span class="frac"><span class="num">4</span><span class="den">9</span></span> + <span class="frac"><span class="num">4</span><span class="den">36</span></span> = <strong>1.0</strong></span>, and evaluating the 2nd lattice moment <span class="math">∑<sub>i=0</sub><sup>8</sup> w<sub>i</sub> c<sub>ix</sub><sup>2</sup> = 2(<span class="frac"><span class="num">1</span><span class="den">9</span></span>) + 4(<span class="frac"><span class="num">1</span><span class="den">36</span></span>) = <span class="frac"><span class="num">1</span><span class="den">3</span></span></span> yields the exact <strong>lattice speed of sound squared</strong> <span class="math">c<sub>s</sub><sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">3</span></span></span> needed so discrete lattice stress matches isotropic Navier–Stokes pressure <span class="math">p = ρ c<sub>s</sub><sup>2</sup></span> (<span class="math">Δ x = Δ t = 1</span>). Macroscopic fluid density and momentum sum linearly:</p>
+<div class="math-block">ρ(<strong>x</strong>, t) = ∑<sub>i=0</sub><sup>8</sup> f<sub>i</sub>(<strong>x</strong>, t),      ρ<strong>u</strong>(<strong>x</strong>, t) = ∑<sub>i=0</sub><sup>8</sup> f<sub>i</sub>(<strong>x</strong>, t) <strong>c</strong><sub>i</sub></div>
+<p>Every LBM tick advances through two sharply contrasting operations:</p>
+<ol><li><strong>Streaming Step (100% Linear Reversible Permutation!):</strong> <div class="math-block">f<sub>i</sub>(<strong>x</strong> + <strong>c</strong><sub>i</sub>Δ t,  t + Δ t) = f<sub>i</sub><sup>*</sup>(<strong>x</strong>, t)</div>
+<p>Every cell simply passes its <span class="math">f<sub>i</sub></span> packet straight to neighbor <span class="math"><strong>x</strong> + <strong>c</strong><sub>i</sub></span>! Because shifting basis indices is a pure unitary permutation matrix (just like Module 3 Lesson 3.4's quantum walk shift <span class="math">S<sub>shift</sub></span>!), quantum circuits execute LBM streaming cleanly!</p></li><li><strong>BGK Collision Step (<em>Bhatnagar–Gross–Krook</em> Single-Time Relaxation — Nonlinear Quadratic Coupling!):</strong> <p>At each cell locally, weights relax toward local Maxwell–Boltzmann equilibrium <span class="math">f<sub>i</sub><sup>eq</sup>(ρ, <strong>u</strong>)</span> with dimensionless relaxation time <span class="math">τ &gt; <span class="frac"><span class="num">1</span><span class="den">2</span></span></span> (which sets physical kinematic viscosity <span class="math">ν = c<sub>s</sub><sup>2</sup>(τ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>)Δ t</span>):</p>
+<div class="math-block">f<sub>i</sub><sup>*</sup>(<strong>x</strong>, t) = f<sub>i</sub>(<strong>x</strong>, t) - <span class="frac"><span class="num">1</span><span class="den">τ</span></span>(f<sub>i</sub>(<strong>x</strong>, t) - f<sub>i</sub><sup>eq</sup>(ρ, <strong>u</strong>))</div>
+<p>Look inside that local equilibrium formula:</p>
+<div class="math-block">f<sub>i</sub><sup>eq</sup>(ρ, <strong>u</strong>) = w<sub>i</sub> ρ[1 + <span class="frac"><span class="num"><strong>c</strong><sub>i</sub>·<strong>u</strong></span><span class="den">c<sub>s</sub><sup>2</sup></span></span> + <span class="frac"><span class="num">(<strong>c</strong><sub>i</sub>·<strong>u</strong>)<sup>2</sup></span><span class="den">2 c<sub>s</sub><sup>4</sup></span></span> - <span class="frac"><span class="num"><strong>u</strong>·<strong>u</strong></span><span class="den">2 c<sub>s</sub><sup>2</sup></span></span>]</div>
+<p>Because <span class="math"><strong>u</strong></span> itself sums amplitudes (<span class="math">∑ f<sub>i</sub><strong>c</strong><sub>i</sub> / ρ</span>), squaring velocity produces <strong>quadratic terms <span class="math">∝ f<sub>i</sub> f<sub>j</sub></span></strong>! That quadratic collision term is literally how macroscopic Navier–Stokes convection <span class="math">(<strong>u</strong>·∇)<strong>u</strong></span> arises inside LBM!</p></li></ol>
+<h3>Worked Example 1 — D2Q9 Viscosity, Reynolds Scaling &amp; The Unitary Linearity Wall</h3>
+<ol><li><strong>D2Q9 Lid-Driven Cavity Setup:</strong> Suppose a <span class="math">100 × 100</span> cavity (<span class="math">L = 100</span> cells) runs at relaxation parameter <span class="math">τ = 0.56</span> (<span class="math">Δ x = Δ t = 1</span>, <span class="math">c<sub>s</sub><sup>2</sup> = 1/3</span>) and top lid velocity <span class="math">U<sub>lid</sub> = 0.08</span>. Compute kinematic viscosity and Reynolds number <span class="math">Re</span>: <div class="math-block">ν = <span class="frac"><span class="num">1</span><span class="den">3</span></span>(0.56 - 0.50) = <span class="frac"><span class="num">0.06</span><span class="den">3</span></span> = <strong>0.020 lattice units</strong></div>
+<div class="math-block">Re = <span class="frac"><span class="num">U<sub>lid</sub> L</span><span class="den">ν</span></span> = <span class="frac"><span class="num">0.08 × 100</span><span class="den">0.020</span></span> = <strong>400</strong></div>
+<p>Lowering <span class="math">τ → 0.506</span> cuts viscosity <span class="math">10×</span> (<span class="math">ν = 0.002</span>) and pushes <span class="math">Re → 4,000</span>, forcing stronger quadratic <span class="math">(<strong>c</strong><sub>i</sub>·<strong>u</strong>)<sup>2</sup></span> convective eddies!</p></li><li><strong>Proving why no unitary gate <span class="math">U</span> can compute quadratic collision directly:</strong> <p>Suppose a state <span class="math">| f⟩</span> encodes fluid speeds <span class="math">u</span>. If a single quantum circuit <span class="math">U<sub>coll</sub></span> existed that mapped <span class="math">| u⟩ ↦ | u<sup>2</sup>⟩</span> inside amplitudes, compare running it on <span class="math">| u⟩</span> vs. scaled input <span class="math">2| u⟩</span>:</p>
+<ul><li><strong>Fluid physics requires:</strong> output <span class="math">↦ (2u)<sup>2</sup> = <strong>4</strong> u<sup>2</sup></span> (<span class="math">4×</span> quadratic scaling!).</li><li><strong>Linear quantum mechanics enforces:</strong> <span class="math">U<sub>coll</sub>(2| u⟩) = <strong>2</strong> U<sub>coll</sub>| u⟩</span> (<span class="math">2×</span> linear scaling!).</li></ul>
+<p>Since <span class="math">4 ≠ 2</span> (unless <span class="math">u<sup>2</sup> = 0</span>), <strong>no single-copy unitary evolution can compute nonlinear fluid collisions directly</strong>!</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-1-two-quantum-workarounds-and-why-both-hit-severe-bottlenecks" class="notes-h2">1. Two Quantum Workarounds — And Why Both Hit Severe Bottlenecks</h2>
+<p>How can quantum algorithm designers attack a quadratic differential equation <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup></span> when closed quantum gates are strictly linear? Two main strategies exist in the literature.</p>
+<h3>Strategy A: Hybrid Measure–Collide–Reload Loop (Fails at <span class="math">O(N/ε<sup>2</sup>)</span> Per Tick)</h3>
+<p>Put only the linear <strong>streaming</strong> permutation onto qubits, then measure all <span class="math">N</span> cell amplitudes onto a classical CPU every single time tick, compute <span class="math">f<sup>eq</sup></span> classically, and re-initialize a fresh quantum circuit for tick <span class="math">t + 1</span>. <strong>Fatal Flaw:</strong> Measuring <span class="math">N</span> amplitudes to fluid precision <span class="math">ε</span> via projective <strong>state tomography</strong> requires <span class="math">O(N/ε<sup>2</sup>)</span> quantum shots + <span class="math">O(N)</span> state-preparation circuits <strong>every single time step</strong>! You pay <em>more</em> work per tick than running LBM natively on one classical GPU!</p>
+<h3>Strategy B: Carleman Linearization — Climbing the Exponential Tensor Ladder</h3>
+<p>Rather than stopping at each tick, <strong>Carleman Linearization</strong> (analyzed rigorously for fluid PDEs by <em>Liu et al., PNAS 2021</em>) embeds nonlinear quadratic dynamics into an <strong>infinite linear system</strong> tracking powers <span class="math">y<sub>1</sub> = u,  y<sub>2</sub> = u<sup>2</sup>,  y<sub>3</sub> = u<sup>3</sup>,  …,  y<sub>K</sub> = u<sup>K</sup></span> simultaneously—represented physically across multi-copy tensor states <span class="math">| f⟩, | f⟩<sup>⊗ 2</sup>, …, | f⟩<sup>⊗ K</sup></span>!</p>
+<h3>Worked Example 2 — Deriving the Exact <span class="math">K × K</span> Carleman Linear Matrix</h3>
+<p>Start from the canonical dimensionless convective-damping ODE paired with <code>web/lesson_12.html</code>:</p>
+<div class="math-block"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup>,      u(0) = u<sub>0</sub></div>
+<p>Here <span class="math">-u</span> models linear viscous diffusion damping, while <span class="math">+R u<sup>2</sup></span> models quadratic convective inertia scaled by dimensionless Reynolds-strength ratio <span class="math">R &gt; 0</span>. Define monomial state variables <span class="math">y<sub>k</sub>(t) ≡ u(t)<sup>k</sup></span> for <span class="math">k = 1, 2, …, K</span>, and differentiate <span class="math">y<sub>k</sub></span> using the ordinary calculus chain/product rule:</p>
+<div class="math-block"><span class="frac"><span class="num">d(u<sup>k</sup>)</span><span class="den">dt</span></span> = k u<sup>k-1</sup><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = k u<sup>k-1</sup>(-u + R u<sup>2</sup>) = -k u<sup>k</sup> + kR u<sup>k+1</sup> = <strong>-k y<sub>k</sub> + kR y<sub>k+1</sub></strong></div>
+<p>Truncate cleanly at order <span class="math">K</span> by dropping the <span class="math">y<sub>K+1</sub> = u<sup>K+1</sup></span> tail term! For <span class="math">K = 4</span>, our nonlinear scalar ODE transforms into a <strong>100% linear</strong> <span class="math">4 × 4</span> upper-bidiagonal matrix ODE <span class="math"><span class="frac"><span class="num">d<strong>y</strong></span><span class="den">dt</span></span> = <strong>A</strong><sub>K</sub> <strong>y</strong></span>:</p>
+<div class="math-block"><span class="frac"><span class="num">d</span><span class="den">dt</span></span><span class="mat mat-1"><span>y<sub>1</sub></span><span>y<sub>2</sub></span><span>y<sub>3</sub></span><span>y<sub>4</sub></span></span> = <span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>-1</span><span>R</span><span>0</span><span>0</span><span>0</span><span>-2</span><span>2R</span><span>0</span><span>0</span><span>0</span><span>-3</span><span>3R</span><span>0</span><span>0</span><span>0</span><span>-4</span></span><span class="mat mat-1"><span>y<sub>1</sub></span><span>y<sub>2</sub></span><span>y<sub>3</sub></span><span>y<sub>4</sub></span></span>,      <strong>y</strong>(0) = <span class="mat mat-1"><span>u<sub>0</sub></span><span>u<sub>0</sub><sup>2</sup></span><span>u<sub>0</sub><sup>3</sup></span><span>u<sub>0</sub><sup>4</sup></span></span></div>
+<p>At this point a quantum linear ODE solver (using linear block matrices over <span class="math">N + N<sup>2</sup> + … + N<sup>K</sup></span> tensor dimensions) can integrate <span class="math"><strong>y</strong>(t) = e<sup><strong>A</strong><sub>K</sub> t</sup><strong>y</strong>(0)</span> unitarily—<strong>but ONLY if truncation error stays bounded!</strong></p>
+<hr class="notes-rule">
+<h2 id="sec-2-exact-reynolds-threshold-r-u0-lt-1-amp-why-turbulence-breaks-carleman" class="notes-h2">2. Exact Reynolds Threshold (<span class="math">R u<sub>0</sub> &lt; 1</span>) &amp; Why Turbulence Breaks Carleman</h2>
+<p>Notice the nonlinear Bernoulli ODE <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup></span> with <span class="math">u(0) = u<sub>0</sub></span> actually admits an exact closed-form analytical solution for comparison against both 4th-order Runge–Kutta (<strong>RK4</strong>) and Carleman orders <span class="math">K = 2, 3, 4</span>:</p>
+<div class="math-block">u<sub>exact</sub>(t) = <span class="frac"><span class="num">u<sub>0</sub></span><span class="den">R u<sub>0</sub> + (1 - R u<sub>0</sub>) e<sup>t</sup></span></span></div>
+<p>Look immediately at the denominator sign governed by <strong>nonlinearity ratio <span class="math">R u<sub>0</sub></span></strong>:</p>
+<ul><li>When <strong><span class="math">R u<sub>0</sub> &lt; 1</span></strong> (weak viscosity-dominated laminar regime): <span class="math">1 - R u<sub>0</sub> &gt; 0</span>, denominator grows exponentially with <span class="math">e<sup>t</sup></span>, <span class="math">u(t) → 0</span> smoothly, and neglected higher powers <span class="math">u<sup>K+1</sup> ∼ (R u<sub>0</sub>)<sup>K</sup></span> decay geometrically!</li><li>When <strong><span class="math">R u<sub>0</sub> &gt; 1</span></strong> (strong inertial regime): <span class="math">1 - R u<sub>0</sub> &lt; 0</span>, so denominator shrinks toward zero and <strong>blows up to <span class="math">+∞</span> at finite critical time</strong> <span class="math">t<sub>*</sub> = ln(<span class="frac"><span class="num">R u<sub>0</sub></span><span class="den">R u<sub>0</sub> - 1</span></span>)</span>! Yet notice every eigenvalue of truncated matrix <span class="math"><strong>A</strong><sub>K</sub></span> sits cleanly along its main diagonal (<span class="math">λ<sub>k</sub> = -k &lt; 0</span>), forcing <strong>every truncated Carleman solution <span class="math">y<sub>1</sub><sup>(K)</sup>(t)</span> to decay toward <span class="math">0</span> at large <span class="math">t</span></strong>—diverging dramatically from true upward convective growth!</li></ul>
+<h3>Worked Example 3 — Quantitative Comparison at <span class="math">u<sub>0</sub> = 0.5</span>: Laminar <span class="math">R = 0.4</span> vs. High-<span class="math">Re</span> <span class="math">R = 2.5</span></h3>
+<p>Check exact values at <span class="math">t = 0.5</span> and <span class="math">t = 1.0</span> (verified directly against SciPy matrix exponential <code>expm(A_K * t)</code> and <strong>RK4</strong> in <code>web/lesson_12.html</code>):</p>
+<ol><li><strong>Laminar Weak Convection (<span class="math">R = 0.4 ⇒ R u<sub>0</sub> = 0.20 &lt; 1</span>):</strong> <ul><li>Initial slope: <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span>|<sub>0</sub> = -0.5 + 0.4(0.25) = <strong>-0.400 &lt; 0</strong></span> (damping dominates inertia!).</li><li>At <span class="math">t = 0.5</span>: Exact <span class="math">u(0.5) = <strong>0.32917</strong></span>, Carleman <span class="math">K = 2</span> yields <span class="math">0.32713</span> (<span class="math">0.6%</span> err), <span class="math">K = 4</span> yields <strong><span class="math">0.32916</span></strong> (<span class="math">0.004%</span> error!).</li><li>At <span class="math">t = 1.0</span>: Exact <span class="math">u(1.0) = <strong>0.21056</strong></span>, <span class="math">K = 4</span> yields <strong><span class="math">0.21051</span></strong>—truncated Carleman tracks exact RK4 tightly!</li></ul></li><li><strong>Strong Convection / High-<span class="math">Re</span> (<span class="math">R = 2.5 ⇒ R u<sub>0</sub> = 1.25 &gt; 1</span>):</strong> <ul><li>Initial slope: <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span>|<sub>0</sub> = -0.5 + 2.5(0.25) = <strong>+0.125 &gt; 0</strong></span> (quadratic inertia overpowers viscous damping!).</li><li>Finite-time analytical blowup sits at <span class="math">t<sub>*</sub> = ln(1.25 / 0.25) = ln(5) ≈ <strong>1.6094</strong></span>.</li><li>At <span class="math">t = 0.5</span>: Exact <span class="math">u(0.5) = <strong>0.59679</strong></span>, whereas <span class="math">K = 2</span> predicts <span class="math">0.45242</span> and <span class="math">K = 4</span> predicts <span class="math">0.56187</span> (<strong>already drooping downward in error!</strong>).</li><li>At <span class="math">t = 1.0</span>: Exact climbs steeply to <strong><span class="math">0.87653</span></strong>, while Carleman <span class="math">K = 2</span> collapses to <span class="math">0.32928</span> and <span class="math">K = 4</span> collapses to <span class="math">0.53486</span> (<strong>nearly <span class="math">40%</span> error</strong> and peeling straight toward zero while true flow surges upward!).</li></ul></li><li><strong>Why Increasing <span class="math">K</span> on <span class="math">N</span>-Cell Fluid Grids Explodes Memory:</strong> <p>Even if you try adding higher truncation orders <span class="math">K</span> near moderate <span class="math">R u<sub>0</sub> ≈ 0.9</span>, a <span class="math">10<sup>6</sup></span>-cell 2D cavity needs tensor blocks spanning dimension <span class="math">O(N<sup>K</sup>) = (10<sup>6</sup>)<sup>K</sup></span>—for <span class="math">K = 4</span>, <span class="math">(10<sup>6</sup>)<sup>4</sup> = 10<sup>24</sup></span> matrix coordinates (<span class="math">80</span> logical tensor-index qubits plus exponential conditioning degradation across <span class="math">e<sup><strong>A</strong><sub>K</sub> t</sup></span>)!</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-course-wide-synthesis-honest-me-solver-decision-matrix" class="notes-h2">3. Course-Wide Synthesis: Honest ME Solver Decision Matrix</h2>
+<p>Congratulations on completing all 16 lessons across Modules 1–4! You now hold a rigorous dual foundation: both how quantum physics and quantum circuits work from first principles, <em>and</em> how to evaluate computational claims like a seasoned numerical engineer.</p>
+<table class="eng-table"><thead><tr><th>Mechanical Engineering Problem</th><th>Best Mature Classical Solver</th><th>Candidate Quantum Algorithm</th><th>Dominant Practical Quantum Bottleneck</th><th>Recommended Workflow Today</th></tr></thead><tbody><tr><td><strong>Static Elastic FEA (<span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>)</strong></td><td>Sparse <code>CHOLMOD</code> / <code>AMG-PCG</code> (<span class="math">O(N)</span>)</td><td><strong>HHL</strong> (<code>Lesson 4.1</code>)</td><td>QRAM input loading, <span class="math">κ<sup>2</sup> ∝ h<sup>-4</sup></span>, QEC depth, scalar-only readout ("straw")</td><td><strong>Classical <code>AMG-PCG</code> / Sparse LU</strong></td></tr><tr><td><strong>Modal / Minimum Potential (<span class="math">minΠ</span>)</strong></td><td>Lanczos / Shift-Invert / <code>CG</code></td><td><strong>VQE / VQLS</strong> (<code>Lesson 4.2</code>)</td><td>Measurement shots <span class="math">O(1/ε<sup>2</sup>)</span>, Pauli decomposition cost, <span class="math">O(2<sup>-n</sup>)</span> Barren Plateaus</td><td><strong>Classical Lanczos</strong> for FEA; VQE researched for chemistry/materials</td></tr><tr><td><strong>Discrete Bar Catalog Sizing</strong></td><td>Exact <strong>MILP Branch-and-Bound</strong> (<code>HiGHS</code>, <code>Gurobi</code>)</td><td><strong>QAOA</strong> (<code>Lesson 4.3</code>)</td><td>Soft QUBO penalty leakage, planar <code>SWAP</code> depth, lack of dual optimality certificates</td><td><strong>Classical MILP</strong> for trusses today</td></tr><tr><td><strong>Unsteady 2D/3D High-<span class="math">Re</span> CFD</strong></td><td>Multi-GPU <strong>D2Q9 LBM</strong> / FVM</td><td><strong>Carleman Q-LBM</strong> (<code>Lesson 4.4</code>)</td><td>Unitary linearity vs. <span class="math">u<sup>2</sup></span>, breakdown when <span class="math">R u<sub>0</sub> ≥ 1</span>, <span class="math">O(N<sup>K</sup>)</span> state blow-up</td><td><strong>Classical Multi-GPU LBM / FVM</strong></td></tr><tr><td><strong>Graph Search / Coupled Wave Interference / Catalysis Chemistry</strong></td><td>Exact diagonalization hits <span class="math">2<sup>n</sup></span> RAM wall (<span class="math">n ≳ 45</span>)</td><td><strong>Quantum Walks (<span class="math">O(√N)</span>)</strong> &amp; <strong>QPE Chemistry</strong></td><td>QEC logical qubit scale &amp; low two-qubit gate error</td><td><strong>Quantum simulation &amp; QEC research frontier!</strong></td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-4-formula-quick-reference-cheat-sheet" class="notes-h2">4. Formula Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Exact Formula / Rule</th><th>Physical / Engineering Role</th></tr></thead><tbody><tr><td><strong>D2Q9 Moments</strong></td><td><span class="math">ρ = ∑<sub>i=0</sub><sup>8</sup> f<sub>i</sub></span>, <span class="math">   ρ<strong>u</strong> = ∑<sub>i=0</sub><sup>8</sup> f<sub>i</sub><strong>c</strong><sub>i</sub></span></td><td>Recovers fluid density and velocity locally at each cell</td></tr><tr><td><strong>LBM Kinematic Viscosity</strong></td><td><span class="math">ν = c<sub>s</sub><sup>2</sup>(τ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>)Δ t</span>, <span class="math">   c<sub>s</sub><sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">3</span></span></span></td><td>Positive viscosity demands BGK relaxation time <span class="math">τ &gt; 0.5</span></td></tr><tr><td><strong>Unitary Linearity Wall</strong></td><td><span class="math">U(2|ψ⟩) = 2 U|ψ⟩</span> vs. <span class="math">(<strong>u</strong>·∇)<strong>u</strong> ∝ u<sup>2</sup></span></td><td>Closed quantum gates scale <span class="math">2×</span>, never <span class="math">4×</span></td></tr><tr><td><strong>Carleman Row-<span class="math">k</span> Equation</strong></td><td><span class="math"><span class="frac"><span class="num">d(u<sup>k</sup>)</span><span class="den">dt</span></span> = -k u<sup>k</sup> + k R u<sup>k+1</sup></span></td><td>Converts polynomial ODEs into linear upper-bidiagonal blocks</td></tr><tr><td><strong>Laminar Convergence Gate</strong></td><td><span class="math">R u<sub>0</sub> &lt; 1</span> (truncation tail <span class="math">∼ (R u<sub>0</sub>)<sup>K</sup></span>)</td><td>Above <span class="math">R u<sub>0</sub> ≥ 1</span>, inertia dominates damping &amp; finite-<span class="math">K</span> Carleman fails</td></tr><tr><td><strong>Tensor Dimension Cost</strong></td><td><span class="math">dim(<strong>y</strong><sub>K</sub>) = ∑<sub>k=1</sub><sup>K</sup> N<sup>k</sup> = O(N<sup>K</sup>)</span></td><td>Multi-copy tensor state size scales as power <span class="math">K</span> of grid cells <span class="math">N</span></td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-common-misconceptions-amp-pitfalls" class="notes-h2">5. Common Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Reality Check (Why It Breaks)</th></tr></thead><tbody><tr><td><strong>"LBM streaming &amp; collision are linear particle rules, so Q-LBM works directly on any Reynolds number."</strong></td><td>Streaming IS linear permutation, <strong>but equilibrium <span class="math">f<sub>i</sub><sup>eq</sup></span> hides quadratic <span class="math">(<strong>c</strong><sub>i</sub>·<strong>u</strong>)<sup>2</sup></span> collision</strong>—making high-<span class="math">Re</span> LBM just as nonlinear as Navier–Stokes!</td></tr><tr><td><strong>"Just measure LBM qubit speeds on a CPU every step, update collision, and reload."</strong></td><td>State tomography costs <span class="math">O(N/ε<sup>2</sup>)</span> shots <em>every</em> tick plus <span class="math">O(N)</span> circuit reloading, running dramatically slower than native classical GPUs.</td></tr><tr><td><strong>"Increasing Carleman order <span class="math">K</span> always stabilizes high-<span class="math">Re</span> turbulence on quantum hardware."</strong></td><td>Even for scalar <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + R u<sup>2</sup></span>, eigenvalues of <span class="math"><strong>A</strong><sub>K</sub></span> stay strictly negative (<span class="math">λ<sub>k</sub> = -k</span>), guaranteeing wrong decay once true flow diverges (<span class="math">R u<sub>0</sub> &gt; 1</span>), while memory explodes as <span class="math">O(N<sup>K</sup>)</span>!</td></tr><tr><td><strong>"Learning quantum mechanics and Qiskit was pointless if classical FEA/CFD still wins today."</strong></td><td>Understanding linear Hilbert spaces, spectral inversion, decoherence limits, and Carleman bounds equips you to <strong>audit vendor quantum hype</strong>, exploit genuine chemistry/materials simulations, and master fault-tolerant primitives as hardware matures!</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-self-check-practice-problems" class="notes-h2">6. Self-Check Practice Problems</h2>
+<h3>Problem 1 — D2Q9 Macroscopic Density, Velocity &amp; BGK Viscosity</h3>
+<p>At one interior lattice node of a D2Q9 channel simulation (<span class="math">Δ x = Δ t = 1</span>, <span class="math">c<sub>s</sub><sup>2</sup> = 1/3</span>, <span class="math">τ = 0.65</span>), the 9 particle weights read: <span class="math">f<sub>0</sub> = 0.40</span>, <span class="math">f<sub>1</sub>(+x) = 0.18</span>, <span class="math">f<sub>3</sub>(-x) = 0.08</span>, <span class="math">f<sub>2</sub>(+y) = f<sub>4</sub>(-y) = 0.11</span>, and all four diagonals <span class="math">f<sub>5</sub> = f<sub>6</sub> = f<sub>7</sub> = f<sub>8</sub> = 0.03</span>. (a) Compute exact macroscopic density <span class="math">ρ</span>, horizontal momentum <span class="math">ρ u<sub>x</sub></span>, and velocity components <span class="math">(u<sub>x</sub>, u<sub>y</sub>)</span>. (b) Compute kinematic viscosity <span class="math">ν</span> and check the BGK stability limit (<span class="math">τ &gt; 0.5</span>).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Macroscopic density &amp; velocity:</strong> <div class="math-block">ρ = 0.40 + 0.18 + 0.08 + 2(0.11) + 4(0.03) = 0.40 + 0.26 + 0.22 + 0.12 = <strong>1.00</strong></div>
+<p>Horizontal momentum (<span class="math"><strong>c</strong><sub>1</sub>=(+1,0), <strong>c</strong><sub>3</sub>=(-1,0)</span>, <span class="math"><strong>c</strong><sub>5,8</sub>=(+1,± 1)</span>, <span class="math"><strong>c</strong><sub>6,7</sub>=(-1,± 1)</span>):</p>
+<div class="math-block">ρ u<sub>x</sub> = (+1)(0.18) + (-1)(0.08) + (+1)(0.03+0.03) + (-1)(0.03+0.03) = 0.10 + 0 = <strong>0.10</strong> ⇒ u<sub>x</sub> = <strong>0.10</strong></div>
+<p>Vertical momentum cancels identically by <span class="math">y</span>-symmetry: <span class="math">u<sub>y</sub> = <strong>0.00</strong></span>. Notice <span class="math">f<sup>eq</sup></span> now computes <span class="math">(0.10)<sup>2</sup> = 0.01</span> quadratically!</p></li><li><strong>BGK viscosity:</strong> <div class="math-block">ν = c<sub>s</sub><sup>2</sup>(τ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <span class="frac"><span class="num">1</span><span class="den">3</span></span>(0.65 - 0.50) = <span class="frac"><span class="num">0.15</span><span class="den">3</span></span> = <strong>0.050</strong></div>
+<p>Since <span class="math">τ = 0.65 &gt; 0.50</span>, <span class="math">ν &gt; 0</span> and the explicit BGK collision stays linearly stable.</p></li></ol></div></details>
+<h3>Problem 2 — Building &amp; Solving Order-<span class="math">K = 2</span> Carleman Linear Matrix by Hand</h3>
+<p>For weak laminar regime <span class="math">R = 0.4</span>, <span class="math">u<sub>0</sub> = 0.5</span> on <span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span> = -u + 0.4 u<sup>2</sup></span>: (a) Write out the <span class="math">2 × 2</span> truncated Carleman linear matrix <span class="math"><strong>A</strong><sub>2</sub></span> and initial vector <span class="math"><strong>y</strong>(0) = [u<sub>0</sub>, u<sub>0</sub><sup>2</sup>]<sup>T</sup></span>. (b) Solve the coupled upper-triangular system <span class="math"><span class="frac"><span class="num">d y<sub>2</sub></span><span class="den">dt</span></span> = -2 y<sub>2</sub></span>, <span class="math"><span class="frac"><span class="num">d y<sub>1</sub></span><span class="den">dt</span></span> = -y<sub>1</sub> + 0.4 y<sub>2</sub></span> <strong>analytically</strong> for <span class="math">y<sub>1</sub><sup>(2)</sup>(t)</span>, and evaluate at <span class="math">t = 1.0</span> to compare with exact <span class="math">u(1.0) = 0.21056</span>!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Order-<span class="math">2</span> Carleman matrix &amp; initial condition:</strong> <div class="math-block"><strong>A</strong><sub>2</sub> = <span class="mat mat-2"><span>-1</span><span>0.4</span><span>0</span><span>-2</span></span>,      <strong>y</strong>(0) = <span class="mat mat-1"><span>0.50</span><span>0.25</span></span></div></li><li><strong>Exact analytical solution (solve bottom row upward!):</strong> <ul><li>Bottom row: <span class="math"><span class="frac"><span class="num">dy<sub>2</sub></span><span class="den">dt</span></span> = -2 y<sub>2</sub> ⇒ y<sub>2</sub>(t) = 0.25 e<sup>-2t</sup></span>.</li><li>Top row: <span class="math"><span class="frac"><span class="num">dy<sub>1</sub></span><span class="den">dt</span></span> + y<sub>1</sub> = 0.4(0.25 e<sup>-2t</sup>) = 0.10 e<sup>-2t</sup></span>. Multiplying by integrating factor <span class="math">e<sup>t</sup></span> collapses the left side directly via the product rule <span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>(e<sup>t</sup> y<sub>1</sub>) = e<sup>t</sup>(<span class="frac"><span class="num">dy<sub>1</sub></span><span class="den">dt</span></span> + y<sub>1</sub>)</span>: <div class="math-block"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>(e<sup>t</sup> y<sub>1</sub>) = 0.10 e<sup>-t</sup> ⇒ e<sup>t</sup> y<sub>1</sub>(t) - 0.50 = 0.10(1 - e<sup>-t</sup>) ⇒ y<sub>1</sub><sup>(2)</sup>(t) = 0.60 e<sup>-t</sup> - 0.10 e<sup>-2t</sup></div></li><li>Check <span class="math">t = 0</span>: <span class="math">0.60 - 0.10 = 0.50 ✓</span>.</li><li>Evaluate at <span class="math">t = 1.0</span>: <span class="math">0.60(0.367879) - 0.10(0.135335) = 0.220728 - 0.013534 = <strong>0.20719</strong></span> (within <span class="math">1.6%</span> of exact <span class="math">0.21056</span> using just <span class="math">K=2</span> linear equations!).</li></ul></li></ol></div></details>
+<h3>Problem 3 — Critical Reynolds Ratio <span class="math">R<sub>crit</sub></span> &amp; Tensor Memory Explosion</h3>
+<p>Suppose an aerodynamics team simulates a 3D pipe bend discretized into <strong><span class="math">N = 500,000</span> (<span class="math">5 × 10<sup>5</sup></span>) lattice cells</strong> using Carleman linearization with dimensionless initial disturbance <span class="math">u<sub>0</sub> = 0.25</span>. (a) What maximum nonlinearity parameter <span class="math">R<sub>crit</sub></span> can sustain Carleman convergence (<span class="math">R u<sub>0</sub> &lt; 1</span>)? What happens physically if actual flow inertia pushes <span class="math">R = 5.0</span>? (b) Suppose to salvage accuracy near <span class="math">R = 3.6</span> (<span class="math">R u<sub>0</sub> = 0.90</span>), the team needs truncation order <span class="math">K = 4</span>. How many scalar entries sit inside the order-<span class="math">4</span> tensor block <span class="math">N<sup>4</sup></span>, and how many qubits (<span class="math">log<sub>2</sub>(N<sup>4</sup>)</span>) encode just its address space (ignoring ancillas and condition-number depth)?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Convergence threshold (<span class="math">R u<sub>0</sub> &lt; 1</span>):</strong> <div class="math-block">R<sub>crit</sub> = <span class="frac"><span class="num">1</span><span class="den">u<sub>0</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">0.25</span></span> = <strong>4.0</strong></div>
+<p>At <span class="math">R = 5.0</span>, <span class="math">R u<sub>0</sub> = 1.25 &gt; 1</span>: quadratic convection exceeds damping (<span class="math"><span class="frac"><span class="num">du</span><span class="den">dt</span></span>|<sub>0</sub> &gt; 0</span>), causing exact solutions to surge upward while all negative eigenvalues (<span class="math">λ<sub>k</sub> = -k</span>) of truncated Carleman matrices decay wrongly toward zero!</p></li><li><strong>Tensor block size at <span class="math">K = 4</span>:</strong> <div class="math-block">N<sup>4</sup> = (5 × 10<sup>5</sup>)<sup>4</sup> = 625 × 10<sup>20</sup> = <strong>6.25 × 10<sup>22</sup> variables</strong></div>
+<p>While logarithmically this fits in <span class="math">⌈log<sub>2</sub>(6.25× 10<sup>22</sup>)⌉ ≈ <strong>76 logical system qubits</strong></span>, conditioning of the <span class="math">6.25× 10<sup>22</sup></span>-dimensional matrix plus <span class="math">R u<sub>0</sub> = 0.90</span> precision requirements still runs cleanly slower/harder than mature classical multi-GPU LBM solvers executing <span class="math">500,000</span> cells natively at <span class="math">100+</span> timesteps/second!</p></li></ol></div></details>
+<h3>Problem 4 — Engineering Executive Audit (Course Capstone Decision Scenario)</h3>
+<p>An aerospace startup pitches a press release claiming: <em>"Our 50-qubit noisy quantum processor will run 10-million-cell turbulent airfoil CFD (<span class="math">Re = 2 × 10<sup>6</sup></span>) and full structural wing FEA (<span class="math">N = 10<sup>7</sup></span> stress nodes) 1,000,000<span class="math">×</span> faster than classical supercomputers next year."</em> Using exact concepts from Lessons 4.1–4.4 and Module 3, write a <strong>four-bullet technical rebuttal</strong> citing the exact mathematical and hardware bottlenecks.</p>
+<details class="solution-box"><summary>Show Step-by-Step Technical Rebuttal</summary><div class="solution-body"><ol><li><strong>NISQ Coherence Ceiling (Lesson 3.3 &amp; 4.1):</strong> <span class="math">50</span> un-error-corrected physical qubits with <span class="math">∼ 99.5%</span> 2-qubit CNOT fidelity sustain only <span class="math">N<sub>2Q</sub> ∼ 10<sup>2</sup>–10<sup>3</sup></span> gates before <span class="math">F ≈ (1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup> → 0</span>; fault-tolerant HHL/Carleman algorithms require thousands of QEC logical qubits and millions of physical qubits.</li><li><strong>FEA Readout Straw &amp; <span class="math">κ<sup>2</sup></span> Blow-Up (Lesson 4.1):</strong> HHL cannot output <span class="math">10<sup>7</sup></span> wing nodal stresses in <span class="math">log N</span> time (tomography forces <span class="math">Ω(N)</span> runs), arbitrary mesh loading assumes unbuilt QRAM, and bending-plate stiffness <span class="math">κ ∝ h<sup>-4</sup></span> crushes post-selection unless classically preconditioned.</li><li><strong>VQE / QAOA Noise &amp; Barren Plateaus (Lessons 4.2 &amp; 4.3):</strong> Variational algorithms suffer <span class="math">O(1/ε<sup>2</sup>)</span> shot overhead, <code>SWAP</code> routing depth on non-planar trusses, and <span class="math">O(2<sup>-n</sup>)</span> flat gradients on unstructured <span class="math">50</span>-qubit circuits (<span class="math">2<sup>-50</sup> ≈ 10<sup>-15</sup></span>).</li><li><strong>Turbulent CFD Nonlinearity Wall (Lesson 4.4):</strong> At <span class="math">Re = 2 × 10<sup>6</sup></span>, inertial convection <span class="math">(<strong>u</strong>·∇)<strong>u</strong></span> dominates viscous dissipation far beyond the <span class="math">R u<sub>0</sub> &lt; 1</span> Carleman convergence threshold—so finite-order Carleman linearization breaks down mathematically while classical multi-GPU LBM/FVM solves the turbulent airfoil reliably today!</li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-summary-checklist" class="notes-h2">Summary Checklist</h2>
+<ul><li>D2Q9 Lattice Boltzmann separates into <strong>linear reversible streaming</strong> and <strong>quadratic BGK equilibrium collision</strong> (<span class="math">ν = c<sub>s</sub><sup>2</sup>(τ - 1/2)Δ t</span>, <span class="math">c<sub>s</sub><sup>2</sup> = 1/3</span>).</li><li>Because quantum gates obey <strong>strict linearity</strong> (<span class="math">U(2|ψ⟩) = 2 U|ψ⟩</span>), quadratic convection requires <span class="math">O(N/ε<sup>2</sup>)</span> measure-reload cycles or <strong>Carleman tensor linearization</strong> (<span class="math">O(N<sup>K</sup>)</span> dimensions).</li><li>Truncated Carleman (<span class="math">K = 2, 4</span>) tracks weak laminar flow (<span class="math">R u<sub>0</sub> = 0.20 &lt; 1</span>) accurately, but fails when high convective inertia (<span class="math">R u<sub>0</sub> = 1.25 &gt; 1</span>) dominates viscosity.</li><li>True engineering mastery pairs classical GPU/FEA/MILP workhorses with realistic, hype-free evaluation of fault-tolerant quantum primitives.</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 4, Lesson 4 · Course Finale: CFD vs. Unitary Gates",
+    "audioSrc": "audio/l12_slide_01.mp3",
+    "narration": "Welcome to our grand course finale—Lesson 4 of Module 4! Today we ask one of the boldest questions in aerospace and fluid mechanics: can quantum computers accelerate Navier-Stokes CFD? Understanding why linear unitary quantum mechanics collides with fluid nonlinearity ties our entire course together!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quantum Lattice Boltzmann &amp; CFD Limits</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Why Nonlinear Convection Collides with Linear Quantum Mechanics</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>D2Q9 Streaming:</strong> <em>2D 9-velocity lattice</em> shifting particle weights <code>f_i</code> along velocities <code>c_i</code> (100% linear!).</li>\n                <li><strong>BGK Collision (f_eq):</strong> Relaxes toward local equilibrium using quadratic <code>(c_i · u)²</code> terms of fluid speed <code>u</code>.</li>\n                <li><strong>Carleman Ladder:</strong> Embeds <code>k</code> tensor copies <code>|f⟩⊗ᵏ</code> up to depth <code>K</code>; breaks at high Reynolds <code>Re</code>!</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.4 Three Pillars: LBM Streaming vs Collision, Unitary Linearity Wall, Carleman Re\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. D2Q9 LBM</text>\n      <text x=\"60\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Stream = Linear ✓</text>\n      <text x=\"60\" y=\"80\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">Collide = u² ✗</text>\n      <text x=\"60\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">9 grid vectors</text>\n      <text x=\"60\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">GPU LBM runs</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">billions cells/s</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Linearity</text>\n      <text x=\"180\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">U(2|ψ⟩) = 2 U|ψ⟩</text>\n      <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Fluid: 2² = 4×!</text>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">No f → f² gate</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Same root law</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">as No-Cloning</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Carleman</text>\n      <text x=\"300\" y=\"62\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Low Re: Tracks ✓</text>\n      <text x=\"300\" y=\"82\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">High Re: Fails ✗</text>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">[f, f⊗f, ⋯]</text>\n      <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Tensor copies</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">explode O(N^K)</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#475569\">Unfolding nonlinear fluid convection inside linear gates</text>\n    </svg><div class=\"svg-caption\">Understanding both quantum potential and nonlinearity limits completes our course</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. D2Q9 Split",
+    "subtitle": "Linear Neighbor Streaming vs. Quadratic Maxwell Collision",
+    "audioSrc": "audio/l12_slide_02.mp3",
+    "narration": "Look inside a classical Lattice Boltzmann D2Q9 cavity fluid solver! Every time step alternates two operations: neighbor streaming is a pure linear permutation, whereas collision relaxes locally using velocity-squared terms—making fluid collision strictly quadratic!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Inside Classical D2Q9 LBM</h3>\n              <ol style=\"margin:0;\">\n                <li><strong>Streaming:</strong> Pure cell-to-cell shift of particle weights <code>f_i</code> along 9 lattice vectors <code>c_i</code> (linear &amp; unitary-friendly!).</li>\n                <li><strong>BGK Collision:</strong> Relaxes toward Maxwell equilibrium <code>f_eq</code> containing quadratic <code>(c_i · u)²</code> terms—where bulk speed <code>u</code> sums <code>f_i</code>, squaring weights every tick!</li>\n              </ol>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"D2Q9 Lattice Stencil: Linear Streaming vs Quadratic Collision\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">D2Q9 9-Vector Cell</text>\n      <rect x=\"56\" y=\"54\" width=\"70\" height=\"70\" rx=\"6\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <circle cx=\"91\" cy=\"89\" r=\"4\" fill=\"#0f4c81\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"120\" y2=\"89\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"62\" y2=\"89\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"91\" y2=\"60\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"91\" y2=\"118\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"112\" y2=\"68\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"70\" y2=\"68\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"112\" y2=\"110\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n      <line x1=\"91\" y1=\"89\" x2=\"70\" y2=\"110\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n      <text x=\"91\" y=\"154\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Streaming: Pure shift ✓</text>\n      <text x=\"91\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">100% linear permutation!</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">BGK Collision f_eq</text>\n      <text x=\"269\" y=\"66\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Equilibrium depends on:</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">(c_i · u)² terms!</text>\n      <text x=\"269\" y=\"126\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">Velocity u sums f_i,</text>\n      <text x=\"269\" y=\"144\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">so collision squares f!</text>\n      <rect x=\"202\" y=\"162\" width=\"134\" height=\"32\" rx=\"6\" fill=\"#b91c1c\"/>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Nonlinear f ↦ f² ✗</text>\n    </svg><div class=\"svg-caption\">Streaming is cleanly linear; collision creates quadratic f² coupling</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. Linearity Wall",
+    "subtitle": "Worked Example 0 · Why No Gate Can Execute f ↦ f²",
+    "audioSrc": "audio/l12_slide_03.mp3",
+    "narration": "Here hits the exact mathematical wall! Every closed quantum gate obeys strict linearity: double the input state and the output merely doubles. Yet doubling fluid velocity quadruples convective inertia! Just like No-Cloning, no fixed unitary matrix can square a single state amplitude!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 0: Linearity Blocks f ↦ f²</h3>\n              <div class=\"math-block\">\n                • Quantum gate linearity: U(2|ψ⟩) = 2 U(|ψ⟩) (scales <strong>2×</strong>)<br>\n                • Fluid convection (u·∇)u (\"fluid carrying its own momentum\"): speed × speed scales inertia by 2² = <strong>4×</strong>!\n              </div>\n              <p style=\"margin:0;\">Exact same fundamental linearity that forbids No-Cloning (Lesson 1.4) prevents a single copy of <code>|f⟩</code> from squaring itself inside a unitary gate!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 0: Why Unitary Linearity Blocks Quadratic f->f^2\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Linearity Rule for Every Closed Quantum Gate U</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Double input amplitude c=2 ⇒ U(2|ψ⟩) = 2 U(|ψ⟩) (2×)</text>\n\n      <rect x=\"8\" y=\"78\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Linear Gate Scaling</text>\n      <text x=\"91\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2 × input → 2 × output</text>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Holds for ALL U†U = I</text>\n\n      <rect x=\"186\" y=\"78\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Fluid Convection (u·∇)u</text>\n      <text x=\"269\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">2 × speed → 4 × inertia!</text>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#7f1d1d\">Impossible inside 1 state!</text>\n    </svg><div class=\"svg-caption\">No fixed linear matrix can transform c·x into c²·x² for arbitrary inputs</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. Carleman Trick",
+    "subtitle": "Trading Exponential Qubit Copies for Approximate Linearity",
+    "audioSrc": "audio/l12_slide_04.mp3",
+    "narration": "How do quantum CFD papers try to bypass that nonlinearity wall? Through Carleman linearization! Instead of tracking just velocity u, you append explicit tensor blocks u-squared, u-cubed, up to order K—unfolding nonlinear coupling into a towering linear block matrix!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Carleman Tensor Linearization</h3>\n              <p style=\"margin:0;\">To make <code>du/dt = −u + R u²</code> look linear, Carleman tracks stacked polynomial powers <code>[u, u², u³, …, u^K]ᵀ</code> using product rule <code>d(u²)/dt = 2u(du/dt) = 2u(−u + Ru²) = −2u² + 2Ru³</code>—requiring multi-qubit tensor copies <code>|f⟩⊗ᵏ</code> up to truncation order <code>K</code> (state dimension exploding as <code>O(N^K)</code>)!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Carleman Linearization Tensor Ladder Matrix\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Carleman: Unfold Powers [u, u², u³, ⋯]</text>\n      <rect x=\"26\" y=\"52\" width=\"308\" height=\"44\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">d(u)/dt = −u + R (u²)   ← Couple row 1 to row 2!</text>\n      <rect x=\"26\" y=\"104\" width=\"308\" height=\"44\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">d(u²)/dt = −2 u² + 2R (u³)   ← Couple row 2 to row 3!</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">Requires tracking K tensor copies |f⟩⊗ᵏ up to truncation K!</text>\n    </svg><div class=\"svg-caption\">Each polynomial degree adds another tensor-product rung to the ladder</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Video: Carleman",
+    "subtitle": "Conceptual Video Checkpoint 1 · LBM Collision & Carleman Ladder (8s)",
+    "takeaway": "Conceptual visualization: Linear LBM streaming flows smoothly, while nonlinear collisions unfold into multi-copy Carleman tensor blocks.",
+    "narration": "Lattice Boltzmann streaming is cleanly linear, but particle collision squares velocities! Carleman linearization unfolds that nonlinearity into stacked tensor copies, provided flow stays gently laminar!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. R=0.4 vs R=2.5",
+    "subtitle": "Worked Example 1 · When Reynolds Ratio Breaks Truncation",
+    "audioSrc": "audio/l12_slide_06.mp3",
+    "narration": "Check what happens when Reynolds ratio rises! At calm laminar R equals zero point four, viscosity wins and higher powers shrink smoothly—so order four Carleman tracks true flow tightly! Raise R to two point five, and quadratic inertia explodes past viscous damping, causing Carleman truncation to break down rapidly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Stability Ratio R u₀</h3>\n              <p style=\"margin:0;\">Test <code>du/dt = −u + R u²</code> from <code>u₀ = 0.5</code> against exact classical 4th-order Runge–Kutta (<strong>RK4</strong>):</p>\n              <div class=\"math-block\">\n                • <strong>Laminar (R = 0.4):</strong> R u₀ = 0.20 &lt; 1, rate <code>−0.5 + 0.1 = −0.40 &lt; 0</code> ⇒ decays smoothly; K=4 matches RK4! ✓<br>\n                • <strong>High-Re (R = 2.5):</strong> R u₀ = 1.25 &gt; 1, rate <code>−0.5 + 0.625 = +0.125 &gt; 0</code> ⇒ inertia wins; Carleman diverges &amp; memory explodes <code>O(N^K)</code>! ✗\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Laminar R=0.4 vs High-Re R=2.5 Carleman Behavior\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Laminar R = 0.4 ✓</text>\n      <text x=\"91\" y=\"62\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">R · u₀ = 0.20 &lt; 1</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#065f46\">Viscosity wins (−u)</text>\n      <text x=\"91\" y=\"114\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"700\" fill=\"#065f46\">du/dt = −0.5+0.1 = −0.40</text>\n      <text x=\"91\" y=\"136\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#065f46\">Decays cleanly! (&lt; 0)</text>\n      <rect x=\"24\" y=\"160\" width=\"134\" height=\"34\" rx=\"6\" fill=\"#047857\"/>\n      <text x=\"91\" y=\"181\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">K=4 tracks RK4 tight ✓</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">High-Re R = 2.5 ✗</text>\n      <text x=\"269\" y=\"62\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">R · u₀ = 1.25 &gt; 1</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#7f1d1d\">Inertia grows (+R u²)</text>\n      <text x=\"269\" y=\"114\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"700\" fill=\"#b91c1c\">du/dt = −0.5+0.625 = +0.125</text>\n      <text x=\"269\" y=\"136\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#7f1d1d\">Blocks explode O(N^K)!</text>\n      <rect x=\"202\" y=\"160\" width=\"134\" height=\"34\" rx=\"6\" fill=\"#b91c1c\"/>\n      <text x=\"269\" y=\"181\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Truncation fails! ✗</text>\n    </svg><div class=\"svg-caption\">Exact RK4 vs Carleman truncation plots verified below in Lab tab</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Hybrid Collapse",
+    "subtitle": "Why Measurement-and-Reload Every Step Also Loses Speedup",
+    "audioSrc": "audio/l12_slide_07.mp3",
+    "narration": "Wait—can you just measure the quantum fluid every time step, run classical collision on a CPU, and reload? Sadly no! Full-state tomography and reloading every tick costs order N work at every step—completely erasing any claimed exponential speedup!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Why Step-by-Step Hybrid Reloading Fails</h3>\n              <p style=\"margin:0;\">Measuring all <code>N</code> velocities at every CFD time step (many-shot <strong>state tomography</strong>), computing collision on a CPU, and re-uploading into qubits pays <code>O(N/ε²)</code> tomography + <code>O(N)</code> loading per tick—slower than just computing locally on GPU!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Alternative Measurement-Reprepare Loop Destroys Speedup\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Why \"Measure Every Step\" Also Kills Quantum CFD</text>\n      <rect x=\"24\" y=\"54\" width=\"312\" height=\"54\" rx=\"7\" fill=\"#ffffff\" stroke=\"#b45309\"/>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">1. Measure full u at step t (costs O(N / ε²) tomography runs!)</text>\n      <text x=\"180\" y=\"95\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">2. Compute nonlinear collision classically on CPU</text>\n      <rect x=\"24\" y=\"122\" width=\"312\" height=\"66\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">3. Re-upload all N floats into QPU at step t + 1 (costs O(N))</text>\n      <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Paying O(N) EVERY time step wipes out any speedup!</text>\n    </svg><div class=\"svg-caption\">Frequent QPU-CPU state tomography destroys polylogarithmic depth scaling</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. GPU vs Quantum",
+    "subtitle": "2D Lid-Driven Cavity Reality & Where Quantum Truly Shines",
+    "audioSrc": "audio/l12_slide_08.mp3",
+    "narration": "Keep clear mechanical engineering perspective! Classical multi-GPU Lattice Boltzmann codes already stream billions of cells per second at high Reynolds turbulence with full streamline printouts. Meanwhile, quantum computers natively accelerate quantum chemistry, battery materials, and fault-tolerant linear waves!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Right Tool for the Physics!</h3>\n              <ul>\n                <li><strong>High-Re CFD &amp; Cavity Vortices:</strong> Modern GPUs process billions of local LBM cells/sec deterministically.</li>\n                <li><strong>Quantum Sweet Spots:</strong> Electronic structure chemistry, catalysis, battery materials, and natively unitary wave physics!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Modern Multi-GPU LBM vs Quantum CFD on 2D Lid-Driven Cavity\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Classical GPU LBM ✓</text>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Billions lattice cells/sec</text>\n      <text x=\"91\" y=\"94\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Handles Re = 10⁴ turbulence</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Prints full vortex streamlines</text>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Mainstream CFD Winner!</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Where Quantum Shines</text>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Quantum chemistry / catalysis</text>\n      <text x=\"269\" y=\"94\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Battery &amp; alloy Hamiltonians</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Fault-tolerant linear waves</text>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Natively unitary physics!</text>\n    </svg><div class=\"svg-caption\">GPU CFD dominates Navier-Stokes turbulence; quantum excels natively at linear quantum systems</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: Cavity vs Blowup",
+    "subtitle": "Conceptual Video Checkpoint 2 · GPU Cavity Vortex vs. High-Re Blowup (9s)",
+    "takeaway": "Conceptual visualization: Classical GPU lattices glide through turbulent cavity vortices while Carleman quantum blocks overflow rapidly past critical Re.",
+    "narration": "Raise Reynolds number toward turbulence, and Carleman error explodes exponentially! That is why classical GPUs still dominate Navier-Stokes CFD—and why engineering judgment matters most!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. Solver Matrix",
+    "subtitle": "Honest Course Synthesis Across Modules 1–4",
+    "audioSrc": "audio/l12_slide_10.mp3",
+    "narration": "Look across our complete solver matrix: classical AMG-PCG rules static FEA, MILP branch-and-bound wins sparse truss sizing, GPUs dominate nonlinear turbulence, and quantum algorithms shine wherever physical nature is already linear and unitary!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Complete Mechanical Engineering Decision Matrix</h3>\n              <p style=\"margin:0;\">Every method has crisp physics boundaries: AMG-PCG wins static full-field FEA; MILP wins sparse catalog sizing; GPU LBM wins high-Re CFD; while HHL/VQE/QPE build foundational literacy for fault-tolerant quantum research.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Full Course Solver Matrix: Matching Tool to Physics\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"18\" y=\"36\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">• Static FEA Ku=f → Classical AMG-PCG (HHL outputs scalars only)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"18\" y=\"87\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">• Eigenmodes → Lanczos/VQE (beware shot O(1/ε²) &amp; barren 2⁻ⁿ)</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"18\" y=\"138\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">• Discrete Truss Sizing → Classical MILP wins sparse trusses</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"18\" y=\"189\" font-size=\"9.8\" font-weight=\"700\" fill=\"#065f46\">• Nonlinear CFD Cavity → Classical GPU LBM/FVM dominates Re</text>\n    </svg><div class=\"svg-caption\">Zero hype: match every algorithm faithfully to its hardware &amp; physics assumptions</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Course Done!",
+    "subtitle": "All 16 Lessons & 4 Hands-On Python/Qiskit Projects Completed!",
+    "audioSrc": "audio/l12_slide_11.mp3",
+    "narration": "Huge congratulations on completing every single lesson across Modules 1, 2, 3, and 4 plus all four hands-on projects! You have built rock-solid quantum physics fluency grounded completely in mechanical engineering!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Congratulations — Full Curriculum Completed!</h3>\n              <p style=\"margin:0;\">You bridged structural mechanics, finite differences, potential energy, discrete sizing, and CFD directly to state vectors, Bloch spheres, entanglement, decoherence, HHL, VQE, QAOA, and Carleman bounds!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Course Complete: Modules 1, 2, 3, 4 & Projects 1, 1B, 2, 3\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.6\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f766e\">Congratulations — Full 4-Module Syllabus Complete!</text>\n      <text x=\"180\" y=\"58\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">✓ Module 1 (Foundations) + Project 1 (Oscillator ↔ Rabi)</text>\n      <text x=\"180\" y=\"80\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">✓ Module 2 (QM Core) + Project 1B (Waves &amp; Spin)</text>\n      <text x=\"180\" y=\"102\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">✓ Module 3 (Circuits) + Project 2 (Heat vs Walk)</text>\n      <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">✓ Module 4 (ME Algorithms) + Project 3 (HHL, VQE, QAOA)</text>\n      <rect x=\"52\" y=\"148\" width=\"256\" height=\"36\" rx=\"8\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"170\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Static RAG Course Tutor &amp; Quiz 12 ↓</text>\n    </svg><div class=\"svg-caption\">Ready for Final Quiz 12, Carleman Lab &amp; Course RAG Tutor</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Bernoulli Divergence",
+    "subtitle": "Exact u(t) = u₀/[Ru₀ + (1−Ru₀)e^t] vs. Negative Carleman Eigenvalues",
+    "audioSrc": "audio/l12_slide_extra1.mp3",
+    "narration": "Let's compare exact Ber-noo-lee trajectories against Carleman matrix eigenvalues directly! Even when convective inertia blows up to infinity at finite time ln five equals one point six zero nine for R equals two point five, every truncated Carleman eigenvalue stays strictly negative—causing Carleman solutions to droop backward toward zero!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Why High-Re Carleman Peels Backward</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Analytical Law:</strong> <span class=\"math\">u(t) = u₀ / [R·u₀ + (1−R·u₀)e^t]</span> blows up at <span class=\"math\">t* = ln(5) = 1.609</span> for <span class=\"math\">R = 2.5</span>.</li>\n                <li><strong>Truncated A_K Spectrum:</strong> Every eigenvalue <span class=\"math\">λ_k = −k</span> is strictly negative!</li>\n                <li><strong>Result at t = 1.0:</strong> Exact climbs to <span class=\"math\">0.877</span> while <span class=\"math\">K = 4</span> Carleman drops to <span class=\"math\">0.535</span>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Exact Bernoulli Analytical Divergence vs Carleman Eigenvalues\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Exact Bernoulli Law: u(t) = u₀ / [ R·u₀ + (1 − R·u₀) e^t ]</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Laminar R=0.4 (t=1.0): Exact 0.2106 vs K=4 Carleman 0.2105 ✓</text>\n\n      <rect x=\"8\" y=\"80\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"104\" text-anchor=\"middle\" font-size=\"10.4\" font-weight=\"700\" fill=\"#b91c1c\">R = 2.5 Blowup Time</text>\n      <text x=\"91\" y=\"134\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">t* = ln(5) ≈ 1.609</text>\n      <text x=\"91\" y=\"162\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#7f1d1d\">At t=1.0 exact hits 0.877</text>\n      <text x=\"91\" y=\"180\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#7f1d1d\">&amp; surges toward +∞!</text>\n\n      <rect x=\"186\" y=\"80\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"104\" text-anchor=\"middle\" font-size=\"10.4\" font-weight=\"700\" fill=\"#b45309\">Truncated Matrix A_K</text>\n      <text x=\"269\" y=\"134\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">λ_k = −1, −2, ⋯, −K</text>\n      <text x=\"269\" y=\"162\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#78350f\">At t=1.0 K=4 drops to 0.535</text>\n      <text x=\"269\" y=\"180\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#78350f\">&amp; wrongly decays to 0!</text>\n    </svg><div class=\"svg-caption\">Negative diagonal matrix eigenvalues force truncated Carleman to decay</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. 50-Qubit Audit",
+    "subtitle": "Capstone Benchmark · Rebutting 50-Qubit Turbulent CFD & Wings Hype",
+    "audioSrc": "audio/l12_slide_extra2.mp3",
+    "narration": "Look critically at big-O quantum CFD claims! On half a million cells near R u-zero equals zero point nine, order four Carleman demands six times ten to the twenty-two variables! Meanwhile, quantum computers shine authentically in quantum chemistry, catalysis, battery materials, and linear unitary wave physics!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Capstone Decision Audit (Zero Hype!)</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>3D Pipe (5×10⁵ cells, K=4):</strong> Demands <span class=\"math\">N⁴ = 6.25×10²²</span> tensor entries + QEC depth!</li>\n                <li><strong>Airfoil Re = 2×10⁶:</strong> Completely violates <span class=\"math\">R·u₀ &lt; 1</span> laminar Carleman validity.</li>\n                <li><strong>Real Quantum Home:</strong> Catalysis chemistry, battery materials &amp; <span class=\"math\">O(√N)</span> graph search!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Capstone Hype-Free Audit & Quantum Chemistry Frontier\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">50-Qubit CFD Pitch ✗</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#0f172a\">• Re = 2×10⁶ breaks R·u₀&lt;1</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#0f172a\">• 5×10⁵ cells K=4 → 6×10²²</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#0f172a\">• NISQ gates decay &lt; 10³</text>\n      <text x=\"91\" y=\"160\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Classical GPU CFD wins</text>\n      <text x=\"91\" y=\"180\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#7f1d1d\">by wide margin today</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Real Quantum Frontier ✓</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">• Catalysis &amp; molecules</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">• Battery &amp; alloy electrons</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">• O(√N) graph search &amp; QPE</text>\n      <text x=\"269\" y=\"160\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Natively linear unitary</text>\n      <text x=\"269\" y=\"180\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#065f46\">2ⁿ Hilbert problems!</text>\n    </svg><div class=\"svg-caption\">Match quantum tools to natively linear exponential Hilbert physics</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Finale & Tutor",
+    "subtitle": "Final Quiz 12, Carleman Plot Lab & Socratic Course RAG Tutor",
+    "audioSrc": "audio/l12_slide_12.mp3",
+    "narration": "Finish strong with Quiz 12 right below, test the Carleman divergence curve inside the interactive canvas, and hop into our new Socratic Course Tutor whenever you want to explore any topic deeper!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Test Your Mastery &amp; Explore Further!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 12 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Carleman Lab →</button>\n                <a class=\"btn\" style=\"background:var(--amber); color:#fff; text-decoration:none;\" href=\"tutor.html\">Open Course RAG Tutor →</a>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 12 and Carleman Stability Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Final Lab: Carleman R Threshold &amp; Course Tutor</text>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">1. Complete Final Quiz 12 right below</text>\n      <text x=\"180\" y=\"106\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">2. Compare R = 0.4 vs R = 2.5 RK4 plots in Lab Tab</text>\n      <text x=\"180\" y=\"134\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">3. Ask any course question in our Static RAG Tutor!</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Take Final Quiz 12 Below ↓</text>\n    </svg><div class=\"svg-caption\">Ask the grounded Socratic Course Tutor anything across Modules 1–4!</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m03_l04_q01",
+    "type": "conceptual",
+    "question": "In a classical D2Q9 Lattice Boltzmann Method (LBM) solver, which step is purely linear and which step introduces nonlinearity?",
+    "options": [
+      "Both streaming and collision are unitary linear permutations.",
+      "Streaming simply permutes directional particle weights to neighbor cells (linear); BGK collision relaxes toward equilibrium containing (c_i . u)^2 (quadratic nonlinear).",
+      "Collision is linear and streaming squares velocities.",
+      "Neither step uses discrete lattice velocities."
+    ],
+    "correct_index": 1,
+    "explanation": "LBM streaming just shifts particle weights along fixed discrete lattice vectors c_i (a linear permutation), whereas local Maxwell-Boltzmann collision contains u^2 quadratic velocity products.",
+    "me_analogy": "Like convection in Navier-Stokes: moving grid stencils linearly is reversible, while quadratic momentum coupling (u . grad)u drives nonlinearity and turbulence.",
+    "hint": "Streaming simply shifts particle weights to neighboring cells (linear permutation); BGK equilibrium collision contains quadratic (c_i . u)^2 momentum terms!"
+  },
+  {
+    "id": "m03_l04_q02",
+    "type": "conceptual",
+    "question": "Why can NO single unitary quantum gate directly execute f -> f^2 inside one quantum register?",
+    "options": [
+      "Quantum mechanics is strictly linear: scaling input amplitude by 2 scales U(psi) by 2x, whereas quadratic convection scales by 2^2 = 4x.",
+      "Because unitary matrices only allow odd integers.",
+      "Because Hadamard gates cancel squared terms to 1.",
+      "Because LBM grids cannot be represented in 2D."
+    ],
+    "correct_index": 0,
+    "explanation": "Superposition and unitary evolution enforce U(c|psi>) = c U|psi>, making direct nonlinear squaring of amplitudes inside one isolated state impossible (closely tied to No-Cloning).",
+    "me_analogy": "Just like linear spring superposition (double force -> double deflection), linear quantum operators cannot natively generate nonlinear amplitude multiplication.",
+    "hint": "Unitary operators obey U(2|psi>) = 2*U|psi>, whereas quadratic convection scales inertia by 2^2 = 4x when velocity doubles!"
+  },
+  {
+    "id": "m03_l04_q03",
+    "type": "mathematical",
+    "question": "For the scalar nonlinear damping-convection ODE du/dt = -u + R*u^2 with initial value u(0) = 0.5, how does Carleman truncation behave at R = 0.4 vs. R = 2.5?",
+    "options": [
+      "Higher tensor powers u^k blow up at R = 0.4 and vanish at R = 2.5.",
+      "At R = 0.4 (R*u_0 = 0.2 < 1, weak laminar regime), powers u^k shrink quickly so low-order Carleman tracks accurately; at R = 2.5 (R*u_0 = 1.25 > 1), nonlinearity dominates and Carleman truncation error diverges.",
+      "Carleman linearization is exact at K = 1 for all R > 0.",
+      "Reynolds ratio R has zero impact on Carleman error."
+    ],
+    "correct_index": 1,
+    "explanation": "Carleman linearization converts polynomial nonlinearity into a truncated linear hierarchy y = [u, u^2, ..., u^K]^T. When R*u_0 < 1, decay dominates; when nonlinearity exceeds linear damping (high Re), truncation fails rapidly.",
+    "me_analogy": "Like Stokes creeping flow (linear viscosity wins) versus turbulent boundary layers where convective inertia overwhelms viscous smoothing.",
+    "hint": "Compute stability ratio R*u_0 with u_0 = 0.5: at R=0.4 (0.20 < 1) powers shrink cleanly; at R=2.5 (1.25 > 1) nonlinearity grows and Carleman fails!"
+  },
+  {
+    "id": "m03_l04_q04",
+    "type": "conceptual",
+    "question": "Across Modules 1 to 3, what is the most honest engineering conclusion regarding today's CFD / FEA solvers versus near-term quantum computers?",
+    "options": [
+      "Quantum chips already beat multi-GPU LBM on high-Reynolds aerospace CFD.",
+      "HHL prints 10-million-node FEA deflections in O(log N) total wall-clock time without bottlenecks.",
+      "Classical GPU CFD, preconditioned CG FEA, and MILP Branch-and-Bound dominate industrial engineering today, while quantum algorithms offer principled insight alongside real caveats (QRAM, kappa^2, shot noise, barren plateaus, Re limits).",
+      "Decoherence speeds up variational optimization."
+    ],
+    "correct_index": 2,
+    "explanation": "Honest mechanical engineering quantum literacy recognizes both genuine linear quantum primitives and the exact bottlenecks (readout, state prep, noise, nonlinearity) that make classical HPC superior for mainstream CFD/FEA today.",
+    "me_analogy": "A capable engineer matches the right solver to the physics rather than forcing every nail through a single exotic tool.",
+    "hint": "Compare mature deterministic GPU CFD, PCG FEA, and MILP against real quantum caveats (kappa^2, QRAM, shot noise, barren plateaus, Re limits)."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 25, 2: 26};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const rEl = document.getElementById("l12-r");
+        const kEl = document.getElementById("l12-k");
+        const outEl = document.getElementById("l12-metrics");
+        const cv12 = document.getElementById("l12-canvas");
+        const ctx12 = cv12.getContext("2d");
+        function drawCarl12(R, K) {
+          const w = cv12.width, h = cv12.height;
+          ctx12.clearRect(0, 0, w, h);
+          const u0 = 0.5, tmax = 1.4, steps = 140, dt = tmax / steps;
+          let y = [];
+          for (let k = 1; k <= K; k++) y.push(Math.pow(u0, k));
+          const carlPts = [u0], exPts = [u0];
+          for (let s = 1; s <= steps; s++) {
+            const t = s * dt;
+            const rk = (vec) => {
+              const out = new Array(K).fill(0);
+              for (let i = 0; i < K; i++) {
+                out[i] = -(i + 1) * vec[i] + (i + 1 < K ? (i + 1) * R * vec[i + 1] : 0);
+              }
+              return out;
+            };
+            const k1 = rk(y);
+            const y2 = y.map((v, i) => v + 0.5 * dt * k1[i]), k2 = rk(y2);
+            const y3 = y.map((v, i) => v + 0.5 * dt * k2[i]), k3 = rk(y3);
+            const y4 = y.map((v, i) => v + dt * k3[i]), k4 = rk(y4);
+            y = y.map((v, i) => v + (dt / 6) * (k1[i] + 2*k2[i] + 2*k3[i] + k4[i]));
+            carlPts.push(y[0]);
+            const denom = R * u0 + (1 - R * u0) * Math.exp(t);
+            exPts.push(denom > 0.02 ? Math.min(2.0, u0 / denom) : 2.0);
+          }
+          const gx = 54, gy = 186, gw = 670, gh = 134, uMax = 1.6;
+          ctx12.fillStyle = "#e2e8f0"; ctx12.font = "bold 12px Inter,sans-serif"; ctx12.textAlign = "left";
+          ctx12.fillText(`Trajectory t ∈ [0, 1.4]: Exact Analytical u(t) (Amber) vs. Order-${K} Carleman (Cyan)`, gx, 24);
+          ctx12.strokeStyle = "#475569"; ctx12.beginPath(); ctx12.moveTo(gx, gy-gh); ctx12.lineTo(gx, gy); ctx12.lineTo(gx+gw, gy); ctx12.stroke();
+          ctx12.strokeStyle = "#f59e0b"; ctx12.lineWidth = 2.8; ctx12.beginPath();
+          exPts.forEach((v, idx) => {
+            const px = gx + (idx/steps)*gw, py = gy - Math.min(1, v/uMax)*gh;
+            if (idx === 0) ctx12.moveTo(px, py); else ctx12.lineTo(px, py);
+          });
+          ctx12.stroke();
+          ctx12.strokeStyle = "#38bdf8"; ctx12.lineWidth = 2.6; ctx12.setLineDash([6,4]); ctx12.beginPath();
+          carlPts.forEach((v, idx) => {
+            const px = gx + (idx/steps)*gw, py = gy - Math.max(0, Math.min(1, v/uMax))*gh;
+            if (idx === 0) ctx12.moveTo(px, py); else ctx12.lineTo(px, py);
+          });
+          ctx12.stroke(); ctx12.setLineDash([]);
+          ctx12.fillStyle = "#94a3b8"; ctx12.font = "10.5px Inter,sans-serif";
+          ctx12.fillText("u=1.6", gx-38, gy-gh+8); ctx12.fillText("0.5", gx-28, gy-(0.5/uMax)*gh+4); ctx12.fillText("0.0", gx-28, gy+2);
+          const d100 = R * u0 + (1 - R * u0) * Math.exp(1.0);
+          const ex100 = d100 > 0 ? (u0 / d100).toFixed(3) : "> 10 (blowup)";
+          ctx12.fillText(`t = 0`, gx, gy+15); ctx12.fillText(`t = 1.4 | Exact(1.0)=${ex100} vs Carleman=${carlPts[100].toFixed(3)}`, gx+190, gy+15);
+        }
+        function updL12() {
+          const R = Number(rEl.value), K = Number(kEl.value), u0 = 0.5;
+          document.getElementById("l12-r-val").textContent = R.toFixed(2);
+          document.getElementById("l12-k-val").textContent = String(K);
+          drawCarl12(R, K);
+          const crit = R * u0;
+          const conv = crit < 1.0;
+          const relTerms = Math.pow(crit, K).toFixed(4);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Nonlinearity Ratio R·u₀</strong><br><span style="color:${conv?'var(--emerald)':'var(--red)'}; font-weight:700;">${crit.toFixed(2)} ${conv?'(< 1 Laminar ✓)':'(> 1 Diverges ✗)'}</span></div>
+            <div class="metric-tile"><strong>Truncated Tail ~(R·u₀)^K</strong><br>${relTerms}</div>
+            <div class="metric-tile"><strong>Tensor State Cost</strong><br><span style="color:var(--amber); font-weight:700;">O(N^${K}) dims</span></div>
+            <div class="metric-tile"><strong>Recommended CFD Engine</strong><br><span style="color:var(--accent); font-weight:700;">${conv?'Carleman Tracks Low-Re':'Use Classical GPU LBM!'}</span></div>`;
+        }
+        rEl.addEventListener("input", updL12); kEl.addEventListener("input", updL12); updL12();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

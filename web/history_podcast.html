@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History of Quantum Mechanics (1900–Today) — 10-Act Documentary Video Podcast</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      padding-bottom: 5.5rem;
+    }
+    .is-hidden { display: none !important; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .view-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .player-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.4rem 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 82px;
+      text-align: right;
+    }
+    .player-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .player-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      cursor: pointer;
+    }
+    .voice-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    main.container {
+      max-width: 1180px;
+      margin: 1.3rem auto 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.45rem 1.7rem;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+    .section-header h2 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.32rem;
+    }
+    .cinema-shell {
+      background: linear-gradient(145deg, #07101f 0%, #0d1b32 60%, #092428 100%);
+      color: #f8fafc;
+      border: 2px solid #14b8a6;
+      border-radius: 14px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    }
+    .cinema-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+    .cinema-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      background: #14b8a6;
+      color: #042f2e;
+    }
+    .cinema-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 1.15rem;
+      align-items: stretch;
+    }
+    @media (max-width: 920px) {
+      .cinema-grid { grid-template-columns: 1fr; }
+    }
+    .video-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #020617;
+    }
+    .video-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .disclaimer-tag {
+      background: rgba(15, 23, 42, 0.86);
+      color: #fef3c7;
+      border: 1px solid rgba(252, 211, 77, 0.55);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .year-overlay-pill {
+      background: rgba(20, 184, 166, 0.92);
+      color: #042f2e;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+    }
+    .caption-box {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .caption-box strong {
+      color: #5eead4;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .act-dossier-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .act-dossier-card h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      color: #ffffff;
+      line-height: 1.28;
+    }
+    .act-physicists {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #5eead4;
+    }
+    .dossier-item {
+      background: rgba(2, 6, 23, 0.48);
+      border-left: 3px solid #38bdf8;
+      border-radius: 0 8px 8px 0;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .dossier-item.crisis { border-left-color: #f87171; }
+    .dossier-item.law {
+      border-left-color: #34d399;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 0.95rem;
+      color: #ecfdf5;
+    }
+    .dossier-item.me-bridge { border-left-color: #fbbf24; }
+    .dossier-lbl {
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 0.12rem;
+    }
+    .act-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lesson-deep-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #14b8a6;
+      color: #042f2e;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.38rem 0.78rem;
+      border-radius: 7px;
+    }
+    .lesson-deep-link:hover { background: #2dd4bf; }
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .filmstrip-item {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.79rem;
+      line-height: 1.32;
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .filmstrip-item strong {
+      display: block;
+      color: var(--accent);
+      font-size: 0.75rem;
+      margin-bottom: 0.1rem;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .filmstrip-item.active strong { color: #99f6e4; }
+    .stage-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    details.script-box {
+      margin-top: 0.65rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+    }
+    details.script-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .callout {
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin: 0.45rem 0 1rem 0;
+      border: 1px solid transparent;
+      font-size: 0.91rem;
+    }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 0.95rem;
+    }
+    .control-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .control-box label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .control-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+    .readout-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.45rem;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    .canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem;
+      overflow-x: auto;
+    }
+    .canvas-wrap canvas {
+      width: 100%;
+      max-width: 980px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      background: var(--surface-alt);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin-top: 0.7rem;
+    }
+    .quiz-option {
+      text-align: left;
+      padding: 0.62rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem;
+      padding: 0.55rem 0.8rem;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #78350f;
+    }
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.9rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.89rem;
+    }
+    .math-block {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 0.55rem 0.85rem;
+      margin: 0.45rem 0;
+      border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 0.98rem;
+      overflow-x: auto;
+    }
+    .math {
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      white-space: nowrap;
+    }
+    table.eng-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.86rem;
+    }
+    table.eng-table th, table.eng-table td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.eng-table th {
+      background: #f1f5f9;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .act-article {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+    .act-article:last-child { border-bottom: none; }
+    .act-article h3 {
+      margin: 0 0 0.35rem 0;
+      color: var(--accent);
+      font-size: 1.16rem;
+    }
+    .svg-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin: 0.75rem 0 1.1rem 0;
+    }
+    .svg-banner svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a>
+          <a class="back-link" href="lesson_qm_01.html">Module 2: Wave-Particle Duality →</a>
+          <a class="back-link" href="tutor.html">AI Course Tutor</a>
+          <span class="course-badge">10-Act Documentary Series</span>
+          <strong style="font-size:0.94rem;">History of Quantum Mechanics (1900–Today)</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Documentary View Switcher">
+          <button class="view-tab active" data-view="unified" type="button">10-Act Video Podcast</button>
+          <button class="view-tab" data-view="all" type="button">Complete Page (All Together)</button>
+          <button class="view-tab" data-view="lab" type="button">1900 &amp; 1964 Paradox Lab</button>
+          <button class="view-tab" data-view="quiz" type="button">Self-Grading Quiz (6 Qs)</button>
+          <button class="view-tab" data-view="notes" type="button">Full 10-Act Dossier &amp; Timeline</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Documentary Podcast Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-episode" class="btn btn-primary" type="button">▶ Play All 10 Acts</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-act" class="btn btn-outline" type="button">↺ Replay Act</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.25" value="0" aria-label="Act narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.40" step="0.05" value="1.00" style="width:74px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Kokoro-82M Neural Host</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="act-audio" preload="auto"></audio>
+
+  <main class="container">
+    <!-- 1. 10-ACT DOCUMENTARY VIDEO PODCAST STAGE -->
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Sequential Discovery Cinema: How 10 Experimental Crises Forced Quantum Mechanics</h2>
+        <span id="stage-status-label" class="course-badge">Act 1 / 10 · Ready</span>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Physics Integrity Notice:</strong> The 10 documentary scenes below (rendered via Google Flow Veo 3.1) are
+        <strong>Conceptual Visualizations</strong> illustrating historical laboratory apparatus and physical intuition.
+        All exact wavefunctions, eigenvalues, Trotter convergence slopes, and Qiskit circuits are verified numerically in
+        <code>projects/</code> and linked directly inside each Act card.
+      </div>
+
+      <div class="cinema-shell" id="cinema-shell" tabindex="0" aria-label="10-Act Documentary Stage">
+        <div class="cinema-top">
+          <span id="act-subtitle">Causal Chain (1900 → Today) · Mapped to Continuum Mechanics, Vibrations &amp; Cryogenics</span>
+          <span id="act-badge" class="cinema-badge">🎬 Act 1 of 10 · 1900</span>
+        </div>
+
+        <div class="cinema-grid">
+          <div class="video-col">
+            <div class="video-frame">
+              <div class="video-overlay-top">
+                <span class="disclaimer-tag">Conceptual Visualization — Historical Lab &amp; Wave Intuition</span>
+                <span id="video-year-pill" class="year-overlay-pill">1900 · Berlin</span>
+              </div>
+              <video id="act-video" muted loop playsinline preload="metadata">
+                <source id="act-video-src" src="media/podcast_history/podcast_01_planck_blackbody.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="caption-box" id="caption-box">
+              <strong id="caption-header">Live Host Transcript · Act 1</strong>
+              <span id="caption-text"></span>
+            </div>
+          </div>
+
+          <div class="act-dossier-card">
+            <div>
+              <div id="card-physicists" class="act-physicists"></div>
+              <h3 id="card-title"></h3>
+            </div>
+
+            <div class="dossier-item crisis">
+              <span class="dossier-lbl">1. Classical Pillar Broken</span>
+              <span id="card-crisis"></span>
+            </div>
+
+            <div class="dossier-item law">
+              <span class="dossier-lbl">2. Quantum Law &amp; Repair</span>
+              <span id="card-law"></span>
+            </div>
+
+            <div class="dossier-item me-bridge">
+              <span class="dossier-lbl">3. Mechanical Engineering Twin</span>
+              <span id="card-me"></span>
+            </div>
+
+            <div class="dossier-item">
+              <span class="dossier-lbl">4. Causal Link to Next Discovery</span>
+              <span id="card-next"></span>
+            </div>
+
+            <div class="act-card-footer">
+              <a id="card-lesson-link" class="lesson-deep-link" href="lesson_qm_01.html">Open Course Lesson →</a>
+              <span id="card-clip-name" style="font-size:0.74rem; color:#94a3b8; font-family:ui-monospace,Consolas,monospace;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-act" class="btn btn-outline btn-sm" type="button">← Previous Act</button>
+          <button id="btn-next-act" class="btn btn-outline btn-sm" type="button">Next Act →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Act</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Keyboard: <strong>← / →</strong> switch Act · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="10-Act Historical Timeline Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Act</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <!-- 2. INTERACTIVE 60FPS CANVAS PARADOX LAB -->
+    <section class="panel is-hidden" id="lab-section">
+      <div class="section-header">
+        <h2>Interactive Paradox Lab: 1900 Ultraviolet Catastrophe &amp; 1964 Bell–CHSH Violation</h2>
+        <span class="course-badge">Exact Analytical Curves · 60fps HTML5 Canvas</span>
+      </div>
+
+      <div class="callout callout-exact">
+        <strong>Exact Mathematical Models:</strong> Left panel plots exact spectral radiance
+        <span class="math">B<sub>λ</sub>(λ, T)</span> comparing classical Rayleigh–Jeans equipartition
+        (<span class="math">2ck<sub>B</sub>T / λ<sup>4</sup></span>) against Planck's quantum oscillator distribution.
+        Right panel plots the exact Bell singlet/triplet CHSH correlation
+        <span class="math">S(θ) = 3 cos θ − cos(3θ)</span> against John Bell's classical local-hidden-variable ceiling
+        <span class="math">|S<sub>local</sub>| ≤ 2</span>.
+      </div>
+
+      <div class="lab-controls">
+        <div class="control-box">
+          <label for="temp-slider">
+            <span>Act 1 Furnace Temperature (T)</span>
+            <span id="temp-val">4500 K</span>
+          </label>
+          <input id="temp-slider" type="range" min="2200" max="6500" step="100" value="4500">
+          <div class="readout-row">
+            <span>Wien Peak: <strong id="wien-readout">644 nm</strong></span>
+            <span>Classical UV Overshoot at 250 nm: <strong id="uv-ratio-readout" style="color:var(--red);">28,015×</strong></span>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label for="angle-slider">
+            <span>Act 9 Spin Analyzer Stagger Angle (θ)</span>
+            <span id="angle-val">45.0° (22.5° optical)</span>
+          </label>
+          <input id="angle-slider" type="range" min="0" max="90" step="0.5" value="45">
+          <div class="readout-row">
+            <span>CHSH Score |S(θ)|: <strong id="chsh-readout">2.8284</strong></span>
+            <span>Regime: <strong id="bell-verdict-readout" style="color:var(--emerald);">Quantum Violation (&gt; 2.000)</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="history-canvas" width="980" height="360" aria-label="Planck blackbody vs Rayleigh-Jeans and Bell CHSH interactive plots"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. SELF-GRADING 6-QUESTION HISTORICAL CAUSAL-CHAIN QUIZ -->
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Historical Discovery Quiz (6 Questions — Classical Crises &amp; Quantum Repairs)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 6</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- 4. COMPLETE 10-ACT DOSSIER & MASTER TIMELINE -->
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Complete 10-Act Discovery Dossier &amp; Mechanical Engineering Bridge Matrix</h2>
+        <span class="course-badge">Companion Source Dossier (1900 → Today)</span>
+      </div>
+
+      <p>
+        In 1899, Newtonian continuum mechanics, Lagrangian dynamics, thermodynamics, and Maxwell's electrodynamics looked nearly complete.
+        Yet inside steelmaking blackbody furnaces, evacuated photoelectric tubes, glowing hydrogen lamps, Frankfurt silver-atom magnets,
+        and modern 15 mK dilution refrigerators, laboratory measurements systematically broke continuous classical assumptions.
+        Quantum mechanics was never invented from arbitrary abstract axioms—it was forged <strong>sequentially</strong>, where each experimental repair exposed the next deeper mystery.
+      </p>
+
+      <div class="svg-banner">
+        <svg viewBox="0 0 960 155" role="img" aria-label="10-Act causal chain timeline from 1900 Planck to modern quantum computing">
+          <rect x="6" y="6" width="948" height="143" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="480" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f4c81">
+            Sequential Causal Chain: Every Quantum Postulate Repaired a Concrete Experimental Failure (1900 → Today)
+          </text>
+          <line x1="52" y1="78" x2="908" y2="78" stroke="#0f766e" stroke-width="3"/>
+          <g font-family="system-ui, sans-serif" text-anchor="middle">
+            <circle cx="60" cy="78" r="13" fill="#0f4c81"/><text x="60" y="82" font-size="10" font-weight="700" fill="#ffffff">1</text>
+            <text x="60" y="56" font-size="10" font-weight="700" fill="#0f172a">1900</text><text x="60" y="108" font-size="9.5" fill="#475569">Planck</text><text x="60" y="121" font-size="8.8" fill="#0f766e">E = nhν</text>
+
+            <circle cx="153" cy="78" r="13" fill="#0f4c81"/><text x="153" y="82" font-size="10" font-weight="700" fill="#ffffff">2</text>
+            <text x="153" y="56" font-size="10" font-weight="700" fill="#0f172a">1905</text><text x="153" y="108" font-size="9.5" fill="#475569">Einstein</text><text x="153" y="121" font-size="8.8" fill="#0f766e">Photons</text>
+
+            <circle cx="246" cy="78" r="13" fill="#0f4c81"/><text x="246" y="82" font-size="10" font-weight="700" fill="#ffffff">3</text>
+            <text x="246" y="56" font-size="10" font-weight="700" fill="#0f172a">1913</text><text x="246" y="108" font-size="9.5" fill="#475569">Bohr</text><text x="246" y="121" font-size="8.8" fill="#0f766e">L = nℏ</text>
+
+            <circle cx="339" cy="78" r="13" fill="#0f4c81"/><text x="339" y="82" font-size="10" font-weight="700" fill="#ffffff">4</text>
+            <text x="339" y="56" font-size="10" font-weight="700" fill="#0f172a">1922</text><text x="339" y="108" font-size="9.5" fill="#475569">Stern–Gerlach</text><text x="339" y="121" font-size="8.8" fill="#0f766e">Spin ±ℏ/2</text>
+
+            <circle cx="432" cy="78" r="13" fill="#0f4c81"/><text x="432" y="82" font-size="10" font-weight="700" fill="#ffffff">5</text>
+            <text x="432" y="56" font-size="10" font-weight="700" fill="#0f172a">1924</text><text x="432" y="108" font-size="9.5" fill="#475569">de Broglie</text><text x="432" y="121" font-size="8.8" fill="#0f766e">λ = h/p</text>
+
+            <circle cx="525" cy="78" r="13" fill="#0f4c81"/><text x="525" y="82" font-size="10" font-weight="700" fill="#ffffff">6</text>
+            <text x="525" y="56" font-size="10" font-weight="700" fill="#0f172a">1926</text><text x="525" y="108" font-size="9.5" fill="#475569">Schrödinger</text><text x="525" y="121" font-size="8.8" fill="#0f766e">iℏ∂tψ = Hψ</text>
+
+            <circle cx="618" cy="78" r="13" fill="#0f4c81"/><text x="618" y="82" font-size="10" font-weight="700" fill="#ffffff">7</text>
+            <text x="618" y="56" font-size="10" font-weight="700" fill="#0f172a">1927</text><text x="618" y="108" font-size="9.5" fill="#475569">Born &amp; Solvay</text><text x="618" y="121" font-size="8.8" fill="#0f766e">|ψ|² &amp; ΔxΔp</text>
+
+            <circle cx="711" cy="78" r="13" fill="#0f4c81"/><text x="711" y="82" font-size="10" font-weight="700" fill="#ffffff">8</text>
+            <text x="711" y="56" font-size="10" font-weight="700" fill="#0f172a">1928–35</text><text x="711" y="108" font-size="9.5" fill="#475569">Dirac &amp; Pauli</text><text x="711" y="121" font-size="8.8" fill="#0f766e">Spinors &amp; EPR</text>
+
+            <circle cx="804" cy="78" r="13" fill="#0f766e"/><text x="804" y="82" font-size="10" font-weight="700" fill="#ffffff">9</text>
+            <text x="804" y="56" font-size="10" font-weight="700" fill="#0f172a">1964–82</text><text x="804" y="108" font-size="9.5" fill="#475569">Bell &amp; Aspect</text><text x="804" y="121" font-size="8.8" fill="#0f766e">S = 2√2 &gt; 2</text>
+
+            <circle cx="897" cy="78" r="13" fill="#0f766e"/><text x="897" y="82" font-size="10" font-weight="700" fill="#ffffff">10</text>
+            <text x="897" y="56" font-size="10" font-weight="700" fill="#0f172a">1981–Now</text><text x="897" y="108" font-size="9.5" fill="#475569">Feynman → QEC</text><text x="897" y="121" font-size="8.8" fill="#0f766e">15 mK &amp; QSVT</text>
+          </g>
+        </svg>
+      </div>
+
+      <table class="eng-table">
+        <thead>
+          <tr>
+            <th>Act &amp; Era</th>
+            <th>Physicist(s)</th>
+            <th>Experimental Paradox</th>
+            <th>Quantum Law</th>
+            <th>Mechanical Engineering Bridge &amp; Deep Dive</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Act 1</strong> (1900)</td>
+            <td>Max Planck</td>
+            <td>Ultraviolet catastrophe in blackbody furnaces</td>
+            <td><span class="math">E<sub>n</sub> = n h ν</span></td>
+            <td>Modal activation freeze-out above <span class="math">k<sub>B</sub>T</span> (<a href="lesson_qm_01.html">Lesson 2.1</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 2</strong> (1905)</td>
+            <td>Albert Einstein</td>
+            <td>Instant UV electron ejection vs. bright red silence</td>
+            <td><span class="math">K<sub>max</sub> = h ν − φ</span></td>
+            <td>Single-impact fracture/yield barrier (<a href="lesson_qm_01.html">Lesson 2.1</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 3</strong> (1911–13)</td>
+            <td>Rutherford &amp; Bohr</td>
+            <td><span class="math">10<sup>−11</sup> s</span> radiative spiral collapse of classical atoms</td>
+            <td><span class="math">L = n ℏ, E<sub>n</sub> = −13.6 eV / n<sup>2</sup></span></td>
+            <td>Stationary discrete resonance shells (<a href="lesson_qm_05.html">Lesson 2.5</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 4</strong> (1922)</td>
+            <td>Stern &amp; Gerlach</td>
+            <td>Two discrete silver bands instead of continuous smudge</td>
+            <td><span class="math">S<sub>z</sub> = ±ℏ / 2</span></td>
+            <td>Non-commuting projections &amp; physical spin qubit (<a href="lesson_qm_02.html">Lesson 2.2</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 5</strong> (1924–27)</td>
+            <td>de Broglie, Davisson &amp; Germer</td>
+            <td>Why orbital angular momentum quantizes in integers</td>
+            <td><span class="math">λ = h / p, 2πr = n λ</span></td>
+            <td>Circumferential ring / turbine-shroud standing modes (<a href="lesson_qm_01.html">Lesson 2.1</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 6</strong> (1925–26)</td>
+            <td>Heisenberg &amp; Schrödinger</td>
+            <td>Need for a wave PDE &amp; non-commuting mechanics</td>
+            <td><span class="math">[x̂, p̂] = iℏ, iℏ ∂<sub>t</sub>ψ = Ĥψ</span></td>
+            <td>Euler–Bernoulli beam eigenmodes &amp; evanescent tunneling (<a href="lesson_qm_03.html">Lesson 2.3</a>, <a href="lesson_qm_04.html">2.4</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 7</strong> (1926–30)</td>
+            <td>Max Born &amp; Solvay Debates</td>
+            <td>Single-dot detector hits vs. two-slit wave fringes</td>
+            <td><span class="math">P = ∫|ψ|<sup>2</sup>dx, Δx Δp ≥ ℏ/2</span></td>
+            <td>Fourier impulse time-frequency bandwidth (<a href="lesson_01e.html">Lesson 1.5</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 8</strong> (1928–35)</td>
+            <td>Dirac, Pauli &amp; EPR</td>
+            <td>Relativistic spinors, solid stability &amp; distant correlation</td>
+            <td>Dirac equation, <span class="math">Ψ(2,1) = −Ψ(1,2)</span></td>
+            <td>Fermi bulk stiffness &amp; silicon Bloch band gaps (<a href="lesson_qm_06.html">Lesson 2.6</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 9</strong> (1964–82)</td>
+            <td>John Bell, Clauser &amp; Aspect</td>
+            <td>Testing hidden local gears vs. genuine entanglement</td>
+            <td><span class="math">|S<sub>local</sub>| ≤ 2</span> vs. <span class="math">2√2 ≈ 2.828</span></td>
+            <td>Non-separable <span class="math">2<sup>n</sup></span> Kronecker tensor space (<a href="lesson_06.html">Lesson 3.2</a>)</td>
+          </tr>
+          <tr>
+            <td><strong>Act 10</strong> (1981–Now)</td>
+            <td>Feynman, Shor, Grover &amp; QSVT</td>
+            <td>Exponential <span class="math">2<sup>n</sup></span> memory wall &amp; NISQ decoherence</td>
+            <td>QEC, Trotter–Suzuki, QSVT <span class="math">O(κ log(1/ε))</span></td>
+            <td>15 mK cryostats, UHV vibration isolation &amp; FEA limits (<a href="lesson_algo_03.html">Lesson 4.3</a>, <a href="lesson_sci_02.html">5.3</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <article class="act-article">
+        <h3>Act 1 (1900): Max Planck &amp; The Ultraviolet Catastrophe</h3>
+        <p>
+          Modeling a hot blackbody furnace cavity like standing acoustic modes inside a rigid box, Rayleigh and Jeans applied classical equipartition:
+          every standing electromagnetic mode at frequency <span class="math">ν</span> received average thermal energy <span class="math">k<sub>B</sub>T</span>.
+          Because 3D cavity mode density scales as <span class="math">ν<sup>2</sup></span>, summing <span class="math">k<sub>B</sub>T</span> over high frequencies caused predicted ultraviolet power to diverge to infinity.
+          Planck repaired the divergence by restricting wall oscillators to discrete energy packets:
+        </p>
+        <div class="math-block">E<sub>n</sub> = n h ν &nbsp;&nbsp;&nbsp;&nbsp; (n = 0, 1, 2, …), &nbsp;&nbsp; h ≈ 6.626 × 10<sup>−34</sup> J·s</div>
+        <p>
+          Whenever <span class="math">h ν ≫ k<sub>B</sub>T</span>, thermal agitation lacks the minimum activation impulse to excite even <span class="math">n = 1</span>, exponentially freezing out ultraviolet modes.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 2 (1905): Albert Einstein &amp; The Photoelectric Threshold</h3>
+        <p>
+          Classical wave theory linked electron ejection to electric-field amplitude squared (beam brightness), predicting that sufficiently intense red light would eventually shake electrons loose.
+          Experiment showed zero emission below a material cutoff frequency, whereas dim ultraviolet light ejected electrons instantaneously with linear frequency scaling:
+        </p>
+        <div class="math-block">K<sub>max</sub> = h ν − φ &nbsp;&nbsp;&nbsp;&nbsp; (h ν ≥ φ)</div>
+        <p>
+          Einstein recognized that radiation itself propagates as localized quanta (photons). Overcoming the metal work function <span class="math">φ</span> acts like clearing a single-impact yield threshold: higher brightness increases photon flux (current) without raising per-photon impact energy.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 3 (1911–1913): Rutherford's Nuclear Atom &amp; Bohr's Stationary Orbits</h3>
+        <p>
+          Rutherford's gold-foil scattering established a miniature planetary atom, yet Larmor's classical radiation formula dictated that an accelerating orbiting electron must radiate continuously and spiral into the proton within <span class="math">10<sup>−11</sup> s</span>.
+          Bohr stabilized hydrogen by quantizing orbital angular momentum <span class="math">L = n ℏ</span>, locking allowed energies to <span class="math">E<sub>n</sub> = −13.6 eV / n<sup>2</sup></span> and restricting photon emission to discrete jumps <span class="math">ΔE = E<sub>m</sub> − E<sub>n</sub> = h ν</span>.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 4 (1922): Stern &amp; Gerlach — Space Quantization &amp; Intrinsic Spin</h3>
+        <p>
+          Collimated silver atoms traversing an inhomogeneous magnetic wedge (<span class="math">F<sub>z</sub> = μ<sub>z</sub> ∂B<sub>z</sub>/∂z</span>) did not form the continuous vertical smear predicted for randomly oriented classical magnetic dipoles.
+          Instead, the beam split cleanly into two discrete spots (<span class="math">+ℏ/2</span> and <span class="math">−ℏ/2</span>), revealing spin-<span class="math">1/2</span>—our physical two-level qubit—and demonstrating that sequential <span class="math">Z → X → Z</span> measurements act as non-commuting projections.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 5 (1924–1927): Louis de Broglie's Matter Waves &amp; Electron Diffraction</h3>
+        <p>
+          De Broglie explained Bohr's mysterious integers via standing-wave closure: assigning massive particles wavelength <span class="math">λ = h / p</span> forces circular orbits to satisfy <span class="math">2πr = n λ</span> (identical to circumferential vibration modes on a thin structural ring), directly recovering <span class="math">L = r p = n ℏ</span>.
+          Davisson, Germer, and G. P. Thomson confirmed electron Bragg diffraction through nickel crystals and metal foils in 1927.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 6 (1925–1926): Heisenberg's Matrix Mechanics &amp; Schrödinger's Wave Equation</h3>
+        <p>
+          Heisenberg encoded non-commuting observables via <span class="math">[x̂, p̂] = i ℏ</span>, while Schrödinger formulated the governing wave PDE:
+        </p>
+        <div class="math-block">i ℏ ∂ψ/∂t = Ĥ ψ = (−(ℏ<sup>2</sup> / 2m) ∇<sup>2</sup> + V(r)) ψ</div>
+        <p>
+          Stationary states <span class="math">Ĥ ψ<sub>n</sub> = E<sub>n</sub> ψ<sub>n</sub></span> mirror classical structural eigenvalue problems (<span class="math">K φ = λ M φ</span>) and pinned-pinned Euler–Bernoulli beam buckling—while permitting exponential evanescent penetration (quantum tunneling) through finite barriers <span class="math">E &lt; V<sub>0</sub></span>.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 7 (1926–1930): Max Born's Probability Rule, Fourier Uncertainty &amp; Solvay</h3>
+        <p>
+          Max Born resolved why spread-out waves produce single pinpoint detector clicks: <span class="math">ψ(x)</span> is a complex probability amplitude with spatial detection density <span class="math">|ψ(x)|<sup>2</sup></span>.
+          Heisenberg's <span class="math">Δx Δp ≥ ℏ/2</span> follows directly from Fourier transform bandwidth—just as a sub-millisecond mechanical hammer shock necessarily spans a wide acoustic frequency spectrum—withstanding Einstein's recoiling-slit and photon-box challenges at the 1927 and 1930 Solvay conferences.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 8 (1928–1935): Dirac Spinors, Pauli Exclusion &amp; The EPR Paradox</h3>
+        <p>
+          Dirac's first-order relativistic equation unified spin-<span class="math">1/2</span> with Special Relativity and predicted antimatter positrons (observed in Carl Anderson's 1932 lead-plate cloud chamber).
+          Pauli's fermion antisymmetry built the Periodic Table, Fermi degeneracy bulk stiffness in metals, and silicon Bloch bands—while Einstein, Podolsky, and Rosen (1935) challenged non-factorable entangled Bell states <span class="math">(|00⟩ + |11⟩)/√2</span> as evidence of hidden local instructions.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 9 (1964–1982): Bell's Inequality &amp; Aspect's Experimental Verdict</h3>
+        <p>
+          John Bell proved that every local hidden-variable model satisfies <span class="math">|S<sub>CHSH</sub>| ≤ 2</span>, whereas quantum entanglement reaches <span class="math">2√2 ≈ 2.8284</span>.
+          Clauser, Aspect (switching optical polarizers mid-flight in 1982), and Zeilinger measured <span class="math">S ≈ 2.82 &gt; 2</span>, ruling out local hidden gears while preserving relativity's no-signaling bound because single-lab marginals remain strictly 50/50 random.
+        </p>
+      </article>
+
+      <article class="act-article">
+        <h3>Act 10 (1981–Today): Feynman's Simulation Vision, Cryostats &amp; Honest Limits</h3>
+        <p>
+          Feynman recognized that <span class="math">n</span> entangled spins span <span class="math">2<sup>n</sup></span> amplitudes, inspiring universal quantum circuits, Shor's factoring and error correction, Grover's <span class="math">O(√N)</span> search, Trotter–Suzuki Hamiltonian splitting, and QSVT <span class="math">O(κ log(1/ε))</span> linear-algebra solvers.
+          Mechanical engineers make physical qubits possible—building 15 mK dilution cryostats, ultra-high-vacuum ion traps, and pulse-tube vibration isolators—while distinguishing fault-tolerant algorithmic speedups from noisy NISQ and QRAM readout bottlenecks.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const ACTS = [
+        {
+          num: 1,
+          year: "1900 · Berlin",
+          shortLabel: "Act 1 (1900): Planck Blackbody",
+          physicists: "Max Planck ( vs. Rayleigh–Jeans Equipartition )",
+          title: "Act 1: Blackbody Furnaces & The Ultraviolet Catastrophe",
+          videoSrc: "media/podcast_history/podcast_01_planck_blackbody.mp4",
+          clipFile: "podcast_01_planck_blackbody.mp4",
+          audioSrc: "audio/podcast_act_01.mp3",
+          crisis: "Assigning classical thermal energy k_B T equally to every standing cavity mode made predicted UV radiation diverge to infinity.",
+          law: "E_n = n h ν   (n = 0, 1, 2, …)   with   h = 6.626 × 10⁻³⁴ J·s",
+          meBridge: "High-frequency structural or acoustic cavity modes freezing out when minimum activation packet hν exceeds thermal budget k_B T.",
+          nextHook: "Planck thought only furnace walls were quantized—leaving free-space light waves untouched until Einstein's 1905 puzzle.",
+          lessonHref: "lesson_qm_01.html",
+          lessonLabel: "Explore Lesson 2.1 (Quanta & Waves) →",
+          narration: "Act 1, 1900: Max Planck and the Ultraviolet Catastrophe. In 1899, mechanical engineers modeled glowing steelmaking furnaces just like acoustic standing modes inside an organ pipe. Classical equipartition claimed every standing electromagnetic mode should carry the same thermal energy, k B T, no matter how high its frequency climbed. Because high-frequency modes pack denser and denser, classical theory predicted every hot oven should blast out infinite ultraviolet power! In an act of desperation, Max Planck proposed that wall oscillators can only trade energy in discrete integer packets, E equals n times h times frequency nu. High-frequency modes freeze out when a single packet costs more than thermal jostling can afford—saving thermodynamics, while opening the quantum revolution."
+        },
+        {
+          num: 2,
+          year: "1905 · Bern",
+          shortLabel: "Act 2 (1905): Einstein Photons",
+          physicists: "Albert Einstein ( Photoelectric Quanta )",
+          title: "Act 2: The Photoelectric Effect & Light Quanta",
+          videoSrc: "media/podcast_history/podcast_02_einstein_photoelectric.mp4",
+          clipFile: "podcast_02_einstein_photoelectric.mp4",
+          audioSrc: "audio/podcast_act_02.mp3",
+          crisis: "Blazingly bright red light ejected zero electrons from clean zinc/potassium, while faint UV light ejected fast electrons in nanoseconds.",
+          law: "K_max = h ν − φ   (valid when single-photon energy h ν ≥ work function φ)",
+          meBridge: "Single-impact fracture or static yield barrier φ: firing more low-energy pellets raises flux, never per-impact threshold clearance.",
+          nextHook: "If light acts as both diffracting waves and discrete bullets, how do orbiting electrons inside Rutherford's atom survive?",
+          lessonHref: "lesson_qm_01.html",
+          lessonLabel: "Explore Lesson 2.1 (Photoelectric Lab) →",
+          narration: "Act 2, 1905: Albert Einstein and the Photoelectric Effect. Planck still believed light traveled as a smooth continuous wave. Yet laboratory cathode tubes revealed a baffling paradox: flood clean zinc or potassium metal with blazingly bright red light, and zero electrons escape. Switch to a dim ultraviolet beam, and electrons pop out within nanoseconds, with kinetic energy climbing linearly with frequency, completely independent of brightness! In 1905, Albert Einstein realized light itself arrives as discrete energy bullets—photons—each carrying energy h times nu. Just like exceeding a material's yield threshold, a single photon must clear the metal's work function phi on impact. Brighter light simply fires more photons per second, not harder individual punches."
+        },
+        {
+          num: 3,
+          year: "1911–1913 · Manchester & Copenhagen",
+          shortLabel: "Act 3 (1913): Bohr Orbits",
+          physicists: "Ernest Rutherford & Niels Bohr",
+          title: "Act 3: Radiative Collapse Crisis & Quantized Hydrogen Shells",
+          videoSrc: "media/podcast_history/podcast_03_bohr_quantized_orbits.mp4",
+          clipFile: "podcast_03_bohr_quantized_orbits.mp4",
+          audioSrc: "audio/podcast_act_03.mp3",
+          crisis: "Classical Larmor electrodynamics required an orbiting electron to radiate continuously and spiral into the nucleus in ~10⁻¹¹ seconds.",
+          law: "L = n ℏ   ⇒   E_n = −13.6 eV / n²   and   h ν = E_m − E_n",
+          meBridge: "Discrete lossless resonant operating speeds where radiation occurs strictly during discrete state transitions.",
+          nextHook: "Bohr matched Rydberg's hydrogen lines to four digits—yet why integers, and what happens inside a magnetic field gradient?",
+          lessonHref: "lesson_qm_05.html",
+          lessonLabel: "Explore Lesson 2.5 (3D Hydrogen Shells) →",
+          narration: "Act 3, 1911 to 1913: Rutherford's Nucleus and Niels Bohr's Quantized Orbits. After Ernest Rutherford showed atoms consist of light electrons orbiting a dense positive nucleus, classical electrodynamics issued an instant death sentence. An orbiting electron accelerates centripetally, so Maxwell's equations say it must radiate away its energy and spiral into the nucleus in ten picoseconds! Instead, hydrogen atoms stay rock solid and glow only at razor-sharp spectral colors. In 1913, Niels Bohr postulated that orbital angular momentum is locked to integer multiples of h-bar, restricting hydrogen energy levels to minus thirteen point six electron-volts divided by n squared. Electrons radiate a photon only when jumping cleanly between integer rungs—matching hydrogen's spectrum to four digits, yet begging the question: why integers?"
+        },
+        {
+          num: 4,
+          year: "1922 · Frankfurt",
+          shortLabel: "Act 4 (1922): Stern–Gerlach Spin",
+          physicists: "Otto Stern & Walther Gerlach",
+          title: "Act 4: The Two-Spot Silver Beam Shock & Spin-1/2 Qubits",
+          videoSrc: "media/podcast_history/podcast_04_stern_gerlach_splitting.mp4",
+          clipFile: "podcast_04_stern_gerlach_splitting.mp4",
+          audioSrc: "audio/podcast_act_04.mp3",
+          crisis: "Randomly tilted classical magnetic dipoles entering ∂B_z/∂z should paint one continuous vertical smear—never two hollow bands.",
+          law: "F_z = μ_z (∂B_z/∂z)   ⇒   Two discrete eigenvalues S_z = +ℏ/2, −ℏ/2",
+          meBridge: "Sequential Z → X → Z analyzers prove quantum measurements act as non-commuting orthogonal projections, defining the physical qubit.",
+          nextHook: "Spin gave nature two-valued binary states, while a 1924 Paris thesis finally explained where integer quantization comes from.",
+          lessonHref: "lesson_qm_02.html",
+          lessonLabel: "Explore Lesson 2.2 (Stern–Gerlach Lab) →",
+          narration: "Act 4, 1922: Otto Stern and Walther Gerlach's Two-Spot Shock. In Frankfurt, Otto Stern and Walther Gerlach fired a beam of hot silver atoms through a non-uniform magnetic wedge onto a cold glass plate. Because thermal chaos points classical magnetic compass needles across every tilt angle, classical mechanics predicted one continuous vertical smudge. Instead, silver deposited into two crisp, separated bands—half deflected strictly up, half strictly down, with pure empty vacuum in the middle! Electrons carry a purely quantum, two-valued intrinsic angular momentum: spin one-half, nature's physical qubit. Stranger still, filtering vertical spin, then horizontal spin, completely scrambles the vertical memory—proving quantum measurements act as non-commuting projections."
+        },
+        {
+          num: 5,
+          year: "1924–1927 · Paris & Bell Labs",
+          shortLabel: "Act 5 (1924): de Broglie Waves",
+          physicists: "Louis de Broglie, Clinton Davisson & G. P. Thomson",
+          title: "Act 5: Matter Waves & Standing-Ring Electron Diffraction",
+          videoSrc: "media/podcast_history/podcast_05_debroglie_matter_waves.mp4",
+          clipFile: "podcast_05_debroglie_matter_waves.mp4",
+          audioSrc: "audio/podcast_act_05.mp3",
+          crisis: "Bohr's L = nℏ rule lacked a physical mechanism, and electrons were universally modeled as point-like billiard balls.",
+          law: "λ = h / p = h / (m v)   and   2π r = n λ   ⇒   L = r p = n ℏ",
+          meBridge: "Circumferential vibration modes on a circular turbine ring: non-integer wavelengths overlap out of phase and self-cancel.",
+          nextHook: "Davisson–Germer diffraction proved electrons are waves—demanding an exact partial differential equation for wave motion.",
+          lessonHref: "lesson_qm_01.html",
+          lessonLabel: "Explore Lesson 2.1 (Matter Diffraction) →",
+          narration: "Act 5, 1924 to 1927: Louis de Broglie's Matter Waves and Electron Diffraction. Why did Bohr's atomic orbits obey strict integer rules? In 1924, Louis de Broglie flipped Einstein's photon logic around: if massless light waves carry particle momentum, then massive electrons must carry a matter wavelength, lambda equals Planck's constant h divided by momentum p! Wrap a standing wave around a circular ring, just like circumferential vibration modes on a turbine shroud: unless an exact integer number of wavelengths fits around the circumference, the wave cancels itself out! In 1927, Davisson, Germer, and G. P. Thomson fired electrons through crystalline nickel and thin metal foils, capturing unmistakable wave diffraction rings."
+        },
+        {
+          num: 6,
+          year: "1925–1926 · Göttingen & Zurich",
+          shortLabel: "Act 6 (1926): Schrödinger PDE",
+          physicists: "Werner Heisenberg & Erwin Schrödinger",
+          title: "Act 6: Matrix Commutators, Schrödinger's PDE & Tunneling",
+          videoSrc: "media/podcast_history/podcast_06_schrodinger_standing_waves.mp4",
+          clipFile: "podcast_06_schrodinger_standing_waves.mp4",
+          audioSrc: "audio/podcast_act_06.mp3",
+          crisis: "Newton's F = ma trajectories broke down completely at atomic scales where position and momentum refuse to commute.",
+          law: "[x̂, p̂] = i ℏ     and     i ℏ ∂ψ/∂t = (−(ℏ²/2m)∇² + V) ψ",
+          meBridge: "Sturm–Liouville Euler beam buckling & FEA modal Kφ = λMφ—plus exponential evanescent barrier tunneling when E < V₀.",
+          nextHook: "Schrödinger's complex wave equation worked brilliantly, yet raised an urgent puzzle: why do detectors still click at single points?",
+          lessonHref: "lesson_qm_03.html",
+          lessonLabel: "Explore Lesson 2.3 (Schrödinger Wells) →",
+          narration: "Act 6, 1925 to 1926: Heisenberg's Matrices and Schrodinger's Wave Equation. Once matter proved to be a wave, physics needed its governing partial differential equation. Werner Heisenberg built non-commuting matrix mechanics where position times momentum minus momentum times position equals i times h-bar—just like 3D rigid-body rotations whose final orientation depends on order. Months later, Erwin Schrodinger unveiled the master wave PDE, mapping kinetic curvature plus potential energy to time evolution. For mechanical engineers, time-independent Schrodinger eigenmodes look right at home beside Euler-Bernoulli beam buckling and stiffness-mass modal analysis—except where walls have finite height, exponential evanescent tails tunnel straight through barriers!"
+        },
+        {
+          num: 7,
+          year: "1926–1930 · Göttingen & Brussels",
+          shortLabel: "Act 7 (1927): Born & Solvay",
+          physicists: "Max Born, Werner Heisenberg, Niels Bohr & Albert Einstein",
+          title: "Act 7: Born's |ψ|² Rule, Fourier Uncertainty & Solvay Debates",
+          videoSrc: "media/podcast_history/podcast_07_born_solvay_uncertainty.mp4",
+          clipFile: "podcast_07_born_solvay_uncertainty.mp4",
+          audioSrc: "audio/podcast_act_07.mp3",
+          crisis: "If ψ were smeared physical charge dough, scattered electrons would spread forever rather than registering intact pinpoint hits.",
+          law: "P(a ≤ x ≤ b) = ∫ |ψ(x,t)|² dx     and     Δx · Δp ≥ ℏ / 2",
+          meBridge: "Exact Fourier signal duality: localizing a shock impulse in Δt necessarily widens its frequency spectrum Δω.",
+          nextHook: "Unable to break uncertainty at Solvay, Einstein pivoted to relativity and multi-particle entanglement.",
+          lessonHref: "lesson_01e.html",
+          lessonLabel: "Explore Lesson 1.5 (Uncertainty & POVMs) →",
+          narration: "Act 7, 1926 to 1930: Max Born's Probability Rule, Fourier Uncertainty, and the Solvay Debates. Wait: every single electron still hits a detector screen as one pinpoint dot, never smeared dough. Max Born resolved the paradox in 1926: psi is a complex probability amplitude whose squared magnitude gives detection odds, letting alternative paths interfere until a sensor records which route was taken. And Heisenberg's uncertainty principle, delta x times delta p at least h-bar over two, isn't sloppy lab metrology—it is pure Fourier signal bandwidth! Every vibration engineer knows a sharp shock impulse in time demands a wide frequency spectrum. Even Einstein's famous photon-box challenges at the Brussels Solvay conferences couldn't beat Fourier uncertainty."
+        },
+        {
+          num: 8,
+          year: "1928–1935 · Cambridge, Pasadena & Princeton",
+          shortLabel: "Act 8 (1928): Dirac, Pauli & EPR",
+          physicists: "Paul Dirac, Carl Anderson, Wolfgang Pauli & EPR",
+          title: "Act 8: Antimatter Spinors, Solid-State Bands & The EPR Challenge",
+          videoSrc: "media/podcast_history/podcast_08_dirac_cloud_chamber_bands.mp4",
+          clipFile: "podcast_08_dirac_cloud_chamber_bands.mp4",
+          audioSrc: "audio/podcast_act_08.mp3",
+          crisis: "Schrödinger's non-relativistic PDE lacked spin and relativity, while EPR questioned distant non-factorable state collapse.",
+          law: "(i γ^μ ∂_μ − m) ψ = 0,   Ψ(2,1) = −Ψ(1,2),   |Φ⁺⟩ = (|00⟩ + |11⟩)/√2",
+          meBridge: "Pauli Fermi degeneracy produces bulk elastic stiffness of structural metals and Bloch energy band gaps in silicon chips.",
+          nextHook: "Did entangled pairs secretly carry classical pre-printed instructions? For 29 years nobody knew how to test it.",
+          lessonHref: "lesson_qm_06.html",
+          lessonLabel: "Explore Lesson 2.6 (Bloch Crystal Bands) →",
+          narration: "Act 8, 1928 to 1935: Dirac Antimatter, Pauli Fermions, and the E P R Challenge. In 1928, Paul Dirac married quantum mechanics to Special Relativity with a four-component spinor wave equation—automatically predicting electron spin and antimatter positrons, photographed curving opposite electrons inside Carl Anderson's 1932 cloud chamber! Meanwhile, Wolfgang Pauli's antisymmetric exclusion law showed why identical electrons cannot crowd into the same quantum state, generating Fermi degeneracy stiffness in structural metals and Bloch energy bands in silicon microchips. Yet in 1935, Einstein, Podolsky, and Rosen pointed to non-factorable entangled pairs, arguing distant particles must secretly carry pre-written local instructions."
+        },
+        {
+          num: 9,
+          year: "1964–1982 · CERN, Berkeley & Orsay",
+          shortLabel: "Act 9 (1964): Bell & Aspect",
+          physicists: "John Stewart Bell, John Clauser, Alain Aspect & Anton Zeilinger",
+          title: "Act 9: Bell's Inequality & Mid-Flight Entanglement Closure",
+          videoSrc: "media/podcast_history/podcast_09_bell_aspect_entanglement.mp4",
+          clipFile: "podcast_09_bell_aspect_entanglement.mp4",
+          audioSrc: "audio/podcast_act_09.mp3",
+          crisis: "EPR's local hidden-variable hypothesis claimed pre-assigned local blueprints could mimic every quantum correlation.",
+          law: "|S_local| ≤ 2     vs.     |S_quantum| = 2√2 ≈ 2.8284",
+          meBridge: "Non-separable Kronecker tensor product space (ad − bc ≠ 0) stores genuine multi-body correlations beyond classical DOF products.",
+          nextHook: "If nature natively computes inside 2ⁿ Hilbert space, Richard Feynman asked: why not build computers out of qubits?",
+          lessonHref: "lesson_06.html",
+          lessonLabel: "Explore Lesson 3.2 (Bell Entanglement) →",
+          narration: "Act 9, 1964 to 1982: John Bell's Inequality and Alain Aspect's Verdict. For thirty years, hidden pre-existing gears sounded like untestable philosophy—until CERN physicist John Stewart Bell turned local realism into an algebraic inequality. Any universe governed by local hidden instructions must keep the four-angle C H S H correlation score S at or below two. Quantum entanglement predicts two times the square root of two—two point eight two eight! Using entangled photon pairs from excited calcium atoms and ultra-fast optical switches toggling mid-flight, John Clauser, Alain Aspect, and Anton Zeilinger measured two point eight two, shattering Bell's classical ceiling. Nature truly stores physical correlations across two-to-the-n Hilbert tensor space."
+        },
+        {
+          num: 10,
+          year: "1981–Today · Global Cleanrooms",
+          shortLabel: "Act 10 (Today): Cryostats & QSVT",
+          physicists: "Richard Feynman, Peter Shor, Lov Grover & Modern Hardware Engineers",
+          title: "Act 10: From Feynman's Dream to 15 mK Cryostats & QSVT Solvers",
+          videoSrc: "media/podcast_history/podcast_10_feynman_cryostat_future.mp4",
+          clipFile: "podcast_10_feynman_cryostat_future.mp4",
+          audioSrc: "audio/podcast_act_10.mp3",
+          crisis: "Simulating 50+ entangled spins overflows classical RAM (2ⁿ scaling), while raw physical qubits suffer microsecond T₁/T₂ noise.",
+          law: "Shor QPE/QEC,   Grover O(√N),   Trotter e^(−iHt),   QSVT O(κ log(1/ε))",
+          meBridge: "15 mK He-3/He-4 dilution cryostats, pulse-tube vibration damping, and honest benchmarking against GPU AMG-PCG FEA solvers.",
+          nextHook: "Ready to run the circuits yourself? Jump straight into Modules 1–5 and all 6 verified Python/SciPy/Qiskit projects.",
+          lessonHref: "lesson_algo_03.html",
+          lessonLabel: "Explore Lesson 4.3 & Module 5 Solvers →",
+          narration: "Act 10, 1981 to Today: Richard Feynman's Dream, Cryogenic Hardware, and Honest Engineering Limits. In 1981, Richard Feynman noted that simulating fifty coupled quantum spins crushes classical supercomputer memory, launching quantum computing. From Shor's period-finding and Quantum Error Correction to Grover search, Trotter-Suzuki operator splitting, and Q S V T Chebyshev matrix inversion, quantum algorithms rewrote theoretical complexity. Today, mechanical engineers sit at the frontier—designing fifteen-millikelvin gold-plated dilution cryostats and sub-nanometer vibration isolation for superconducting and trapped-ion processors, while keeping an honest engineering eye on NISQ decoherence, state-loading overhead, and where classical GPU finite-element solvers still reign supreme."
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: "hist_q01",
+          type: "conceptual",
+          question: "Why did classical Rayleigh–Jeans equipartition predict infinite ultraviolet power from a hot blackbody furnace, and how did Planck's E_n = n h ν resolve it?",
+          hint: "Compare thermal energy k_B T against the minimum first-rung excitation cost h ν when frequency ν climbs into the ultraviolet.",
+          options: [
+            "Classical mode density grows as ν² with k_B T per mode; Planck's minimum packet h ν exceeds k_B T at high ν, exponentially freezing out UV modes.",
+            "Planck assumed cavity walls absorb all infrared modes and convert them into continuous classical X-rays.",
+            "Classical Maxwell equations forbade standing electromagnetic waves above visible violet frequencies.",
+            "Planck replaced the speed of light c with zero inside metallic steelmaking cavities."
+          ],
+          correct_index: 0,
+          explanation: "In 3D cavities, standing-wave mode count per unit frequency grows as ν². Classical equipartition assigned average energy k_B T to every mode, diverging at short wavelengths. Requiring minimum quantum energy h ν suppresses occupation by 1/(exp(hν/k_B T) − 1) whenever hν ≫ k_B T.",
+          me_analogy: "Like high-frequency structural mesh modes requiring a minimum discrete impulse threshold above ambient thermal rattle before they can ring."
+        },
+        {
+          id: "hist_q02",
+          type: "mathematical",
+          question: "Monochromatic ultraviolet light of photon energy h ν = 4.90 eV strikes clean sodium metal (work function φ = 2.30 eV). If you double the UV lamp's beam intensity at the same wavelength, what happens to the maximum photoelectron kinetic energy K_max and steady photocurrent?",
+          hint: "Use Einstein's single-photon balance K_max = h ν − φ, and remember intensity controls photons per second.",
+          options: [
+            "K_max doubles to 5.20 eV while photocurrent stays constant.",
+            "K_max stays fixed at 2.60 eV while steady photocurrent doubles.",
+            "K_max increases to 7.20 eV while photocurrent drops by half.",
+            "Zero electrons are emitted because 4.90 eV exceeds φ = 2.30 eV."
+          ],
+          correct_index: 1,
+          explanation: "Each individual photon delivers h ν = 4.90 eV, leaving K_max = 4.90 − 2.30 = 2.60 eV after paying the work-function barrier φ. Doubling intensity at fixed frequency sends twice as many 4.90 eV photons per second—doubling photocurrent without changing K_max.",
+          me_analogy: "Firing twice as many identical projectiles per second at an armor plate doubles penetration rate without increasing each projectile's exit kinetic energy."
+        },
+        {
+          id: "hist_q03",
+          type: "mathematical",
+          question: "How does Louis de Broglie's standing matter-wave closure around a circular orbit of radius r (2πr = n λ with λ = h / p) derive Niels Bohr's angular momentum quantization?",
+          hint: "Substitute λ = h / p into 2πr = n λ and solve for orbital angular momentum L = r p in terms of ℏ = h / (2π).",
+          options: [
+            "2πr = n(h / p) rearranges directly to L = r p = n (h / 2π) = n ℏ, preventing destructive phase mismatch.",
+            "It forces electron momentum p to equal zero on every stationary ring.",
+            "It proves orbital radius r must shrink inversely with n².",
+            "It eliminates Planck's constant h from atomic energy levels."
+          ],
+          correct_index: 0,
+          explanation: "Substituting λ = h / p into 2πr = n λ gives 2π r p = n h, so L = r p = n(h / 2π) = n ℏ. Non-integer wavelength counts overlap out of phase after each revolution and destructively interfere.",
+          me_analogy: "Identical to circumferential flexural modes on a closed circular turbine shroud ring, which require an exact integer number of wavelengths around 2πr."
+        },
+        {
+          id: "hist_q04",
+          type: "mathematical",
+          question: "In a three-stage Stern–Gerlach cascade, silver atoms pass through SG_z (keeping only +ℏ/2), then SG_x (keeping only +ℏ/2), and finally enter a second vertical SG_z magnet. What fraction exits the +ℏ/2 port of the final SG_z?",
+          hint: "The +X eigenstate |↑_x⟩ = (|↑_z⟩ + |↓_z⟩)/√2 is an equal superposition of |↑_z⟩ and |↓_z⟩; apply Born's rule.",
+          options: [
+            "100%, because the first SG_z permanently tagged those atoms as spin-up along Z.",
+            "0%, because SG_x flips every +Z spin into −Z.",
+            "50%, because projecting onto non-commuting S_x prepares (|↑_z⟩ + |↓_z⟩)/√2 and erases prior S_z certainty.",
+            "25%, because each magnet absorbs half of all passing silver atoms."
+          ],
+          correct_index: 2,
+          explanation: "Because [S_x, S_z] ≠ 0, selecting |↑_x⟩ prepares (|↑_z⟩ + |↓_z⟩)/√2. The final SG_z measures |⟨↑_z | ↑_x⟩|² = (1/√2)² = 0.50 (50% up, 50% down).",
+          me_analogy: "Like passing polarized shear waves through a 0° polarizer, a 45° polarizer, and a 90°/0° analyzer—intermediate projection resets the state vector."
+        },
+        {
+          id: "hist_q05",
+          type: "conceptual",
+          question: "What is the exact mathematical origin of Heisenberg's uncertainty relation Δx · Δp ≥ ℏ / 2 in wave mechanics?",
+          hint: "Think of how position wave ψ(x) and wavenumber/momentum spectrum ψ̃(k) (with p = ℏk) relate in signal analysis.",
+          options: [
+            "Position ψ(x) and momentum ψ̃(p) are Fourier transform pairs, so compressing spatial width Δx mathematically widens wavenumber bandwidth Δk = Δp / ℏ.",
+            "Laboratory microscopes always vibrate due to room-temperature building acoustics.",
+            "Electrons randomly jump faster than light whenever a camera shutter opens.",
+            "Schrödinger's equation is nonlinear and chaotic for free particles."
+          ],
+          correct_index: 0,
+          explanation: "Because p = ℏk and ψ(x) ↔ ψ̃(k) are Fourier duals, standard Fourier bandwidth theorem Δx · Δk ≥ 1/2 immediately enforces Δx · Δp ≥ ℏ/2 even prior to any noisy instrument contact.",
+          me_analogy: "A 0.1 ms impact-hammer shock pulse in modal testing necessarily excites a wide kilohertz frequency bandwidth (Δt · Δω ≥ 1/2)."
+        },
+        {
+          id: "hist_q06",
+          type: "conceptual",
+          question: "Bell's theorem bounds all local hidden-variable models to |S_CHSH| ≤ 2, while Aspect's entangled-photon experiments measured S ≈ 2.82 (approaching 2√2). Why does this violation NOT enable faster-than-light communication?",
+          hint: "Inspect the local single-detector marginal outcomes at Lab A before Lab B sends classical comparison bits.",
+          options: [
+            "Because entangled photons lose all correlation once separated by more than one meter.",
+            "Because each observer's local marginal clicks remain strictly 50/50 random regardless of the remote analyzer setting; S > 2 appears only after classical sub-luminal bit comparison.",
+            "Because Special Relativity increases Planck's constant h to infinity over long fiber cables.",
+            "Because optical polarizers block every entangled photon above |S| = 2."
+          ],
+          correct_index: 1,
+          explanation: "Tracing out qubit B from |Φ⁺⟩ = (|00⟩ + |11⟩)/√2 leaves reduced density matrix ρ_A = ½ I—pure 50/50 coin flips for every local basis choice. Non-local correlation 2√2 is revealed only when timestamps and classical bit logs meet at ≤ c.",
+          me_analogy: "Two remote vibration loggers recording zero-mean white-noise marginals whose cross-spectral coherence peak is detectable only after bringing both time-series files together."
+        }
+      ];
+
+      let currentIndex = 0;
+      let episodePlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const labSection = document.getElementById("lab-section");
+      const quizSection = document.getElementById("quiz-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const actAudio = document.getElementById("act-audio");
+      const actVideo = document.getElementById("act-video");
+      const actVideoSrc = document.getElementById("act-video-src");
+
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const actBadge = document.getElementById("act-badge");
+      const videoYearPill = document.getElementById("video-year-pill");
+      const captionBox = document.getElementById("caption-box");
+      const captionHeader = document.getElementById("caption-header");
+      const captionText = document.getElementById("caption-text");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const cardPhysicists = document.getElementById("card-physicists");
+      const cardTitle = document.getElementById("card-title");
+      const cardCrisis = document.getElementById("card-crisis");
+      const cardLaw = document.getElementById("card-law");
+      const cardMe = document.getElementById("card-me");
+      const cardNext = document.getElementById("card-next");
+      const cardLessonLink = document.getElementById("card-lesson-link");
+      const cardClipName = document.getElementById("card-clip-name");
+
+      const filmstrip = document.getElementById("filmstrip");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m + ":" + (rem < 10 ? "0" : "") + rem;
+      }
+
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const cur = Number.isFinite(actAudio.currentTime) ? actAudio.currentTime : 0;
+        const dur = Number.isFinite(actAudio.duration) && actAudio.duration > 0 ? actAudio.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = formatTime(cur) + " / " + formatTime(dur);
+      }
+
+      function renderAct(idx, shouldAutoPlay) {
+        actAudio.pause();
+        actVideo.pause();
+
+        currentIndex = Math.max(0, Math.min(ACTS.length - 1, idx));
+        const act = ACTS[currentIndex];
+        const rate = Number(speedSlider.value) || 1.0;
+
+        actBadge.textContent = "🎬 Act " + act.num + " of " + ACTS.length + " · " + act.year.split("·")[0].trim();
+        videoYearPill.textContent = act.year;
+        captionHeader.textContent = "Live Host Transcript · Act " + act.num + " (" + act.year + ")";
+        captionText.textContent = act.narration;
+        scriptTranscriptText.textContent = act.narration;
+
+        cardPhysicists.textContent = act.physicists;
+        cardTitle.textContent = act.title;
+        cardCrisis.textContent = act.crisis;
+        cardLaw.textContent = act.law;
+        cardMe.textContent = act.meBridge;
+        cardNext.textContent = act.nextHook;
+        cardLessonLink.href = act.lessonHref;
+        cardLessonLink.textContent = act.lessonLabel;
+        cardClipName.textContent = act.clipFile;
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        actVideoSrc.src = act.videoSrc;
+        actVideo.load();
+        actVideo.playbackRate = 1.0;
+
+        actAudio.src = act.audioSrc;
+        actAudio.currentTime = 0;
+        actAudio.playbackRate = rate;
+
+        stageStatusLabel.textContent = "Act " + act.num + " / " + ACTS.length + " · Ready";
+        if (shouldAutoPlay) {
+          actVideo.play().catch(() => {});
+          actAudio.play().catch(() => {});
+        } else {
+          // Gently play muted visual preview loop even while reading
+          actVideo.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ACTS.forEach((act, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item";
+        btn.innerHTML = "<strong>Act " + act.num + " · " + act.year.split("·")[0].trim() + "</strong>" + act.shortLabel.split(": ")[1];
+        btn.addEventListener("click", () => renderAct(idx, episodePlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      actAudio.addEventListener("timeupdate", syncTimeUI);
+      actAudio.addEventListener("loadedmetadata", syncTimeUI);
+      actAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = "Act " + (currentIndex + 1) + " / " + ACTS.length + " · Narrating";
+        if (actVideo.paused) actVideo.play().catch(() => {});
+      });
+      actAudio.addEventListener("ended", () => {
+        if (episodePlaying && autoAdvanceToggle.checked && currentIndex < ACTS.length - 1) {
+          renderAct(currentIndex + 1, true);
+        } else {
+          episodePlaying = false;
+          stageStatusLabel.textContent = "Act " + (currentIndex + 1) + " / " + ACTS.length + " · Act Complete";
+        }
+      });
+
+      document.getElementById("btn-play-episode").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        episodePlaying = true;
+        renderAct(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        actAudio.currentTime = 0;
+        actVideo.play().catch(() => {});
+        actAudio.play().catch(() => {});
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        if (actAudio.paused) {
+          episodePlaying = true;
+          actVideo.play().catch(() => {});
+          actAudio.play().catch(() => {});
+        } else {
+          episodePlaying = false;
+          actAudio.pause();
+          actVideo.pause();
+          stageStatusLabel.textContent = "Act " + (currentIndex + 1) + " / " + ACTS.length + " · Paused";
+        }
+      });
+      document.getElementById("btn-replay-act").addEventListener("click", () => {
+        episodePlaying = true;
+        renderAct(currentIndex, true);
+      });
+      document.getElementById("btn-prev-act").addEventListener("click", () => {
+        renderAct(currentIndex - 1, episodePlaying);
+      });
+      document.getElementById("btn-next-act").addEventListener("click", () => {
+        renderAct(currentIndex + 1, episodePlaying);
+      });
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        if (Number.isFinite(actAudio.duration) && actAudio.duration > 0) {
+          actAudio.currentTime = Number(scrubber.value);
+          timeReadout.textContent = formatTime(actAudio.currentTime) + " / " + formatTime(actAudio.duration);
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = r.toFixed(2) + "×";
+        actAudio.playbackRate = r;
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionBox.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderAct(currentIndex + 1, episodePlaying);
+        else if (e.key === "ArrowLeft") renderAct(currentIndex - 1, episodePlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      // --- View Switcher ---
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        labSection.classList.toggle("is-hidden", !(viewName === "lab" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+        if (viewName === "lab" || viewName === "all") drawParadoxCanvas();
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      // --- Interactive 60fps Canvas Paradox Lab ---
+      const tempSlider = document.getElementById("temp-slider");
+      const angleSlider = document.getElementById("angle-slider");
+      const historyCanvas = document.getElementById("history-canvas");
+
+      function planckRadiance(lamUm, T) {
+        const c2 = 14387.7688; // hc / k_B in um * K
+        const x = c2 / (lamUm * T);
+        if (x > 90) return 0;
+        // Relative spectral radiance scaled cleanly in W / (m^2 sr um) * 1e-12
+        const c1 = 119.104297; // 2 h c^2 in W * um^4 / (m^2 sr) * 1e-6 -> scaled
+        return c1 / (Math.pow(lamUm, 5) * (Math.exp(x) - 1));
+      }
+
+      function rayleighJeansRadiance(lamUm, T) {
+        const c1 = 119.104297;
+        const c2 = 14387.7688;
+        return (c1 * T) / (c2 * Math.pow(lamUm, 4));
+      }
+
+      function drawParadoxCanvas() {
+        const ctx = historyCanvas.getContext("2d");
+        const W = historyCanvas.width;
+        const H = historyCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const T = Number(tempSlider.value);
+        const thetaDeg = Number(angleSlider.value);
+        const thetaRad = (thetaDeg * Math.PI) / 180;
+
+        document.getElementById("temp-val").textContent = T + " K";
+        const wienNm = Math.round(2897772 / T);
+        document.getElementById("wien-readout").textContent = wienNm + " nm";
+
+        const xUv = 14387.7688 / (0.25 * T);
+        const uvRatio = (Math.exp(Math.min(40, xUv)) - 1) / xUv;
+        document.getElementById("uv-ratio-readout").textContent =
+          uvRatio > 999999 ? "> 10⁶×" : Math.round(uvRatio).toLocaleString() + "×";
+
+        const sVal = Math.abs(3 * Math.cos(thetaRad) - Math.cos(3 * thetaRad));
+        document.getElementById("angle-val").textContent =
+          thetaDeg.toFixed(1) + "° (" + (thetaDeg / 2).toFixed(2) + "° optical)";
+        document.getElementById("chsh-readout").textContent = sVal.toFixed(4);
+        const verdictEl = document.getElementById("bell-verdict-readout");
+        if (sVal > 2.0001) {
+          verdictEl.textContent = "Quantum Violation (|S| > 2.000)";
+          verdictEl.style.color = "var(--emerald)";
+        } else {
+          verdictEl.textContent = "Inside Classical Ceiling (≤ 2.000)";
+          verdictEl.style.color = "var(--muted)";
+        }
+
+        // --- LEFT PANEL: Planck vs Rayleigh-Jeans (lambda = 0.15 to 2.4 um) ---
+        const lx = 58, ly = 305, lw = 405, lh = 245;
+        const lamMin = 0.15, lamMax = 2.40;
+
+        // Visible band highlight (0.38 - 0.75 um)
+        const vx1 = lx + ((0.38 - lamMin) / (lamMax - lamMin)) * lw;
+        const vx2 = lx + ((0.75 - lamMin) / (lamMax - lamMin)) * lw;
+        ctx.fillStyle = "rgba(251, 191, 36, 0.15)";
+        ctx.fillRect(vx1, ly - lh, vx2 - vx1, lh);
+        ctx.fillStyle = "#b45309";
+        ctx.font = "bold 10px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("Visible", (vx1 + vx2) / 2, ly - lh + 14);
+
+        ctx.fillStyle = "#0f4c81";
+        ctx.font = "bold 13px system-ui";
+        ctx.fillText("Act 1 (1900): Planck Spectrum vs. Classical UV Catastrophe", lx + lw / 2, 26);
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly - lh);
+        ctx.lineTo(lx, ly);
+        ctx.lineTo(lx + lw, ly);
+        ctx.stroke();
+
+        // Peak scale anchored dynamically to Planck peak * 1.35 so Rayleigh-Jeans visibly blows off the top
+        const lamPeakUm = Math.max(lamMin, Math.min(lamMax, 2897.772 / T));
+        const maxPlanck = Math.max(1e-6, planckRadiance(lamPeakUm, T));
+        const yCap = maxPlanck * 1.35;
+
+        ctx.font = "10px system-ui";
+        ctx.fillStyle = "#64748b";
+        ctx.textAlign = "center";
+        [0.2, 0.5, 1.0, 1.5, 2.0, 2.4].forEach((um) => {
+          const px = lx + ((um - lamMin) / (lamMax - lamMin)) * lw;
+          ctx.fillText(um.toFixed(1) + " μm", px, ly + 15);
+        });
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px system-ui";
+        ctx.fillText("Wavelength λ (UV < 0.38 μm | Visible | Infrared)", lx + lw / 2, ly + 34);
+
+        // Rayleigh-Jeans dashed red curve (clipped at top)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly - lh, lw, lh);
+        ctx.clip();
+        ctx.strokeStyle = "#b91c1c";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        let startedRj = false;
+        for (let i = 0; i <= 160; i++) {
+          const lam = lamMin + (lamMax - lamMin) * (i / 160);
+          const rj = rayleighJeansRadiance(lam, T);
+          const px = lx + (i / 160) * lw;
+          const py = ly - Math.min(1.15, rj / yCap) * lh;
+          if (!startedRj) { ctx.moveTo(px, py); startedRj = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Planck solid teal curve
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const lam = lamMin + (lamMax - lamMin) * (i / 180);
+          const pl = planckRadiance(lam, T);
+          const px = lx + (i / 180) * lw;
+          const py = ly - (pl / yCap) * lh;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Legend left
+        ctx.textAlign = "left";
+        ctx.font = "bold 10.5px system-ui";
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillText("--- Rayleigh–Jeans (Classical k_B T → ∞)", lx + 125, ly - lh + 22);
+        ctx.fillStyle = "#0f766e";
+        ctx.fillText("─── Planck Quantum Law (E = nhν)", lx + 125, ly - lh + 38);
+
+        // --- RIGHT PANEL: Bell CHSH |S(theta)| vs Classical Bound 2.0 ---
+        const rx = 532, ry = 305, rw = 405, rh = 245;
+        const sMaxAxis = 3.1;
+
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "bold 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("Act 9 (1964–82): Bell–CHSH Entanglement vs. Local Ceiling", rx + rw / 2, 26);
+
+        // Shaded classical region |S| <= 2
+        const yBound2 = ry - (2.0 / sMaxAxis) * rh;
+        ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.fillRect(rx, yBound2, rw, ry - yBound2);
+
+        // Tsirelson 2*sqrt(2) line
+        const yTsirelson = ry - ((2 * Math.SQRT2) / sMaxAxis) * rh;
+        ctx.strokeStyle = "#047857";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(rx, yTsirelson);
+        ctx.lineTo(rx + rw, yTsirelson);
+        ctx.stroke();
+
+        // Classical ceiling line S = 2
+        ctx.strokeStyle = "#b91c1c";
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rx, yBound2);
+        ctx.lineTo(rx + rw, yBound2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - rh);
+        ctx.lineTo(rx, ry);
+        ctx.lineTo(rx + rw, ry);
+        ctx.stroke();
+
+        ctx.font = "10px system-ui";
+        ctx.textAlign = "right";
+        [0, 1.0, 2.0, 2.83].forEach((sv) => {
+          const py = ry - (sv / sMaxAxis) * rh;
+          ctx.fillStyle = sv > 2.5 ? "#047857" : (sv === 2.0 ? "#b91c1c" : "#64748b");
+          ctx.fillText(sv === 2.83 ? "2√2" : sv.toFixed(1), rx - 6, py + 3);
+        });
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#64748b";
+        [0, 22.5, 45, 67.5, 90].forEach((deg) => {
+          const px = rx + (deg / 90) * rw;
+          ctx.fillText(deg + "°", px, ry + 15);
+        });
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px system-ui";
+        ctx.fillText("Spin Stagger Angle θ (Peaks at 45° Bloch / 22.5° Optical)", rx + rw / 2, ry + 34);
+
+        // Quantum |S(theta)| curve
+        ctx.strokeStyle = "#0f4c81";
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const rad = ((i / 180) * 90 * Math.PI) / 180;
+          const sv = Math.abs(3 * Math.cos(rad) - Math.cos(3 * rad));
+          const px = rx + (i / 180) * rw;
+          const py = ry - (sv / sMaxAxis) * rh;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Active marker dot
+        const mx = rx + (thetaDeg / 90) * rw;
+        const my = ry - (sVal / sMaxAxis) * rh;
+        ctx.fillStyle = sVal > 2.0001 ? "#047857" : "#0f4c81";
+        ctx.beginPath();
+        ctx.arc(mx, my, 6, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.textAlign = "left";
+        ctx.font = "bold 10.5px system-ui";
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillText("--- Bell Local Hidden-Variable Ceiling (|S| ≤ 2)", rx + 14, yBound2 - 7);
+        ctx.fillStyle = "#047857";
+        ctx.fillText("Quantum Singlet Peak 2√2 ≈ 2.8284", rx + 14, yTsirelson - 7);
+      }
+
+      tempSlider.addEventListener("input", drawParadoxCanvas);
+      angleSlider.addEventListener("input", drawParadoxCanvas);
+
+      // --- Self-Grading Quiz ---
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => {
+          if (quizAnswers[q.id] === q.correct_index) correct += 1;
+        });
+        quizScoreBadge.textContent = "Score: " + correct + " / " + QUIZ_QUESTIONS.length;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+
+          const header = document.createElement("div");
+          header.style.display = "flex";
+          header.style.justifyContent = "space-between";
+          header.style.alignItems = "center";
+          header.style.flexWrap = "wrap";
+          header.style.gap = "0.5rem";
+          header.innerHTML = "<strong>Question " + (qIdx + 1) + " (" + q.type.toUpperCase() + ")</strong>";
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex";
+          rightGroup.style.alignItems = "center";
+          rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-outline btn-sm";
+          hintBtn.textContent = "💡 Physics & Engineering Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem";
+          idCode.style.color = "var(--muted)";
+          idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn);
+          rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup);
+          card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0";
+          promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden";
+          hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = String.fromCharCode(65 + optIdx) + ". " + optText;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML =
+                '<strong style="color:' + (isCorrect ? "var(--emerald)" : "var(--red)") + ';">' +
+                (isCorrect ? "✓ Correct!" : "✗ Not quite — check the causal chain below:") +
+                "</strong>" +
+                '<p style="margin:0.35rem 0;"><strong>Explanation:</strong> ' + q.explanation + "</p>" +
+                '<p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ' + q.me_analogy + "</p>";
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optsWrap);
+          card.appendChild(feedback);
+          quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        quizAnswers = {};
+        renderQuiz();
+      });
+
+      renderQuiz();
+      drawParadoxCanvas();
+      renderAct(0, false);
+    })();
+  </script>
+</body>
+</html>

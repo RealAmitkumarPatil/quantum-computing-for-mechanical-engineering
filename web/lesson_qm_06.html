@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 2, Lesson 2.6: Perturbation Theory, Coherent States & Bloch Bands</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_qm_05.html">← Lesson 2.5</a> <a class="back-link" href="lesson_05.html">Module 3: Lesson 3.1 →</a>
+          <span class="course-badge">Module 2 · Lesson 2.6</span>
+          <strong style="font-size:0.93rem;">Perturbation Theory, Coherent States & Bloch Bands</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Perturbation Convergence &amp; Periodic Bloch Band Gap Solver</h2>
+        <span class="exact-badge">Verified in project_01b/university_extensions.py</span>
+      </div>
+      <p>Second-order Rayleigh–Schrödinger perturbation matches full matrix diagonalization across small steps, while the Kronig–Penney periodic solver maps exact allowed bands and forbidden Bragg gaps.</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_01b_perturbation_bloch.png" alt="Perturbation theory vs exact eigenvalues and Kronig-Penney band gap"><figcaption>Left: Exact ground-state eigenvalue vs. 1st-order and 2nd-order perturbation curves. Right: Exact 1D Kronig–Penney Brillouin zone bands &amp; forbidden gap (Δ = 7.89 at P₀=2.5).</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--accent);">Interactive Lab: Coherent Oscillating Wavepacket vs. Bloch Crystal Band Gap</h3>
+  <div class="explorer-controls">
+    <label>Coherent Amplitude |α|: <strong id="qm06-alpha-val">2.0</strong>
+      <input id="qm06-alpha" type="range" min="0.5" max="3.0" step="0.1" value="2.0" style="width:100%;">
+    </label>
+    <label>Oscillator Phase ωt (deg): <strong id="qm06-wt-val">45°</strong>
+      <input id="qm06-wt" type="range" min="0" max="360" step="2" value="45" style="width:100%;">
+    </label>
+    <label>Tight-Binding Hopping t (eV): <strong id="qm06-t-val">1.2 eV</strong>
+      <input id="qm06-t" type="range" min="0.2" max="1.4" step="0.05" value="1.2" style="width:100%;">
+    </label>
+  </div>
+  <canvas id="qm06-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Mean Quanta ⟨n⟩ = |α|²: <strong id="qm06-nmean">4.00</strong></div>
+    <div class="metric-tile">Centroid x₀ cos(ωt): <strong id="qm06-xmean">2.00</strong></div>
+    <div class="metric-tile">Tight-Binding Bandwidth 4t: <strong id="qm06-bw">4.80 eV</strong></div>
+    <div class="metric-tile">Uncertainty Δx·Δp: <strong id="qm06-unc">0.500 ħ (Min!)</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-slightly-asymmetric-springs-amp-periodic-bridges">0. Basic Algebra Warm-Up: Slightly Asymmetric Springs &amp; Periodic Bridges</a><a href="#sec-1-time-independent-perturbation-theory-rayleigh-schr-dinger">1. Time-Independent Perturbation Theory (Rayleigh–Schrödinger)</a><a href="#sec-2-quantum-harmonic-oscillator-coherent-states-bridging-back-to-classical-springs">2. Quantum Harmonic Oscillator Coherent States <span class="math">|α⟩</span>: Bridging Back to Classical Springs</a><a href="#sec-3-periodic-potentials-bloch-s-theorem-amp-crystal-band-gaps">3. Periodic Potentials, Bloch's Theorem &amp; Crystal Band Gaps</a><a href="#sec-4-chapter-cheat-sheet-amp-common-pitfalls">4. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-5-self-check-practice-problems">5. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 2 — Quantum Mechanics Core (Experiments, Spin-1/2, Schrödinger, 3D Atoms &amp; Solids) <strong>Estimated Reading &amp; Problem Time:</strong> 75–90 minutes <strong>University Alignment:</strong> Stanford EE 222 &amp; EE 223 (David A.B. Miller), MIT 8.04 &amp; 8.05 (Zwiebach) <strong>Paired Interactive Lab:</strong> <code>web/lesson_qm_06.html</code> (<code>Coherent State Wavepacket &amp; Bloch Band-Gap Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Derive <strong>non-degenerate Rayleigh–Schrödinger time-independent perturbation theory</strong> to first and second order (<span class="math">E<sub>n</sub><sup>(1)</sup> = ⟨ n<sup>(0)</sup>| Ĥ&#x27;| n<sup>(0)</sup>⟩</span>, <span class="math">E<sub>n</sub><sup>(2)</sup> = ∑<sub>m≠ n</sub> <span class="frac"><span class="num">|⟨ m<sup>(0)</sup>| Ĥ&#x27;| n<sup>(0)</sup>⟩|<sup>2</sup></span><span class="den">E<sub>n</sub><sup>(0)</sup> - E<sub>m</sub><sup>(0)</sup></span></span></span>), connecting both formulas directly to <strong>structural stiffness eigenvalue sensitivity</strong> (<span class="math">δ<strong>K</strong></span>) and noticing when degenerate perturbation theory is required.</li><li>Construct <strong>Quantum Harmonic Oscillator Coherent States</strong> (<span class="math">â|α⟩ = α|α⟩</span>), verify their <strong>Poisson Fock-number statistics</strong> <span class="math">P(n) = e<sup>-|α|<sup>2</sup></sup>|α|<sup>2n</sup>/n!</span>, and show how coherent states recover a classical swinging pendulum's oscillating minimum-uncertainty wavepacket (<span class="math">Δ x Δ p = ħ/2</span>).</li><li>Prove <strong>Bloch's Theorem</strong> (<span class="math">ψ<sub>k</sub>(x + a) = e<sup>ika</sup>ψ<sub>k</sub>(x)</span>) for periodic crystal potentials <span class="math">V(x + a) = V(x)</span> using lattice translation operators that commute with <span class="math">Ĥ</span>.</li><li>Compute <strong>periodic lattice band dispersion</strong> in both the tight-binding limit (<span class="math">E(k) = E<sub>0</sub> - 2tcos(ka)</span>) and the Kronig–Penney periodic barrier model, bridging <strong>Brillouin zone Bragg band gaps</strong> directly to <strong>1D phononic metamaterial stop-bands</strong> and conductors vs. semiconductors vs. insulators.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-slightly-asymmetric-springs-amp-periodic-bridges" class="notes-h2">0. Basic Algebra Warm-Up: Slightly Asymmetric Springs &amp; Periodic Bridges</h2>
+<p>Almost no real mechanical engineering system or quantum semiconductor has a pure textbook equation with an exact closed-form answer. Maybe a beam carries a tiny concentrated sensor mass <span class="math">δ m</span> near midspan, or a crystal lattice has slight periodic corrugation <span class="math">V<sub>0</sub> cos(2π x / a)</span> rather than a flat free space.</p>
+<p>Notice two remarkably clean engineering tricks that run across both mechanical vibrations and <strong>Stanford EE 222/223</strong>:</p>
+<ol><li><strong>Sensitivity Expansion (<span class="math">δ λ = <strong>φ</strong><sup>T</sup> δ<strong>K</strong> <strong>φ</strong></span>):</strong> If you add a small stiffness perturbation <span class="math">δ<strong>K</strong></span> to a normalized vibration mode <span class="math"><strong>φ</strong><sub>n</sub></span>, you do <strong>not</strong> have to re-assemble and factor the whole <span class="math">10<sup>6</sup></span>-DOF finite element mesh just to estimate the new frequency! First-order Rayleigh sensitivity multiplies <span class="math"><strong>φ</strong><sub>n</sub><sup>T</sup> δ<strong>K</strong> <strong>φ</strong><sub>n</sub></span> directly.</li><li><strong>Coherent Pendulums vs. Stationary Modes:</strong> A pure quantum harmonic oscillator eigenstate <span class="math">| n⟩</span> has mean position <span class="math">⟨ x⟩ = 0</span> forever—it never swings back and forth like a classical mass on a spring! Superposing Fock rungs with exact Poisson weights builds a <strong>coherent state</strong> <span class="math">|α⟩</span> whose center oscillates at <span class="math">x<sub>0</sub>cos(ω t)</span> cleanly at the Heisenberg floor.</li></ol>
+<h3>0.1 Worked Example 1: Structural Stiffness Perturbation vs. Exact Diagonalization</h3>
+<p>Consider a simple 2-DOF vibration / two-state quantum system whose unperturbed diagonal Hamiltonian (in units of <span class="math">E<sub>0</sub></span>) is <span class="math">Ĥ<sub>0</sub> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>5</span></span></span> (<span class="math">E<sub>1</sub><sup>(0)</sup> = 1</span>, <span class="math">E<sub>2</sub><sup>(0)</sup> = 5</span>), perturbed by weak off-diagonal modal coupling <span class="math">Ĥ&#x27; = <span class="mat mat-2"><span>0</span><span>0.4</span><span>0.4</span><span>0</span></span></span>. Compute the ground-state energy to 1st and 2nd order and compare with the exact <span class="math">2× 2</span> eigenvalue:</p>
+<ol><li><strong>First-Order Shift (<span class="math">E<sub>1</sub><sup>(1)</sup> = ⟨ 1| Ĥ&#x27;| 1⟩</span>):</strong> <div class="math-block">E<sub>1</sub><sup>(1)</sup> = H&#x27;<sub>11</sub> = <strong>0</strong></div>
+<p><em>(Off-diagonal coupling produces zero first-order shift—just like symmetric cross-stiffness between orthogonal uncoupled modes!)</em></p></li><li><strong>Second-Order Shift (<span class="math">E<sub>1</sub><sup>(2)</sup> = <span class="frac"><span class="num">| H&#x27;<sub>21</sub>|<sup>2</sup></span><span class="den">E<sub>1</sub><sup>(0)</sup> - E<sub>2</sub><sup>(0)</sup></span></span></span>):</strong> <div class="math-block">E<sub>1</sub><sup>(2)</sup> = <span class="frac"><span class="num">(0.4)<sup>2</sup></span><span class="den">1 - 5</span></span> = <span class="frac"><span class="num">0.16</span><span class="den">-4</span></span> = <strong>-0.0400</strong> ⇒ E<sub>1</sub> ≈ 1 + 0 - 0.0400 = <strong>0.9600</strong></div></li><li><strong>Exact <span class="math">2× 2</span> Eigenvalue Check:</strong> Solving <span class="math">det(Ĥ<sub>0</sub> + Ĥ&#x27; - λ I) = (1-λ)(5-λ) - 0.16 = 0</span> yields <span class="math">λ<sub>-</sub> = 3 - √(4.16) ≈ <strong>0.96039</strong></span>—2nd-order perturbation hits <strong>99.96% accuracy</strong> in two lines of arithmetic! Notice also that <span class="math">E<sub>1</sub><sup>(2)</sup></span> is <strong>strictly negative</strong> for any ground state: level repulsion pushes the lower level down and the upper level up!</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-1-time-independent-perturbation-theory-rayleigh-schr-dinger" class="notes-h2">1. Time-Independent Perturbation Theory (Rayleigh–Schrödinger)</h2>
+<p>Suppose we know the exact unperturbed orthonormal eigenmodes <span class="math">Ĥ<sub>0</sub>| n<sup>(0)</sup>⟩ = E<sub>n</sub><sup>(0)</sup>| n<sup>(0)</sup>⟩</span>, and we switch on a small dimensionless expansion <span class="math">Ĥ(λ) = Ĥ<sub>0</sub> + λ Ĥ&#x27;</span> with <span class="math">λ ∈ [0, 1]</span>. Expand both eigenvalue and eigenstate in powers of <span class="math">λ</span>:</p>
+<div class="math-block">E<sub>n</sub> = E<sub>n</sub><sup>(0)</sup> + λ E<sub>n</sub><sup>(1)</sup> + λ<sup>2</sup> E<sub>n</sub><sup>(2)</sup> + …,      | n⟩ = | n<sup>(0)</sup>⟩ + λ| n<sup>(1)</sup>⟩ + λ<sup>2</sup>| n<sup>(2)</sup>⟩ + …</div>
+<p>Substitute both series into <span class="math">(Ĥ<sub>0</sub> + λ Ĥ&#x27;)| n⟩ = E<sub>n</sub>| n⟩</span> and collect powers of <span class="math">λ<sup>1</sup></span>:</p>
+<div class="math-block">(Ĥ<sub>0</sub> - E<sub>n</sub><sup>(0)</sup>)| n<sup>(1)</sup>⟩ + (Ĥ&#x27; - E<sub>n</sub><sup>(1)</sup>)| n<sup>(0)</sup>⟩ = 0</div>
+<p>Project onto <span class="math">⟨ n<sup>(0)</sup>|</span> (where <span class="math">⟨ n<sup>(0)</sup>|(Ĥ<sub>0</sub> - E<sub>n</sub><sup>(0)</sup>) = 0</span>) to isolate <span class="math">E<sub>n</sub><sup>(1)</sup></span>, and project onto <span class="math">⟨ m<sup>(0)</sup>|</span> (<span class="math">m ≠ n</span>) to obtain the first-order mode mixing coefficients:</p>
+<ol><li><strong>At order <span class="math">λ<sup>1</sup></span> (First-Order Energy &amp; Mode Mixing):</strong> <div class="math-block">E<sub>n</sub><sup>(1)</sup> = ⟨ n<sup>(0)</sup>| Ĥ&#x27; | n<sup>(0)</sup>⟩,      | n<sup>(1)</sup>⟩ = ∑<sub>m ≠ n</sub><span class="frac"><span class="num">⟨ m<sup>(0)</sup>| Ĥ&#x27; | n<sup>(0)</sup>⟩</span><span class="den">E<sub>n</sub><sup>(0)</sup> - E<sub>m</sub><sup>(0)</sup></span></span>| m<sup>(0)</sup>⟩</div></li><li><strong>At order <span class="math">λ<sup>2</sup></span> (Second-Order Level Repulsion):</strong> <div class="math-block">E<sub>n</sub><sup>(2)</sup> = ⟨ n<sup>(0)</sup>| Ĥ&#x27; | n<sup>(1)</sup>⟩ = ∑<sub>m ≠ n</sub> <span class="frac"><span class="num">|⟨ m<sup>(0)</sup>| Ĥ&#x27; | n<sup>(0)</sup>⟩|<sup>2</sup></span><span class="den">E<sub>n</sub><sup>(0)</sup> - E<sub>m</sub><sup>(0)</sup></span></span></div></li></ol>
+<p>Look at <strong>two crucial structural lessons</strong> visible right inside those denominators <span class="math">E<sub>n</sub><sup>(0)</sup> - E<sub>m</sub><sup>(0)</sup></span>:</p>
+<ul><li><strong>Level Repulsion:</strong> Every state <span class="math">m</span> above <span class="math">n</span> (<span class="math">E<sub>m</sub><sup>(0)</sup> &gt; E<sub>n</sub><sup>(0)</sup></span>) contributes a <strong>negative</strong> fraction, pushing <span class="math">E<sub>n</sub></span> downward, while every state below pushes <span class="math">E<sub>n</sub></span> upward. Neighboring energy eigenvalues <em>repel</em> when coupled!</li><li><strong>When Non-Degenerate PT Breaks Down (Degenerate Splitting):</strong> Look at <span class="math">E<sub>n</sub><sup>(0)</sup> - E<sub>m</sub><sup>(0)</sup></span> in the denominator! If two unperturbed states share the same energy (<span class="math">E<sub>m</sub><sup>(0)</sup> = E<sub>n</sub><sup>(0)</sup></span>) AND <span class="math">⟨ m<sup>(0)</sup>| Ĥ&#x27; | n<sup>(0)</sup>⟩ ≠ 0</span>, the naive fraction divides by zero (<span class="math">0/0</span>)! In that degenerate case (like <span class="math">2s/2p</span> Hydrogen Stark shift or symmetric 2-bar coupled beams), you <strong>must first diagonalize the <span class="math">2× 2</span> perturbation matrix <span class="math">Ĥ&#x27;</span> directly inside the small degenerate subspace</strong> before stepping outside it. For two equal unperturbed modes at energy <span class="math">E<sub>0</sub></span> coupled by off-diagonal stiffness <span class="math">v</span>, the characteristic matrix <span class="math"><span class="mat mat-2"><span>0</span><span>v</span><span>v</span><span>0</span></span></span> splits the degeneracy immediately into symmetric/antisymmetric eigenvalues <span class="math">E<sub>0</sub> ± v</span> with stable eigenstates <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| a⟩ ± | b⟩)</span>—known across mechanical vibrations as <strong>frequency veering and mode splitting</strong> when two symmetric structural sub-assemblies couple weakly!</li></ul>
+<h3>1.1 Worked Example 2: Half-Well Step Barrier in a 1D Quantum Wire (Verified in Project 1B)</h3>
+<p>Place a small constant step potential <span class="math">V&#x27;(x) = V<sub>0</sub> = 0.4 E<sub>1</sub><sup>(0)</sup></span> across the left half <span class="math">x ∈ [0, L/2]</span> of a 1D infinite square well (<span class="math">E<sub>n</sub><sup>(0)</sup> = n<sup>2</sup> E<sub>1</sub><sup>(0)</sup></span>):</p>
+<ul><li><strong>First-Order Energy Shift:</strong> By symmetry <span class="math">∫<sub>0</sub><sup>L/2</sup> <span class="frac"><span class="num">2</span><span class="den">L</span></span>sin<sup>2</sup>(π x/L) dx = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>, half the <span class="math">n=1</span> probability sits on the step: <div class="math-block">E<sub>1</sub><sup>(1)</sup> = 0.4 × 0.5 = <strong>+0.2000 E<sub>1</sub><sup>(0)</sup></strong> ⇒ E<sub>1</sub><sup>(0)</sup> + E<sub>1</sub><sup>(1)</sup> = <strong>1.2000 E<sub>1</sub><sup>(0)</sup></strong></div></li><li><strong>Second-Order Shift:</strong> Coupling from odd-to-even modes (<span class="math">n=1 → m = 2, 4, 6, …</span>) lowers the energy as the electron shifts slightly into the right-hand valley <span class="math">[L/2, L]</span>! Check the dominant <span class="math">m = 2</span> matrix element directly by integration: <span class="math">⟨ 2| V&#x27;| 1⟩ = 2 V<sub>0</sub> ∫<sub>0</sub><sup>1/2</sup> sin(2π x)sin(π x) dx = <span class="frac"><span class="num">4 V<sub>0</sub></span><span class="den">3π</span></span> ≈ 0.1698 E<sub>1</sub><sup>(0)</sup></span>, contributing <span class="math"><span class="frac"><span class="num">0.1698<sup>2</sup></span><span class="den">1 - 4</span></span> = -0.00961 E<sub>1</sub><sup>(0)</sup></span> (already <span class="math">96%</span> of the full second-order shift!). Summing all terms in Python (<code>projects/project_01b_quantum_mechanics_waves_and_spin/university_extensions.py</code>) gives <span class="math">E<sub>1</sub><sup>(2)</sup> = <strong>-0.0100 E<sub>1</sub><sup>(0)</sup></strong></span>, yielding: <div class="math-block">E<sub>1</sub><sup>PT2</sup> = 1.2000 - 0.0100 = <strong>1.19000 E<sub>1</sub><sup>(0)</sup></strong>   vs. exact matrix solve   E<sub>1</sub><sup>exact</sup> = <strong>1.19003 E<sub>1</sub><sup>(0)</sup></strong></div></li></ul>
+<p>A discrepancy of just <strong><span class="math">0.0024%</span></strong>! Notice also how every term in second order automatically tilts the ground state <span class="math">ψ<sub>1</sub>(x)</span> slightly away from the higher left-half barrier.</p>
+<hr class="notes-rule">
+<h2 id="sec-2-quantum-harmonic-oscillator-coherent-states-bridging-back-to-classical-springs" class="notes-h2">2. Quantum Harmonic Oscillator Coherent States <span class="math">|α⟩</span>: Bridging Back to Classical Springs</h2>
+<p>In Lesson 2.4, we solved the Quantum Harmonic Oscillator (<span class="math">Ĥ = ħω(â† â + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)</span>) and saw that its stationary eigenstates <span class="math">| n⟩</span> stay fixed in shape with <span class="math">⟨ x⟩ = 0</span> and <span class="math">⟨ p⟩ = 0</span> forever—very unlike a macroscopic steel pendulum swinging smoothly side to side!</p>
+<p>How does nature produce the classical swinging motion of a mechanical oscillator or laser beam from quantum mechanics? <strong>Roy Glauber (Nobel Prize 2005)</strong> and <strong>Erwin Schrödinger</strong> constructed <strong>coherent states</strong> <span class="math">|α⟩</span>—exact <strong>right eigenstates of the non-Hermitian annihilation operator</strong> <span class="math">â</span>:</p>
+<div class="math-block">â|α⟩ = α|α⟩,      α = |α| e<sup>iφ<sub>0</sub></sup> ∈ ℂ</div>
+<p>Notice carefully: because <span class="math">â</span> is <strong>not</strong> Hermitian (<span class="math">â† ≠ â</span>), its eigenvalue <span class="math">α</span> can be <strong>any complex number</strong>! Expand <span class="math">|α⟩ = ∑<sub>n=0</sub><sup>∞</sup> c<sub>n</sub> | n⟩</span> and apply <span class="math">â| n⟩ = √n| n-1⟩</span> cleanly:</p>
+<div class="math-block">∑<sub>n=1</sub><sup>∞</sup> c<sub>n</sub> √n| n-1⟩ = α ∑<sub>n=0</sub><sup>∞</sup> c<sub>n</sub> | n⟩ ⇒ c<sub>n</sub> = <span class="frac"><span class="num">α</span><span class="den">√n</span></span> c<sub>n-1</sub> = <span class="frac"><span class="num">α<sup>n</sup></span><span class="den">√(n!)</span></span> c<sub>0</sub></div>
+<p>Enforcing <span class="math">∑<sub>n=0</sub><sup>∞</sup> | c<sub>n</sub>|<sup>2</sup> = | c<sub>0</sub>|<sup>2</sup> ∑<sub>n=0</sub><sup>∞</sup> <span class="frac"><span class="num">|α|<sup>2n</sup></span><span class="den">n!</span></span> = | c<sub>0</sub>|<sup>2</sup> e<sup>|α|<sup>2</sup></sup> = 1</span> yields Glauber's normalized expansion:</p>
+<div class="math-block">|α⟩ = e<sup>-|α|<sup>2</sup> / 2</sup>∑<sub>n=0</sub><sup>∞</sup> <span class="frac"><span class="num">α<sup>n</sup></span><span class="den">√(n!)</span></span>| n⟩</div>
+<h3>2.1 Exact Physical Properties &amp; Worked Example 3 (<span class="math">α = 2</span>)</h3>
+<p>Verify four astonishing properties of <span class="math">|α⟩</span> immediately:</p>
+<ol><li><strong>Poisson Energy-Level Distribution:</strong> Measuring Fock energy rung <span class="math">n</span> yields exact Poisson probabilities with mean rung <span class="math">⟨n̂⟩ = ⟨α| â†â|α⟩ = |α|<sup>2</sup></span> and standard deviation <span class="math">Δ n = |α|</span>: <div class="math-block">P(n) = | c<sub>n</sub>|<sup>2</sup> = e<sup>-|α|<sup>2</sup></sup><span class="frac"><span class="num">|α|<sup>2n</sup></span><span class="den">n!</span></span></div>
+<p>Let us check <strong>Worked Example 3</strong> numerically for <span class="math">α = 2</span> (<span class="math">⟨n̂⟩ = 4</span>):</p>
+<ul><li><span class="math">P(0) = e<sup>-4</sup> ≈ <strong>0.01832</strong></span> (<span class="math">1.83%</span> vacuum probability)</li><li><span class="math">P(3) = e<sup>-4</sup><span class="frac"><span class="num">4<sup>3</sup></span><span class="den">6</span></span> = <span class="frac"><span class="num">64</span><span class="den">6</span></span>e<sup>-4</sup> ≈ <strong>0.19537</strong></span> (<span class="math">19.54%</span>)</li><li><span class="math">P(4) = e<sup>-4</sup><span class="frac"><span class="num">4<sup>4</sup></span><span class="den">24</span></span> = <span class="frac"><span class="num">256</span><span class="den">24</span></span>e<sup>-4</sup> ≈ <strong>0.19537</strong></span> (<span class="math">19.54%</span>)! Notice how relative energy spread <span class="math"><span class="frac"><span class="num">Δ E</span><span class="den">⟨ E⟩</span></span> ≈ <span class="frac"><span class="num">Δ n</span><span class="den">⟨ n⟩</span></span> = <span class="frac"><span class="num">1</span><span class="den">|α|</span></span> → 0</span> as macroscopic amplitude grows (<span class="math">α = 10<sup>10</sup></span> gives <span class="math">0.000001%</span> jitter!).</li></ul></li><li><strong>Time Evolution Preserves Coherence:</strong> Multiplying each <span class="math">| n⟩</span> by <span class="math">e<sup>-i(n + 1/2)ω t</sup></span> simply rotates <span class="math">α ↦ α(t) = α e<sup>-iω t</sup></span>: <div class="math-block">|α(t)⟩ = e<sup>-iω t/2</sup>| α e<sup>-iω t</sup>⟩</div></li><li><strong>Exact Classical Sinusoidal Motion:</strong> Compute <span class="math">⟨ x̂(t)⟩ = √(<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)⟨α(t)|(â + â†)|α(t)⟩</span> using <span class="math">⟨α(t)| â |α(t)⟩ = α e<sup>-iω t</sup></span> and <span class="math">⟨α(t)| â† |α(t)⟩ = α<sup>*</sup> e<sup>+iω t</sup></span>, whose sum equals <span class="math">α e<sup>-iω t</sup> + α<sup>*</sup> e<sup>iω t</sup> = 2|α|cos(ω t - φ<sub>0</sub>)</span>: <div class="math-block">⟨x̂(t)⟩ = √(<span class="frac"><span class="num">2ħ</span><span class="den">mω</span></span>) |α|cos(ω t - φ<sub>0</sub>)</div>
+<p>The wavepacket centroid glides back and forth in the parabolic spring well <strong>identically</strong> to a classical spring-mass oscillator!</p></li><li><strong>Minimum Heisenberg Uncertainty at All Times:</strong> <span class="math">Δ x(t)Δ p(t) ≡ <span class="frac"><span class="num">ħ</span><span class="den">2</span></span></span>—the Gaussian packet never spreads or disperses inside a harmonic well!</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-periodic-potentials-bloch-s-theorem-amp-crystal-band-gaps" class="notes-h2">3. Periodic Potentials, Bloch's Theorem &amp; Crystal Band Gaps</h2>
+<p>Why is copper an electrical conductor, silicon a semiconductor with a <span class="math">1.1 eV</span> band gap, and diamond or quartz an insulator? <strong>MIT 8.04</strong> and <strong>Stanford EE 223</strong> derive the answer from the <strong>1D periodic crystal lattice</strong>: an array of atomic ion cores spaced by lattice constant <span class="math">a</span>, creating a strictly periodic potential:</p>
+<div class="math-block">V(x + a) = V(x)</div>
+<p>Define the discrete <strong>lattice translation unitary operator</strong> <span class="math">T̂<sub>a</sub></span> shifting any wavefunction by one unit cell: <span class="math">T̂<sub>a</sub> ψ(x) = ψ(x + a)</span>. Because <span class="math">V(x + a) = V(x)</span>, shifting coordinates leaves <span class="math">Ĥ</span> unchanged—meaning <span class="math">[Ĥ, T̂<sub>a</sub>] = 0</span>!</p>
+<p>Just as in Lesson 1.5's CSCO theorem, commuting operators share simultaneous eigenstates! Since <span class="math">T̂<sub>a</sub></span> is unitary, its eigenvalues must have unit modulus <span class="math">e<sup>ika</sup></span> for a real wavenumber <span class="math">k</span> (<strong>crystal momentum</strong>):</p>
+<div class="math-block">ψ<sub>k</sub>(x + a) = e<sup>ika</sup>  ψ<sub>k</sub>(x) ⇔ ψ<sub>k</sub>(x) = e<sup>ikx</sup>  u<sub>k</sub>(x),      u<sub>k</sub>(x + a) = u<sub>k</sub>(x)</div>
+<p>This is <strong>Bloch's Theorem (1929)</strong>—literally a spatial crystal version of <strong>Floquet stability theory</strong> in mechanical vibrations!</p>
+<h3>3.1 Physical Origins of Energy Band Gaps &amp; ME Phononic Metamaterials</h3>
+<p>Watch what happens when an electron wave with wavenumber <span class="math">k</span> crosses a periodic chain of weak Bragg scattering barriers (<span class="math">V(x) = V<sub>0</sub>cos(2π x / a)</span>):</p>
+<ul><li>Inside the <strong>First Brillouin Zone</strong> <span class="math">k ∈ [-<span class="frac"><span class="num">π</span><span class="den">a</span></span>, +<span class="frac"><span class="num">π</span><span class="den">a</span></span>]</span>, away from the zone edges, waves propagate freely.</li><li>Right at the <strong>Brillouin zone boundary</strong> <span class="math">k = ± <span class="frac"><span class="num">π</span><span class="den">a</span></span></span>, the electron wavelength <span class="math">λ = 2π/| k| = 2a</span> satisfies the exact <strong>Bragg reflection condition</strong>: waves bouncing off successive lattice planes interfere <strong>constructively backward</strong>, forming two distinct standing waves: <ul><li><span class="math">cos(π x / a)</span> piles probability <strong>directly atop the attractive ion cores</strong> (lower energy <span class="math">E<sub>-</sub></span>).</li><li><span class="math">sin(π x / a)</span> piles probability <strong>between the ion cores</strong> (higher energy <span class="math">E<sub>+</sub></span>).</li></ul></li></ul>
+<p>The energy splitting <span class="math">Δ E<sub>gap</sub> = E<sub>+</sub> - E<sub>-</sub> = 2| V<sub>G</sub>|</span> between those two standing waves creates a <strong>Forbidden Energy Band Gap</strong> where <strong>zero</strong> propagating states exist!</p>
+<p><strong>Mechanical Engineering Bridge (Phononic Crystals &amp; Metamaterial Vibration Isolators):</strong> Build an identical 1D periodic beam or spring-mass chain alternating stiffnesses <span class="math">k<sub>1</sub> ≠ k<sub>2</sub></span> or masses <span class="math">m<sub>1</sub> ≠ m<sub>2</sub></span> spaced every <span class="math">a</span>. Acoustic waves obey the <strong>exact same Bloch dispersion equation</strong>, creating <strong>phononic stop-bands</strong> that block machinery vibration frequencies completely without heavy damping foam!</p>
+<h3>3.2 Worked Example 4: Tight-Binding Bloch Band &amp; Kronig–Penney Band Gap</h3>
+<p>Write the nearest-neighbor <strong>tight-binding Hamiltonian</strong> along an infinite crystal chain of orbitals <span class="math">| j⟩</span> (site energy <span class="math">E<sub>0</sub></span>, inter-site tunneling/hopping amplitude <span class="math">-t &lt; 0</span>):</p>
+<div class="math-block">Ĥ| j⟩ = E<sub>0</sub>| j⟩ - t(| j - 1⟩ + | j + 1⟩)</div>
+<p>Plug in the Bloch wave ansatz <span class="math">|ψ<sub>k</sub>⟩ = ∑<sub>j</sub> e<sup>ikja</sup>| j⟩</span>:</p>
+<div class="math-block">Ĥ|ψ<sub>k</sub>⟩ = ∑<sub>j</sub> e<sup>ikja</sup>[E<sub>0</sub> - t(e<sup>-ika</sup> + e<sup>+ika</sup>)]| j⟩ = [E<sub>0</sub> - 2tcos(ka)]|ψ<sub>k</sub>⟩,      E(k) = E<sub>0</sub> - 2tcos(ka)</div>
+<p>Calculate the band parameters for <span class="math">E<sub>0</sub> = 5.0 eV</span> and <span class="math">t = 1.2 eV</span>:</p>
+<ul><li><strong>Band Bottom (<span class="math">k = 0</span>):</strong> <span class="math">E(0) = 5.0 - 2(1.2)(1) = <strong>2.6 eV</strong></span>.</li><li><strong>Brillouin Zone Edge (<span class="math">k = ± π/a</span>):</strong> <span class="math">E(π/a) = 5.0 - 2(1.2)(-1) = <strong>7.4 eV</strong></span>.</li><li><strong>Total Allowed Bandwidth:</strong> <span class="math">W = 7.4 - 2.6 = 4t = <strong>4.8 eV</strong></span>.</li><li><strong>Effective Mass Near Band Minimum (<span class="math">k ≈ 0</span>):</strong> Expand <span class="math">cos(ka) ≈ 1 - <span class="frac"><span class="num">1</span><span class="den">2</span></span>k<sup>2</sup> a<sup>2</sup></span>: <div class="math-block">E(k) ≈ 2.6 + (t a<sup>2</sup>) k<sup>2</sup> = E<sub>min</sub> + <span class="frac"><span class="num">ħ<sup>2</sup> k<sup>2</sup></span><span class="den">2 m<sup>*</sup></span></span> ⇒ m<sup>*</sup> = <span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2 t a<sup>2</sup></span></span></div>
+<p>Stronger inter-atom overlap <span class="math">t</span> widens the bandwidth and gives conduction electrons a <strong>lighter effective mass</strong> <span class="math">m<sup>*</sup></span>!</p></li></ul>
+<p>Now compare with our exact continuous <strong>Kronig–Penney delta-comb solver</strong> in <code>projects/project_01b_quantum_mechanics_waves_and_spin/university_extensions.py</code> (<span class="math">cos(ka) = cos(α a) + P<sub>0</sub> <span class="frac"><span class="num">sin(α a)</span><span class="den">α a</span></span></span> with <span class="math">P<sub>0</sub> = 2.5</span>):</p>
+<ul><li><strong>Band 1 (Valence):</strong> Spans dimensionless energy <span class="math">(α a)<sup>2</sup> ∈ [3.43, <strong>9.8665</strong>]</span> (just below <span class="math">π<sup>2</sup> = 9.8696</span>).</li><li><strong>Band 2 (Conduction):</strong> Starts at <span class="math">(α a)<sup>2</sup> = <strong>17.7559</strong></span>.</li><li><strong>Forbidden Band Gap:</strong> <span class="math">Δ((α a)<sup>2</sup>) = 17.7559 - 9.8665 = <strong>7.8895</strong></span>—no wave at any real crystal momentum <span class="math">k</span> can propagate inside that band gap!</li></ul>
+<p>Finally, combine <strong>Pauli Exclusion (Lesson 2.5)</strong> with <strong>Bloch Bands</strong>:</p>
+<ul><li>If a crystal's highest occupied band is <strong>partially filled</strong> (like monovalent sodium or copper), electrons easily hop into infinitesimally higher <span class="math">k</span>-states <span class="math">⇒</span> <strong>Metal (Conductor)</strong>.</li><li>If bands are <strong>completely filled</strong> up to a large band gap (<span class="math">Δ E<sub>gap</sub> ≳ 4 eV</span>, like diamond/quartz) <span class="math">⇒</span> <strong>Insulator</strong>.</li><li>If the band gap is modest (<span class="math">Δ E<sub>gap</sub> ≈ 0.7–1.5 eV</span>, like silicon <span class="math">1.12 eV</span> or GaAs <span class="math">1.42 eV</span>) <span class="math">⇒</span> <strong>Semiconductor</strong>, powering every transistor, solar cell, and cryogenic CMOS readout controller!</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-4-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">4. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>1st-Order PT</strong></td><td><span class="math">E<sub>n</sub><sup>(1)</sup> = ⟨ n<sup>(0)</sup>| Ĥ&#x27;| n<sup>(0)</sup>⟩</span></td><td>Direct Rayleigh modal sensitivity <span class="math"><strong>φ</strong><sub>n</sub><sup>T</sup>δ<strong>K</strong> <strong>φ</strong><sub>n</sub></span></td></tr><tr><td><strong>2nd-Order PT</strong></td><td><span class="math">E<sub>n</sub><sup>(2)</sup> = ∑<sub>m≠ n</sub><span class="frac"><span class="num">|⟨ m<sup>(0)</sup>| Ĥ&#x27;| n<sup>(0)</sup>⟩|<sup>2</sup></span><span class="den">E<sub>n</sub><sup>(0)</sup>-E<sub>m</sub><sup>(0)</sup></span></span></span></td><td>Off-diagonal mode coupling &amp; eigenvalue repulsion</td></tr><tr><td><strong>Coherent State</strong></td><td><span class="math">â|α⟩ = α|α⟩</span>, <span class="math">P(n) = e<sup>-|α|<sup>2</sup></sup><span class="frac"><span class="num">|α|<sup>2n</sup></span><span class="den">n!</span></span></span></td><td>Minimum-uncertainty Gaussian packet swinging like a classical pendulum</td></tr><tr><td><strong>Bloch's Theorem</strong></td><td><span class="math">ψ<sub>k</sub>(x+a) = e<sup>ika</sup>ψ<sub>k</sub>(x)</span>, <span class="math">u<sub>k</sub>(x+a)=u<sub>k</sub>(x)</span></td><td>Spatial Floquet wave in a periodic lattice or metamaterial</td></tr><tr><td><strong>Tight-Binding Band</strong></td><td><span class="math">E(k) = E<sub>0</sub> - 2tcos(ka)</span>, bandwidth <span class="math">= 4t</span></td><td>Periodic mass-spring dispersion opening stop-band gaps</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"Non-degenerate 2nd-order perturbation works for degenerate states too."</em></td><td>Never! When <span class="math">E<sub>m</sub><sup>(0)</sup> = E<sub>n</sub><sup>(0)</sup></span> with non-zero coupling, you must first diagonalize <span class="math">Ĥ&#x27;</span> inside the degenerate subspace.</td></tr><tr><td><em>"A single Fock state <span class="math">| n⟩</span> oscillates back and forth like a classical spring."</em></td><td>False! Every <span class="math">| n⟩</span> is stationary (<span class="math">|ψ(t)|<sup>2</sup></span> is constant and <span class="math">⟨ x⟩ = 0</span>); classical oscillation requires coherent superposition <span class="math">|α⟩</span>.</td></tr><tr><td><em>"In a periodic crystal, electrons scatter off every atom like billiard balls."</em></td><td>No! Perfect periodic lattice scattering produces unobstructed Bloch waves; electrical resistance comes ONLY from lattice thermal vibrations (phonons) and defects!</td></tr><tr><td><em>"Adding stronger lattice barriers always shrinks the band gap."</em></td><td>Opposite! Increasing lattice contrast <span class="math">P<sub>0</sub></span> <strong>widens</strong> forbidden band gaps and <strong>narrows</strong> allowed conducting bands toward isolated well levels.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-self-check-practice-problems" class="notes-h2">5. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (Rayleigh–Schrödinger PT):</strong> A two-level oscillator has <span class="math">Ĥ<sub>0</sub> = diag(2, 10)</span> and perturbation <span class="math">Ĥ&#x27; = <span class="mat mat-2"><span>0.3</span><span>0.8</span><span>0.8</span><span>-0.3</span></span></span>. Calculate the approximate ground-state energy <span class="math">E<sub>1</sub> ≈ E<sub>1</sub><sup>(0)</sup> + E<sub>1</sub><sup>(1)</sup> + E<sub>1</sub><sup>(2)</sup></span> and compare with the exact eigenvalue.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><span class="math">E<sub>1</sub><sup>(0)</sup> = 2</span>. First-order shift: <span class="math">E<sub>1</sub><sup>(1)</sup> = H&#x27;<sub>11</sub> = <strong>+0.3000</strong></span>.</li><li>Second-order shift: <span class="math">E<sub>1</sub><sup>(2)</sup> = <span class="frac"><span class="num">| 0.8|<sup>2</sup></span><span class="den">2 - 10</span></span> = <span class="frac"><span class="num">0.64</span><span class="den">-8</span></span> = <strong>-0.0800</strong></span>.</li><li>Total 2nd-order estimate: <span class="math">E<sub>1</sub><sup>PT2</sup> = 2 + 0.3 - 0.08 = <strong>2.2200</strong></span>. Exact check: eigenvalues of <span class="math"><span class="mat mat-2"><span>2.3</span><span>0.8</span><span>0.8</span><span>9.7</span></span></span> satisfy <span class="math">6 - √((3.7)<sup>2</sup> + 0.64) = 6 - √(14.33) ≈ <strong>2.2145</strong></span> (error <span class="math">0.25%</span>).</li></ol></div></details>
+<p><strong>Problem 2 (Coherent State Statistics):</strong> A laser mode in a cavity sits in coherent state <span class="math">|α⟩</span> with mean photon count <span class="math">⟨n̂⟩ = |α|<sup>2</sup> = 9</span>. What are the Fock photon standard deviation <span class="math">Δ n</span> and the fractional uncertainty <span class="math">Δ n / ⟨n̂⟩</span>, and what is <span class="math">P(n=0)</span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Because <span class="math">P(n)</span> is Poisson with mean <span class="math">λ = |α|<sup>2</sup> = 9</span>, variance equals mean: <span class="math">Δ n = √9 = <strong>3</strong></span>.</li><li>Fractional spread <span class="math">Δ n / ⟨n̂⟩ = 3/9 = <strong>33.3%</strong></span> (shrinking as <span class="math">1/√(⟨ n⟩)</span>). Vacuum probability <span class="math">P(0) = e<sup>-9</sup> ≈ <strong>1.234× 10<sup>-4</sup></strong></span>.</li></ol></div></details>
+<p><strong>Problem 3 (Bloch Crystal Translation):</strong> A Bloch wavefunction <span class="math">ψ<sub>k</sub>(x)</span> has wavevector <span class="math">k = <span class="frac"><span class="num">π</span><span class="den">2a</span></span></span> on a lattice of spacing <span class="math">a = 0.4 nm</span>. If <span class="math">ψ<sub>k</sub>(x<sub>0</sub>) = 0.5 + 0.5i</span>, what is <span class="math">ψ<sub>k</sub>(x<sub>0</sub> + 2a)</span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>By Bloch's theorem applied twice: <span class="math">ψ<sub>k</sub>(x<sub>0</sub> + 2a) = e<sup>ik(2a)</sup>ψ<sub>k</sub>(x<sub>0</sub>) = e<sup>iπ</sup>ψ<sub>k</sub>(x<sub>0</sub>) = -ψ<sub>k</sub>(x<sub>0</sub>) = <strong>-0.5 - 0.5i</strong></span>. Notice the probability density <span class="math">|ψ<sub>k</sub>(x)|<sup>2</sup></span> remains strictly periodic with period <span class="math">a</span>!</li></ol></div></details>
+<p><strong>Problem 4 (Tight-Binding Bandwidth &amp; Insulator vs. Metal):</strong> A 1D crystal has tight-binding dispersion <span class="math">E(k) = 3.0 - 1.5cos(ka) eV</span>. What is the full band width <span class="math">W</span>, and if each unit cell donates <strong>one</strong> valence electron (with spin degeneracy <span class="math">2</span> per <span class="math">k</span>-state), is the material a metal or an insulator?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Here <span class="math">E<sub>0</sub> = 3.0 eV</span> and hopping <span class="math">t = 1.5 eV</span>, so the band runs from <span class="math">3.0 - 2(1.5) = 0.0 eV</span> to <span class="math">3.0 + 2(1.5) = 6.0 eV</span>, giving full bandwidth <span class="math">W = 4t = <strong>6.0 eV</strong></span>.</li><li>Because each spatial band state holds <strong>2 spin states</strong> (<span class="math">↑, ↓</span>), <span class="math">N</span> unit cells hold <span class="math">2N</span> total electrons, yet 1 electron/cell fills only <span class="math">N</span> slots (<strong>50% full band</strong>!). Because unoccupied states exist infinitesimally above the Fermi level, this crystal is an electrical <strong>metal</strong>.</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "Real Imperfect Devices",
+    "narration": "Welcome to Lesson 2.6! Real mechanical structures and quantum devices always contain small imperfections or periodic repeating lattices. Perturbation theory lets us track shifts without re-solving everything from scratch.",
+    "audioSrc": "audio/qm06_slide_01.mp3",
+    "html": "<h3>Sensitivity Without Re-Meshing</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>FEA sensitivity δλ_n ≈ φ_nᵀ δK φ_n ↔ E_n^(1) = ⟨n|H'|n⟩</li><li>2nd-order level repulsion pushes lower eigenvalues down</li><li>Coherent states recover classical swinging wavepackets</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Small Perturbations and Modal Sensitivity\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Eigenvalue Sensitivity Without Full Re-Meshing</text>\n        <rect x=\"28\" y=\"54\" width=\"136\" height=\"58\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"96\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">FEA Structural δK</text>\n        <text x=\"96\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#334155\">δλ_n ≈ φ_nᵀ δK φ_n</text>\n        <rect x=\"196\" y=\"54\" width=\"136\" height=\"58\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"264\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Quantum H' Perturb</text>\n        <text x=\"264\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#334155\">E_n^(1) = ⟨n| H' |n⟩</text>\n        <rect x=\"40\" y=\"128\" width=\"280\" height=\"56\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"180\" y=\"150\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#92400e\">2nd-Order Level Repulsion</text>\n        <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Coupled modes push lower states down &amp; upper states up</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Worked Example 1: 2-Level PT",
+    "narration": "In Worked Example 1, coupling two modes at energy one and five with off-diagonal strength zero point four gives zero first-order shift, and minus zero point zero four at second order—matching exact eigenvalues to ninety-nine point nine six percent!",
+    "audioSrc": "audio/qm06_slide_02.mp3",
+    "html": "<h3>Level Repulsion Check</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>H₀ = diag(1, 5), coupling H'₁₂ = 0.4</li><li>E₁⁽¹⁾ = 0,  E₁⁽²⁾ = 0.4² / (1 − 5) = <strong>−0.0400</strong></li><li>PT2 = <strong>0.9600</strong> vs. Exact = <strong>0.96039</strong> (99.96%)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Two-State Coupling\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">H₀ = diag(1, 5) + H' = [[0, 0.4], [0.4, 0]]</text>\n        <line x1=\"46\" y1=\"68\" x2=\"146\" y2=\"68\" stroke=\"#64748b\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n        <line x1=\"46\" y1=\"150\" x2=\"146\" y2=\"150\" stroke=\"#64748b\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n        <line x1=\"196\" y1=\"58\" x2=\"314\" y2=\"58\" stroke=\"#0f766e\" stroke-width=\"3\"/>\n        <line x1=\"196\" y1=\"162\" x2=\"314\" y2=\"162\" stroke=\"#0f4c81\" stroke-width=\"3\"/>\n        <text x=\"96\" y=\"142\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Unperturbed E₁⁽⁰⁾=1</text>\n        <text x=\"255\" y=\"148\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">PT2 = 0.9600</text>\n        <text x=\"255\" y=\"184\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">Exact = 0.96039 (99.96%!)</text>\n        <text x=\"255\" y=\"48\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">Upper pushed +0.04 → 5.04</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "Rayleigh–Schrödinger Series",
+    "narration": "The Rayleigh–Schrödinger series handles non-degenerate perturbations cleanly, though whenever unperturbed energies match with nonzero coupling you must diagonalize inside that degenerate block first—just like symmetric coupled beams.",
+    "audioSrc": "audio/qm06_slide_03.mp3",
+    "html": "<h3>Degenerate Breakdown Rule</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">E_n^(2) = ∑_{m≠n} |H'_{mn}|² / (E_n^(0) − E_m^(0))</div><ul><li>Watch E_n^(0) = E_m^(0): diagonalize H' inside degenerate block first!</li><li>Mirrors mechanical frequency veering in coupled symmetric beams</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rayleigh-Schrodinger PT Series\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Non-Degenerate Perturbation Equations</text>\n        <rect x=\"28\" y=\"56\" width=\"304\" height=\"36\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"79\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">E_n^(1) = ⟨n^(0)| H' |n^(0)⟩</text>\n        <rect x=\"28\" y=\"100\" width=\"304\" height=\"44\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n        <text x=\"180\" y=\"126\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">E_n^(2) = ∑_{m≠n} |⟨m^(0)|H'|n^(0)⟩|² / (E_n^(0) − E_m^(0))</text>\n        <text x=\"180\" y=\"170\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b91c1c\">Degeneracy Alert: if E_m^(0)=E_n^(0), diagonalize H' block first!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "Worked Example 2: Half-Well Step",
+    "narration": "In Worked Example 2, adding a point-four step barrier across half of a one-dimensional box yields second-order perturbation energy one point one nine zero zero zero, matching exact thirty-mode diagonalization to two thousandths of a percent!",
+    "audioSrc": "audio/qm06_slide_04.mp3",
+    "html": "<h3>Project 1B Exact Check</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Step V₀ = 0.4 E₁⁽⁰⁾ on [0, L/2]</li><li>E₁⁽¹⁾ = +0.2000,  E₁⁽²⁾ = −0.0100 ⇒ <strong>1.19000 E₁⁽⁰⁾</strong></li><li>Exact 30-mode solve: <strong>1.19003</strong> (0.0024% error!)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Half-Well Step Barrier Accuracy\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Example 2: Half-Well Step V₀ = 0.4 E₁⁽⁰⁾</text>\n        <line x1=\"40\" y1=\"158\" x2=\"320\" y2=\"158\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <path d=\"M 40 158 L 40 94 L 180 94 L 180 158\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n        <path d=\"M 40 158 Q 140 80 205 64 T 320 158\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.8\"/>\n        <text x=\"242\" y=\"78\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">ψ₁ tilts rightward</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">PT1=1.200 → PT2=1.19000 vs Exact=1.19003 (0.0024% err!)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "QHO Coherent States |α⟩",
+    "narration": "While stationary Fock states stay frozen with zero mean position, Glauber's coherent states—right eigenstates of the lowering operator a—follow exact Poisson number statistics around a mean of alpha squared.",
+    "audioSrc": "audio/qm06_slide_05.mp3",
+    "html": "<h3>Eigenstates of Lowering â</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>â|α⟩ = α|α⟩ ⇒ |α⟩ = e^(−|α|²/2) ∑ (αⁿ/√n!) |n⟩</li><li>Poisson stats P(n) = e^(−|α|²)|α|^(2n)/n!</li><li>Relative spread Δn/⟨n⟩ = 1/|α| vanishes at macro scale</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QHO Coherent State Eigenvalue Definition\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"42\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f766e\">Glauber Coherent State: â|α⟩ = α|α⟩</text>\n        <rect x=\"30\" y=\"60\" width=\"300\" height=\"44\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n        <text x=\"180\" y=\"87\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">|α⟩ = e^(−|α|²/2) ∑ (αⁿ / √n!) |n⟩</text>\n        <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Poisson occupancy: P(n) = e^(−|α|²) |α|^(2n) / n!</text>\n        <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">⟨n⟩ = |α|²,   Δn = |α|   ⇒   Δn/⟨n⟩ = 1/|α| → 0</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Worked Example 3: Classical Spring",
+    "narration": "For alpha equals two, the mean excitation is four with nineteen point five percent probability at n equals three and four, and the Gaussian centroid swings smoothly just like a classical spring while saturating Heisenberg uncertainty!",
+    "audioSrc": "audio/qm06_slide_06.mp3",
+    "html": "<h3>Coherent α = 2 Wavepacket</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Mean ⟨n⟩ = 4, P(0)=1.83%, P(3)=P(4)=<strong>19.54%</strong></li><li>Centroid ⟨x(t)⟩ ∝ |α|cos(ωt − φ₀) swings classically</li><li>Maintains minimum Δx·Δp = ħ/2 without dispersion!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 3: Classical Oscillating Packet\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Coherent State α = 2 (⟨n⟩ = 4): Oscillating Classical Spring!</text>\n        <path d=\"M 48 52 Q 180 206 312 52\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n        <path d=\"M 150 112 Q 210 56 270 112\" fill=\"#93c5fd\" fill-opacity=\"0.55\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n        <line x1=\"150\" y1=\"124\" x2=\"266\" y2=\"124\" stroke=\"#b45309\" stroke-width=\"2.5\"/>\n        <text x=\"180\" y=\"158\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">⟨x(t)⟩ ∝ |α| cos(ωt − φ₀),   Δx·Δp = ħ/2 always</text>\n        <text x=\"180\" y=\"180\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">P(0) = 1.83%,  P(3) = P(4) = 19.54%</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Bloch's Theorem in Crystals",
+    "narration": "Inside a periodic crystal where V of x plus a equals V of x, lattice translation commutes with H. Bloch's theorem proves eigenstates are plane waves modulated by periodic unit-cell envelopes, matching mechanical Floquet theory.",
+    "audioSrc": "audio/qm06_slide_07.mp3",
+    "html": "<h3>Periodic Translation Symmetry</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>V(x + a) = V(x) ⇒ [H, T_a] = 0 simultaneous modes</li><li>ψ_k(x + a) = e^(ika) ψ_k(x) inside Brillouin zone [−π/a, π/a]</li><li>Spatial crystal cousin of mechanical Floquet waves</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Periodic Lattice Translation Bloch Theorem\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Bloch's Theorem: V(x + a) = V(x) ⇒ [H, T_a] = 0</text>\n        <circle cx=\"60\" cy=\"86\" r=\"10\" fill=\"#0f4c81\"/>\n        <circle cx=\"120\" cy=\"86\" r=\"10\" fill=\"#0f4c81\"/>\n        <circle cx=\"180\" cy=\"86\" r=\"10\" fill=\"#0f4c81\"/>\n        <circle cx=\"240\" cy=\"86\" r=\"10\" fill=\"#0f4c81\"/>\n        <circle cx=\"300\" cy=\"86\" r=\"10\" fill=\"#0f4c81\"/>\n        <line x1=\"120\" y1=\"68\" x2=\"180\" y2=\"68\" stroke=\"#b45309\" stroke-width=\"2\"/>\n        <text x=\"150\" y=\"62\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">a</text>\n        <rect x=\"34\" y=\"114\" width=\"292\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"138\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">ψ_k(x + a) = e^(ika) ψ_k(x)   ⇔   e^(ikx) u_k(x)</text>\n        <text x=\"180\" y=\"158\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Spatial Floquet wave inside 1st Brillouin Zone [−π/a, π/a]</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Bragg Band Gaps & Metamaterials",
+    "narration": "At the Brillouin zone edges plus or minus pi over a, Bragg reflection splits waves into two standing patterns on versus between ion cores—opening forbidden energy band gaps, the exact quantum cousin of phononic vibration stop-bands!",
+    "audioSrc": "audio/qm06_slide_08.mp3",
+    "html": "<h3>Stop-Bands Explained</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>At k = ±π/a, standing waves cos vs sin split by ΔE = 2|V_G|</li><li>No propagating waves exist inside forbidden energy gap</li><li>ME periodic alternating springs build exact acoustic stop-bands!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Bragg Reflection Band Gaps & Phononic Stop-Bands\"><rect x=\"12\" y=\"14\" width=\"336\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Origin of Band Gaps at k = ±π/a (λ = 2a)</text>\n        <rect x=\"28\" y=\"54\" width=\"144\" height=\"116\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"100\" y=\"76\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">cos(πx/a) &amp; sin(πx/a)</text>\n        <text x=\"100\" y=\"102\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">One peaks ON ion cores (E₋)</text>\n        <text x=\"100\" y=\"122\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">One peaks BETWEEN cores (E₊)</text>\n        <text x=\"100\" y=\"150\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">ΔE_gap = 2|V_G|</text>\n        <rect x=\"188\" y=\"54\" width=\"144\" height=\"116\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"260\" y=\"76\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">ME Metamaterials</text>\n        <text x=\"260\" y=\"104\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Periodic spring chains</text>\n        <text x=\"260\" y=\"124\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">block acoustic vibration</text>\n        <text x=\"260\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#047857\">Exact phononic stop-band!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Worked Example 4: Band Numbers",
+    "narration": "In Worked Example 4, a tight-binding band spans four t in energy width, and our continuous Kronig–Penney solver opens an exact gap of seven point eight nine between the valence and conduction bands.",
+    "audioSrc": "audio/qm06_slide_09.mp3",
+    "html": "<h3>Tight-Binding & Kronig-Penney</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>E(k) = 5.0 − 2.4 cos(ka) eV spans [2.6, 7.4] eV (W = <strong>4.8 eV</strong>)</li><li>Effective mass near k=0: m* = ħ² / (2ta²)</li><li>Kronig–Penney P₀=2.5 gap: 9.87 → 17.76 (Δ = <strong>7.89</strong>)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 4: Tight-Binding & Kronig-Penney Bands\"><rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">E(k) = E₀ − 2t cos(ka)  &amp;  Kronig–Penney Band Gap</text>\n        <rect x=\"44\" y=\"92\" width=\"272\" height=\"32\" fill=\"#fef3c7\" stroke=\"#f59e0b\" stroke-dasharray=\"4 2\"/>\n        <text x=\"180\" y=\"112\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#92400e\">Forbidden Gap Δ = 7.89 (P₀=2.5)</text>\n        <path d=\"M 48 128 Q 180 182 312 128\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.8\"/>\n        <path d=\"M 48 86 Q 180 40 312 86\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.8\"/>\n        <text x=\"180\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Tight-binding: E(0)=2.6 eV to E(π/a)=7.4 eV (W = 4.8 eV)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "Metals, Semiconductors, Insulators",
+    "narration": "Combine Pauli exclusion—two spins per state—with Bloch bands and all solids separate cleanly: half-filled bands make metals, small gaps make semiconductors like silicon, and wide gaps make insulators.",
+    "audioSrc": "audio/qm06_slide_10.mp3",
+    "html": "<h3>Pauli + Bloch Combined</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Each Bloch band holds 2N spin-orbital slots</li><li>1 e⁻/cell ⇒ 50% filled Metal; 2 e⁻/cell + small gap ⇒ Silicon</li><li>Wide gap (&gt;4 eV) ⇒ Quartz / Diamond Insulator</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Metals Semiconductors vs Insulators\"><rect x=\"10\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"63\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Metal</text>\n        <rect x=\"28\" y=\"88\" width=\"70\" height=\"72\" fill=\"#dbeafe\" stroke=\"#0f4c81\"/>\n        <rect x=\"28\" y=\"124\" width=\"70\" height=\"36\" fill=\"#0f4c81\"/>\n        <text x=\"63\" y=\"182\" text-anchor=\"middle\" font-size=\"9\" fill=\"#334155\">50% filled band</text>\n        <rect x=\"127\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Semiconductor</text>\n        <rect x=\"145\" y=\"120\" width=\"70\" height=\"40\" fill=\"#0f766e\"/>\n        <rect x=\"145\" y=\"64\" width=\"70\" height=\"32\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/>\n        <text x=\"180\" y=\"112\" text-anchor=\"middle\" font-size=\"8.8\" font-weight=\"700\" fill=\"#b45309\">~1.1 eV Si</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9\" fill=\"#334155\">Modest gap</text>\n        <rect x=\"244\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"297\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">Insulator</text>\n        <rect x=\"262\" y=\"132\" width=\"70\" height=\"32\" fill=\"#b91c1c\"/>\n        <rect x=\"262\" y=\"54\" width=\"70\" height=\"24\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n        <text x=\"297\" y=\"108\" text-anchor=\"middle\" font-size=\"8.8\" font-weight=\"700\" fill=\"#b91c1c\">&gt; 4 eV Gap</text>\n        <text x=\"297\" y=\"182\" text-anchor=\"middle\" font-size=\"9\" fill=\"#334155\">Wide gap</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Interactive Wavepacket & Band Lab",
+    "narration": "Play with the live simulator tab in this page to watch a coherent Gaussian wavepacket swing back and forth inside a spring well and tune crystal barrier strength to open a Bloch band gap.",
+    "audioSrc": "audio/qm06_slide_11.mp3",
+    "html": "<h3>Live Oscillator & Stop-Band</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Toggle Fock |n⟩ vs oscillating Coherent |α⟩ Gaussian</li><li>Sweep crystal barrier P₀ to open the Bragg band gap live!</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open Coherent &amp; Bloch Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive Coherent and Band-Gap Simulator\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Live Coherent State &amp; Bloch Band-Gap Lab</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1. Watch coherent Gaussian |α⟩ swing smoothly in a harmonic well</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">2. Adjust crystal barrier strength P₀ to open the Bragg band gap</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">3. Compare effective mass m* &amp; stop-band widths directly!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Four Perturbation & Band Pitfalls",
+    "narration": "Watch four common pitfalls: diagonalize degenerate blocks first, use coherent states for swinging wavepackets, remember resistance comes from lattice defects and phonons, and note stronger barriers widen band gaps.",
+    "audioSrc": "audio/qm06_slide_12.mp3",
+    "html": "<h3>Verify Before Calculating</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Diagonalize degenerate subspaces before using 1/(E_n − E_m)</li><li>Fock states don't swing; coherent states do</li><li>Stronger barriers widen forbidden gaps &amp; narrow bands</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four Perturbation and Bloch Pitfalls\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Four Pitfalls to Watch Out For</text>\n        <text x=\"26\" y=\"70\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">1. Never use 1/(E_n − E_m) on degenerate coupled blocks!</text>\n        <text x=\"26\" y=\"100\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">2. Fock |n⟩ stays stationary (⟨x⟩=0); swinging needs |α⟩</text>\n        <text x=\"26\" y=\"130\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">3. Perfect crystals have zero resistance (scattering = phonons)</text>\n        <text x=\"26\" y=\"160\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">4. Stronger barriers P₀ WIDEN forbidden gaps, narrow bands</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Module 2 Complete!",
+    "narration": "Congratulations on finishing Module 2! Complete Quiz 2.6 below, then jump into Module 3 where we turn two-level quantum systems into Bloch-sphere qubits, entanglement, and quantum walks.",
+    "audioSrc": "audio/qm06_slide_13.mp3",
+    "html": "<h3>Quiz 2.6 & Path to Module 3</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>All 6 Module 2 university QM lessons complete!</li><li>Take Quiz 2.6, then continue to Lesson 3.1 (Bloch Sphere)!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 2.6 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 2 Complete -> Module 3\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Module 2 Quantum Mechanics Complete!</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Experiments, Spin, Schrödinger, 3D Hydrogen, Pauli, PT &amp; Solids</text>\n        <text x=\"180\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Next: Quiz 2.6 → Then Module 3 (Bloch Sphere, Entanglement &amp; Walks)</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m02_l06_q01",
+    "type": "mathematical",
+    "question": "A two-state system has H_0 = diag(1, 5) and weak off-diagonal coupling H' = [[0, 0.4], [0.4, 0]]. Using 2nd-order non-degenerate perturbation theory, what is the perturbed ground-state energy E_1 ~ E_1^(0) + E_1^(1) + E_1^(2)?",
+    "options": [
+      "1.0400 (E_1^(1) = 0, E_1^(2) = +0.0400)",
+      "0.9600 (E_1^(1) = 0, E_1^(2) = -0.0400)",
+      "1.4000 (E_1^(1) = +0.4000, E_1^(2) = 0)",
+      "0.8400 (E_1^(1) = 0, E_1^(2) = -0.1600)"
+    ],
+    "correct_index": 1,
+    "explanation": "Because H'_{11} = 0, E_1^(1) = 0. Second-order perturbation gives E_1^(2) = |0.4|^2 / (1 - 5) = 0.16 / (-4) = -0.0400, so E_1 ~ 0.9600 (within 0.04% of the exact 3 - sqrt(4.16) = 0.96039).",
+    "me_analogy": "Coupling two uncoupled vibration modes via a weak cross-stiffness pushes the lower natural frequency downward and the upper frequency upward (level repulsion).",
+    "hint": "E_1^(1) = H'_{11} = 0, then use E_1^(2) = |H'_{21}|^2 / (E_1^(0) - E_2^(0))."
+  },
+  {
+    "id": "m02_l06_q02",
+    "type": "conceptual",
+    "question": "Why does standard non-degenerate perturbation theory break down immediately when two unperturbed levels have E_m^(0) = E_n^(0) and <m^(0)| H' |n^(0)> != 0?",
+    "options": [
+      "Because Planck's constant becomes zero at degeneracy",
+      "Because Hermitian operators always have purely imaginary eigenvalues when degenerate",
+      "Because energy conservation forbids any matrix element between degenerate states",
+      "The second-order denominator E_n^(0) - E_m^(0) vanishes while the numerator is non-zero, requiring direct diagonalization inside the degenerate subspace first"
+    ],
+    "correct_index": 3,
+    "explanation": "A non-zero perturbation mixing two equal-energy states blows up the 1/(E_n^(0) - E_m^(0)) series. You resolve this by diagonalizing H' first inside that degenerate block (just like coupled twin-beam modes).",
+    "me_analogy": "Two identical-frequency coupled springs mix strongly into symmetric and antisymmetric normal modes even under tiny coupling stiffness.",
+    "hint": "Look at what happens to the denominator E_n^(0) - E_m^(0) when two energies match."
+  },
+  {
+    "id": "m02_l06_q03",
+    "type": "mathematical",
+    "question": "A Quantum Harmonic Oscillator is prepared in coherent state |alpha> with alpha = 2 (mean excitation <n> = |alpha|^2 = 4). What is the Poisson probability P(n = 4) of measuring exactly 4 energy quanta?",
+    "options": [
+      "e^(-4) * 4^4 / 4! ~ 0.1954 (19.54%)",
+      "1.0000 (100% deterministic at n = 4)",
+      "e^(-2) * 2^4 / 4! ~ 0.0902 (9.02%)",
+      "0.2500 (uniform across n = 0..3)"
+    ],
+    "correct_index": 0,
+    "explanation": "Coherent states follow Poisson Fock statistics P(n) = e^(-|alpha|^2) * |alpha|^(2n) / n!. For alpha = 2, |alpha|^2 = 4 and P(4) = e^(-4) * 256 / 24 ~ 0.19537.",
+    "me_analogy": "Like discrete energy packet arrivals around a classical spring's mean oscillation energy, whose relative jitter 1/|alpha| vanishes at macroscopic amplitudes.",
+    "hint": "Poisson distribution: P(n) = exp(-|alpha|^2) * |alpha|^(2n) / n! with |alpha|^2 = 4."
+  },
+  {
+    "id": "m02_l06_q04",
+    "type": "mathematical",
+    "question": "A 1D tight-binding crystal lattice has Bloch dispersion E(k) = E_0 - 2t cos(ka) with E_0 = 5.0 eV and hopping t = 1.2 eV. What is the full allowed bandwidth W = E(pi/a) - E(0)?",
+    "options": [
+      "10.0 eV (band spans 0.0 eV to 10.0 eV)",
+      "2.4 eV (band spans 3.8 eV to 6.2 eV)",
+      "4.8 eV (band spans 2.6 eV to 7.4 eV)",
+      "1.2 eV (single hopping parameter)"
+    ],
+    "correct_index": 2,
+    "explanation": "At k=0, E(0) = 5.0 - 2(1.2) = 2.6 eV; at the Brillouin zone edge k=pi/a, E(pi/a) = 5.0 + 2(1.2) = 7.4 eV. The full bandwidth is W = 4t = 4.8 eV.",
+    "me_analogy": "Directly mirrors the passband frequency width of a 1D periodic mass-spring lattice chain before entering the acoustic attenuation stop-band.",
+    "hint": "Compute E(pi/a) - E(0) = (E_0 + 2t) - (E_0 - 2t) = 4t."
+  },
+  {
+    "id": "m02_l06_q05",
+    "type": "conceptual",
+    "question": "If a periodic crystal lattice has one valence electron per unit cell (with 2 spin orientations allowed per spatial k-state in each Bloch band), is the resulting material an electrical metal or an insulator?",
+    "options": [
+      "An insulator, because every band holds exactly 1 electron per unit cell",
+      "A metal, because 1 electron per cell fills only half of the 2N available spin-orbital states in the lowest band",
+      "Always a wide-gap semiconductor above 4 eV",
+      "Impossible because electrons cannot propagate in periodic potentials"
+    ],
+    "correct_index": 1,
+    "explanation": "Each spatial Bloch band holds 2N states (factor 2 from spin-1/2). With 1 valence electron per unit cell, the band is only 50% filled, leaving infinitesimally adjacent empty k-states for conduction.",
+    "me_analogy": "Only a half-empty traffic lane allows immediate flow under tiny pressure; a 100%-packed lane below a wide band gap acts like a rigid stop-band insulator.",
+    "hint": "Remember each spatial Bloch k-state holds TWO spin electrons!"
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const qm06A = document.getElementById("qm06-alpha");
+const qm06Wt = document.getElementById("qm06-wt");
+const qm06T = document.getElementById("qm06-t");
+const qm06Cv = document.getElementById("qm06-canvas");
+function drawQm06() {
+  const ctx = qm06Cv.getContext("2d");
+  const W = qm06Cv.width, H = qm06Cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const alpha = Number(qm06A.value), wtDeg = Number(qm06Wt.value), tHop = Number(qm06T.value);
+  const wt = wtDeg * Math.PI / 180;
+  document.getElementById("qm06-alpha-val").textContent = alpha.toFixed(1);
+  document.getElementById("qm06-wt-val").textContent = `${wtDeg}°`;
+  document.getElementById("qm06-t-val").textContent = `${tHop.toFixed(1)} eV`;
+  const xCen = Math.SQRT2 * alpha * Math.cos(wt);
+  document.getElementById("qm06-nmean").textContent = (alpha * alpha).toFixed(2);
+  document.getElementById("qm06-xmean").textContent = xCen.toFixed(3);
+  document.getElementById("qm06-bw").textContent = `${(4 * tHop).toFixed(2)} eV`;
+
+  // Left: Coherent wavepacket inside V(x) = 0.5 x^2
+  const ox = 50, oy = 278, pw = 400, ph = 215, xmax = 6;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("Coherent Packet |ψ_α(x,t)|² in Harmonic Well", ox + pw/2, 26);
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const x = -xmax + (2 * xmax * i) / 100;
+    const vx = 0.5 * x * x;
+    const px = ox + (i / 100) * pw, py = oy - Math.min(1.0, vx / 12) * ph;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox + pw/2, 48); ctx.lineTo(ox + pw/2, oy); ctx.stroke();
+  ctx.fillStyle = "#64748b"; ctx.font = "10.5px system-ui"; ctx.textAlign = "left";
+  ctx.fillText("V(x) = ½x²", ox + pw - 62, 62);
+  ctx.textAlign = "center"; ctx.fillText("x=0", ox + pw/2, oy + 14);
+
+  const energyShift = Math.min(0.78, (alpha * alpha + 0.5) / 12);
+  const baseY = oy - energyShift * ph;
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#b45309"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(ox + 15, baseY); ctx.lineTo(ox + pw - 15, baseY); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = "#0f4c81"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const x = -xmax + (2 * xmax * i) / 160;
+    const rho = Math.exp(-Math.pow(x - xCen, 2));
+    const px = ox + (i / 160) * pw, py = baseY - rho * 75;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("Dimensionless Position x / x_qho", ox + pw/2, 305);
+
+  // Right: Bloch Valence & Conduction Tight-Binding Bands E(k) with Band Gap
+  const bx = 530, bw = 390, oy2 = 278, bh = 215;
+  ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px system-ui";
+  ctx.fillText("1st Brillouin Zone Bloch Bands E(k)", bx + bw/2, 26);
+  const gap = 2.0, eVal = 4.0, eCond = 10.0;
+  // Highlight band gap
+  const gBot = eVal + 2 * tHop, gTop = eCond - 2 * tHop;
+  if (gTop > gBot) {
+    const yTop = oy2 - (gTop / 14) * bh, yBot = oy2 - (gBot / 14) * bh;
+    ctx.fillStyle = "rgba(254, 243, 199, 0.85)";
+    ctx.fillRect(bx, yTop, bw, yBot - yTop);
+    ctx.fillStyle = "#92400e"; ctx.font = "bold 11px system-ui";
+    ctx.fillText(`Forbidden Gap: ${(gTop - gBot).toFixed(2)} eV`, bx + bw/2, (yTop + yBot)/2 + 4);
+  } else {
+    ctx.fillStyle = "#047857"; ctx.font = "bold 11px system-ui";
+    ctx.fillText("Metallic Band Overlap (Gap Closed!)", bx + bw/2, 66);
+  }
+  ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(bx, 50, bw, oy2 - 50);
+  ctx.strokeStyle = "#0f4c81"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const ka = -Math.PI + (2 * Math.PI * i) / 120;
+    const ev = eVal - 2 * tHop * Math.cos(ka);
+    const px = bx + (i / 120) * bw, py = oy2 - Math.min(1.0, Math.max(0.0, ev / 14)) * bh;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const ka = -Math.PI + (2 * Math.PI * i) / 120;
+    const ec = eCond + 2 * tHop * Math.cos(ka);
+    const px = bx + (i / 120) * bw, py = oy2 - Math.min(1.0, Math.max(0.0, ec / 14)) * bh;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 10.5px system-ui"; ctx.fillText("Band 1 (Valence)", bx + bw*0.24, oy2 - 14);
+  ctx.fillStyle = "#0f766e"; ctx.fillText("Band 2 (Conduction)", bx + bw*0.76, 70);
+  ctx.fillStyle = "#475569"; ctx.font = "10.5px system-ui";
+  ctx.fillText("-π", bx + 6, oy2 + 14); ctx.fillText("0", bx + bw/2, oy2 + 14); ctx.fillText("+π", bx + bw - 8, oy2 + 14);
+  ctx.fillText("Crystal Momentum k a (−π to +π)", bx + bw/2, 308);
+}
+[qm06A, qm06Wt, qm06T].forEach((el) => el.addEventListener("input", drawQm06));
+drawQm06();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

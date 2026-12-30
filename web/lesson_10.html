@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 2: VQE & Minimum Potential Energy</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_sci_02.html">← Lesson 5.3 (LCU &amp; QSVT)</a> <a class="back-link" href="lesson_11.html">Next: Lesson 5.5 (QAOA) →</a>
+          <span class="course-badge">Module 5 · Lesson 5.4 + Project 3 Part B</span>
+          <strong style="font-size:0.93rem;">VQE Rayleigh–Ritz Energy Search & Barren Plateaus</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (4 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Hybrid VQE Feedback Loop</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_21_vqe_hybrid_loop.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Barren Plateaus & Finite-Shot Limits</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_22_barren_plateau_desert.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (4 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 4</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Project 3 VQE Verification &amp; Barren Plateau Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit VQE + BFGS)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Curves below verify <code>E(θ) = 3 − sin θ</code> directly with Qiskit <code>Statevector</code> and <code>Project 3</code> BFGS convergence to <code>λ_min = 2.000</code> and <code>Π* = −0.1875</code>.</div>
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/lesson_10_vqe_barren_plateau.png" alt="Qiskit VQE 3-sin(theta) landscape and barren plateau 2^-n scaling">
+          <figcaption><strong>Left:</strong> Exact Qiskit <span class="math">E(θ) = 3 − sin θ</span> landscape hitting <span class="math">λ_min = 2.0</span> at <span class="math">θ = 90°</span>. <strong>Right:</strong> Unstructured random gradient variance (<span class="math">2⁻ⁿ</span>) drops below the 1,000-shot noise floor near 10 qubits.</figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/project_03_hhl_vqe_truss.png" alt="Project 3 Part B VQE and VQLS BFGS optimization convergence">
+          <figcaption><strong>Project 3 Part B (Right):</strong> BFGS descends cleanly along <span class="math">3 − sin θ</span> to <span class="math">(π/2, 2.000)</span>, and VQLS inset recovers <span class="math">Π* = −0.1875</span> for <span class="math">u* = [0.375, 0.125]</span>.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>VQE / VQLS Checkpoint</th><th>Exact Formula</th><th>Project 3 BFGS Result</th></tr></thead>
+          <tbody>
+            <tr><td>θ = 0° (|0⟩), θ = 30°</td><td><code>3.000</code>, <code>2.500</code></td><td>Exact match with 3 − ⟨X⟩</td></tr>
+            <tr><td>θ = 90° (|+⟩ = v₁)</td><td><code>λ₁ = 2.000</code></td><td>BFGS converges to θ = 1.5708 rad ✓</td></tr>
+            <tr><td>VQLS Static Truss Π(u*)</td><td><code>−3/16 = −0.1875</code></td><td>Recovers u* = [0.375, 0.125] ✓</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps VQE Energy Bowl E(θ) = 3 − sin θ, Parameter-Shift &amp; Barren Plateau Lab</strong>
+          <canvas id="l10-canvas" width="760" height="230" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Ansatz Angle θ: <span id="l10-th-val" style="color:var(--accent);">90°</span>
+              <input id="l10-th" type="range" min="0" max="180" step="5" value="90" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Random Deep Qubits n: <span id="l10-n-val" style="color:var(--red);">20</span>
+              <input id="l10-n" type="range" min="2" max="26" step="1" value="20" style="width:100%; accent-color:var(--red);">
+            </label>
+          </div>
+          <div class="explorer-metrics" id="l10-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-amp-mechanical-engineering-bridge-potential-energy-bowls-vs-rayleigh-ritz">0. Warm-Up &amp; Mechanical Engineering Bridge: Potential Energy Bowls vs. Rayleigh–Ritz</a><a href="#sec-1-pauli-decomposition-amp-measuring-off-diagonal-stiffness-on-quantum-bits">1. Pauli Decomposition &amp; Measuring Off-Diagonal Stiffness on Quantum Bits</a><a href="#sec-2-analytical-quantum-gradients-the-parameter-shift-rule-amp-vqls-ku-f">2. Analytical Quantum Gradients (The Parameter-Shift Rule) &amp; VQLS (<span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>)</a><a href="#sec-3-two-severe-nisq-scaling-walls-measurement-shots-amp-barren-plateaus">3. Two Severe NISQ Scaling Walls: Measurement Shots &amp; Barren Plateaus</a><a href="#sec-4-physics-integrity-check-classical-fea-vs-vqe-vqls-matrix">4. Physics Integrity Check: Classical FEA vs. VQE/VQLS Matrix</a><a href="#sec-5-formula-quick-reference-cheat-sheet">5. Formula Quick-Reference Cheat Sheet</a><a href="#sec-6-common-misconceptions-amp-pitfalls">6. Common Misconceptions &amp; Pitfalls</a><a href="#sec-7-self-check-practice-problems">7. Self-Check Practice Problems</a><a href="#sec-summary-checklist">Summary Checklist</a></nav>
+<p><strong>Course Bridge:</strong> In HHL (<code>Lesson 4.1</code>), solving <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> required Quantum Phase Estimation (<code>QPE</code>), controlled eigenvalue rotations, and full uncomputation—circuits far too deep for today's noisy intermediate-scale quantum (<strong>NISQ</strong>) hardware (<code>Lesson 3.3</code>). Can mechanical engineers turn physics variational principles into <strong>ultra-shallow circuits</strong>?</p>
+<p>Look back at undergraduate elasticity: every stable static equilibrium configuration <span class="math"><strong>u</strong><sup>*</sup></span> minimizes <strong>Total Potential Energy</strong> (<span class="math">Π(<strong>u</strong>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> - <strong>f</strong><sup>T</sup><strong>u</strong></span>), and every fundamental natural vibration/buckling mode <span class="math"><strong>v</strong><sub>1</sub></span> minimizes the <strong>Rayleigh Quotient</strong> (<span class="math">R(<strong>u</strong>) = <span class="frac"><span class="num"><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong></span><span class="den"><strong>u</strong><sup>T</sup><strong>u</strong></span></span> ≥ λ<sub>min</sub></span>). Instead of inverting matrices in deep hardware, mechanical engineers guess a parameterized trial shape (<strong>Rayleigh–Ritz approximation</strong>) and let a classical optimizer adjust the knob parameters until energy hits bottom!</p>
+<p>The <strong>Variational Quantum Eigensolver (VQE)</strong>—paired directly with <strong>Project 3 Part B</strong> (<code>projects/project_03_truss_fea_hhl_qaoa/</code>)—imports that exact Rayleigh–Ritz idea onto short quantum circuits. In this textbook chapter, you will derive the variational principle from continuum mechanics, decompose stiffness matrices into hardware-readable Pauli operators (<span class="math"><strong>K</strong> = 3I - X</span>), compute exact energy curves (<span class="math">E(θ) = 3 - sinθ</span>) and hardware <strong>Parameter-Shift Rule</strong> gradients by hand, extend VQE to static <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> via <strong>VQLS</strong>, and confront the twin NISQ scaling walls: <strong><span class="math">O(1/ε<sup>2</sup>)</span> shot overhead</strong> and <strong><span class="math">O(2<sup>-n</sup>)</span> Barren Plateaus</strong>.</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li><strong>Minimize static Potential Energy <span class="math">Π(<strong>u</strong>)</span> and modal Rayleigh Quotients <span class="math">R(<strong>u</strong>)</span></strong>, proving why normalized quantum expectation values <span class="math">E(<strong>θ</strong>) = ⟨ψ(<strong>θ</strong>)|<strong>K</strong>|ψ(<strong>θ</strong>)⟩ ≥ λ<sub>min</sub></span> give strict variational upper bounds on the lowest stiffness eigenvalue.</li><li><strong>Decompose symmetric stiffness matrices into Pauli tensor strings</strong> (<span class="math"><strong>K</strong> = ∑<sub>k</sub> c<sub>k</sub> P<sub>k</sub></span>) and append basis-rotation gates (<span class="math">H</span> for <span class="math">X</span>, <span class="math">HS†</span> for <span class="math">Y</span>) so off-diagonal couplings measure cleanly on hardware computational <span class="math">Z</span> detectors.</li><li><strong>Derive and evaluate the exact Parameter-Shift Rule</strong> (<span class="math"><span class="frac"><span class="num">∂ E</span><span class="den">∂θ</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[E(θ + π/2) - E(θ - π/2)]</span>) to compute noise-robust analytical slopes on real quantum chips without finite-difference truncation error.</li><li><strong>Extend unforced Rayleigh VQE to static displacement <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> via VQLS</strong> (<span class="math">Π(θ, s) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>s<sup>2</sup> E(θ) - s⟨ f|ψ(θ)⟩</span>), recovering <span class="math"><strong>u</strong><sup>*</sup> = [0.375, 0.125]<sup>T</sup></span> and <span class="math">Π<sup>*</sup> = -0.1875</span>.</li><li><strong>Quantify NISQ limits rigorously</strong>, balancing measurement shot scaling <span class="math">N<sub>shots</sub> ∝ σ<sup>2</sup> / ε<sup>2</sup></span> and exponential <strong>Barren Plateaus</strong> (<span class="math">Var(∂ E/∂θ) ∝ 2<sup>-n</sup></span>) against classical preconditioned Conjugate Gradient (<code>PCG</code>).</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-amp-mechanical-engineering-bridge-potential-energy-bowls-vs-rayleigh-ritz" class="notes-h2">0. Warm-Up &amp; Mechanical Engineering Bridge: Potential Energy Bowls vs. Rayleigh–Ritz</h2>
+<p>Recall two closely related variational theorems from structural mechanics:</p>
+<ol><li><strong>Static Equilibrium (<span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>):</strong> Define the quadratic <strong>Total Potential Energy</strong> functional (elastic strain energy minus external load work): <div class="math-block">Π(<strong>u</strong>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> - <strong>f</strong><sup>T</sup><strong>u</strong></div>
+<p>Setting the gradient to zero (<span class="math">∇Π(<strong>u</strong>) = <strong>K</strong><strong>u</strong> - <strong>f</strong> = <strong>0</strong></span>) proves that exact static displacement <span class="math"><strong>u</strong><sup>*</sup></span> sits at the unique global minimum of a convex parabolic bowl (assuming positive-definite <span class="math"><strong>K</strong> ≻ 0</span>).</p></li><li><strong>Lowest Vibration / Buckling Eigenmode (<span class="math"><strong>K</strong><strong>v</strong><sub>1</sub> = λ<sub>1</sub><strong>v</strong><sub>1</sub></span>):</strong> For any nonzero trial shape <span class="math"><strong>u</strong> ≠ <strong>0</strong></span> expanded in orthonormal eigenvectors <span class="math"><strong>u</strong> = ∑<sub>j=1</sub><sup>N</sup> α<sub>j</sub> <strong>v</strong><sub>j</sub></span>: <div class="math-block">R(<strong>u</strong>) ≡ <span class="frac"><span class="num"><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong></span><span class="den"><strong>u</strong><sup>T</sup><strong>u</strong></span></span> = <span class="frac"><span class="num">∑<sub>j=1</sub><sup>N</sup> λ<sub>j</sub> |α<sub>j</sub>|<sup>2</sup></span><span class="den">∑<sub>j=1</sub><sup>N</sup> |α<sub>j</sub>|<sup>2</sup></span></span> ≥ λ<sub>1</sub> <span class="frac"><span class="num">∑<sub>j=1</sub><sup>N</sup> |α<sub>j</sub>|<sup>2</sup></span><span class="den">∑<sub>j=1</sub><sup>N</sup> |α<sub>j</sub>|<sup>2</sup></span></span> = λ<sub>min</sub></div>
+<p>Because every quantum state <span class="math">|ψ(<strong>θ</strong>)⟩</span> automatically satisfies unit normalization <span class="math">⟨ψ|ψ⟩ = 1</span>, its denominator vanishes identically—so <strong>quantum expectation value = mechanical Rayleigh Quotient</strong>:</p>
+<div class="math-block">E(<strong>θ</strong>) = ⟨ψ(<strong>θ</strong>)|<strong>K</strong>|ψ(<strong>θ</strong>)⟩ ≥ λ<sub>min</sub></div></li></ol>
+<h3>Worked Example 1 — Verifying Minimum Potential Energy <span class="math">Π(<strong>u</strong><sup>*</sup>)</span> on Project 3's Truss</h3>
+<p>On Project 3's canonical 2-bar truss, <span class="math"><strong>K</strong> = <span class="mat mat-2"><span>3</span><span>-1</span><span>-1</span><span>3</span></span></span> and <span class="math"><strong>f</strong> = <span class="mat mat-1"><span>1</span><span>0</span></span></span> yield exact equilibrium <span class="math"><strong>u</strong><sup>*</sup> = [3/8,  1/8]<sup>T</sup> = [0.375, 0.125]<sup>T</sup></span>. Evaluate <span class="math">Π(<strong>u</strong>)</span> directly at equilibrium vs. two non-equilibrium trial shapes:</p>
+<ol><li><strong>Exact equilibrium <span class="math"><strong>u</strong><sup>*</sup> = [3/8,  1/8]<sup>T</sup></span>:</strong> <ul><li>Strain energy: <span class="math">U<sub>strain</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>*T</sup>(<strong>K</strong><strong>u</strong><sup>*</sup>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>*T</sup><strong>f</strong> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">3</span><span class="den">8</span></span>· 1 + <span class="frac"><span class="num">1</span><span class="den">8</span></span>· 0) = +<span class="frac"><span class="num">3</span><span class="den">16</span></span> = <strong>+0.1875</strong></span>.</li><li>Load potential: <span class="math">W<sub>ext</sub> = -<strong>f</strong><sup>T</sup><strong>u</strong><sup>*</sup> = -<span class="frac"><span class="num">3</span><span class="den">8</span></span> = <strong>-0.3750</strong></span>.</li><li>Total potential floor: <span class="math">Π(<strong>u</strong><sup>*</sup>) = +0.1875 - 0.3750 = -<span class="frac"><span class="num">3</span><span class="den">16</span></span> = <strong>-0.1875</strong></span>.</li></ul></li><li><strong>Trial Rayleigh–Ritz shape 1 (<span class="math"><strong>u</strong><sub>A</sub> = [0.5,  0]<sup>T</sup></span>, locking Node 1):</strong> <p><span class="math">Π(<strong>u</strong><sub>A</sub>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(3 · 0.5<sup>2</sup>) - 1· 0.5 = 0.3750 - 0.5000 = <strong>-0.1250</strong> &gt; -0.1875</span>!</p></li><li><strong>Trial Rayleigh–Ritz shape 2 (<span class="math"><strong>u</strong><sub>B</sub> = [0.25,  0.25]<sup>T</sup></span>, pure soft mode):</strong> <p>Notice <span class="math"><strong>K</strong><strong>u</strong><sub>B</sub> = [0.5, 0.5]<sup>T</sup></span>, giving <span class="math">Π(<strong>u</strong><sub>B</sub>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(0.25) - 0.25 = <strong>-0.1250</strong> &gt; -0.1875</span>! Every single off-equilibrium vector has strictly higher energy than <span class="math"><strong>u</strong><sup>*</sup></span>.</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-1-pauli-decomposition-amp-measuring-off-diagonal-stiffness-on-quantum-bits" class="notes-h2">1. Pauli Decomposition &amp; Measuring Off-Diagonal Stiffness on Quantum Bits</h2>
+<p>Quantum chips natively perform projective measurement only along the <strong>computational <span class="math">Z</span> basis</strong> (<span class="math">| 0⟩ → +1</span>, <span class="math">| 1⟩ → -1</span>). Yet finite-element stiffness matrices contain symmetric off-diagonal spring couplings (<span class="math">K<sub>01</sub> = K<sub>10</sub> = -1</span>). How do we measure <span class="math">⟨ψ|<strong>K</strong>|ψ⟩</span>?</p>
+<p>Express <span class="math"><strong>K</strong></span> as a weighted sum of tensor-product <strong>Pauli operators</strong> <span class="math">{I, X, Y, Z}<sup>⊗ n</sup></span>, which form a complete basis for all <span class="math">2<sup>n</sup> × 2<sup>n</sup></span> Hermitian matrices! On one qubit (<span class="math">2 × 2</span>):</p>
+<div class="math-block"><strong>K</strong> = <span class="mat mat-2"><span>3</span><span>-1</span><span>-1</span><span>3</span></span> = 3<span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> - 1<span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span> = <strong>3 I - X</strong></div>
+<p>By linearity of quantum expectation values:</p>
+<div class="math-block">E(θ) = ⟨ψ(θ)| (3I - X)|ψ(θ)⟩ = 3⟨ψ| I|ψ⟩ - ⟨ψ| X|ψ⟩ = <strong>3 - ⟨ X⟩</strong></div>
+<p>Because <span class="math">⟨ψ| X|ψ⟩ = ⟨ψ|(H Z H)|ψ⟩ = (H|ψ⟩)† Z (H|ψ⟩)</span> (Module 3, Lesson 3.1), <strong>appending one Hadamard gate <span class="math">H</span> before standard <span class="math">Z</span>-measurement transforms Pauli-<span class="math">X</span> expectation directly into computational bit counts</strong>:</p>
+<div class="math-block">⟨ X⟩<sub>est</sub> = <span class="frac"><span class="num">N<sub>0</sub> - N<sub>1</sub></span><span class="den">N<sub>shots</sub></span></span></div>
+<p>Look at the <strong>"Blindfolded Guitar Tuning" QPU–CPU Loop</strong> running inside <strong>Project 3 Part B</strong>:</p>
+<ol><li><strong>QPU (Shallow Ansatz):</strong> Prepares trial state <span class="math">|ψ(θ)⟩ = R<sub>Y</sub>(θ)| 0⟩ = [cos(θ/2),  sin(θ/2)]<sup>T</sup></span>, applies basis rotation <span class="math">H</span>, and samples <span class="math">N<sub>shots</sub></span> bit clicks (<code>0</code> or <code>1</code>).</li><li><strong>CPU (Classical Optimizer):</strong> Converts those bit counts into scalar <span class="math">E(θ) = 3 - ⟨ X⟩</span>, evaluates gradient or finite steps (<code>BFGS</code>, <code>COBYLA</code>, or Adam), and commands a refined knob angle <span class="math">θ<sub>new</sub></span>.</li></ol>
+<h3>Worked Example 2 — Hand Calculation of <span class="math">E(θ) = 3 - sinθ</span> &amp; Exact VQE Ground State</h3>
+<ol><li>Compute <span class="math">X|ψ(θ)⟩</span>: <div class="math-block">X<span class="mat mat-1"><span>cos(θ/2)</span><span>sin(θ/2)</span></span> = <span class="mat mat-1"><span>sin(θ/2)</span><span>cos(θ/2)</span></span></div></li><li>Take the inner product with <span class="math">⟨ψ(θ)| = [cos(θ/2),  sin(θ/2)]</span>: <div class="math-block">⟨ X⟩ = cos(θ/2)sin(θ/2) + sin(θ/2)cos(θ/2) = 2sin<span class="frac"><span class="num">θ</span><span class="den">2</span></span>cos<span class="frac"><span class="num">θ</span><span class="den">2</span></span> = <strong>sinθ</strong></div></li><li>Substitute into <span class="math">E(θ) = 3 - ⟨ X⟩</span>: <div class="math-block"><span class="boxed-math">E(θ) = 3 - sinθ</span></div>
+<p>Check three angles cleanly:</p>
+<ul><li><span class="math">θ = 0<sup>∘</sup></span> (<span class="math">| 0⟩</span>): <span class="math">E(0) = 3 - sin 0 = <strong>3.000</strong></span></li><li><span class="math">θ = 30<sup>∘</sup></span> (<span class="math">π/6</span>): <span class="math">E(π/6) = 3 - 0.5 = <strong>2.500</strong></span></li><li><span class="math">θ = 90<sup>∘</sup></span> (<span class="math">π/2</span>, <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>): <span class="math">E(π/2) = 3 - 1 = <strong>2.000 = λ<sub>min</sub></strong></span>!</li></ul>
+<p>Project 3's <code>BFGS</code> loop converges to <span class="math">θ<sup>*</sup> = 1.570796 rad</span> (<span class="math">π/2</span>), recovering both <span class="math">λ<sub>1</sub> = 2.000</span> and the exact lowest mode vector <span class="math"><strong>v</strong><sub>1</sub> = | +⟩</span>!</p></li></ol>
+<h3>Worked Example 3 — Non-Degenerate Pauli Matrix <span class="math"><strong>K</strong><sub>b</sub> = 4I - 2X + Z</span></h3>
+<p>How does VQE work when <span class="math"><strong>K</strong></span> mixes diagonal (<span class="math">Z</span>) and off-diagonal (<span class="math">X</span>) terms that do <strong>not</strong> commute (<span class="math">[X, Z] ≠ 0</span>)? Consider:</p>
+<div class="math-block"><strong>K</strong><sub>b</sub> = 4I - 2X + Z = <span class="mat mat-2"><span>5</span><span>-2</span><span>-2</span><span>3</span></span></div>
+<ol><li><strong>Exact ground eigenvalue:</strong> Write <span class="math">M = -2X + Z = <span class="mat mat-2"><span>1</span><span>-2</span><span>-2</span><span>-1</span></span></span> (<span class="math"><strong>K</strong><sub>b</sub> = 4I + M</span>). Solving <span class="math">det(M - λ I) = (1 - λ)(-1 - λ) - (-2)<sup>2</sup> = λ<sup>2</sup> - 5 = 0</span> yields symmetric eigenvalues <span class="math">±√(1<sup>2</sup> + (-2)<sup>2</sup>) = ±√5</span>, so <span class="math">λ<sub>min</sub>(<strong>K</strong><sub>b</sub>) = 4 - √5 ≈ <strong>1.76393</strong></span>.</li><li><strong>Two separate measurement circuits per <span class="math">θ</span>!</strong> Because <span class="math">X</span> and <span class="math">Z</span> cannot be simultaneously diagonalized, the QPU runs <strong>two</strong> shallow circuit groups at angle <span class="math">θ</span>: <ul><li>Group 1 (native <span class="math">Z</span> readout, no <span class="math">H</span>): estimates <span class="math">⟨ Z⟩ = cos<sup>2</sup>(θ/2) - sin<sup>2</sup>(θ/2) = cosθ</span>.</li><li>Group 2 (<span class="math">H</span>-rotated readout): estimates <span class="math">⟨ X⟩ = sinθ</span>.</li></ul></li><li><strong>Combined classical summation on CPU:</strong> <div class="math-block">E<sub>b</sub>(θ) = 4 - 2⟨ X⟩ + ⟨ Z⟩ = 4 - 2sinθ + cosθ</div>
+<p>Using the harmonic identity <span class="math">2sinθ - cosθ = √(2<sup>2</sup> + 1<sup>2</sup>)sin(θ - arctan(1/2))</span>, its maximum occurs where <span class="math">θ - arctan(1/2) = 90<sup>∘</sup></span> (<span class="math">tanθ<sup>*</sup> = -2 ⇒ θ<sup>*</sup> = 90<sup>∘</sup> + 26.57<sup>∘</sup> ≈ 116.57<sup>∘</sup></span>), hitting <span class="math">E<sub>b</sub>(θ<sup>*</sup>) = 4 - √5 ≈ <strong>1.76393</strong> ✓</span>.</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-2-analytical-quantum-gradients-the-parameter-shift-rule-amp-vqls-ku-f" class="notes-h2">2. Analytical Quantum Gradients (The Parameter-Shift Rule) &amp; VQLS (<span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>)</h2>
+<p>How should a classical optimizer compute slopes <span class="math"><span class="frac"><span class="num">∂ E</span><span class="den">∂θ</span></span></span> when <span class="math">E(θ)</span> comes back noisy from finite QPU shots? Using tiny finite steps <span class="math">δ = 10<sup>-6</sup></span> gets completely swamped by shot noise (<span class="math">ε/δ → ∞</span>)!</p>
+<p>Instead, quantum hardware exploits an <strong>exact trigonometric identity</strong> known as the <strong>Parameter-Shift Rule</strong>. For any single-qubit Pauli generator gate <span class="math">G(θ) = e<sup>-i<span class="frac"><span class="num">θ</span><span class="den">2</span></span> P</sup> = cos<span class="frac"><span class="num">θ</span><span class="den">2</span></span>I - isin<span class="frac"><span class="num">θ</span><span class="den">2</span></span>P</span> (where <span class="math">P ∈ {X, Y, Z}</span> satisfies <span class="math">P<sup>2</sup> = I</span>), the energy expectation has strictly one harmonic frequency:</p>
+<div class="math-block">E(θ) = A + Bcosθ + Csinθ</div>
+<p>Differentiate analytically and compare with shifted difference <span class="math">E(θ + π/2) - E(θ - π/2)</span>:</p>
+<div class="math-block"><span class="frac"><span class="num">dE</span><span class="den">dθ</span></span> = -Bsinθ + Ccosθ</div>
+<div class="math-block">E(θ + <span class="frac"><span class="num">π</span><span class="den">2</span></span>) - E(θ - <span class="frac"><span class="num">π</span><span class="den">2</span></span>) = B[cos(θ+<span class="frac"><span class="num">π</span><span class="den">2</span></span>) - cos(θ-<span class="frac"><span class="num">π</span><span class="den">2</span></span>)] + C[sin(θ+<span class="frac"><span class="num">π</span><span class="den">2</span></span>) - sin(θ-<span class="frac"><span class="num">π</span><span class="den">2</span></span>)] = -2Bsinθ + 2Ccosθ</div>
+<p>Dividing by <span class="math">2</span> yields the <strong>exact macro-step analytical gradient</strong>:</p>
+<div class="math-block"><span class="boxed-math"><span class="frac"><span class="num">∂ E</span><span class="den">∂θ</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[E(θ + <span class="frac"><span class="num">π</span><span class="den">2</span></span>) - E(θ - <span class="frac"><span class="num">π</span><span class="den">2</span></span>)]</span></div>
+<p>Notice that shifting <span class="math">θ</span> by a huge <span class="math">± 90<sup>∘</sup></span> (<span class="math">±π/2</span>) produces zero finite-difference approximation error <em>and</em> stays immune to small-step shot blow-up!</p>
+<h3>Worked Example 4 — Parameter-Shift Slope Check &amp; VQLS Recovery of Static <span class="math"><strong>u</strong><sup>*</sup></span></h3>
+<ol><li><strong>Verify exact Parameter-Shift gradient at <span class="math">θ = π/6</span> (<span class="math">30<sup>∘</sup></span>) on <span class="math">E(θ) = 3 - sinθ</span>:</strong> <ul><li>Exact calculus derivative: <span class="math"><span class="frac"><span class="num">dE</span><span class="den">dθ</span></span>|<sub>π/6</sub> = -cos(π/6) = -<span class="frac"><span class="num">√3</span><span class="den">2</span></span> ≈ <strong>-0.866025</strong></span>.</li><li>Hardware macro-shifts (<span class="math">± 90<sup>∘</sup> → 120<sup>∘</sup></span> and <span class="math">-60<sup>∘</sup></span>): <div class="math-block">E(<span class="frac"><span class="num">π</span><span class="den">6</span></span> + <span class="frac"><span class="num">π</span><span class="den">2</span></span>) = 3 - sin 120<sup>∘</sup> = 3 - <span class="frac"><span class="num">√3</span><span class="den">2</span></span>,      E(<span class="frac"><span class="num">π</span><span class="den">6</span></span> - <span class="frac"><span class="num">π</span><span class="den">2</span></span>) = 3 - sin(-60<sup>∘</sup>) = 3 + <span class="frac"><span class="num">√3</span><span class="den">2</span></span></div>
+<div class="math-block"><span class="frac"><span class="num">E(120<sup>∘</sup>) - E(-60<sup>∘</sup>)</span><span class="den">2</span></span> = <span class="frac"><span class="num">(3 - √3/2) - (3 + √3/2)</span><span class="den">2</span></span> = <strong>-<span class="frac"><span class="num">√3</span><span class="den">2</span></span> ≈ -0.866025</strong> ✓</div></li></ul></li><li><strong>From unforced eigenmode to forced static <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> (VQLS):</strong> <p>Write physical displacement vector as a classical positive norm scalar <span class="math">s = ‖<strong>u</strong>‖</span> multiplying a normalized trial ket <span class="math"><strong>u</strong>(θ, s) = s|ψ(θ)⟩</span>. Plugging into <span class="math">Π(<strong>u</strong>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> - <strong>f</strong><sup>T</sup><strong>u</strong></span> gives the <strong>Variational Quantum Linear Solver (VQLS)</strong> hybrid objective implemented in Project 3 Part B:</p>
+<div class="math-block">Π(θ, s) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> s<sup>2</sup> ⟨ψ(θ)|<strong>K</strong>|ψ(θ)⟩ - s ‖<strong>f</strong>‖ ⟨ f|ψ(θ)⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span> s<sup>2</sup> (3 - sinθ) - scos(<span class="frac"><span class="num">θ</span><span class="den">2</span></span>)</div>
+<p>At <span class="math">θ<sup>*</sup> = 2arctan(1/3) ≈ 0.64350 rad</span> (<span class="math">36.87<sup>∘</sup></span>) and <span class="math">s<sup>*</sup> = <span class="frac"><span class="num">√(10)</span><span class="den">8</span></span> ≈ 0.39528</span>:</p>
+<ul><li>Normalized ket: <span class="math">|ψ(θ<sup>*</sup>)⟩ = <span class="frac"><span class="num">1</span><span class="den">√(10)</span></span>[3, 1]<sup>T</sup> ⇒ s<sup>*</sup>|ψ(θ<sup>*</sup>)⟩ = <strong>[0.375, 0.125]<sup>T</sup> = <strong>u</strong><sup>*</sup></strong></span></li><li>Minimum energy: <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">10</span><span class="den">64</span></span>)(3 - 0.6) - <span class="frac"><span class="num">√(10)</span><span class="den">8</span></span>·<span class="frac"><span class="num">3</span><span class="den">√(10)</span></span> = +0.1875 - 0.3750 = <strong>-0.1875</strong> ✓</span>!</li></ul></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-two-severe-nisq-scaling-walls-measurement-shots-amp-barren-plateaus" class="notes-h2">3. Two Severe NISQ Scaling Walls: Measurement Shots &amp; Barren Plateaus</h2>
+<p>Why can't shallow VQE immediately replace sparse classical Finite Element solvers on million-DOF aerospace structures? Two fundamental bottlenecks govern every variational quantum algorithm.</p>
+<h3>Bottleneck 1: Measurement Shot Budget (<span class="math">O(1/ε<sup>2</sup>)</span>) &amp; Pauli Term Explosion</h3>
+<p>Evaluating one Pauli term <span class="math">P<sub>k</sub> ∈ {I, X, Y, Z}<sup>⊗ n</sup></span> returns <span class="math">± 1</span> outcomes with variance <span class="math">Var(P<sub>k</sub>) = 1 - ⟨ P<sub>k</sub>⟩<sup>2</sup> ≤ 1</span>. Averaging over <span class="math">N<sub>shots</sub></span> independent circuit runs produces statistical standard error:</p>
+<div class="math-block">ε ≈ <span class="frac"><span class="num">σ<sub>eff</sub></span><span class="den">√(N<sub>shots</sub>)</span></span> ⇒ N<sub>shots</sub> ∝ <span class="frac"><span class="num">1</span><span class="den">ε<sup>2</sup></span></span></div>
+<p>Look at that quadratic sting (Module 1, Lesson 1.4):</p>
+<ul><li>Want <strong><span class="math">10×</span> tighter stress/energy precision</strong> (<span class="math">ε → ε/10</span>)? You must run <strong><span class="math">100×</span> more circuit shots</strong> at <em>every single optimizer step</em>!</li><li>Worse, while a 2-bar toy truss needed only 2 Pauli terms (<span class="math">3I - X</span>), arbitrary <span class="math">2<sup>n</sup> × 2<sup>n</sup></span> unstructured stiffness operators expand into up to <span class="math">4<sup>n</sup></span> Pauli strings—forcing clever commuting-clique grouping just to measure energy once!</li></ul>
+<h3>Bottleneck 2: Barren Plateaus (<span class="math">O(2<sup>-n</sup>)</span> Exponentially Flat Landscapes)</h3>
+<p>Suppose an engineer builds a generic multi-qubit ansatz containing many random parameterized layers across <span class="math">n</span> qubits (known as a <em>hardware-efficient ansatz</em> forming an approximate unitary 2-design over <span class="math">ℂ<sup>2<sup>n</sup></sup></span>). McClean et al. (<em>Nature Communications 2018</em>) proved that expected gradients stay centered at zero while gradient variance collapses <strong>exponentially with qubit count <span class="math">n</span></strong>:</p>
+<div class="math-block">Var(<span class="frac"><span class="num">∂ E</span><span class="den">∂θ<sub>k</sub></span></span>) ∝ <strong>2<sup>-n</sup></strong></div>
+<p>Check exact shot thresholds needed merely to tell whether a parameter slope points left or right (<span class="math">N<sub>shots</sub> ∼ 1/Var</span>):</p>
+<ul><li><strong><span class="math">n = 4</span> qubits:</strong> <span class="math">2<sup>-4</sup> = 6.25 × 10<sup>-2</sup> ⇒ ∼ 16</span> shots detect gradient direction easily.</li><li><strong><span class="math">n = 10</span> qubits:</strong> <span class="math">2<sup>-10</sup> ≈ 9.77 × 10<sup>-4</sup> ⇒ ∼ 1,024</span> shots just to beat <span class="math">1σ</span> noise!</li><li><strong><span class="math">n = 20</span> qubits:</strong> <span class="math">2<sup>-20</sup> ≈ <strong>9.54 × 10<sup>-7</sup></strong> ⇒</span> over <strong><span class="math">1,048,576</span> shots per derivative check</strong>, leaving optimizers trapped wandering blind on a flat desert!</li><li><strong><span class="math">n = 50</span> qubits:</strong> <span class="math">2<sup>-50</sup> ≈ 8.88 × 10<sup>-16</sup> ⇒</span> over <span class="math">10<sup>15</sup></span> shots—physically impossible within hardware lifetimes!</li></ul>
+<p><strong>Engineering Remedy:</strong> Avoiding barren plateaus requires <strong>problem-inspired shallow ansätze</strong> (symmetry-preserving operators, local cost functions, warm starts from classical coarse FEA solutions) rather than blind deep random circuits.</p>
+<hr class="notes-rule">
+<h2 id="sec-4-physics-integrity-check-classical-fea-vs-vqe-vqls-matrix" class="notes-h2">4. Physics Integrity Check: Classical FEA vs. VQE/VQLS Matrix</h2>
+<table class="eng-table"><thead><tr><th>Criterion</th><th>Classical FEA / Preconditioned <code>CG</code></th><th>NISQ VQE / VQLS</th></tr></thead><tbody><tr><td><strong>Mathematical Principle</strong></td><td>Min <span class="math">Π(<strong>u</strong>)</span> / Lanczos Rayleigh–Ritz</td><td>Min <span class="math">⟨ψ(θ)|<strong>K</strong>|ψ(θ)⟩</span> / <span class="math">Π(θ, s)</span></td></tr><tr><td><strong>Circuit Depth / Hardware</strong></td><td>Runs deterministically on laptop CPUs &amp; GPUs</td><td>Ultra-shallow circuits fit noisy NISQ gates</td></tr><tr><td><strong>Precision Scaling</strong></td><td>Double precision (<span class="math">10<sup>-15</sup></span>) effortlessly</td><td>Sampling noise <span class="math">N<sub>shots</sub> = O(1/ε<sup>2</sup>)</span></td></tr><tr><td><strong>Scaling Ceiling</strong></td><td>Sparse meshes scale <span class="math">O(N)</span> to <span class="math">10<sup>7</sup>+</span> DOFs</td><td>Unstructured ansätze hit <span class="math">O(2<sup>-n</sup>)</span> Barren Plateaus + Pauli decomposition cost</td></tr><tr><td><strong>Where Quantum Shines</strong></td><td>— (classical wins generic FEA today)</td><td>Electronic-structure <strong>quantum chemistry / materials</strong> (catalysts, battery electrodes) where <span class="math">2<sup>n</sup></span> electron correlation defeats classical memory</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-formula-quick-reference-cheat-sheet" class="notes-h2">5. Formula Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Exact Equation / Formula</th><th>Physical / Engineering Role</th></tr></thead><tbody><tr><td><strong>Minimum Potential Energy</strong></td><td><span class="math">Π(<strong>u</strong>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> - <strong>f</strong><sup>T</sup><strong>u</strong></span>, <span class="math">Π(<strong>u</strong><sup>*</sup>) = -<span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>f</strong><sup>T</sup><strong>u</strong><sup>*</sup></span></td><td>Convex energy bowl minimized by exact static <span class="math"><strong>u</strong><sup>*</sup></span></td></tr><tr><td><strong>Rayleigh–Ritz Bound</strong></td><td><span class="math">E(<strong>θ</strong>) = ⟨ψ(<strong>θ</strong>)|<strong>K</strong>|ψ(<strong>θ</strong>)⟩ ≥ λ<sub>min</sub></span></td><td>Variational ceiling guaranteeing ground mode convergence</td></tr><tr><td><strong>Pauli Decomposition</strong></td><td><span class="math"><strong>K</strong> = ∑<sub>k</sub> c<sub>k</sub> P<sub>k</sub></span>, e.g. <span class="math">3I - X</span></td><td>Splits symmetric stiffness into measurable hardware strings</td></tr><tr><td><strong>Parameter-Shift Gradient</strong></td><td><span class="math"><span class="frac"><span class="num">∂ E</span><span class="den">∂θ</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[E(θ + <span class="frac"><span class="num">π</span><span class="den">2</span></span>) - E(θ - <span class="frac"><span class="num">π</span><span class="den">2</span></span>)]</span></td><td>Exact hardware derivative via <span class="math">± 90<sup>∘</sup></span> shifts</td></tr><tr><td><strong>VQLS Static Energy</strong></td><td><span class="math">Π(<strong>θ</strong>, s) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>s<sup>2</sup>⟨<strong>K</strong>⟩ - s‖<strong>f</strong>‖⟨ f|ψ⟩</span></td><td>Recovers physical norm <span class="math">s = ‖<strong>u</strong>‖</span> alongside shape <span class="math">|ψ⟩</span></td></tr><tr><td><strong>Barren Plateau Ceiling</strong></td><td><span class="math">Var(∂ E/∂θ) ∝ 2<sup>-n</sup></span>, <span class="math">N<sub>shots</sub> ∝ ε<sup>-2</sup></span></td><td>Exponentially flat gradient floor in unstructured deep ansätze</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-common-misconceptions-amp-pitfalls" class="notes-h2">6. Common Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Reality Check (Why It Breaks)</th></tr></thead><tbody><tr><td><strong>"Standard VQE prints static <span class="math"><strong>u</strong><sup>*</sup> = <strong>K</strong><sup>-1</sup><strong>f</strong></span> directly."</strong></td><td>Standard VQE minimizes normalized Rayleigh quotient <span class="math">⟨<strong>K</strong>⟩</span>, returning lowest <strong>eigenvector</strong> <span class="math"><strong>v</strong><sub>1</sub></span>, NOT static <span class="math"><strong>K</strong><sup>-1</sup><strong>f</strong></span>! Solving <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span> variationally requires a load-dependent VQLS cost + classical scale <span class="math">s = ‖<strong>u</strong>‖</span>.</td></tr><tr><td><strong>"Pauli decomposition always produces a short list of gates."</strong></td><td>Structured banded FEA trusses simplify nicely when symmetries hold, whereas dense arbitrary <span class="math">2<sup>n</sup>× 2<sup>n</sup></span> matrices expand into <span class="math">O(4<sup>n</sup>)</span> Pauli strings, creating exponential measurement overhead.</td></tr><tr><td><strong>"Smaller finite-difference steps give cleaner VQE gradients."</strong></td><td>Under finite-shot noise <span class="math">ε</span>, step <span class="math">δ → 0</span> blows up slope variance as <span class="math">ε<sup>2</sup>/δ<sup>2</sup></span>. Hardware optimizers must use the exact <strong><span class="math">±π/2</span> Parameter-Shift Rule</strong> or derivative-free simplex methods (<code>COBYLA</code>).</td></tr><tr><td><strong>"Adding more random CNOT layers makes VQE more accurate."</strong></td><td>Beyond shallow problem-informed depth, extra random entangling layers trigger <strong><span class="math">2<sup>-n</sup></span> Barren Plateaus</strong>, erasing usable gradients long before energy improves!</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-self-check-practice-problems" class="notes-h2">7. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Static Potential Energy <span class="math">Π(<strong>u</strong>)</span> vs. Eigenvalue Floor on Scaled Truss</h3>
+<p>Double all stiffnesses of our canonical truss: <span class="math"><strong>K</strong><sub>stiff</sub> = 2<strong>K</strong> = <span class="mat mat-2"><span>6</span><span>-2</span><span>-2</span><span>6</span></span></span> while keeping <span class="math"><strong>f</strong> = [1, 0]<sup>T</sup></span>. (a) Compute exact equilibrium <span class="math"><strong>u</strong><sub>stiff</sub><sup>*</sup></span> and minimum total potential energy <span class="math">Π(<strong>u</strong><sub>stiff</sub><sup>*</sup>)</span>. (b) Express <span class="math"><strong>K</strong><sub>stiff</sub></span> as <span class="math">c<sub>I</sub> I + c<sub>X</sub> X</span>, derive <span class="math">E<sub>stiff</sub>(θ)</span> on <span class="math">R<sub>Y</sub>(θ)| 0⟩</span>, and verify its minimum equals <span class="math">λ<sub>min</sub>(<strong>K</strong><sub>stiff</sub>)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Static equilibrium:</strong> Since <span class="math"><strong>K</strong><sub>stiff</sub> = 2<strong>K</strong></span>, doubling stiffness halves every displacement: <div class="math-block"><strong>u</strong><sub>stiff</sub><sup>*</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>*</sup> = <span class="mat mat-1"><span>3/16</span><span>1/16</span></span> = <span class="mat mat-1"><span>0.1875</span><span>0.0625</span></span></div>
+<p>Total potential energy at equilibrium: <span class="math">Π<sup>*</sup> = -<span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>f</strong><sup>T</sup><strong>u</strong><sub>stiff</sub><sup>*</sup> = -<span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">3</span><span class="den">16</span></span>) = <strong>-0.09375</strong></span>.</p></li><li><strong>Pauli split &amp; VQE trace:</strong> <span class="math"><strong>K</strong><sub>stiff</sub> = 6I - 2X</span>, so on <span class="math">|ψ(θ)⟩ = R<sub>Y</sub>(θ)| 0⟩</span> (where <span class="math">⟨ X⟩ = sinθ</span>): <div class="math-block">E<sub>stiff</sub>(θ) = 6 - 2sinθ</div>
+<p>At <span class="math">θ = π/2</span>, <span class="math">E<sub>stiff</sub>(π/2) = 6 - 2(1) = <strong>4.000</strong></span>, matching <span class="math">λ<sub>min</sub> = 2 × 2 = 4 ✓</span>.</p></li></ol></div></details>
+<h3>Problem 2 — Circuit Measurement Grouping for <span class="math"><strong>K</strong><sub>c</sub> = 5I + 1.5Z - 2X</span></h3>
+<p>Consider a non-uniform diagonal-coupled 2-DOF stiffness matrix <span class="math"><strong>K</strong><sub>c</sub> = <span class="mat mat-2"><span>6.5</span><span>-2</span><span>-2</span><span>3.5</span></span></span>. (a) Confirm algebraically that <span class="math"><strong>K</strong><sub>c</sub> = 5I + 1.5Z - 2X</span> and compute its exact eigenvalues <span class="math">λ<sub>min</sub>, λ<sub>max</sub></span>. (b) Suppose at <span class="math">θ = π/2</span> (<span class="math">| +⟩</span>), you collect <span class="math">N<sub>shots</sub> = 400</span> counts in native <span class="math">Z</span> (<code>206</code> zeros, <code>194</code> ones) and <span class="math">400</span> counts after Hadamard <span class="math">H</span> (<code>400</code> zeros, <code>0</code> ones). Compute the shot-estimated VQE energy <span class="math">Ê</span> vs. exact <span class="math">E(π/2)</span>!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Pauli verification &amp; exact spectrum:</strong> <p><span class="math">5I + 1.5Z - 2X = <span class="mat mat-2"><span>5+1.5</span><span>-2</span><span>-2</span><span>5-1.5</span></span> = <span class="mat mat-2"><span>6.5</span><span>-2</span><span>-2</span><span>3.5</span></span> ✓</span>. From <span class="math">det(1.5Z - 2X - λ I) = (1.5-λ)(-1.5-λ) - (-2)<sup>2</sup> = λ<sup>2</sup> - (1.5<sup>2</sup> + 2<sup>2</sup>) = 0</span>, the eigenvalues of <span class="math">1.5Z - 2X</span> are <span class="math">±√(2.25 + 4) = ± 2.5</span>, giving <span class="math">λ<sub>min</sub> = 5 - 2.5 = <strong>2.50</strong></span> and <span class="math">λ<sub>max</sub> = 5 + 2.5 = <strong>7.50</strong></span>.</p></li><li><strong>Shot estimation at <span class="math">θ = π/2</span>:</strong> <ul><li>Native <span class="math">Z</span>: <span class="math">⟨ Z⟩<sub>est</sub> = <span class="frac"><span class="num">206 - 194</span><span class="den">400</span></span> = <span class="frac"><span class="num">12</span><span class="den">400</span></span> = +0.030</span>.</li><li><span class="math">H</span>-rotated (<span class="math">X</span>): <span class="math">⟨ X⟩<sub>est</sub> = <span class="frac"><span class="num">400 - 0</span><span class="den">400</span></span> = +1.000</span>.</li><li>Shot-estimated energy: <span class="math">E<sub>est</sub> = 5 + 1.5(0.030) - 2(1.000) = <strong>3.045</strong></span>, closely matching exact <span class="math">E(π/2) = 5 + 1.5(0) - 2(1) = <strong>3.000</strong></span> (note <span class="math">| +⟩</span> is not yet optimal since <span class="math">Z ≠ 0</span> pulls the true eigenvector slightly toward <span class="math">| 1⟩</span>, reaching <span class="math">2.50</span> at <span class="math">sinθ = 0.8, cosθ = -0.6</span>)!</li></ul></li></ol></div></details>
+<h3>Problem 3 — Exact Parameter-Shift Rule Verification</h3>
+<p>Use the exact analytical expression <span class="math">E<sub>c</sub>(θ) = 5 + 1.5cosθ - 2sinθ</span> from Problem 2 at trial angle <span class="math">θ = π/3</span> (<span class="math">60<sup>∘</sup></span>). (a) Compute exact derivative <span class="math"><span class="frac"><span class="num">dE<sub>c</sub></span><span class="den">dθ</span></span>|<sub>π/3</sub></span> with calculus. (b) Verify that the macro-step Parameter-Shift Rule <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>[E<sub>c</sub>(π/3 + π/2) - E<sub>c</sub>(π/3 - π/2)]</span> gives the <strong>exact same floating-point answer</strong>, whereas naive forward difference <span class="math">(E<sub>c</sub>(π/3 + 0.1) - E<sub>c</sub>(π/3))/0.1</span> drifts!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Calculus derivative:</strong> <div class="math-block"><span class="frac"><span class="num">dE<sub>c</sub></span><span class="den">dθ</span></span> = -1.5sinθ - 2cosθ ⇒ At θ = <span class="frac"><span class="num">π</span><span class="den">3</span></span>: -1.5(<span class="frac"><span class="num">√3</span><span class="den">2</span></span>) - 2(<span class="frac"><span class="num">1</span><span class="den">2</span></span>) = -0.75√3 - 1 ≈ <strong>-2.299038</strong></div></li><li><strong>Parameter-Shift Rule (<span class="math">θ ± 90<sup>∘</sup> = 150<sup>∘</sup></span> and <span class="math">-30<sup>∘</sup></span>):</strong> <ul><li><span class="math">E<sub>c</sub>(150<sup>∘</sup>) = 5 + 1.5(-<span class="frac"><span class="num">√3</span><span class="den">2</span></span>) - 2(0.5) = 4 - 0.75√3</span>.</li><li><span class="math">E<sub>c</sub>(-30<sup>∘</sup>) = 5 + 1.5(+<span class="frac"><span class="num">√3</span><span class="den">2</span></span>) - 2(-0.5) = 6 + 0.75√3</span>.</li><li>Difference divided by <span class="math">2</span>: <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>[(4 - 0.75√3) - (6 + 0.75√3)] = <span class="frac"><span class="num">-2 - 1.5√3</span><span class="den">2</span></span> = -1 - 0.75√3 ≈ <strong>-2.299038</strong> ✓</span> (exact zero bias!).</li><li>By contrast, finite forward step <span class="math">h = 0.1 rad</span> suffers <span class="math">O(h)</span> curvature bias: <span class="math">(E<sub>c</sub>(π/3 + 0.1) - E<sub>c</sub>(π/3))/0.1 = (3.793335 - 4.017949)/0.1 ≈ <strong>-2.2461</strong></span>!</li></ul></li></ol></div></details>
+<h3>Problem 4 — Shot Budget &amp; Barren Plateau Sizing Audit</h3>
+<p>Suppose a researcher insists on running an unstructured deep hardware-efficient VQE ansatz on <strong><span class="math">n = 18</span> qubits</strong> to target stress accuracy <span class="math">ε = 10<sup>-3</sup></span>. Assume typical single-Pauli shot noise requires resolving a slope whose variance scales as <span class="math">Var(∂ E/∂θ) ≈ 2<sup>-n</sup></span> per term, and an energy estimate with unit variance <span class="math">σ ≈ 1</span> per shot needs <span class="math">N<sub>shots</sub> ≈ σ<sup>2</sup>/ε<sup>2</sup></span>. (a) How many shots does <strong>one single energy evaluation</strong> require for precision <span class="math">ε = 10<sup>-3</sup></span>? (b) What is the typical gradient magnitude <span class="math">√(Var(∂ E/∂θ))</span> at <span class="math">n = 18</span> qubits, and why does it vanish inside the <span class="math">ε = 10<sup>-3</sup></span> noise floor?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Shot budget per energy call:</strong> <div class="math-block">N<sub>shots</sub> ≈ <span class="frac"><span class="num">1</span><span class="den">(10<sup>-3</sup>)<sup>2</sup></span></span> = <strong>1,000,000 shots</strong></div>
+<p>Just <strong>one</strong> energy evaluation of one non-commuting Pauli group burns one million circuit executions!</p></li><li><strong>Gradient signal vs. noise:</strong> At <span class="math">n = 18</span>: <div class="math-block">Var(<span class="frac"><span class="num">∂ E</span><span class="den">∂θ</span></span>) ≈ 2<sup>-18</sup> = <span class="frac"><span class="num">1</span><span class="den">262,144</span></span> ≈ 3.81 × 10<sup>-6</sup> ⇒ RMSE slope ≈ 2<sup>-9</sup> ≈ <strong>0.00195</strong></div>
+<p>If a circuit executes at only realistic shot accuracy <span class="math">ε = 0.01</span> (<span class="math">10<sup>4</sup></span> shots), the <span class="math">∼ 0.01</span> shot noise completely drowns out the <span class="math">∼ 0.00195</span> true parameter gradient—and scaling just <span class="math">4</span> more qubits (<span class="math">n = 22</span>, gradient <span class="math">∼ 0.00049</span>) buries the gradient even below <span class="math">10<sup>6</sup></span>-shot noise!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-summary-checklist" class="notes-h2">Summary Checklist</h2>
+<ul><li>Static elasticity minimizes <span class="math">Π(<strong>u</strong>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> - <strong>f</strong><sup>T</sup><strong>u</strong></span> (<span class="math">Π<sup>*</sup> = -0.1875</span> on Project 3's truss), while unforced VQE minimizes Rayleigh quotient <span class="math">E(θ) = ⟨ψ(θ)|<strong>K</strong>|ψ(θ)⟩ ≥ λ<sub>min</sub></span>.</li><li>Decomposing <span class="math"><strong>K</strong> = 3I - X</span> rotates off-diagonal terms cleanly into computational <span class="math">Z</span> measurements via a single Hadamard <span class="math">H</span>, giving exact <span class="math">E(θ) = 3 - sinθ → λ<sub>1</sub> = 2</span> at <span class="math">θ = π/2</span>.</li><li><strong>Parameter-Shift gradients</strong> (<span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>[E(θ+π/2) - E(θ-π/2)]</span>) compute exact slopes on hardware, and <strong>VQLS</strong> recovers physical displacement magnitude <span class="math">s = ‖<strong>u</strong>‖</span> alongside shape <span class="math">|ψ⟩</span>.</li><li>Honest engineering audits account for <span class="math">O(1/ε<sup>2</sup>)</span> shot costs and <span class="math">O(2<sup>-n</sup>)</span> Barren Plateaus relative to deterministic classical <code>PCG</code> solvers.</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 4, Lesson 2 · VQE as Quantum Rayleigh–Ritz",
+    "audioSrc": "audio/l10_slide_01.mp3",
+    "narration": "Welcome to Lesson 2 of Module 4! HHL required deep fault-tolerant circuits—so today we study VQE, the Variational Quantum Eigensolver, which translates mechanical engineering's Minimum Potential Energy directly onto short NISQ circuits!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>VQE &amp; Minimum Potential Energy (min Π)</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Variational Shallow-Circuit Ground States vs. Shot &amp; Barren Limits</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Min Potential Π(u):</strong> Static truss finds the lowest energy bowl floor (∇Π = Ku − f = 0).</li>\n                <li><strong>VQE Ansatz:</strong> Short parameterized trial-wave recipe tuning angle <code>θ</code> (\"Rayleigh–Ritz\") to find lowest mode <code>v₁</code>; <strong>VQLS</strong> adds a CPU scale factor <code>s</code> to solve static <code>Ku = f</code>.</li>\n                <li><strong>Bottlenecks:</strong> Finite-shot cost <code>O(1/ε²)</code> &amp; exponential barren plateaus <code>O(2⁻ⁿ)</code>.</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.2 Three Pillars: Min Potential Pi, Pauli VQE Loop, Shot and Barren Limits\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Min Π(u)</text>\n      <path d=\"M 20 54 Q 60 112 100 54\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n      <circle cx=\"60\" cy=\"83\" r=\"4\" fill=\"#b45309\"/>\n      <text x=\"60\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Π* = −0.1875</text>\n      <text x=\"60\" y=\"138\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Rayleigh quotient</text>\n      <text x=\"60\" y=\"154\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">R(u) ≥ λ_min</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. VQE Loop</text>\n      <rect x=\"142\" y=\"48\" width=\"76\" height=\"24\" rx=\"5\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"64\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#ffffff\">QPU: K=3I−X</text>\n      <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">↕ CPU tunes θ</text>\n      <text x=\"180\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">E(θ) = 3 − sin θ</text>\n      <text x=\"180\" y=\"138\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">θ = π/2 hits</text>\n      <text x=\"180\" y=\"154\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">exact λ₁ = 2.0!</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Two Limits</text>\n      <text x=\"300\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">• Shots O(1/ε²)</text>\n      <text x=\"300\" y=\"88\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">• Barren 2⁻ⁿ</text>\n      <text x=\"300\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Flat Deserts</text>\n      <text x=\"300\" y=\"138\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Random circuits</text>\n      <text x=\"300\" y=\"154\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">lose gradient!</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#475569\">VQE links Rayleigh–Ritz energy bounds to short NISQ circuits</text>\n    </svg><div class=\"svg-caption\">VQE keeps circuit depth short enough for noisy NISQ chips</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Min Potential Π*",
+    "subtitle": "Worked Example 0 · Exact Π(u*) = −0.1875 on Project 3 Truss",
+    "audioSrc": "audio/l10_slide_02.mp3",
+    "narration": "Recall elasticity's classic principle of minimum total potential energy! On Project 3's two-bar truss, exact equilibrium three-eighths, one-eighth sits at the absolute floor of the energy bowl at minus zero point one eight seven five—strictly below any guessed vector!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 0: Truss Energy Bowl Floor</h3>\n              <p style=\"margin:0;\">For Π(u) = ½ uᵀKu − fᵀu with K·[3/8; 1/8] = [1; 0] = f (exact static equilibrium u*):</p>\n              <div class=\"math-block\">\n                • Strain Energy: ½ [3/8, 1/8] [1; 0] = +3/16 = <strong>+0.1875</strong> · Load Work: −1·(3/8) = <strong>−0.3750</strong><br>\n                • Exact Minimum: <strong>Π(u*) = −3/16 = −0.1875</strong> (Off-equilibrium guess [0.5; 0] gives ½(0.25·3) − 0.5 = <strong>−0.125</strong>, higher!)\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Minimum Total Potential Energy Bowl Pi(u) = -0.1875\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Energy Bowl Π(u)</text>\n      <path d=\"M 28 70 Q 91 174 154 70\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.6\"/>\n      <circle cx=\"91\" cy=\"122\" r=\"5\" fill=\"#047857\"/>\n      <text x=\"91\" y=\"144\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">u*=[3/8; 1/8]: −0.1875</text>\n      <circle cx=\"52\" cy=\"100\" r=\"4\" fill=\"#b45309\"/>\n      <text x=\"74\" y=\"86\" font-size=\"9.2\" font-weight=\"700\" fill=\"#b45309\">[0.5;0]: −0.125</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">∇Π = Ku − f = 0 at minimum ✓</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Exact Arithmetic Check</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Strain: ½ u*ᵀ K u* = +3/16</text>\n      <text x=\"269\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">= +0.1875</text>\n      <text x=\"269\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Load Work: −fᵀu* = −6/16</text>\n      <text x=\"269\" y=\"142\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">= −0.3750</text>\n      <rect x=\"200\" y=\"158\" width=\"138\" height=\"34\" rx=\"6\" fill=\"#047857\"/>\n      <text x=\"269\" y=\"179\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Π* = −3/16 = −0.1875 ✓</text>\n    </svg><div class=\"svg-caption\">Nature finds static equilibrium at the unique bottom of the convex quadratic bowl</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. Rayleigh = ⟨K⟩",
+    "subtitle": "Why Expectation Values Match Classical Rayleigh Quotients",
+    "audioSrc": "audio/l10_slide_03.mp3",
+    "narration": "Now check the Rayleigh quotient from mechanical vibrations! Since every quantum vector automatically stays normalized to unit length one, its expectation value is literally the Rayleigh quotient—guaranteed always at or above the lowest stiffness eigenvalue lambda-min!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 1: Rayleigh Quotient &amp; Pauli Split K = 3I − X</h3>\n              <p style=\"margin:0;\">Standard <strong>VQE</strong> solves the unforced lowest mode <code>min R(u)</code> (getting <code>|+⟩, λ₁=2</code>; Slide 7 adds CPU scale <code>s</code> + load <code>f</code> via VQLS for static <code>Ku=f</code>). Because ⟨ψ|ψ⟩ = 1 automatically, expectation value <code>E(θ) = ⟨ψ|K|ψ⟩ ≥ λ_min</code> equals Rayleigh's quotient! Rewrite K in Pauli gates:</p>\n              <div class=\"math-block\">K = <span class=\"mat mat-2\"><span>3</span><span>−1</span><span>−1</span><span>3</span></span> = 3<span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>1</span></span> − <span class=\"mat mat-2\"><span>0</span><span>1</span><span>1</span><span>0</span></span> = <strong>3I − X ⇒ E(θ) = 3 − ⟨X⟩</strong></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rayleigh Quotient Equals Quantum Expectation Value\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"86\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11.2\" font-weight=\"700\" fill=\"#0f4c81\">Rayleigh Quotient R(u) → Quantum Energy E(θ)</text>\n      <text x=\"180\" y=\"62\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">R(u) = (uᵀKu) / (uᵀu) ≥ λ_min   &amp;   ⟨ψ|ψ⟩ = 1 automatically!</text>\n      <text x=\"180\" y=\"82\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Therefore E(θ) = ⟨ψ(θ)| K |ψ(θ)⟩ ≥ λ_min identically!</text>\n\n      <rect x=\"8\" y=\"108\" width=\"344\" height=\"100\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Pauli Slicing K = [[3, −1], [−1, 3]]</text>\n      <text x=\"180\" y=\"158\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">K = 3·I − 1·X  ⇒  E(θ) = 3 − ⟨ψ(θ)| X |ψ(θ)⟩</text>\n      <text x=\"180\" y=\"184\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Simply append Hadamard H before Z readout to measure ⟨X⟩ directly!</text>\n    </svg><div class=\"svg-caption\">Appending Hadamard H turns X-expectations directly into Z coin clicks</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. Hybrid Loop",
+    "subtitle": "How CPU Optimizers Tune QPU Angles (Blindfolded Guitar)",
+    "audioSrc": "audio/l10_slide_04.mp3",
+    "narration": "How does VQE connect a short noisy quantum chip to a classical computer? Like blindfolded guitar tuning! First split K equals three I minus X, measure X using one Hadamard gate, pass energy E of theta back to a CPU optimizer, and step theta down the bowl!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: QPU–CPU Feedback Loop</h3>\n              <p style=\"margin:0;\">Why does VQE fit noisy NISQ hardware? The QPU runs only ONE shallow <code>R_y(θ) + H</code> trial circuit per shot batch, passing scalar <code>E(θ)</code> back to a classical downhill curve-stepper (like <strong>BFGS</strong> or derivative-free <strong>COBYLA</strong>) to nudge angle <code>θ</code> down the valley floor!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"VQE QPU-CPU Blindfolded Guitar Tuning Hybrid Feedback\">\n      <rect x=\"10\" y=\"24\" width=\"144\" height=\"156\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"82\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">QPU (Shallow Circuit)</text>\n      <text x=\"82\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1. Run R_y(θ)|0⟩</text>\n      <text x=\"82\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">2. Rotate H for X check</text>\n      <text x=\"82\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">3. Collect N shots</text>\n      <text x=\"82\" y=\"154\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Fits shallow NISQ!</text>\n\n      <line x1=\"154\" y1=\"80\" x2=\"206\" y2=\"80\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n      <polygon points=\"208,80 200,75 200,85\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"68\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#0f766e\">E(θ)</text>\n\n      <line x1=\"206\" y1=\"126\" x2=\"154\" y2=\"126\" stroke=\"#b45309\" stroke-width=\"2.4\"/>\n      <polygon points=\"152,126 160,121 160,131\" fill=\"#b45309\"/>\n      <text x=\"180\" y=\"142\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#b45309\">new θ</text>\n\n      <rect x=\"206\" y=\"24\" width=\"144\" height=\"156\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"278\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">CPU Optimizer</text>\n      <text x=\"278\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">4. Compute 3 − ⟨X⟩</text>\n      <text x=\"278\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">5. BFGS / COBYLA step</text>\n      <text x=\"278\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">6. Stop at valley floor</text>\n      <text x=\"278\" y=\"154\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">Blindfolded guitar tuning!</text>\n      <text x=\"180\" y=\"204\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Short coherence window stays strictly inside NISQ limits</text>\n    </svg><div class=\"svg-caption\">Shallow quantum state prep paired with mature classical optimization</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Video: VQE Loop",
+    "subtitle": "Conceptual Video Checkpoint 1 · QPU Knob & CPU Bowl Descent (8s)",
+    "takeaway": "Conceptual visualization: A short quantum circuit tests trial parameters while the classical optimizer tunes rotation angle theta straight down the energy valley.",
+    "narration": "VQE acts like Rayleigh-Ritz! The noisy quantum chip tests a trial shape, and a classical optimizer gently turns the rotation knob straight down the energy bowl!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. E(θ)=3−sinθ",
+    "subtitle": "Worked Example 1 · Exact Trace Reaching λ_min = 2.0",
+    "audioSrc": "audio/l10_slide_06.mp3",
+    "narration": "Watch our exact one-qubit VQE algebra! For ansatz R-y of theta on ket zero, the X expectation evaluates to sine theta—so energy equals three minus sine theta! At zero degrees it reads three, at thirty degrees two point five, and at ninety degrees it lands directly on ground mode two point zero!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Exact Trace on R<sub>y</sub>(θ)|0⟩</h3>\n              <p style=\"margin:0;\">With |ψ⟩ = [cos(θ/2); sin(θ/2)], <code>⟨ψ|3I|ψ⟩ = 3</code> and bit-flip X gives <code>X|ψ⟩ = [sin(θ/2); cos(θ/2)]</code>:</p>\n              <div class=\"math-block\">\n                ⟨X⟩ = cos(θ/2)sin(θ/2) + sin(θ/2)cos(θ/2) = 2 sin(θ/2)cos(θ/2) = sin θ ⇒ <strong>E(θ) = 3 − sin θ</strong><br>\n                • θ = 0° (|0⟩): E = <strong>3.0</strong> · θ = 30°: E = <strong>2.5</strong> · <strong>θ = 90° (|+⟩): E = 2.0 = λ₁</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Evaluating E(theta) = 3 - sin(theta) at 0, 30, and 90 degrees\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Exact Expectation on |ψ(θ)⟩ = [cos(θ/2); sin(θ/2)]</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">⟨X⟩ = 2 sin(θ/2) cos(θ/2) = sin θ  ⇒  E(θ) = 3 − sin θ</text>\n\n      <rect x=\"10\" y=\"82\" width=\"106\" height=\"122\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"63\" y=\"105\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">θ = 0° (|0⟩)</text>\n      <text x=\"63\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">sin(0°) = 0</text>\n      <text x=\"63\" y=\"168\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">E = 3.00</text>\n\n      <rect x=\"127\" y=\"82\" width=\"106\" height=\"122\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"105\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">θ = 30° (π/6)</text>\n      <text x=\"180\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">sin(30°) = 0.5</text>\n      <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">E = 2.50</text>\n\n      <rect x=\"244\" y=\"82\" width=\"106\" height=\"122\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"297\" y=\"105\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">θ = 90° (|+⟩)</text>\n      <text x=\"297\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">sin(90°) = 1</text>\n      <text x=\"297\" y=\"168\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">E = 2.00 = λ₁ ✓</text>\n    </svg><div class=\"svg-caption\">Variational search recovers both eigenvalue λ₁=2 and exact mode v₁=|+⟩</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Static VQLS",
+    "subtitle": "Solving Static Ku = f via Min Π(θ, s) in Project 3",
+    "audioSrc": "audio/l10_slide_07.mp3",
+    "narration": "And can variational circuits solve static deflections Ku equals f too? Yes! Keep classical magnitude s on your CPU and run VQLS minimization over angle theta and scale s—Project 3's BFGS optimizer converges cleanly onto minus zero point one eight seven five!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Project 3 Extension: VQLS for Static FEA</h3>\n              <p style=\"margin:0;\">Write candidate deflection as scalar norm times normalized ket: <code>u = s |ψ(θ)⟩</code>. Minimizing <code>Π(θ, s) = ½ s² E(θ) − s ⟨f|ψ(θ)⟩</code> via BFGS converges cleanly to <code>u* = [0.375, 0.125]</code> and <code>Π* = −0.1875</code>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Extending VQE with Classical Norm Scale s for Static Equilibrium Ku = f\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11.2\" font-weight=\"700\" fill=\"#0f766e\">VQLS: Solving Ku = f Variationally via Min Π(θ, s)</text>\n      <rect x=\"24\" y=\"54\" width=\"312\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"180\" y=\"77\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">Write trial vector u = s · |ψ(θ)⟩  (s = ||u|| kept on CPU)</text>\n      <text x=\"180\" y=\"98\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Minimize Π(θ, s) = ½ s²⟨ψ|K|ψ⟩ − s⟨f|ψ⟩</text>\n      <rect x=\"24\" y=\"128\" width=\"312\" height=\"62\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"180\" y=\"152\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Project 3 BFGS Converges to Exact Minimum:</text>\n      <text x=\"180\" y=\"173\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">s* = √10/8, |ψ*⟩ = [3; 1]/√10 ⇒ Π* = −0.1875! ✓</text>\n    </svg><div class=\"svg-caption\">Explicit CPU norm factor s restores full physical units seamlessly</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. Shot Cost 1/ε²",
+    "subtitle": "Caveat 1 · Finite-Shot Noise & Pauli String Budget",
+    "audioSrc": "audio/l10_slide_08.mp3",
+    "narration": "Now let's audit real NISQ limits honestly! Because QPU expectations average finite coin-flip shots, cutting energy uncertainty by ten times requires one hundred times more circuit runs per optimization step—and realistic meshes split into many Pauli strings!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 1: Shot Precision Costs O(1/ε²)</h3>\n              <p style=\"margin:0;\">Remember Lesson 1.4's coin-flip scatter: shrinking energy uncertainty by 10× costs <strong>100× more circuit shots</strong> on every single optimizer step—compounded by thousands of Pauli terms on real FEA/chemistry grids!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Why VQE Shot Overhead O(1/epsilon^2) Multiplies Circuit Cost\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Finite-Shot Precision Overhead O(1/ε²) Per Step</text>\n      <text x=\"26\" y=\"68\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Error ε = ±0.05:</text>\n      <rect x=\"150\" y=\"53\" width=\"38\" height=\"22\" rx=\"4\" fill=\"#0f4c81\"/>\n      <text x=\"198\" y=\"68\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">~400 shots/step</text>\n      <text x=\"26\" y=\"106\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">10× Tighter (±0.005):</text>\n      <rect x=\"150\" y=\"91\" width=\"160\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"150\" y=\"132\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">40,000 shots × # Pauli terms!</text>\n      <rect x=\"24\" y=\"152\" width=\"312\" height=\"44\" rx=\"7\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#78350f\">10× sharper tolerance ALWAYS costs 100× shots!</text>\n    </svg><div class=\"svg-caption\">Expectation measurements scale much slower than 64-bit classical dot products</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: Barren Desert",
+    "subtitle": "Conceptual Video Checkpoint 2 · Guided Basin vs. Barren Plateau (9s)",
+    "takeaway": "Conceptual visualization: Deep unstructured circuits flatten parameter slopes exponentially as 2^-n until finite-shot noise overwhelms optimizer directions.",
+    "narration": "Deep unstructured quantum circuits hit barren plateaus! Slopes shrink exponentially with qubit count until random measurement shot noise drowns out every uphill and downhill direction!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. Barren 2⁻ⁿ",
+    "subtitle": "Caveat 2 · Exponentially Vanishing Gradients on Deep Circuits",
+    "audioSrc": "audio/l10_slide_10.mp3",
+    "narration": "Even bigger warning: deep unstructured random circuits trigger barren plateaus! Gradient variance decays exponentially like two to the minus n—so by twenty qubits, slopes drop below shot noise and leave your optimizer wandering blindly across a flat desert!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 2: Barren Plateaus (Var ~ 2⁻ⁿ)</h3>\n              <ul>\n                <li>Random deep multi-qubit circuits scramble across the whole Hilbert space uniformly, flattening slopes exponentially: gradient variance shrinks as <code>Var(∂E/∂θ) ∝ 2⁻ⁿ</code>!</li>\n                <li>By <code>n = 20</code> qubits (variance <code>2⁻²⁰ ≈ 10⁻⁶</code>, typical slope size <code>±√10⁻⁶ = ±0.001</code>), real slopes vanish inside ordinary 1,000-shot jitter (~<code>±0.03</code>)—motivating physics-inspired structured ansätze!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Barren Plateaus Suppressing Slopes Exponentially with Qubit Count\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Structured Small Ansatz</text>\n      <path d=\"M 28 76 Q 91 164 154 76\" fill=\"none\" stroke=\"#065f46\" stroke-width=\"2.6\"/>\n      <text x=\"91\" y=\"148\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Clear downhill slope</text>\n      <text x=\"91\" y=\"172\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Optimizer locks bottom ✓</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Deep Random Barren</text>\n      <line x1=\"204\" y1=\"108\" x2=\"334\" y2=\"108\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/>\n      <text x=\"269\" y=\"146\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"700\" fill=\"#b91c1c\">Slope RMS ~ 2⁻ⁿ/² (~10⁻³)</text>\n      <text x=\"269\" y=\"172\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#7f1d1d\">Shot noise hides valley floor ✗</text>\n    </svg><div class=\"svg-caption\">Unstructured deep circuits stall in flat parameter deserts</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Summary",
+    "subtitle": "Lesson 4.2 Mastered · Minimum Potential to Variational Limits",
+    "audioSrc": "audio/l10_slide_11.mp3",
+    "narration": "To summarize: Minimum Potential Energy maps directly to VQE Rayleigh quotients, Pauli slicing rotates off-diagonals onto Z bits, E equals three minus sine theta matches Project 3 exactly, and overcoming barren plateaus requires structured physics-informed circuits!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>VQE &amp; Minimum Energy Complete!</h3>\n              <p style=\"margin:0;\">You now bridge classical minimum potential energy directly to Pauli-decomposed VQE, verify <code>E(θ) = 3 − sin θ</code>, and identify shot &amp; barren-plateau limits honestly.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.2 VQE vs Classical FEA Honest Matrix\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"20\" y=\"36\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">✓  Min Potential Π(u) bridges to VQE E(θ) (mode) &amp; VQLS (Ku=f)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"20\" y=\"87\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">✓  K = 3I − X measures ⟨X⟩ cleanly via one Hadamard H</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"20\" y=\"138\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">✓  E(θ) = 3 − sin θ hits λ₁ = 2 at θ = π/2 (|+⟩)</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"20\" y=\"189\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">✓  Shot O(1/ε²) &amp; barren 2⁻ⁿ plateaus limit naive scaling</text>\n    </svg><div class=\"svg-caption\">Ready for discrete combinatorial QAOA optimization in Lesson 4.3</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Parameter-Shift Rule",
+    "subtitle": "Exact Analytical Derivative dE/dθ = [E(θ+π/2) − E(θ−π/2)]/2",
+    "audioSrc": "audio/l10_slide_extra1.mp3",
+    "narration": "How do quantum optimizers measure noise-robust slopes without finite-difference blowup? Via the exact Parameter-Shift Rule! Shifting ansatz angle theta by plus and minus ninety degrees and taking half the difference reproduces the analytical calculus derivative with zero bias!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Noise-Safe Derivatives Without δ = 10⁻⁶</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Finite Difference Fails:</strong> Tiny step <span class=\"math\">δ</span> amplifies finite-shot noise as <span class=\"math\">ε/δ → ∞</span>!</li>\n                <li><strong>Macro-Shift Identity:</strong> Because single-qubit Pauli <span class=\"math\">P² = I</span> gives harmonic frequency 1, <span class=\"math\">∂E/∂θ = ½[E(θ+90°) − E(θ−90°)]</span> is exact!</li>\n                <li><strong>Check θ = 30°:</strong> <span class=\"math\">½[(3−√3/2) − (3+√3/2)] = −√3/2 = −cos 30°</span> ✓!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Exact Parameter-Shift Rule Macro Gradient Check\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Exact Macro-Shift Slope (Zero Finite-Diff Bias!)</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">dE/dθ = [ E(θ + π/2) − E(θ − π/2) ] / 2</text>\n\n      <rect x=\"8\" y=\"80\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"104\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Check θ = 30° (π/6)</text>\n      <text x=\"91\" y=\"132\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">E(120°) = 3 − √3/2</text>\n      <text x=\"91\" y=\"154\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">E(−60°) = 3 + √3/2</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">Slope = −√3/2 = −0.866 ✓</text>\n\n      <rect x=\"186\" y=\"80\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"104\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Why Not δ = 10⁻⁶?</text>\n      <text x=\"269\" y=\"132\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#78350f\">Shot noise ε explodes</text>\n      <text x=\"269\" y=\"152\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#78350f\">inside ε / δ → ∞!</text>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">±90° beats noise cleanly</text>\n    </svg><div class=\"svg-caption\">Macro ±90° shifts give exact hardware slopes with zero truncation bias</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. Static VQLS & K_b",
+    "subtitle": "Recovering Static u* = [0.375, 0.125] via VQLS + Non-Commuting Paulis",
+    "audioSrc": "audio/l10_slide_extra2.mp3",
+    "narration": "And how does variational VQLS solve static deflections K u equals f? Keep overall magnitude s on your CPU alongside trial shape theta! At thirty-six point eight seven degrees and scale root ten over eight, VQLS lands directly on u-star and exact minimum potential minus zero point one eight seven five!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Static Truss VQLS &amp; Multi-Group Measurement</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>VQLS Energy:</strong> Minimize <span class=\"math\">Π(θ,s) = ½s²(3−sin θ) − s cos(θ/2)</span> over shape <span class=\"math\">θ</span> and scale <span class=\"math\">s</span>.</li>\n                <li><strong>Exact Optimum:</strong> <span class=\"math\">θ* = 36.87°, s* = √10/8</span> hits <span class=\"math\">u* = [0.375, 0.125]</span> and <span class=\"math\">Π* = −0.1875</span>!</li>\n                <li><strong>K_b = 4I − 2X + Z:</strong> Non-commuting <span class=\"math\">[X,Z]≠0</span> needs 2 QPU shot groups per step.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"VQLS Static Displacement Scale Recovery & Non-Commuting Paulis\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">VQLS Static Solver</text>\n      <text x=\"91\" y=\"62\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Π(θ,s) = ½s²⟨K⟩ − s⟨f|ψ⟩</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">θ* = 36.87° (|u⟩=[3,1]/√10)</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">s* = √10 / 8 ≈ 0.3953</text>\n      <text x=\"91\" y=\"152\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#047857\">u* = [0.375, 0.125] ✓</text>\n      <text x=\"91\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">Π* = −0.1875 exact!</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Multi-Pauli Split</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">K_b = 4I − 2X + Z</text>\n      <text x=\"269\" y=\"94\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#475569\">[X, Z] ≠ 0 → Needs 2</text>\n      <text x=\"269\" y=\"114\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#475569\">separate QPU shot groups!</text>\n      <text x=\"269\" y=\"152\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">E_min = 4 − √5 ≈ 1.764</text>\n      <text x=\"269\" y=\"180\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Matches diag(K_b) min ✓</text>\n    </svg><div class=\"svg-caption\">Pairing quantum directions with scalar s solves Ku = f variationally</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Project 3 VQE Lab",
+    "subtitle": "Quiz 10 & Interactive VQE / Barren Plateau Explorer",
+    "audioSrc": "audio/l10_slide_12.mp3",
+    "narration": "Jump into Quiz 10 below and spin the interactive VQE angle theta, Parameter-Shift tangent, and barren-plateau canvas verified with Qiskit!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Inspect Project 3 VQE &amp; Take Quiz 10!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 10 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open VQE Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 10 and VQE Truss Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Project 3 Part B: VQE &amp; VQLS Verified!</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• BFGS hits λ_min = 2.000 at θ = π/2 &amp; Π* = −0.1875</text>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Sweep θ and shot budget N_shots interactively below</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Next Up: QAOA Discrete Truss Sizing (Lesson 4.3)</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Quiz 10 &amp; VQE Lab ↓</text>\n    </svg><div class=\"svg-caption\">Explore exact BFGS &amp; VQE curves verified by Qiskit below</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m03_l02_q01",
+    "type": "mathematical",
+    "question": "For Project 3's toy truss K = [[3, -1], [-1, 3]] and f = [1, 0]^T, the exact displacement is u* = [3/8, 1/8]^T. What is the exact minimum total potential energy Pi(u*) = (1/2) u*^T K u* - f^T u*?",
+    "options": [
+      "+0.1875 (+3/16)",
+      "-0.3750 (-3/8)",
+      "-0.1875 (-3/16)",
+      "-0.1250 (-1/8)"
+    ],
+    "correct_index": 2,
+    "explanation": "Strain energy (1/2)u*^T K u* = (1/2) u*^T f = (1/2)(3/8) = +3/16 (+0.1875), and load work -f^T u* = -3/8 = -6/16 (-0.3750). Their sum is -3/16 = -0.1875, strictly lower than trial guesses like -0.1250.",
+    "me_analogy": "Like total potential energy Pi in elasticity: equilibrium uniquely sits at the absolute minimum of the convex quadratic energy bowl.",
+    "hint": "Strain energy = 0.5*(3/8*1 + 1/8*0) = +3/16 = +0.1875; load work = -3/8 = -0.3750. Add them together cleanly!"
+  },
+  {
+    "id": "m03_l02_q02",
+    "type": "mathematical",
+    "question": "Rewriting K = [[3, -1], [-1, 3]] in Pauli form gives K = 3I - X, so E(theta) = 3 - <psi(theta)|X|psi(theta)>. Using ansatz |psi(theta)> = R_Y(theta)|0> = [cos(theta/2), sin(theta/2)]^T, what is E(theta) at theta = pi/6 (30 deg) and at theta = pi/2 (90 deg)?",
+    "options": [
+      "E(pi/6) = 3.0 and E(pi/2) = 4.0",
+      "E(pi/6) = 2.5 and E(pi/2) = 2.0 (reaching exact lambda_min = 2 at |+>)",
+      "E(pi/6) = 1.5 and E(pi/2) = 1.0",
+      "E(pi/6) = 2.0 and E(pi/2) = 3.0"
+    ],
+    "correct_index": 1,
+    "explanation": "<psi(theta)|X|psi(theta)> = 2*sin(theta/2)*cos(theta/2) = sin(theta). So E(theta) = 3 - sin(theta): at theta = pi/6, 3 - 0.5 = 2.5; at theta = pi/2, 3 - 1 = 2.0 = lambda_min with |psi> = |+> = v_1.",
+    "me_analogy": "Turning the ansatz angle theta behaves just like tuning shape parameters in Rayleigh-Ritz until the Rayleigh quotient hits the fundamental vibration mode lambda_1.",
+    "hint": "Plug 30 deg (sin=0.5) and 90 deg (sin=1.0) into E(theta) = 3 - sin(theta): 2.5 and 2.0!"
+  },
+  {
+    "id": "m03_l02_q03",
+    "type": "conceptual",
+    "question": "Why does VQE measure <psi|X|psi> instead of reading K = 3I - X directly in the computational Z-basis?",
+    "options": [
+      "Quantum hardware natively measures computational Z bits (0 or 1); applying a Hadamard gate H rotates X eigenstates |+> and |-> onto |0> and |1> so standard Z readout estimates <X>.",
+      "Hadamard gates multiply matrix entries by i automatically.",
+      "Because X matrices have only imaginary eigenvalues.",
+      "Because classical CPUs cannot evaluate 3 - x."
+    ],
+    "correct_index": 0,
+    "explanation": "Projective hardware measurement reads Z-eigenstates |0> and |1>. Since H X H = Z, appending H before measurement converts X-basis outcomes into standard binary Z clicks.",
+    "me_analogy": "Like rotating strain-gauge rosettes 45 degrees before reading axial strain to extract off-axis shear coupling.",
+    "hint": "Hardware reads computational Z bits 0/1 directly; Hadamard turns X eigenstates |+>, |-> into Z outcomes 0, 1!"
+  },
+  {
+    "id": "m03_l02_q04",
+    "type": "conceptual",
+    "question": "Which two hardware/mathematical bottlenecks prevent naive deep VQE from easily scaling to huge unstructured FEA meshes?",
+    "options": [
+      "Unit matrices violate conservation of energy, and classical optimizers cannot solve 1D problems.",
+      "VQE cannot represent complex phases.",
+      "High finite-shot overhead O(1/epsilon^2) to tighten energy precision epsilon, plus barren plateaus where gradient variance decays exponentially as O(2^-n) across deep random circuits.",
+      "Hadamard gates decay linearly to zero after two layers."
+    ],
+    "correct_index": 2,
+    "explanation": "Statistical noise drops slowly as 1/sqrt(N_shots), requiring 100x more shots per 10x error reduction, while deep random multi-qubit circuits produce exponentially flat gradients ~2^-n obscured by shot noise.",
+    "me_analogy": "Imagine trying to minimize structural energy on a gigantic flat plain using noisy strain gauges—tiny true slopes get buried beneath measurement noise.",
+    "hint": "Think about both NISQ scaling walls: 1/epsilon^2 measurement shots to tighten precision, plus 2^-n flat barren gradients!"
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 21, 2: 22};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const thEl = document.getElementById("l10-th");
+        const nEl = document.getElementById("l10-n");
+        const outEl = document.getElementById("l10-metrics");
+        const cv10 = document.getElementById("l10-canvas");
+        const ctx10 = cv10.getContext("2d");
+        function drawVqe10(deg, n) {
+          const w = cv10.width, h = cv10.height;
+          ctx10.clearRect(0, 0, w, h);
+          const gx = 54, gy = 186, gw = 340, gh = 132;
+          ctx10.fillStyle = "#e2e8f0"; ctx10.font = "bold 12px Inter,sans-serif"; ctx10.textAlign = "left";
+          ctx10.fillText("VQE E(θ) = 3 − sin θ & Parameter-Shift Tangent (Left) | Barren Var 2⁻ⁿ (Right)", 20, 24);
+          ctx10.strokeStyle = "#475569"; ctx10.beginPath(); ctx10.moveTo(gx, gy-gh); ctx10.lineTo(gx, gy); ctx10.lineTo(gx+gw, gy); ctx10.stroke();
+          ctx10.strokeStyle = "#38bdf8"; ctx10.lineWidth = 2.6; ctx10.beginPath();
+          for (let d = 0; d <= 180; d += 2) {
+            const e = 3 - Math.sin(d * Math.PI / 180);
+            const px = gx + (d/180)*gw, py = gy - ((e - 1.5)/2.0)*gh;
+            if (d === 0) ctx10.moveTo(px, py); else ctx10.lineTo(px, py);
+          }
+          ctx10.stroke();
+          const rad = deg * Math.PI / 180, eCur = 3 - Math.sin(rad), slope = -Math.cos(rad);
+          const mx = gx + (deg/180)*gw, my = gy - ((eCur - 1.5)/2.0)*gh;
+          ctx10.strokeStyle = "#2dd4bf"; ctx10.lineWidth = 1.8; ctx10.setLineDash([4,3]); ctx10.beginPath();
+          const rad1 = Math.max(0, rad - 0.45), rad2 = Math.min(Math.PI, rad + 0.45);
+          const e1 = eCur + slope*(rad1 - rad), e2 = eCur + slope*(rad2 - rad);
+          ctx10.moveTo(gx + (rad1/Math.PI)*gw, gy - ((e1 - 1.5)/2.0)*gh);
+          ctx10.lineTo(gx + (rad2/Math.PI)*gw, gy - ((e2 - 1.5)/2.0)*gh); ctx10.stroke(); ctx10.setLineDash([]);
+          ctx10.fillStyle = "#fbbf24"; ctx10.beginPath(); ctx10.arc(mx, my, 6, 0, 2*Math.PI); ctx10.fill();
+          ctx10.fillStyle = "#94a3b8"; ctx10.font = "10.5px Inter,sans-serif";
+          ctx10.fillText("E=3.5", gx - 38, gy - gh + 8); ctx10.fillText("E=1.5", gx - 38, gy + 2);
+          ctx10.fillText("θ=0°", gx, gy + 14); ctx10.fillText("90° (min)", gx + gw*0.44, gy + 14); ctx10.fillText("180°", gx + gw - 24, gy + 14);
+          ctx10.fillStyle = "#2dd4bf"; ctx10.fillText(`dE/dθ = ${slope.toFixed(3)}`, gx + 10, gy - gh + 16);
+          const rx = 468, rw = 262, ry = 186, rh = 132;
+          ctx10.strokeStyle = "#475569"; ctx10.beginPath(); ctx10.moveTo(rx, ry-rh); ctx10.lineTo(rx, ry); ctx10.lineTo(rx+rw, ry); ctx10.stroke();
+          const yNoise = ry - ((-3 + 8)/8)*rh;
+          ctx10.strokeStyle = "#fbbf24"; ctx10.lineWidth = 1.4; ctx10.setLineDash([4,4]);
+          ctx10.beginPath(); ctx10.moveTo(rx, yNoise); ctx10.lineTo(rx+rw, yNoise); ctx10.stroke(); ctx10.setLineDash([]);
+          ctx10.fillStyle = "#fbbf24"; ctx10.font = "10px Inter,sans-serif";
+          ctx10.fillText("1k-shot floor (~10⁻³)", rx + rw - 112, yNoise - 4);
+          ctx10.fillStyle = "#94a3b8";
+          ctx10.fillText("10⁰", rx - 24, ry - rh + 8);
+          ctx10.fillText("10⁻³", rx - 28, yNoise + 3);
+          ctx10.fillText("10⁻⁸", rx - 28, ry + 2);
+          ctx10.strokeStyle = "#f43f5e"; ctx10.lineWidth = 2.4; ctx10.beginPath();
+          for (let q = 2; q <= 26; q++) {
+            const lv = Math.max(-8, Math.log10(Math.pow(2, -q)));
+            const px = rx + ((q - 2)/24)*rw, py = ry - ((lv + 8)/8)*rh;
+            if (q === 2) ctx10.moveTo(px, py); else ctx10.lineTo(px, py);
+          }
+          ctx10.stroke();
+          const curVar = Math.pow(2, -n);
+          const curLv = Math.max(-8, Math.log10(curVar));
+          const qx = rx + ((n - 2)/24)*rw, qy = ry - ((curLv + 8)/8)*rh;
+          ctx10.fillStyle = "#f43f5e"; ctx10.beginPath(); ctx10.arc(qx, qy, 6, 0, 2*Math.PI); ctx10.fill();
+          ctx10.fillStyle = "#94a3b8"; ctx10.font = "10.5px Inter,sans-serif";
+          ctx10.fillText("n=2", rx, ry + 14); ctx10.fillText(`n=${n}: Var=${curVar.toExponential(1)}`, rx + 62, ry + 14); ctx10.fillText("n=26", rx + rw - 28, ry + 14);
+        }
+        function updL10() {
+          const deg = Number(thEl.value), n = Number(nEl.value);
+          document.getElementById("l10-th-val").textContent = `${deg}°`;
+          document.getElementById("l10-n-val").textContent = String(n);
+          drawVqe10(deg, n);
+          const rad = deg * Math.PI / 180.0;
+          const xExp = Math.sin(rad);
+          const energy = 3.0 - xExp;
+          const gradVar = Math.pow(2.0, -n);
+          const needShots = Math.ceil(1.0 / gradVar);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Pauli ⟨X⟩ = sin θ</strong><br><span style="color:var(--teal); font-weight:700;">${xExp.toFixed(3)}</span></div>
+            <div class="metric-tile"><strong>VQE Energy 3 − ⟨X⟩</strong><br><span style="color:${Math.abs(energy-2)<0.02?'var(--emerald)':'var(--accent)'}; font-weight:700;">${energy.toFixed(3)} (min 2.0)</span></div>
+            <div class="metric-tile"><strong>Deep Grad Var (2⁻ⁿ)</strong><br><span style="color:var(--red); font-weight:700;">${gradVar.toExponential(2)}</span></div>
+            <div class="metric-tile"><strong>Shots to Beat Noise</strong><br>≥ ${needShots.toLocaleString()} runs</div>`;
+        }
+        thEl.addEventListener("input", updL10); nEl.addEventListener("input", updL10); updL10();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

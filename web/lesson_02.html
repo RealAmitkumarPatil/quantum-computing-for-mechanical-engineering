@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1, Lesson 2: Hermitian Operators, Observables &amp; Expectation Values</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      padding-bottom: 5.5rem;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+
+    .course-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .view-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .player-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.4rem 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .player-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .player-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      cursor: pointer;
+    }
+
+    .voice-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    main.container {
+      max-width: 1140px;
+      margin: 1.3rem auto 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.85rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.45rem 1.7rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.32rem;
+    }
+
+    .stage-shell {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      min-height: 455px;
+      padding: 1.35rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .stage-shell.is-video-slide {
+      background: #0b1324;
+      color: #f8fafc;
+      border-color: #14b8a6;
+      aspect-ratio: 16 / 9;
+      padding: 1rem 1.25rem;
+      overflow: hidden;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .stage-shell.is-video-slide .stage-top {
+      color: #cbd5e1;
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+      margin-bottom: 0.55rem;
+    }
+
+    .stage-kind-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .stage-kind-badge.video-badge {
+      background: #14b8a6;
+      color: #042f2e;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .slide-content h3 {
+      margin: 0 0 0.2rem 0;
+      font-size: clamp(1.2rem, 2.05vw, 1.62rem);
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    .slide-content ul, .slide-content ol {
+      margin: 0.2rem 0;
+      padding-left: 1.35rem;
+    }
+    .slide-content li { margin-bottom: 0.34rem; }
+
+    .slide-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    .slide-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      min-width: 0;
+    }
+
+    .svg-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .svg-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-caption {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .video-slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-height: 0;
+    }
+
+    .video-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .video-panel-item {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .video-panel-item video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #020617;
+    }
+
+    .video-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7;
+      border: 1px solid rgba(252, 211, 77, 0.55);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .video-takeaway-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.95rem;
+    }
+
+    .filmstrip-item {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.42rem 0.55rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.76rem;
+      line-height: 1.3;
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .filmstrip-item.is-video {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .filmstrip-item.is-video.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .stage-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    details.formula-box, details.script-box {
+      margin-top: 0.55rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.88rem;
+    }
+    details.formula-box summary, details.script-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .math-block {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0;
+      border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 0.98rem;
+      overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+
+    .mat {
+      display: inline-grid;
+      vertical-align: middle;
+      border-left: 2px solid #0f172a;
+      border-right: 2px solid #0f172a;
+      border-radius: 4px;
+      padding: 0.1rem 0.38rem;
+      margin: 0 0.15rem;
+      gap: 0.1rem 0.55rem;
+      text-align: center;
+      font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+
+    table.eng-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.55rem 0;
+      font-size: 0.87rem;
+    }
+    table.eng-table th, table.eng-table td {
+      border: 1px solid var(--border);
+      padding: 0.44rem 0.62rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.eng-table th {
+      background: #f1f5f9;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 0.72rem 0.95rem;
+      margin: 0.45rem 0;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+    }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      background: var(--surface-alt);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin-top: 0.7rem;
+    }
+    .quiz-option {
+      text-align: left;
+      padding: 0.62rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+
+    .quiz-hint-box {
+      margin-top: 0.55rem;
+      padding: 0.65rem 0.88rem;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      font-size: 0.89rem;
+      color: #78350f;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.7rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.91rem;
+    }
+
+    /* Lab & Interactive Explorer */
+    .exact-badge {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.2rem;
+      margin: 1rem 0;
+    }
+    figure.plot-card {
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+    }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+
+    .explorer-card {
+      margin-top: 1.2rem;
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      background: #f8fbff;
+    }
+    .explorer-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+      margin: 0.7rem 0;
+    }
+    .explorer-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+    }
+    .metric-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+
+    .is-hidden { display: none !important; }
+
+    .caption-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border-top: 2px solid #38bdf8;
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      justify-content: center;
+    }
+    .caption-strip-inner {
+      max-width: 1140px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .caption-source {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  
+    /* TEXTBOOK_RENDERER_CSS */
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a>
+          <a class="back-link" href="lesson_01.html">← Lesson 1.1</a>
+          <a class="back-link" href="lesson_03.html">Next: Lesson 1.3 →</a>
+          <span class="course-badge">Module 1 · Lesson 2</span>
+          <strong style="font-size:0.93rem;">Hermitian Operators, Pauli Observables &amp; Uncertainty</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Qiskit Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <!-- 1. UNIFIED SLIDES + EMBEDDED VIDEOS STAGE -->
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First · Bridging Directly from Lesson 1.1</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+
+        <div class="slide-content" id="slide-content"></div>
+
+        <!-- Video Slide Container (Shown on Slides 5, 9, 12) -->
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Geometric Intuition Only (Not a Quantitative FEA or Quantum Solver)</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_04_hermitian_eigenvalues.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Illustrative Statistics Analogy (See Lab Tab for Exact Qiskit Shots)</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_05_expectation_sandwich.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-3">
+              <span class="video-overlay-top">Conceptual Visualization — Non-Commuting Geometry (See Worked Example 4 for Exact Bounds)</span>
+              <video id="video-el-3" controls playsinline preload="metadata">
+                <source src="media/clip_06_noncommuting_rotations.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <!-- 2. SELF-GRADING 5-QUESTION QUIZ WITH BASIC ALGEBRA HINTS -->
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- 3. EXACT QISKIT VERIFICATION & INTERACTIVE EXPLORER -->
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit Verification &amp; Interactive Pauli Uncertainty Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (NumPy / Qiskit SparsePauliOp &amp; Sampler)</span>
+      </div>
+
+      <div class="callout callout-exact">
+        <strong>Exact Physics vs. Conceptual Videos:</strong> Every plot and residual below was verified numerically using
+        <code>numpy</code>, <code>qiskit.quantum_info.Statevector</code>, <code>SparsePauliOp</code>, and
+        <code>qiskit.primitives.StatevectorSampler</code> (16 to 4,096 shots per observable).
+      </div>
+
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/lesson_02_expectation_shots.png" alt="Pauli expectation values and Qiskit StatevectorSampler convergence plot">
+          <figcaption>
+            <strong>Left:</strong> Discrete <span class="math">±1</span> Born probabilities (<span class="math">36%/64%</span> for <span class="math">Z</span>, <span class="math">50%/50%</span> for <span class="math">X</span>, <span class="math">98%/2%</span> for <span class="math">Y</span>) vs. smooth expectation values (<span class="math">−0.28</span>, <span class="math">0.00</span>, <span class="math">+0.96</span>).
+            <strong>Right:</strong> Qiskit <code>StatevectorSampler</code> converges toward exact values inside the <span class="math">±2ΔA / √N<sub>shots</sub></span> band.
+          </figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/lesson_02_uncertainty_tradeoff.png" alt="Robertson-Heisenberg uncertainty trade-off curves for family |psi(theta)>">
+          <figcaption>
+            <strong>Left:</strong> Standard deviations <span class="math">ΔZ = sin θ</span>, <span class="math">ΔY = |cos θ|</span>, and <span class="math">ΔX = 1.00</span> across tilt angle <span class="math">θ</span>.
+            <strong>Right:</strong> Product <span class="math">ΔX · ΔZ</span> sits right on the Robertson–Heisenberg floor <span class="math">|⟨Y⟩| = ½|⟨[X, Z]⟩|</span>.
+          </figcaption>
+        </figure>
+      </div>
+
+      <table class="eng-table">
+        <thead>
+          <tr><th>Verification Gate (NumPy vs. Qiskit)</th><th>Observed Residual</th><th>What It Proves</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Max |⟨A⟩<sub>NumPy</sub> − ⟨A⟩<sub>Qiskit SparsePauliOp</sub>| over X, Y, Z</td><td><code>0.0</code></td><td>Sandwich expectation values match Qiskit operator solver exactly</td></tr>
+          <tr><td>Max | [X, Z] − (−2iY) | elementwise</td><td><code>0.0</code></td><td>Pauli non-commutativity algebra holds identically</td></tr>
+          <tr><td>|⟨X⟩² + ⟨Y⟩² + ⟨Z⟩² − 1| on |ψ⟩ = [3/5 ; 4i/5]</td><td><code>0.0</code></td><td>7–24–25 expectation vector lies strictly on the unit sphere of radius 1 (Bloch sphere)</td></tr>
+          <tr><td>|ΔX·ΔZ − |⟨Y⟩|| on |ψ⟩ = [3/5 ; 4i/5]</td><td><code>0.0</code></td><td>Lesson 1.2 state saturates Robertson–Heisenberg uncertainty at 0.96</td></tr>
+        </tbody>
+      </table>
+
+      <div class="explorer-card" id="uncertainty-explorer">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive Pauli Expectation &amp; Uncertainty Explorer</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+            <button type="button" class="btn btn-outline btn-sm preset-btn" data-theta="0" data-phi="0">|0⟩ (Sharp Z)</button>
+            <button type="button" class="btn btn-outline btn-sm preset-btn" data-theta="90" data-phi="0">|+⟩ (Sharp X)</button>
+            <button type="button" class="btn btn-outline btn-sm preset-btn" data-theta="90" data-phi="90">|+i⟩ (Sharp Y)</button>
+            <button type="button" class="btn btn-teal btn-sm preset-btn" data-theta="106.26" data-phi="90">Lesson 1.2 [3/5 ; 4i/5]</button>
+          </div>
+        </div>
+        <p style="margin:0.35rem 0 0 0; font-size:0.88rem; color:var(--muted);">
+          Explore any pure 1-qubit state <span class="math">|ψ(θ, φ)⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</span> in real time
+          <em>(here <span class="math">e<sup>iφ</sup></span> just sets the clock-hand angle <span class="math">φ</span>: <span class="math">0° = +1</span>, <span class="math">90° = +i</span>, <span class="math">180° = −1</span>)</em>:
+        </p>
+
+        <div class="explorer-controls">
+          <label style="font-size:0.88rem; font-weight:600;">
+            Tilt Angle θ: <span id="exp-theta-val" style="color:var(--accent);">106.26°</span>
+            <input id="exp-theta" type="range" min="0" max="180" step="0.01" value="106.26" style="width:100%; accent-color:var(--accent);">
+          </label>
+          <label style="font-size:0.88rem; font-weight:600;">
+            Relative Phase φ: <span id="exp-phi-val" style="color:var(--teal);">90°</span>
+            <input id="exp-phi" type="range" min="0" max="360" step="1" value="90" style="width:100%; accent-color:var(--teal);">
+          </label>
+        </div>
+
+        <div class="explorer-metrics" id="exp-metrics"></div>
+      </div>
+    </section>
+
+    <!-- 4. FULL STUDY NOTES -->
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Complete Textbook Study Notes (Basic Algebra + Worked Examples + Practice Problems)</h2>
+        <span class="course-badge">Full Lesson 1.2 Textbook Chapter + 4 Practice Problems</span>
+      </div>
+      <div class="notes-body">
+<div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-no-linear-algebra-required">0. Basic Algebra Warm-Up (No Linear Algebra Required)</a><a href="#sec-1-hermitian-operators-the-complex-twin-of-symmetric-engineering-matrices">1. Hermitian Operators: The Complex Twin of Symmetric Engineering Matrices</a><a href="#sec-2-the-three-pauli-observables-z-x-y">2. The Three Pauli Observables (<span class="math">Z, X, Y</span>)</a><a href="#sec-3-expectation-values-a-a">3. Expectation Values <span class="math">⟨ Â ⟩ = ⟨ ψ | Â | ψ ⟩</span></a><a href="#sec-4-uncertainty-commutators-amp-non-commuting-observables">4. Uncertainty, Commutators &amp; Non-Commuting Observables</a><a href="#sec-5-physics-integrity-check-three-distinct-sources-of-randomness">5. Physics Integrity Check: Three Distinct Sources of Randomness</a><a href="#sec-6-formula-amp-concept-quick-reference-cheat-sheet">6. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-7-common-engineering-misconceptions-amp-pitfalls">7. Common Engineering Misconceptions &amp; Pitfalls</a><a href="#sec-8-self-check-practice-problems">8. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 1 — Foundations (Linear Algebra, Modal Analysis Bridge, State Vectors &amp; Unitary Evolution) <strong>Estimated Reading &amp; Problem Time:</strong> 60–75 minutes <strong>Paired Interactive Lab:</strong> <code>web/lesson_02.html</code> (<code>Exact Qiskit Verification &amp; Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Compute <span class="math">2 × 2</span> operator-vector actions and quadratic "sandwich" averages (<span class="math"><strong>n</strong><sup>T</sup> <strong>σ</strong> <strong>n</strong></span> and <span class="math">⟨ ψ | A | ψ ⟩</span>) starting purely from multiply-and-add dot products.</li><li>Test whether a matrix is <strong>Hermitian</strong> (<span class="math">A = A†</span>: mirror across the diagonal and flip <span class="math">+i ↔ -i</span>) and explain why Hermitian operators mirror real symmetric engineering matrices (<span class="math"><strong>K</strong></span>, <span class="math"><strong>M</strong></span>, <span class="math"><strong>σ</strong></span>) by guaranteeing real eigenvalues and orthonormal eigenstates.</li><li>Work fluently with the three <strong>Pauli observables</strong> (<span class="math">Z</span>, <span class="math">X</span>, <span class="math">Y</span>), verify their eigenvalues (<span class="math">± 1</span>), and apply spectral decomposition <span class="math">Â = ∑<sub>j</sub> a<sub>j</sub> | a<sub>j</sub>⟩⟨ a<sub>j</sub>|</span>.</li><li>Compute <strong>expectation values</strong> <span class="math">⟨ A ⟩</span> two equivalent ways—via matrix sandwich and via Born's rule weighted average—and distinguish the smooth long-run average <span class="math">⟨ A ⟩</span> from discrete single-shot eigenvalues.</li><li>Evaluate standard deviations <span class="math">Δ A</span>, commutators <span class="math">[A, B] = AB - BA</span>, and the <strong>Robertson–Heisenberg uncertainty relation</strong>, separating intrinsic quantum uncertainty from finite-shot scatter and NISQ hardware noise.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-no-linear-algebra-required" class="notes-h2">0. Basic Algebra Warm-Up (No Linear Algebra Required)</h2>
+<p>In Lesson 1.1, we learned that a quantum state vector is just a stacked list of numbers and a dot product measures overlap by multiplying matching slots and adding. Every operator calculation in this lesson is literally just <strong>two dot products side by side</strong>.</p>
+<h3>0.1 What Is an Operator Matrix? (Just Two Dot Products!)</h3>
+<p>Think of a <span class="math">2 × 2</span> matrix <span class="math">M = <span class="mat mat-2"><span>a</span><span>b</span><span>c</span><span>d</span></span></span> acting on a stacked column list <span class="math"><strong>v</strong> = <span class="mat mat-1"><span>x</span><span>y</span></span></span> as a tidy two-row recipe machine:</p>
+<ul><li><strong>Top output slot:</strong> Top Row <span class="math">[a,  b]</span> dot column <span class="math">[x ; y] = ax + by</span>.</li><li><strong>Bottom output slot:</strong> Bottom Row <span class="math">[c,  d]</span> dot column <span class="math">[x ; y] = cx + dy</span>.</li></ul>
+<div class="math-block">M<strong>v</strong> = <span class="mat mat-2"><span>a</span><span>b</span><span>c</span><span>d</span></span><span class="mat mat-1"><span>x</span><span>y</span></span> = <span class="mat mat-1"><span>ax + by</span><span>cx + dy</span></span></div>
+<p>Unlike a simple scale factor, a <span class="math">2 × 2</span> operator can stretch <em>and</em> tilt an input arrow into a brand-new direction.</p>
+<h3>0.2 Engineering Bridge: 2D Plane-Stress Traction &amp; Normal Stress (<span class="math"><strong>n</strong><sup>T</sup> <strong>σ</strong> <strong>n</strong></span>)</h3>
+<p>Consider a 2D steel plate element under plane stress described by the real symmetric Cauchy stress matrix:</p>
+<div class="math-block"><strong>σ</strong> = <span class="mat mat-2"><span>100</span><span>40</span><span>40</span><span>40</span></span> MPa</div>
+<p>where:</p>
+<ul><li><span class="math">σ<sub>xx</sub> = 100 MPa</span> is the horizontal normal push/pull,</li><li><span class="math">σ<sub>yy</sub> = 40 MPa</span> is the vertical normal push/pull,</li><li><span class="math">τ<sub>xy</sub> = τ<sub>yx</sub> = 40 MPa</span> is the equal sideways shear stress.</li></ul>
+<p>Now slice an oblique plane whose unit normal direction is our familiar <span class="math">3–4–5</span> vector <span class="math"><strong>n</strong> = <span class="mat mat-1"><span>3/5</span><span>4/5</span></span></span> (<span class="math">36%</span> horizontal, <span class="math">64%</span> vertical).</p>
+<p><strong>Step 1 — Compute the traction vector <span class="math"><strong>t</strong> = <strong>σ</strong><strong>n</strong></span>:</strong></p>
+<div class="math-block"><strong>t</strong> = <span class="mat mat-2"><span>100</span><span>40</span><span>40</span><span>40</span></span><span class="mat mat-1"><span>3/5</span><span>4/5</span></span> = <span class="mat mat-1"><span>100(3/5) + 40(4/5)</span><span>40(3/5) + 40(4/5)</span></span> = <span class="mat mat-1"><span>60 + 32</span><span>24 + 32</span></span> = <span class="mat mat-1"><span>92</span><span>56</span></span> MPa</div>
+<p>Notice that <span class="math"><strong>t</strong> = [92,  56]<sup>T</sup></span> is <strong>not</strong> a pure multiple of <span class="math"><strong>n</strong> = [3/5,  4/5]<sup>T</sup></span> (since <span class="math">92/56 ≠ 3/4</span>). That sideways tilt means the cut face experiences <strong>shear stress</strong>!</p>
+<p><strong>Step 2 — Take the "sandwich" dot product with <span class="math"><strong>n</strong><sup>T</sup></span> to extract the normal stress <span class="math">σ<sub>nn</sub></span>:</strong></p>
+<div class="math-block">σ<sub>nn</sub> = <strong>n</strong><sup>T</sup> <strong>σ</strong> <strong>n</strong> = <span class="mat mat-2"><span>3/5</span><span>4/5</span></span><span class="mat mat-1"><span>92</span><span>56</span></span> = <span class="frac"><span class="num">3</span><span class="den">5</span></span>(92) + <span class="frac"><span class="num">4</span><span class="den">5</span></span>(56) = <span class="frac"><span class="num">276 + 224</span><span class="den">5</span></span> = <span class="frac"><span class="num">500</span><span class="den">5</span></span> = <strong>100 MPa</strong></div>
+<p><strong>Step 3 — Cross-check with exact principal axes (spectral decomposition):</strong> Diagonalizing <span class="math"><strong>σ</strong></span> yields exact principal stresses <span class="math">σ<sub>1</sub> = <strong>120 MPa</strong></span> and <span class="math">σ<sub>2</sub> = <strong>20 MPa</strong></span> along orthonormal eigenvectors:</p>
+<div class="math-block"><strong>n</strong><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>2</span><span>1</span></span>,      <strong>n</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>1</span><span>-2</span></span>,      <strong>n</strong><sub>1</sub> · <strong>n</strong><sub>2</sub> = <span class="frac"><span class="num">2 - 2</span><span class="den">5</span></span> = 0</div>
+<p>Check the squared overlaps of <span class="math"><strong>n</strong></span> onto each principal axis:</p>
+<div class="math-block">(<strong>n</strong><sub>1</sub> · <strong>n</strong>)<sup>2</sup> = (<span class="frac"><span class="num">2(3) + 1(4)</span><span class="den">5√5</span></span>)<sup>2</sup> = (<span class="frac"><span class="num">10</span><span class="den">5√5</span></span>)<sup>2</sup> = <span class="frac"><span class="num">4</span><span class="den">5</span></span> = 80%</div>
+<div class="math-block">(<strong>n</strong><sub>2</sub> · <strong>n</strong>)<sup>2</sup> = (<span class="frac"><span class="num">1(3) - 2(4)</span><span class="den">5√5</span></span>)<sup>2</sup> = (<span class="frac"><span class="num">-5</span><span class="den">5√5</span></span>)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">5</span></span> = 20%</div>
+<p>Their weighted average reproduces the exact same normal stress:</p>
+<div class="math-block">σ<sub>nn</sub> = σ<sub>1</sub>(<strong>n</strong><sub>1</sub> · <strong>n</strong>)<sup>2</sup> + σ<sub>2</sub>(<strong>n</strong><sub>2</sub> · <strong>n</strong>)<sup>2</sup> = 120(80%) + 20(20%) = 96 + 4 = <strong>100 MPa</strong></div>
+<p>Keep that exact two-word summary in mind: <strong>in continuum mechanics, <span class="math"><strong>n</strong><sup>T</sup><strong>σ</strong><strong>n</strong></span> is a directional average stress; in quantum mechanics, <span class="math">⟨ ψ | Â | ψ ⟩</span> is the exact same sandwich average!</strong></p>
+<hr class="notes-rule">
+<h2 id="sec-1-hermitian-operators-the-complex-twin-of-symmetric-engineering-matrices" class="notes-h2">1. Hermitian Operators: The Complex Twin of Symmetric Engineering Matrices</h2>
+<p>In classical elasticity and vibrations, measurable real quantities come from real symmetric matrices (<span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup></span>, <span class="math"><strong>M</strong> = <strong>M</strong><sup>T</sup></span>, <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span>). When amplitudes become complex in Hilbert space <span class="math">ℋ = ℂ<sup>d</sup></span>, plain matrix transpose <span class="math">(·)<sup>T</sup></span> is no longer enough—just like dot products in Lesson 1.1 needed a sign flip <span class="math">+i → -i</span> to keep lengths positive, operators need the <strong>conjugate transpose</strong> (called the <strong>Hermitian adjoint</strong>, written <span class="math">A†</span>, spoken <em>"A-dagger"</em>).</p>
+<h3>1.1 The Two-Step Adjoint Rule (<span class="math">A†</span>)</h3>
+<p>Given any square complex matrix <span class="math">A</span>:</p>
+<ol><li><strong>Mirror across the main diagonal</strong> (swap row <span class="math">j</span>, column <span class="math">k</span> with row <span class="math">k</span>, column <span class="math">j</span>: <span class="math">A<sup>T</sup></span>).</li><li><strong>Flip every complex sign</strong> (<span class="math">+i ↔ -i</span>: complex conjugate).</li></ol>
+<div class="math-block">A† = (A<sup>T</sup>)<sup>*</sup>,      (A†)<sub>jk</sub> = A<sub>kj</sub><sup>*</sup></div>
+<p>An operator is <strong>Hermitian</strong> (or <strong>self-adjoint</strong>) if it equals its own mirror-and-flip:</p>
+<div class="math-block">Â = Â†</div>
+<p>Notice what this immediately forces on the main diagonal elements <span class="math">A<sub>jj</sub></span>: mirroring leaves diagonal slots fixed, so <span class="math">A<sub>jj</sub> = A<sub>jj</sub><sup>*</sup></span>, meaning <strong>every diagonal entry of a Hermitian matrix must be strictly real!</strong> Off-diagonal pairs must be complex conjugates of each other: <span class="math">A<sub>12</sub> = A<sub>21</sub><sup>*</sup></span>.</p>
+<h3>1.2 Worked Example 1: Testing Matrices for Hermiticity</h3>
+<p>Test these three <span class="math">2 × 2</span> matrices:</p>
+<ol><li><strong>Plane stress <span class="math"><strong>σ</strong> = <span class="mat mat-2"><span>100</span><span>40</span><span>40</span><span>40</span></span></span>:</strong> <p>Mirror across diagonal <span class="math">→ <span class="mat mat-2"><span>100</span><span>40</span><span>40</span><span>40</span></span></span>. No <span class="math">i</span>'s to flip <span class="math">⇒ <strong>σ</strong>† = <strong>σ</strong></span>. <strong>Hermitian!</strong> (All real symmetric matrices are automatically Hermitian.)</p></li><li><strong>Pauli <span class="math">Y = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span></span>:</strong> <ul><li>Step 1 (mirror): <span class="math"><span class="mat mat-2"><span>0</span><span>i</span><span>-i</span><span>0</span></span></span>.</li><li>Step 2 (flip <span class="math">+i ↔ -i</span>): <span class="math"><span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span> = Y</span>.</li></ul>
+<p>So <span class="math">Y† = Y</span> — <strong>Hermitian!</strong> Its eigenvalues are <span class="math">+1</span> and <span class="math">-1</span> (both strictly real!).</p></li><li><strong>Counterexample <span class="math">B = <span class="mat mat-2"><span>0</span><span>i</span><span>i</span><span>0</span></span></span>:</strong> <ul><li>Step 1 (mirror): <span class="math"><span class="mat mat-2"><span>0</span><span>i</span><span>i</span><span>0</span></span></span>.</li><li>Step 2 (flip <span class="math">+i → -i</span>): <span class="math"><span class="mat mat-2"><span>0</span><span>-i</span><span>-i</span><span>0</span></span> = -B ≠ B</span>.</li></ul>
+<p><strong>NOT Hermitian!</strong> Check its action on <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>: <span class="math">B<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = +i<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span></span>, giving an imaginary eigenvalue <span class="math">+i</span> (useless as a real physical instrument reading!).</p></li></ol>
+<h3>1.3 The Spectral Theorem for Quantum Observables</h3>
+<p>Because every measurable physical quantity (<strong>observable</strong>)—position, momentum, spin, energy Hamiltonian <span class="math">Ĥ</span>—must return a real instrument readout, observables in quantum mechanics are modeled by Hermitian operators <span class="math">Â = Â†</span>. By the finite-dimensional spectral theorem:</p>
+<ol><li><strong>Real Eigenvalues:</strong> Every eigenvalue <span class="math">a<sub>j</sub></span> satisfying <span class="math">Â| a<sub>j</sub>⟩ = a<sub>j</sub>| a<sub>j</sub>⟩</span> is strictly real (<span class="math">a<sub>j</sub> ∈ ℝ</span>).</li><li><strong>Orthonormal Eigenbasis:</strong> Eigenvectors corresponding to distinct eigenvalues are orthogonal, and we can choose a complete orthonormal eigenbasis satisfying <span class="math">⟨ a<sub>j</sub> | a<sub>k</sub> ⟩ = δ<sub>jk</sub></span>.</li><li><strong>Spectral Projector Decomposition:</strong> Any Hermitian observable decomposes as a sum over its outcomes weighted by rank-1 projectors:</li></ol>
+<div class="math-block">Â = ∑<sub>j=1</sub><sup>d</sup> a<sub>j</sub> | a<sub>j</sub>⟩⟨ a<sub>j</sub>|</div>
+<p>Compare directly with Cauchy stress spectral decomposition from Lesson 1.1: <span class="math"><strong>σ</strong> = ∑<sub>j=1</sub><sup>3</sup> σ<sub>j</sub> <strong>n</strong><sub>j</sub> <strong>n</strong><sub>j</sub><sup>T</sup></span>.</p>
+<hr class="notes-rule">
+<h2 id="sec-2-the-three-pauli-observables-z-x-y" class="notes-h2">2. The Three Pauli Observables (<span class="math">Z, X, Y</span>)</h2>
+<p>For a single qubit (<span class="math">ℋ = ℂ<sup>2</sup></span>), three famous <span class="math">2 × 2</span> Hermitian operators form the fundamental measurement axes. Every single-qubit observable can be built out of the identity <span class="math">I</span> plus the three <strong>Pauli matrices</strong>:</p>
+<table class="eng-table"><thead><tr><th>Symbol</th><th>Matrix</th><th>Plain-Algebra Job</th><th>Eigenvalues &amp; Eigenstates</th></tr></thead><tbody><tr><td><span class="math">Z</span> (<span class="math">σ<sub>z</sub></span>)</td><td><span class="math"><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span></span></td><td><strong>Sign Checker:</strong> keeps top slot, negates bottom slot</td><td><span class="math">+1</span> on <span class="math">| 0⟩</span>, <span class="math">-1</span> on <span class="math">| 1⟩</span></td></tr><tr><td><span class="math">X</span> (<span class="math">σ<sub>x</sub></span>)</td><td><span class="math"><span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span></span></td><td><strong>Slot Swapper:</strong> exchanges top and bottom entries</td><td><span class="math">+1</span> on <span class="math">| +⟩</span>, <span class="math">-1</span> on <span class="math">| -⟩</span></td></tr><tr><td><span class="math">Y</span> (<span class="math">σ<sub>y</sub></span>)</td><td><span class="math"><span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span></span></td><td><strong>Swap + Clock-Twist:</strong> swaps slots and applies <span class="math">∓ i</span></td><td><span class="math">+1</span> on <span class="math">| +i⟩</span>, <span class="math">-1</span> on <span class="math">| -i⟩</span></td></tr></tbody></table>
+<h3>2.1 Worked Example 2: Verifying Pauli Eigenvalues &amp; <span class="math">A<sup>2</sup> = I</span></h3>
+<p>Let us verify each eigenvalue equation explicitly with basic matrix-vector multiplication:</p>
+<ol><li><strong>Computational basis (<span class="math">Z</span>):</strong> <div class="math-block">Z| 0⟩ = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span><span class="mat mat-1"><span>1</span><span>0</span></span> = <span class="mat mat-1"><span>1</span><span>0</span></span> = +1| 0⟩,      Z| 1⟩ = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span><span class="mat mat-1"><span>0</span><span>1</span></span> = <span class="mat mat-1"><span>0</span><span>-1</span></span> = -1| 1⟩</div>
+<p>Thus <span class="math">Z = (+1)| 0⟩⟨ 0| + (-1)| 1⟩⟨ 1|</span>.</p></li><li><strong>Diagonal Hadamard basis (<span class="math">X</span>):</strong> <div class="math-block">X| +⟩ = <span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = +1| +⟩</div>
+<div class="math-block">X| -⟩ = <span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>-1</span><span>1</span></span> = -1<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = -1| -⟩</div></li><li><strong>Circular/Clock basis (<span class="math">Y</span>) — Callback to Lesson 1.1 Quiz Q3!</strong> <p>Recall Lesson 1.1's orthogonal complex pair (renamed here from <span class="math">| χ<sub>±</sub>⟩</span> to <span class="math">| ± i⟩</span>):</p>
+<div class="math-block">| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>i</span></span>,      | -i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-i</span></span></div>
+<p>Apply <span class="math">Y</span> slot by slot (using <span class="math">i<sup>2</sup> = -1</span>):</p>
+<div class="math-block">Y| +i⟩ = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>i</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>(-i)(i)</span><span>(i)(1)</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>-i<sup>2</sup></span><span>i</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>+1</span><span>i</span></span> = +1| +i⟩</div>
+<div class="math-block">Y| -i⟩ = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-i</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>(-i)(-i)</span><span>(i)(1)</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>+i<sup>2</sup></span><span>i</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>-1</span><span>i</span></span> = -1<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-i</span></span> = -1| -i⟩</div></li><li><strong>Squaring every Pauli observable gives the identity <span class="math">I</span>:</strong> <div class="math-block">X<sup>2</sup> = Y<sup>2</sup> = Z<sup>2</sup> = I = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span></div>
+<p>Because every allowed outcome is either <span class="math">+1</span> or <span class="math">-1</span>, squaring the outcome <em>always</em> yields <span class="math">(+1)<sup>2</sup> = (-1)<sup>2</sup> = +1</span>.</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-expectation-values-a-a" class="notes-h2">3. Expectation Values <span class="math">⟨ Â ⟩ = ⟨ ψ | Â | ψ ⟩</span></h2>
+<p>Suppose we prepare thousands of identical copies of a normalized qubit state <span class="math">| ψ ⟩</span>, measure observable <span class="math">Â</span> on each copy, and average all the numeric <span class="math">+1</span> and <span class="math">-1</span> instrument readouts. The theoretical mean is called the <strong>expectation value</strong> <span class="math">⟨ Â ⟩</span> (written <span class="math">⟨ Â ⟩<sub>ψ</sub></span> when specifying the state).</p>
+<h3>3.1 Two Equivalent Ways to Compute <span class="math">⟨ Â ⟩</span></h3>
+<p>Using <span class="math">Â = ∑<sub>j</sub> a<sub>j</sub> | a<sub>j</sub>⟩⟨ a<sub>j</sub>|</span> and Born's rule <span class="math">P(a<sub>j</sub>) = |⟨ a<sub>j</sub> | ψ⟩|<sup>2</sup></span>:</p>
+<div class="math-block">⟨ Â ⟩ = ⟨ ψ | Â | ψ ⟩ = ∑<sub>j</sub> a<sub>j</sub> ⟨ ψ | a<sub>j</sub> ⟩ ⟨ a<sub>j</sub> | ψ ⟩ = ∑<sub>j</sub> a<sub>j</sub> | ⟨ a<sub>j</sub> | ψ ⟩ |<sup>2</sup> = ∑<sub>j</sub> a<sub>j</sub> P(a<sub>j</sub>)</div>
+<p>This connects two equivalent views:</p>
+<ul><li><strong>Method A (Operator Sandwich):</strong> Multiply <span class="math">Â|ψ⟩</span> first, then take the inner product with bra <span class="math">⟨ψ|</span> (exact twin of <span class="math">σ<sub>nn</sub> = <strong>n</strong><sup>T</sup><strong>σ</strong><strong>n</strong></span>).</li><li><strong>Method B (Born Weighted Average):</strong> Multiply each possible real eigenvalue <span class="math">a<sub>j</sub></span> by its Born probability <span class="math">P(a<sub>j</sub>)</span> and sum.</li></ul>
+<h3>3.2 Worked Example 3: Expectation Values of <span class="math">Z, X, Y</span> on <span class="math">| ψ ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩</span></h3>
+<p>Take the exact normalized state from Lesson 1.1:</p>
+<div class="math-block">| ψ ⟩ = <span class="mat mat-1"><span>3/5</span><span>4i/5</span></span>,      ⟨ ψ | = <span class="mat mat-2"><span>3/5</span><span>-4i/5</span></span></div>
+<ol><li><strong>Expectation value of <span class="math">Z</span>:</strong> <ul><li><strong>Method A (Sandwich):</strong> <div class="math-block">Z|ψ⟩ = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span><span class="mat mat-1"><span>3/5</span><span>4i/5</span></span> = <span class="mat mat-1"><span>3/5</span><span>-4i/5</span></span></div>
+<div class="math-block">⟨ Z ⟩ = ⟨ ψ | (Z| ψ⟩) = <span class="mat mat-2"><span>3/5</span><span>-4i/5</span></span><span class="mat mat-1"><span>3/5</span><span>-4i/5</span></span> = <span class="frac"><span class="num">9</span><span class="den">25</span></span> + <span class="frac"><span class="num">16 i<sup>2</sup></span><span class="den">25</span></span> = <span class="frac"><span class="num">9 - 16</span><span class="den">25</span></span> = <strong>-<span class="frac"><span class="num">7</span><span class="den">25</span></span> = -0.28</strong></div></li><li><strong>Method B (Born Average):</strong> Recall <span class="math">P(0) = 9/25 = 36%</span> (outcome <span class="math">+1</span>) and <span class="math">P(1) = 16/25 = 64%</span> (outcome <span class="math">-1</span>): <div class="math-block">⟨ Z ⟩ = (+1)(0.36) + (-1)(0.64) = 0.36 - 0.64 = <strong>-0.28</strong></div></li></ul></li><li><strong>Expectation value of <span class="math">X</span>:</strong> <ul><li><strong>Method A (Sandwich):</strong> Swap slots to get <span class="math">X|ψ⟩ = <span class="mat mat-1"><span>4i/5</span><span>3/5</span></span></span>: <div class="math-block">⟨ X ⟩ = <span class="mat mat-2"><span>3/5</span><span>-4i/5</span></span><span class="mat mat-1"><span>4i/5</span><span>3/5</span></span> = <span class="frac"><span class="num">12i</span><span class="den">25</span></span> - <span class="frac"><span class="num">12i</span><span class="den">25</span></span> = <strong>0</strong></div></li><li><strong>Method B (Born Average):</strong> In Lesson 1.1, <span class="math">P(+) = 50%</span> and <span class="math">P(-) = 50%</span>, so <span class="math">(+1)(0.50) + (-1)(0.50) = <strong>0</strong></span>.</li></ul></li><li><strong>Expectation value of <span class="math">Y</span>:</strong> <ul><li><strong>Method A (Sandwich):</strong> Compute <span class="math">Y|ψ⟩ = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span><span class="mat mat-1"><span>3/5</span><span>4i/5</span></span> = <span class="mat mat-1"><span>(-i)(4i/5)</span><span>i(3/5)</span></span> = <span class="mat mat-1"><span>4/5</span><span>3i/5</span></span></span>: <div class="math-block">⟨ Y ⟩ = <span class="mat mat-2"><span>3/5</span><span>-4i/5</span></span><span class="mat mat-1"><span>4/5</span><span>3i/5</span></span> = <span class="frac"><span class="num">12</span><span class="den">25</span></span> + <span class="frac"><span class="num">-12i<sup>2</sup></span><span class="den">25</span></span> = <span class="frac"><span class="num">12 + 12</span><span class="den">25</span></span> = <strong>+<span class="frac"><span class="num">24</span><span class="den">25</span></span> = +0.96</strong></div></li><li><strong>Method B (Born Average):</strong> Project onto <span class="math">⟨ ± i | = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1,  ∓ i]</span>: <div class="math-block">⟨ +i | ψ ⟩ = <span class="frac"><span class="num">3 + (-i)(4i)</span><span class="den">5√2</span></span> = <span class="frac"><span class="num">3 + 4</span><span class="den">5√2</span></span> = <span class="frac"><span class="num">7</span><span class="den">5√2</span></span> ⇒ P(+i) = <span class="frac"><span class="num">49</span><span class="den">50</span></span> = <strong>98%</strong></div>
+<div class="math-block">⟨ -i | ψ ⟩ = <span class="frac"><span class="num">3 + (+i)(4i)</span><span class="den">5√2</span></span> = <span class="frac"><span class="num">3 - 4</span><span class="den">5√2</span></span> = <span class="frac"><span class="num">-1</span><span class="den">5√2</span></span> ⇒ P(-i) = <span class="frac"><span class="num">1</span><span class="den">50</span></span> = <strong>2%</strong></div>
+<div class="math-block">⟨ Y ⟩ = (+1)(0.98) + (-1)(0.02) = <strong>+0.96</strong></div></li></ul></li><li><strong>7–24–25 Unity Check (Bloch Sphere Preview for Module 2!):</strong> <div class="math-block">⟨ X ⟩<sup>2</sup> + ⟨ Y ⟩<sup>2</sup> + ⟨ Z ⟩<sup>2</sup> = 0<sup>2</sup> + (<span class="frac"><span class="num">24</span><span class="den">25</span></span>)<sup>2</sup> + (-<span class="frac"><span class="num">7</span><span class="den">25</span></span>)<sup>2</sup> = <span class="frac"><span class="num">576 + 49</span><span class="den">625</span></span> = <span class="frac"><span class="num">625</span><span class="den">625</span></span> = 1</div>
+<p>For any pure 1-qubit state, the expectation vector <span class="math">(⟨ X ⟩, ⟨ Y ⟩, ⟨ Z ⟩)</span> sits on a unit 3D sphere of radius <span class="math">1</span>!</p></li></ol>
+<div class="callout callout-info"><p><strong>Critical Warning — The "Die-Average" Trap:</strong> A fair six-sided die has an expected value of <span class="math">3.5</span>, yet you will <strong>never</strong> roll a <span class="math">3.5</span> on a single throw! Similarly, for <span class="math">|ψ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩</span>, we found <span class="math">⟨ Z ⟩ = -0.28</span>. That is <strong>never</strong> a single-shot measurement outcome: every single shot collapses strictly to one of <span class="math">Z</span>'s eigenvalues—either <strong><span class="math">+1</span></strong> or <strong><span class="math">-1</span></strong>. Only the average over many repeated shots approaches <span class="math">-0.28</span>.</p></div>
+<hr class="notes-rule">
+<h2 id="sec-4-uncertainty-commutators-amp-non-commuting-observables" class="notes-h2">4. Uncertainty, Commutators &amp; Non-Commuting Observables</h2>
+<p>Why does <span class="math">|ψ⟩</span> behave so sharply when measured along <span class="math">Y</span> (<span class="math">98%</span> vs. <span class="math">2%</span>), yet give a total <span class="math">50/50</span> toss-up along <span class="math">X</span>? Because in quantum mechanics, <strong>incompatible observables obey a fundamental spread trade-off</strong>.</p>
+<h3>4.1 Measuring Spread with Standard Deviation (<span class="math">Δ A</span>)</h3>
+<p>Just as engineers measure signal scatter around a mean using root-mean-square deviation, the quantum <strong>uncertainty</strong> (standard deviation) of observable <span class="math">Â</span> in state <span class="math">|ψ⟩</span> is:</p>
+<div class="math-block">Δ A = √(⟨ (Â - ⟨ Â ⟩ I)<sup>2</sup> ⟩) = √(⟨ Â<sup>2</sup> ⟩ - ⟨ Â ⟩<sup>2</sup>)</div>
+<p>For any Pauli observable <span class="math">A ∈ {X, Y, Z}</span>, since <span class="math">A<sup>2</sup> = I</span>, we always have <span class="math">⟨ A<sup>2</sup> ⟩ = ⟨ψ| I |ψ⟩ = 1</span>, simplifying the formula to:</p>
+<div class="math-block">Δ A = √(1 - ⟨ A ⟩<sup>2</sup>)</div>
+<p>Plug in Lesson 1.2's numbers for <span class="math">|ψ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩</span>:</p>
+<ul><li><strong>Along <span class="math">Z</span>:</strong> <span class="math">Δ Z = √(1 - (-7/25)<sup>2</sup>) = √(<span class="frac"><span class="num">625 - 49</span><span class="den">625</span></span>) = √(<span class="frac"><span class="num">576</span><span class="den">625</span></span>) = <strong><span class="frac"><span class="num">24</span><span class="den">25</span></span> = 0.96</strong></span></li><li><strong>Along <span class="math">X</span>:</strong> <span class="math">Δ X = √(1 - 0<sup>2</sup>) = <strong>1.00</strong></span> <em>(maximum possible spread for <span class="math">± 1</span> outcomes)</em></li><li><strong>Along <span class="math">Y</span>:</strong> <span class="math">Δ Y = √(1 - (24/25)<sup>2</sup>) = √(<span class="frac"><span class="num">625 - 576</span><span class="den">625</span></span>) = √(<span class="frac"><span class="num">49</span><span class="den">625</span></span>) = <strong><span class="frac"><span class="num">7</span><span class="den">25</span></span> = 0.28</strong></span> <em>(tightly concentrated around <span class="math">+1</span>)</em></li></ul>
+<h3>4.2 Commutators &amp; Mechanical Analogy: 3D Rotations Do Not Commute!</h3>
+<p>For ordinary numbers, <span class="math">3 × 4 = 4 × 3</span>. Operators do <strong>not</strong> always commute! Define the <strong>commutator</strong> of two operators <span class="math">Â</span> and <span class="math">B̂</span> as the difference between doing <span class="math">B</span>-then-<span class="math">A</span> versus <span class="math">A</span>-then-<span class="math">B</span>:</p>
+<div class="math-block">[Â, B̂] = ÂB̂ - B̂Â</div>
+<ul><li><strong>Mechanical Engineering Analogy (Finite 3D Rotations):</strong> Hold a textbook upright facing you. <ul><li>Sequence 1: Rotate <span class="math">90<sup>∘</sup></span> around <span class="math">x</span> (pitch forward), then <span class="math">90<sup>∘</sup></span> around <span class="math">z</span> (yaw right).</li><li>Sequence 2: Rotate <span class="math">90<sup>∘</sup></span> around <span class="math">z</span> first, then <span class="math">90<sup>∘</sup></span> around <span class="math">x</span>.</li></ul>
+<p>The book ends up facing completely different directions! Because finite 3D rotation matrices obey <span class="math">R<sub>z</sub> R<sub>x</sub> ≠ R<sub>x</sub> R<sub>z</sub></span>, they <strong>do not commute</strong> (<span class="math">[R<sub>x</sub>, R<sub>z</sub>] ≠ 0</span>). Only when <span class="math">[A, B] = 0</span> can two symmetric/Hermitian operators share a common set of eigenvectors (simultaneous diagonalization).</p></li></ul>
+<h3>4.3 Worked Example 4: <span class="math">[X, Z] = -2iY</span> and the Robertson–Heisenberg Bound</h3>
+<p>Compute <span class="math">XZ</span> and <span class="math">ZX</span> matrix by matrix:</p>
+<div class="math-block">XZ = <span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span> = <span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span>,      ZX = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span><span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span> = <span class="mat mat-2"><span>0</span><span>1</span><span>-1</span><span>0</span></span></div>
+<p>Subtract them to find the commutator:</p>
+<div class="math-block">[X, Z] = XZ - ZX = <span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span> - <span class="mat mat-2"><span>0</span><span>1</span><span>-1</span><span>0</span></span> = <span class="mat mat-2"><span>0</span><span>-2</span><span>2</span><span>0</span></span> = -2i<span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span> = <strong>-2iY</strong></div>
+<p><em>(Check the reverse signs: <span class="math">-2i(-i) = +2i<sup>2</sup> = -2</span> top-right, and <span class="math">-2i(i) = -2i<sup>2</sup> = +2</span> bottom-left!)</em></p>
+<p>Now apply the general <strong>Robertson–Heisenberg uncertainty relation</strong>:</p>
+<div class="math-block">Δ A · Δ B ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>| ⟨ [Â, B̂] ⟩ |</div>
+<p>Substituting <span class="math">Â = X</span>, <span class="math">B̂ = Z</span>, and <span class="math">[X, Z] = -2iY</span>:</p>
+<div class="math-block">Δ X · Δ Z ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>| ⟨ -2iY ⟩ | = | ⟨ Y ⟩ |</div>
+<p>Let us check two benchmark states:</p>
+<ol><li><strong>Our Lesson 1.2 state <span class="math">|ψ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩</span>:</strong> <ul><li>Left-hand side: <span class="math">Δ X · Δ Z = (1.00)(0.96) = <strong>0.96</strong></span>.</li><li>Right-hand side: <span class="math">| ⟨ Y ⟩ | = | +0.96 | = <strong>0.96</strong></span>.</li></ul>
+<p>Because <span class="math">0.96 ≥ 0.96</span> holds with equality, <span class="math">|ψ⟩</span> <strong>saturates</strong> the uncertainty floor!</p></li><li><strong>Computational eigenstate <span class="math">| 0⟩</span>:</strong> <ul><li><span class="math">⟨ Z ⟩ = +1 ⇒ Δ Z = <strong>0</strong></span> (100% sharp in <span class="math">Z</span>!).</li><li>Yet <span class="math">⟨ X ⟩ = 0</span> and <span class="math">⟨ Y ⟩ = 0 ⇒ Δ X = <strong>1.00</strong></span>! Making <span class="math">Z</span> perfectly crisp automatically forces <span class="math">X</span> into a maximum <span class="math">50/50</span> split because <span class="math">X</span> and <span class="math">Z</span> share zero common eigenvectors!</li></ul></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-5-physics-integrity-check-three-distinct-sources-of-randomness" class="notes-h2">5. Physics Integrity Check: Three Distinct Sources of Randomness</h2>
+<p>Good engineers never confuse distinct physical mechanisms that happen to look noisy on a chart. Whenever you see scatter in a quantum experiment, keep these <strong>three sources strictly separated</strong>:</p>
+<table class="eng-table"><thead><tr><th>Source</th><th>Cause</th><th>Present on an Ideal Noiseless Quantum Chip?</th><th>Equivalent in Classical FEA?</th></tr></thead><tbody><tr><td><strong>1. Intrinsic Quantum Uncertainty (<span class="math">Δ A</span>)</strong></td><td>Non-commuting observables (<span class="math">[X, Z] ≠ 0</span>) + Born collapse</td><td><strong>Yes</strong> — fundamental law of nature</td><td>No direct twin (closest analogy: directional vs. principal basis incompatibility)</td></tr><tr><td><strong>2. Finite-Shot Sampling Noise (<span class="math">∝ 1/√(N<sub>shots</sub>)</span>)</strong></td><td>Averaging <span class="math">N<sub>shots</sub></span> discrete <span class="math">± 1</span> trials to estimate <span class="math">⟨ A ⟩</span></td><td><strong>Yes</strong> — even perfect hardware gives one bit per shot</td><td>Monte Carlo convergence error across finite random samples</td></tr><tr><td><strong>3. NISQ Hardware Decoherence &amp; Gate Error</strong></td><td>Thermal relaxation (<span class="math">T<sub>1</sub></span>), dephasing (<span class="math">T<sub>2</sub></span>), imperfect microwave pulses</td><td><strong>No</strong> — engineering limitation of today's hardware</td><td>Viscoelastic damping (<span class="math">ζ</span>), thermal drift, and physical sensor calibration noise</td></tr></tbody></table>
+<p><strong>Key Engineering Takeaway:</strong> On an actual NISQ processor, <span class="math">T<sub>1</sub></span> amplitude damping, <span class="math">T<sub>2</sub></span> dephasing, and readout errors degrade your estimated <span class="math">⟨ X ⟩, ⟨ Y ⟩, ⟨ Z ⟩</span> on top of intrinsic shot noise. Meanwhile, computing eigenvalues and <span class="math"><strong>n</strong><sup>T</sup> <strong>σ</strong> <strong>n</strong></span> on an engineering FEA matrix remains deterministic, continuous, and far faster on classical computers for practical engineering meshes.</p>
+<hr class="notes-rule">
+<h2 id="sec-6-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">6. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Hermitian Symmetry</strong></td><td><span class="math">Â† = Â</span> (<span class="math">A<sub>ij</sub> = A<sub>ji</sub><sup>*</sup></span>)</td><td>Mirror across diagonal and complex-conjugate; guarantees real eigenvalues</td><td>Symmetric Cauchy stress <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span> &amp; stiffness <span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup></span></td></tr><tr><td><strong>Spectral Decomposition</strong></td><td><span class="math">Â = ∑<sub>m</sub> a<sub>m</sub> | a<sub>m</sub>⟩⟨ a<sub>m</sub>|</span></td><td>Builds matrix back from orthonormal eigenvectors &amp; real eigenvalues</td><td>Principal stress expansion <span class="math"><strong>σ</strong> = ∑<sub>i</sub> σ<sub>i</sub> <strong>n</strong><sub>i</sub> <strong>n</strong><sub>i</sub><sup>T</sup></span></td></tr><tr><td><strong>Expectation Sandwich</strong></td><td><span class="math">⟨ Â ⟩ = ⟨ψ| Â |ψ⟩ = ∑<sub>m</sub> a<sub>m</sub> P(a<sub>m</sub>)</span></td><td>Weighted average across many identical measurement shots</td><td>Normal traction along unit plane <span class="math">σ<sub>nn</sub> = <strong>n</strong><sup>T</sup> <strong>σ</strong><strong>n</strong></span></td></tr><tr><td><strong>Pauli Commutator</strong></td><td><span class="math">[Â, B̂] = ÂB̂ - B̂Â</span>; <span class="math">[X, Y] = 2iZ</span></td><td>Non-zero iff order matters (shared eigenbasis fails)</td><td>Non-commuting 3D finite rigid-body rotations (<span class="math">R<sub>z</sub> R<sub>x</sub> ≠ R<sub>x</sub> R<sub>z</sub></span>)</td></tr><tr><td><strong>Standard Deviation</strong></td><td><span class="math">Δ A = √(⟨Â<sup>2</sup>⟩ - ⟨Â⟩<sup>2</sup>)</span></td><td>True shot-to-shot spread around the expectation average</td><td>RMS stress / signal variance around mean load</td></tr><tr><td><strong>Robertson Uncertainty</strong></td><td><span class="math">Δ A · Δ B ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>|⟨ [Â, B̂] ⟩|</span></td><td>Fundamental lower floor preventing sharp simultaneous readouts</td><td>Conjugates: time/frequency FFT bandwidth floor</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-common-engineering-misconceptions-amp-pitfalls" class="notes-h2">7. Common Engineering Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Pitfall / Mistake</th><th>Why It Breaks Math or Physics</th><th>Safe Engineering Habit</th></tr></thead><tbody><tr><td>Assuming <span class="math">⟨Â⟩</span> can appear on a single shot</td><td>For Pauli <span class="math">Z</span>, every shot returns <span class="math">+1</span> or <span class="math">-1</span>—never <span class="math">⟨ Z⟩ = -0.28</span>!</td><td>Distinguish possible eigenvalues (<span class="math">± 1</span>) from the ensemble average <span class="math">⟨ Z⟩ ∈ [-1, +1]</span>.</td></tr><tr><td>Treating <span class="math">(ÂB̂)† = Â†B̂†</span></td><td>Wrong order! Conjugating a product reverses sequence: <span class="math">(ÂB̂)† = B̂†Â†</span>.</td><td>Always reverse matrix order first (socks-and-shoes rule) before transposing.</td></tr><tr><td>Computing <span class="math">Δ A = ⟨Â<sup>2</sup>⟩ - ⟨Â⟩<sup>2</sup></span></td><td>Missing square root! Variance <span class="math">σ<sup>2</sup></span> is squared units; <span class="math">Δ A</span> is linear standard deviation.</td><td>Always take <span class="math">√·</span> at the end; for Pauli matrices (<span class="math">Â<sup>2</sup> = I</span>), <span class="math">Δ A = √(1 - ⟨Â⟩<sup>2</sup>)</span>.</td></tr><tr><td>Confusing uncertainty (<span class="math">Δ A</span>) with hardware noise</td><td>Even a zero-noise simulator obeys <span class="math">Δ XΔ Z ≥ |⟨ Y⟩|</span> strictly!</td><td>Separate intrinsic non-commuting variance from <span class="math">T<sub>1</sub>/T<sub>2</sub></span> thermal errors.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-8-self-check-practice-problems" class="notes-h2">8. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Hermitian Check &amp; Real Spectrum</h3>
+<p>Check whether <span class="math">M = <span class="mat mat-2"><span>3</span><span>1 - i</span><span>1 + i</span><span>3</span></span></span> is Hermitian, find both eigenvalues, and verify their average equals half the trace <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>Tr(M)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Adjoint check:</strong> Transpose swaps <span class="math">(1-i)</span> and <span class="math">(1+i)</span>; complex conjugation flips <span class="math">i → -i</span> back: <div class="math-block">M† = <span class="mat mat-2"><span>3</span><span>1-i</span><span>1+i</span><span>3</span></span> = M    (Hermitian! ✓)</div></li><li><strong>Characteristic polynomial:</strong> <span class="math">det(M - λ I) = (3 - λ)<sup>2</sup> - | 1 + i|<sup>2</sup> = (3 - λ)<sup>2</sup> - 2 = 0</span>.</li><li><strong>Eigenvalues:</strong> <span class="math">3 - λ = ±√2 ⇒ λ<sub>+</sub> = <strong>3 + √2</strong> ≈ 4.414</span>, <span class="math">λ<sub>-</sub> = <strong>3 - √2</strong> ≈ 1.586</span> (both strictly real!).</li><li><strong>Trace check:</strong> <span class="math">λ<sub>+</sub> + λ<sub>-</sub> = 6 = Tr(M) ✓</span>.</li></ol></div></details>
+<h3>Problem 2 — Pauli Expectation Sandwiches on <span class="math">| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span></h3>
+<p>For <span class="math">| +i⟩</span>, compute <span class="math">⟨ X⟩</span>, <span class="math">⟨ Y⟩</span>, and <span class="math">⟨ Z⟩</span> explicitly using <span class="math">⟨ψ| σ<sub>k</sub> |ψ⟩</span>, then verify unit Bloch vector length <span class="math">⟨ X⟩<sup>2</sup> + ⟨ Y⟩<sup>2</sup> + ⟨ Z⟩<sup>2</sup> = 1</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Write row bra <span class="math">⟨ +i| = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1,  -i]</span> and column ket <span class="math">| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>i</span></span></span>.</li><li><strong>Expectation <span class="math">⟨ X⟩</span>:</strong> <span class="math">X| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>i</span><span>1</span></span> ⇒ ⟨ +i| X| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(i - i) = <strong>0</strong></span>.</li><li><strong>Expectation <span class="math">⟨ Y⟩</span>:</strong> <span class="math">Y| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>-i(i)</span><span>i(1)</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>i</span></span> = +1| +i⟩ ⇒ ⟨ +i| Y| +i⟩ = <strong>+1</strong></span>.</li><li><strong>Expectation <span class="math">⟨ Z⟩</span>:</strong> <span class="math">Z| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-i</span></span> ⇒ ⟨ +i| Z| +i⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 + (-i)(-i)) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 - 1) = <strong>0</strong></span>.</li><li><strong>Bloch length check:</strong> <span class="math">0<sup>2</sup> + 1<sup>2</sup> + 0<sup>2</sup> = <strong>1.000</strong> ✓</span>.</li></ol></div></details>
+<h3>Problem 3 — Deriving <span class="math">[X, Z] = -2iY</span> and Uncertainty Floor</h3>
+<p>Compute <span class="math">XZ - ZX</span> directly by <span class="math">2× 2</span> matrix multiplication and evaluate Robertson's bound <span class="math">Δ X · Δ Z ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>|⟨ [X, Z]⟩|</span> for the state <span class="math">|ψ⟩ = cos(<span class="frac"><span class="num">π</span><span class="den">8</span></span>)| 0⟩ + isin(<span class="frac"><span class="num">π</span><span class="den">8</span></span>)| 1⟩</span> (note <span class="math">sin(π/4) = cos(π/4) = <span class="frac"><span class="num">√2</span><span class="den">2</span></span></span>).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Matrix commutator:</strong> <div class="math-block">XZ = <span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span> = <span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span>,      ZX = <span class="mat mat-2"><span>0</span><span>1</span><span>-1</span><span>0</span></span></div>
+<div class="math-block">XZ - ZX = <span class="mat mat-2"><span>0</span><span>-2</span><span>2</span><span>0</span></span> = -2i<span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span> = <strong>-2iY</strong> ✓</div></li><li><strong>Expectations on <span class="math">|ψ⟩ = α| 0⟩ + β| 1⟩</span> (<span class="math">α = cos(π/8)</span>, <span class="math">β = isin(π/8)</span>, corresponding to Bloch angles <span class="math">θ = π/4</span>, <span class="math">φ = π/2</span>):</strong> <p>Recall the direct <span class="math">2× 2</span> expectation formulas: <span class="math">⟨ Z⟩ = |α|<sup>2</sup> - |β|<sup>2</sup></span>, <span class="math">⟨ X⟩ = <span class="mat mat-2"><span>α<sup>*</sup></span><span>β<sup>*</sup></span></span><span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span><span class="mat mat-1"><span>α</span><span>β</span></span> = α<sup>*</sup>β + β<sup>*</sup>α = 2Re(α<sup>*</sup>β)</span>, and <span class="math">⟨ Y⟩ = <span class="mat mat-2"><span>α<sup>*</sup></span><span>β<sup>*</sup></span></span><span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span><span class="mat mat-1"><span>α</span><span>β</span></span> = i(β<sup>*</sup>α - α<sup>*</sup>β) = 2Im(α<sup>*</sup>β)</span>:</p>
+<ul><li><span class="math">⟨ Z⟩ = cos<sup>2</sup>(π/8) - sin<sup>2</sup>(π/8) = cos(π/4) = <span class="frac"><span class="num">√2</span><span class="den">2</span></span></span>, so <span class="math">Δ Z = √(1 - <span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <span class="frac"><span class="num">√2</span><span class="den">2</span></span></span>.</li><li><span class="math">⟨ X⟩ = 2Re(cos<span class="frac"><span class="num">π</span><span class="den">8</span></span>· isin<span class="frac"><span class="num">π</span><span class="den">8</span></span>) = 0 ⇒ Δ X = 1.0</span>.</li><li><span class="math">⟨ Y⟩ = 2Im(cos<span class="frac"><span class="num">π</span><span class="den">8</span></span>· isin<span class="frac"><span class="num">π</span><span class="den">8</span></span>) = sin(π/4) = <span class="frac"><span class="num">√2</span><span class="den">2</span></span></span>.</li></ul></li><li><strong>Robertson check:</strong> Left side <span class="math">Δ XΔ Z = 1.0 · <span class="frac"><span class="num">√2</span><span class="den">2</span></span> = <span class="frac"><span class="num">√2</span><span class="den">2</span></span> ≈ 0.7071</span>; Right side <span class="math">|⟨ Y⟩| = <span class="frac"><span class="num">√2</span><span class="den">2</span></span> ≈ 0.7071</span> (saturates equality!).</li></ol></div></details>
+<h3>Problem 4 — Cauchy Stress Principal Traction vs. Quantum Expectation</h3>
+<p>A 2D stress element has <span class="math"><strong>σ</strong> = <span class="mat mat-2"><span>70</span><span>30</span><span>30</span><span>10</span></span> MPa</span>. Compute its two eigenvalues (principal stresses), find <span class="math">σ<sub>nn</sub></span> on the <span class="math">45<sup>∘</sup></span> plane <span class="math"><strong>n</strong> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>, and explain which quantum operation computes <span class="math"><strong>n</strong><sup>T</sup><strong>σ</strong><strong>n</strong></span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Principal stresses:</strong> Mean <span class="math">p<sub>m</sub> = (70+10)/2 = 40 MPa</span>, radius <span class="math">R = √(((70-10)/2)<sup>2</sup> + 30<sup>2</sup>) = √(30<sup>2</sup> + 30<sup>2</sup>) = 30√2 ≈ 42.43 MPa</span>: <div class="math-block">σ<sub>1</sub> = 40 + 42.43 = <strong>82.43 MPa</strong>,      σ<sub>2</sub> = 40 - 42.43 = <strong>-2.43 MPa</strong></div></li><li><strong>Normal traction on <span class="math">45<sup>∘</sup></span> plane:</strong> <div class="math-block">σ<sub>nn</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[1,  1]<span class="mat mat-2"><span>70</span><span>30</span><span>30</span><span>10</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[1,  1]<span class="mat mat-1"><span>100</span><span>40</span></span> = <strong>70 MPa</strong></div></li><li><strong>Quantum twin:</strong> <span class="math"><strong>n</strong><sup>T</sup><strong>σ</strong><strong>n</strong></span> is identically the Hermitian <strong>expectation sandwich</strong> <span class="math">⟨ψ| Â|ψ⟩</span>, corresponding physically to <span class="math">40I + 30Z + 30X</span> in <span class="math">MPa</span>!</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin Lesson 2!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const m2 = (a, b, c, d) =>
+        `<span class="mat mat-2"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+      const col = (a, b) =>
+        `<span class="mat mat-1"><span>${a}</span><span>${b}</span></span>`;
+
+      // --- 11 Bespoke Inline SVG Diagrams (Clean SVG only, no <b> tags, generous padding) ---
+      const SVG_S1 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Lesson 1.2 Three Pillars: Operator Matrix, Hermitian Symmetry, Expectation and Uncertainty">
+          <rect x="6" y="10" width="108" height="162" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="60" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">1. 2×2 Machine</text>
+          <rect x="26" y="48" width="68" height="44" rx="6" fill="#ffffff" stroke="#0f4c81" stroke-width="1.6"/>
+          <text x="45" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">a</text>
+          <text x="75" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">b</text>
+          <text x="45" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">c</text>
+          <text x="75" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">d</text>
+          <line x1="30" y1="70" x2="90" y2="70" stroke="#cbd5e1" stroke-dasharray="3 2" stroke-width="1"/>
+          <text x="60" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Two Dot Products</text>
+          <text x="60" y="144" text-anchor="middle" font-size="10.5" fill="#475569">ax + by</text>
+          <text x="60" y="159" text-anchor="middle" font-size="10.5" fill="#475569">cx + dy</text>
+
+          <rect x="126" y="10" width="108" height="162" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="180" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">2. Hermitian</text>
+          <rect x="148" y="48" width="64" height="48" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+          <line x1="152" y1="52" x2="208" y2="92" stroke="#0f766e" stroke-dasharray="4 3" stroke-width="1.6"/>
+          <text x="195" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">−i</text>
+          <text x="165" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">+i</text>
+          <text x="180" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Mirror + Flip i</text>
+          <text x="180" y="144" text-anchor="middle" font-size="10.5" fill="#475569">A = A† ⇒ Real</text>
+          <text x="180" y="159" text-anchor="middle" font-size="10.5" fill="#475569">Eigenvalues (±1)</text>
+
+          <rect x="246" y="10" width="108" height="162" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+          <text x="300" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">3. Mean &amp; Spread</text>
+          <line x1="262" y1="92" x2="338" y2="92" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="270" y="68" width="16" height="24" rx="2" fill="#0f4c81"/>
+          <rect x="314" y="54" width="16" height="38" rx="2" fill="#0f766e"/>
+          <polygon points="303,95 298,104 308,104" fill="#b45309"/>
+          <text x="278" y="63" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">+1</text>
+          <text x="322" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">−1</text>
+          <text x="300" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⟨A⟩ &amp; ΔX·ΔZ</text>
+          <text x="300" y="144" text-anchor="middle" font-size="10.5" fill="#475569">Sandwich Average</text>
+          <text x="300" y="159" text-anchor="middle" font-size="10.5" fill="#475569">&amp; Trade-Off Floor</text>
+
+          <text x="180" y="198" text-anchor="middle" font-size="11" fill="#475569">From multiply-and-add directly to Pauli observables &amp; uncertainty</text>
+        </svg>`;
+
+      const SVG_S2 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="2D Plate Normal Cut and Stress Traction Vector Tilted Away from Normal">
+          <rect x="10" y="12" width="166" height="196" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="93" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">2D Cut: n = [3/5 ; 4/5]</text>
+          <polygon points="34,158 118,158 34,95" fill="#dbeafe" stroke="#0f4c81" stroke-width="2"/>
+          <line x1="76" y1="126" x2="106" y2="86" stroke="#0f766e" stroke-width="2.6"/>
+          <polygon points="109,82 100,86 107,91" fill="#0f766e"/>
+          <text x="108" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">n (90°)</text>
+          <line x1="76" y1="126" x2="132" y2="100" stroke="#b45309" stroke-width="2.8"/>
+          <polygon points="136,98 127,98 130,105" fill="#b45309"/>
+          <text x="144" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">t = σn</text>
+          <text x="93" y="180" text-anchor="middle" font-size="10" fill="#0f172a">t = [92;56] ≠ scale×n (tilted!)</text>
+          <text x="93" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Tilt ⇒ sideways shear!</text>
+
+          <rect x="184" y="12" width="166" height="196" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+          <text x="267" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Sandwich Dot Product</text>
+          <rect x="196" y="48" width="142" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="267" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">σₙₙ = nᵀ · (σ n)</text>
+          <text x="267" y="83" text-anchor="middle" font-size="10" fill="#475569">[3/5, 4/5] · [92 ; 56]</text>
+
+          <rect x="196" y="102" width="142" height="52" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="267" y="121" text-anchor="middle" font-size="10.5" fill="#0f172a">(276 + 224) / 5 = 500 / 5</text>
+          <text x="267" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">= 100 MPa</text>
+
+          <rect x="196" y="164" width="142" height="32" rx="6" fill="#0f4c81"/>
+          <text x="267" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Same recipe as ⟨ψ|A|ψ⟩!</text>
+        </svg>`;
+
+      const SVG_S3 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Principal Stress Axis Weighted Average 80% of 120 + 20% of 20 = 100 MPa">
+          <rect x="8" y="8" width="344" height="122" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="180" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">Cut Normal n Projected onto 90° Principal Axes</text>
+          <circle cx="72" cy="84" r="2.8" fill="#0f172a"/>
+          <path d="M 80 80 L 84 88 L 76 92" fill="none" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="72" y1="84" x2="133" y2="54" stroke="#0f4c81" stroke-width="2.6"/>
+          <polygon points="137,52 128,53 132,59" fill="#0f4c81"/>
+          <text x="166" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">n₁ (120 MPa)</text>
+
+          <line x1="72" y1="84" x2="91" y2="122" stroke="#0f766e" stroke-width="2.4"/>
+          <polygon points="93,125 93,116 86,120" fill="#0f766e"/>
+          <text x="136" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">n₂ (20 MPa)</text>
+
+          <line x1="72" y1="84" x2="105" y2="40" stroke="#b45309" stroke-width="2.8"/>
+          <polygon points="108,36 100,40 106,45" fill="#b45309"/>
+          <text x="64" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Cut n</text>
+
+          <rect x="214" y="44" width="124" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="276" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">(n₁·n)² = 80%</text>
+          <text x="276" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">(n₂·n)² = 20%</text>
+          <text x="276" y="104" text-anchor="middle" font-size="10" fill="#475569">80% + 20% = 100%</text>
+
+          <rect x="8" y="140" width="344" height="68" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="180" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Two Routes, Identical Exact Answer</text>
+          <rect x="22" y="171" width="252" height="24" rx="5" fill="#0f4c81"/>
+          <text x="148" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">0.80 × 120 = 96 MPa</text>
+          <rect x="276" y="171" width="64" height="24" rx="5" fill="#0f766e"/>
+          <text x="308" y="187" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">+4 = 100</text>
+        </svg>`;
+
+      const SVG_S4 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Hermitian Adjoint Rule: Mirror Across Diagonal and Flip +i to -i">
+          <rect x="8" y="10" width="344" height="96" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="180" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Pauli Y Passes (Y† = Y) → Strictly Real ±1 Readings</text>
+
+          <rect x="20" y="40" width="66" height="52" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="37" y="60" text-anchor="middle" font-size="11" fill="#475569">0</text>
+          <text x="69" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">−i</text>
+          <text x="37" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">+i</text>
+          <text x="69" y="82" text-anchor="middle" font-size="11" fill="#475569">0</text>
+
+          <text x="108" y="69" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">Mirror →</text>
+
+          <rect x="132" y="40" width="66" height="52" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="149" y="60" text-anchor="middle" font-size="11" fill="#475569">0</text>
+          <text x="181" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">+i</text>
+          <text x="149" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">−i</text>
+          <text x="181" y="82" text-anchor="middle" font-size="11" fill="#475569">0</text>
+
+          <text x="223" y="69" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Flip i →</text>
+
+          <rect x="250" y="40" width="88" height="52" rx="6" fill="#d1fae5" stroke="#047857" stroke-width="1.5"/>
+          <text x="294" y="63" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">[[0, −i], [i, 0]]</text>
+          <text x="294" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">= Y (Match ✓)</text>
+
+          <rect x="8" y="116" width="344" height="92" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+          <text x="180" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Non-Hermitian B Fails (B† = −B ≠ B) → Imaginary ±i!</text>
+          <rect x="16" y="148" width="104" height="46" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+          <text x="68" y="167" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">B = [[0, i], [i, 0]]</text>
+          <text x="68" y="184" text-anchor="middle" font-size="9.5" fill="#475569">same sign (+i, +i)</text>
+
+          <text x="148" y="167" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">Mirror</text>
+          <text x="148" y="181" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">+ Flip →</text>
+
+          <rect x="176" y="148" width="168" height="46" rx="6" fill="#ffffff" stroke="#b91c1c"/>
+          <text x="260" y="167" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b91c1c">B† = [[0, −i], [−i, 0]] = −B</text>
+          <text x="260" y="184" text-anchor="middle" font-size="9.5" fill="#991b1b">Eigenvalues = ±i (Unphysical ✗)</text>
+        </svg>`;
+
+      const SVG_S6 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Three Pauli Matrices Z, X, and Y and Their Eigenstates">
+          <rect x="8" y="8" width="344" height="62" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="24" y="31" font-size="12" font-weight="700" fill="#0f4c81">Z = [[1, 0], [0, −1]]</text>
+          <text x="24" y="51" font-size="10.5" fill="#475569">Sign Checker (leaves |0⟩, negates |1⟩)</text>
+          <rect x="250" y="19" width="90" height="40" rx="6" fill="#ffffff" stroke="#0f4c81"/>
+          <text x="295" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">+1: |0⟩</text>
+          <text x="295" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">−1: |1⟩</text>
+
+          <rect x="8" y="79" width="344" height="62" rx="9" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+          <text x="24" y="102" font-size="12" font-weight="700" fill="#0f766e">X = [[0, 1], [1, 0]]</text>
+          <text x="24" y="122" font-size="10.5" fill="#475569">Slot Swapper (exchanges top &amp; bottom)</text>
+          <rect x="250" y="90" width="90" height="40" rx="6" fill="#ffffff" stroke="#0f766e"/>
+          <text x="295" y="107" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">+1: |+⟩</text>
+          <text x="295" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">−1: |−⟩</text>
+
+          <rect x="8" y="150" width="344" height="62" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+          <text x="24" y="173" font-size="12" font-weight="700" fill="#b45309">Y = [[0, −i], [i, 0]]</text>
+          <text x="24" y="193" font-size="10.5" fill="#475569">Swap + Clock-Twist (uses i² = −1)</text>
+          <rect x="250" y="161" width="90" height="40" rx="6" fill="#ffffff" stroke="#b45309"/>
+          <text x="295" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">+1: |+i⟩</text>
+          <text x="295" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">−1: |−i⟩</text>
+        </svg>`;
+
+      const SVG_S7 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Two Equivalent Routes to Expectation Value <Z> = -0.28">
+          <rect x="8" y="10" width="344" height="64" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="180" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">Route A: Matrix Sandwich ⟨ψ | Z | ψ⟩</text>
+          <text x="180" y="49" text-anchor="middle" font-size="10.5" fill="#0f172a">[3/5, −4i/5] · [3/5 ; −4i/5] = 9/25 − 16/25</text>
+          <text x="180" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">= −7/25 = −0.28</text>
+
+          <rect x="8" y="84" width="344" height="92" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+          <text x="180" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Route B: Born Weighted Balance Beam</text>
+          <line x1="64" y1="148" x2="296" y2="136" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="180,142 172,158 188,158" fill="#475569"/>
+          <circle cx="80" cy="138" r="18" fill="#0f766e"/>
+          <text x="80" y="142" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">64%</text>
+          <text x="80" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Val −1</text>
+
+          <circle cx="280" cy="126" r="14" fill="#0f4c81"/>
+          <text x="280" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">36%</text>
+          <text x="280" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">Val +1</text>
+
+          <rect x="130" y="114" width="102" height="22" rx="5" fill="#fef3c7" stroke="#d97706"/>
+          <text x="181" y="129" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Mean = −0.28</text>
+
+          <text x="180" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">0.36(+1) + 0.64(−1) = −0.28 (Exact Match ✓)</text>
+        </svg>`;
+
+      const SVG_S8 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Pauli Expectations (-0.28, 0, +0.96) and Die-Average Trap">
+          <rect x="8" y="8" width="168" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <text x="92" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">Expectation Fingerprint</text>
+          <line x1="92" y1="36" x2="92" y2="132" stroke="#94a3b8" stroke-width="1.4"/>
+          <text x="32" y="57" font-size="10.5" font-weight="700" fill="#0f4c81">⟨Z⟩</text>
+          <rect x="66" y="45" width="26" height="16" rx="3" fill="#0f4c81"/>
+          <text x="128" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">−0.28</text>
+
+          <text x="32" y="88" font-size="10.5" font-weight="700" fill="#475569">⟨X⟩</text>
+          <rect x="89" y="76" width="6" height="16" rx="2" fill="#64748b"/>
+          <text x="128" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">0.00</text>
+
+          <text x="32" y="119" font-size="10.5" font-weight="700" fill="#0f766e">⟨Y⟩</text>
+          <rect x="92" y="107" width="64" height="16" rx="3" fill="#0f766e"/>
+          <text x="124" y="119" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">+0.96</text>
+
+          <text x="92" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">0² + (24/25)² + (−7/25)² = 1</text>
+
+          <rect x="184" y="8" width="168" height="148" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+          <text x="268" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Die-Average Trap!</text>
+          <rect x="206" y="40" width="44" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+          <text x="228" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">1..6</text>
+          <text x="298" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Mean = 3.5</text>
+          <text x="298" y="72" text-anchor="middle" font-size="9.5" fill="#78350f">(never rolled!)</text>
+
+          <line x1="196" y1="96" x2="340" y2="96" stroke="#fde68a" stroke-width="1.2"/>
+          <text x="268" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">Each Single Z Shot:</text>
+          <rect x="206" y="124" width="54" height="22" rx="5" fill="#0f4c81"/>
+          <text x="233" y="139" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">+1 ONLY</text>
+          <rect x="276" y="124" width="54" height="22" rx="5" fill="#0f766e"/>
+          <text x="303" y="139" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">−1 ONLY</text>
+
+          <rect x="8" y="164" width="344" height="42" rx="8" fill="#e0f2fe" stroke="#93c5fd"/>
+          <text x="180" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">Long-run mean = −0.28, single shot = strictly +1 or −1!</text>
+          <text x="180" y="198" text-anchor="middle" font-size="10" fill="#475569">Never confuse an ensemble average with an eigenvalue.</text>
+        </svg>`;
+
+      const SVG_S10 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Non-Commuting 3D Book Rotations Mirroring [X, Z] = -2iY">
+          <rect x="8" y="8" width="168" height="122" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="92" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">Order 1: Pitch X → Yaw Z</text>
+          <rect x="34" y="42" width="44" height="58" rx="5" fill="#bfdbfe" stroke="#0f4c81" stroke-width="1.6"/>
+          <circle cx="56" cy="54" r="5" fill="#b45309"/>
+          <text x="92" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c81">→</text>
+          <rect x="108" y="58" width="54" height="36" rx="5" fill="#0f4c81"/>
+          <circle cx="150" cy="76" r="5" fill="#fbbf24"/>
+          <text x="92" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#0f4c81">Dot points RIGHT (Result A)</text>
+
+          <rect x="184" y="8" width="168" height="122" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+          <text x="268" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Order 2: Yaw Z → Pitch X</text>
+          <rect x="210" y="42" width="44" height="58" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
+          <circle cx="232" cy="54" r="5" fill="#0f4c81"/>
+          <text x="268" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">→</text>
+          <rect x="284" y="48" width="44" height="52" rx="5" fill="#b45309"/>
+          <circle cx="306" cy="86" r="5" fill="#38bdf8"/>
+          <text x="268" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Dot faces FRONT (B ≠ A)</text>
+
+          <rect x="8" y="140" width="344" height="68" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="180" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Pauli Operators Also Fail to Commute!</text>
+          <text x="180" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">[X, Z] = XZ − ZX = [[0, −2], [2, 0]] = −2iY ≠ 0</text>
+          <text x="180" y="197" text-anchor="middle" font-size="10" fill="#475569">Because [X, Z] ≠ 0, X and Z share ZERO common eigenvectors.</text>
+        </svg>`;
+
+      const SVG_S11 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Uncertainty Seesaw: Sharp |0> Forces Spread X, Lesson 1.2 State Saturates">
+          <rect x="8" y="8" width="344" height="94" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="180" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">Case 1: |0⟩ (Razor-Sharp Z Forces Max Spread X)</text>
+          <rect x="24" y="40" width="144" height="50" rx="6" fill="#ffffff" stroke="#0f4c81"/>
+          <text x="96" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">Z: ΔZ = 0.00 (100% +1)</text>
+          <rect x="44" y="65" width="44" height="18" rx="3" fill="#0f4c81"/>
+          <text x="66" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">100%</text>
+          <text x="122" y="78" text-anchor="middle" font-size="9.5" fill="#94a3b8">0% at −1</text>
+
+          <rect x="192" y="40" width="144" height="50" rx="6" fill="#ffffff" stroke="#b45309"/>
+          <text x="264" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">X: ΔX = 1.00 (50 / 50!)</text>
+          <rect x="210" y="65" width="46" height="18" rx="3" fill="#b45309"/>
+          <text x="233" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">50%</text>
+          <rect x="270" y="65" width="46" height="18" rx="3" fill="#d97706"/>
+          <text x="293" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">50%</text>
+
+          <rect x="8" y="112" width="344" height="96" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="180" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Case 2: Lesson 1.2 State |ψ⟩ = [3/5 ; 4i/5]</text>
+          <text x="180" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">ΔX · ΔZ = (1.00)(0.96) = 0.96  =  |⟨Y⟩| = 0.96</text>
+          <rect x="34" y="164" width="292" height="30" rx="6" fill="#0f766e"/>
+          <text x="180" y="183" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Exact Saturation! Hits Robertson Floor with ΔY = 0.28</text>
+        </svg>`;
+
+      const SVG_S13 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Three Distinct Randomness Mechanisms: Intrinsic vs Shots vs NISQ">
+          <rect x="8" y="8" width="344" height="58" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+          <text x="22" y="28" font-size="11" font-weight="700" fill="#0f4c81">1. Intrinsic Quantum Spread (ΔX·ΔZ ≥ |⟨Y⟩|)</text>
+          <text x="22" y="48" font-size="10.5" fill="#475569">Present even on an ideal 0-noise chip ([X, Z] ≠ 0)</text>
+
+          <rect x="8" y="74" width="344" height="58" rx="9" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+          <text x="22" y="94" font-size="11" font-weight="700" fill="#0f766e">2. Finite-Shot Sampling Scatter (∝ 1 / √N)</text>
+          <text x="22" y="114" font-size="10.5" fill="#475569">100× more ±1 shots cuts mean estimation scatter by 10×</text>
+
+          <rect x="8" y="140" width="344" height="68" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+          <text x="22" y="160" font-size="11" font-weight="700" fill="#b45309">3. NISQ Hardware Decoherence (T₁, T₂, Gate Errors)</text>
+          <text x="22" y="179" font-size="10.5" fill="#78350f">Thermal drift &amp; dephasing corrupt ⟨X⟩, ⟨Y⟩, ⟨Z⟩ estimates;</text>
+          <text x="22" y="195" font-size="10.5" font-weight="700" fill="#0f172a">Classical FEA computes nᵀσn cleanly without collapse!</text>
+        </svg>`;
+
+      const SVG_S14 = `
+        <svg viewBox="0 0 360 220" role="img" aria-label="Lesson 1.2 Mastery Checklist Connecting Stress Sandwiches to Quantum Uncertainty">
+          <rect x="8" y="10" width="344" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="24" y="36" font-size="11" font-weight="700" fill="#0f4c81">✓  nᵀσn = 100 MPa ↔ Hermitian Sandwich ⟨ψ|A|ψ⟩</text>
+
+          <rect x="8" y="61" width="344" height="44" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+          <text x="24" y="87" font-size="11" font-weight="700" fill="#0f766e">✓  Pauli Z, X, Y: Hermitian (A = A†), ±1 outcomes</text>
+
+          <rect x="8" y="112" width="344" height="44" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+          <text x="24" y="138" font-size="11" font-weight="700" fill="#b45309">✓  Expectation ⟨Z⟩ = −0.28 ≠ single shot (±1 only!)</text>
+
+          <rect x="8" y="163" width="344" height="44" rx="8" fill="#d1fae5" stroke="#34d399"/>
+          <text x="24" y="189" font-size="11" font-weight="700" fill="#065f46">✓  [X, Z] = −2iY ⇒ ΔX·ΔZ ≥ |⟨Y⟩| = 0.96</text>
+        </svg>`;
+
+      const ITEMS = [
+        {
+          id: "slide-01",
+          kind: "slide",
+          shortLabel: "1. Welcome",
+          subtitle: "Basic Algebra First · Bridging Directly from Lesson 1.1",
+          audioSrc: "audio/l02_slide_01.mp3",
+          narration: "Welcome back to Lesson 2! Last time, we met state vectors as stacked lists of numbers. Today we unlock quantum operators and measurements—starting from pure high-school multiply-and-add! You'll see how a simple two-by-two recipe machine connects bridge stress directly to Pauli matrices, expectation averages, and Heisenberg's famous uncertainty limit. Ready? Let's dive right in!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Hermitian Operators, Observables &amp; Expectation Values</h3>
+                <p style="margin:0; color:var(--teal); font-weight:700;">Module 1, Lesson 2 — From Two Dot Products to Pauli Measurements</p>
+                <div class="mini-card">
+                  <strong>Plain-English Decoder:</strong>
+                  <ul style="margin:0.35rem 0 0 0;">
+                    <li><strong>2×2 Operator:</strong> Just two stacked dot products (Top Row · list, Bottom Row · list).</li>
+                    <li><strong>Hermitian (A = A†):</strong> Mirror across diagonal + flip +i ↔ −i so readings stay real.</li>
+                    <li><strong>Expectation ⟨A⟩:</strong> Weighted average over repeated ±1 single-shot outcomes.</li>
+                  </ul>
+                </div>
+                <div class="callout callout-info" style="margin:0;">
+                  <strong>Built Straight From Lesson 1.1:</strong> Stacked lists, multiply-and-add, |0⟩/|1⟩, and i² = −1.
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S1}
+                <div class="svg-caption">Three building blocks connecting continuum stress to quantum measurement</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-02",
+          kind: "slide",
+          shortLabel: "2. 2×2 Machine",
+          subtitle: "Basic Algebra Warm-Up · Two Stacked Dot Products",
+          audioSrc: "audio/l02_slide_02.mp3",
+          narration: "First up: what on earth is an operator matrix? Zero mystery—it is literally two dot products stacked on top of each other! Top row dots your column vector for the new top slot; bottom row dots it for the bottom slot. Try it on our steel plate stress matrix one-hundred, forty, forty, forty along our three-fifths, four-fifths cut normal: you get ninety-two and fifty-six megapascals—tilted sideways, proving there's shear on that cut! Dot one more time with the normal, and boom—two hundred seventy-six plus two hundred twenty-four divided by five equals one hundred megapascals!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 1: A 2×2 Operator Is Just Two Dot Products</h3>
+                <p style="margin:0;">Multiply each row by the column vector to stretch and tilt it:</p>
+                <div class="math-block">
+                  ${m2("a", "b", "c", "d")} ${col("x", "y")} = ${col("a·x + b·y", "c·x + d·y")}
+                </div>
+                <p style="margin:0;">Slice a steel plate with stress ${m2("100", "40", "40", "40")} MPa along cut normal <strong>n</strong> = ${col("3/5", "4/5")}:</p>
+                <div class="math-block">
+                  <strong>t</strong> = σ<strong>n</strong> = ${col("100(3/5) + 40(4/5)", "40(3/5) + 40(4/5)")} = ${col("60 + 32", "24 + 32")} = ${col("92", "56")} MPa <em>(92:56 ≠ 3:4 ⇒ shear!)</em><br>
+                  σ<sub>nn</sub> = <strong>n</strong>ᵀ<strong>t</strong> = [3/5, 4/5]·${col("92", "56")} = (276 + 224)/5 = 500/5 = <strong>100 MPa</strong>
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S2}
+                <div class="svg-caption">Traction t tilts away from normal n (shear!), then nᵀσn averages to 100 MPa</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-03",
+          kind: "slide",
+          shortLabel: "3. Stress Check",
+          subtitle: "Mechanical Bridge · Spectral Cross-Check",
+          audioSrc: "audio/l02_slide_03.mp3",
+          narration: "Let's sanity-check that hundred-megapascal answer using Lesson 1's clean principal axes! Rotate our plate to its shear-free sweet spot, and stress splits cleanly into two pure pulls: one hundred twenty and twenty megapascals. Squaring our normal's overlap onto those two axes gives eighty percent along axis one and twenty percent along axis two. Compute the weighted average: eighty percent of one hundred twenty is ninety-six, plus twenty percent of twenty is four—right back to one hundred megapascals! That mechanical sandwich is literally a quantum expectation value in disguise!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Bridge 1: Principal-Axis Check (= 100 MPa!)</h3>
+                <p style="margin:0;">Rotating σ = ${m2("100", "40", "40", "40")} MPa to shear-free principal axes gives:</p>
+                <div class="math-block">
+                  σ₁ = <strong>120 MPa</strong> along <strong>n₁</strong> = (1/√5) ${col("2", "1")}<br>
+                  σ₂ = <strong>20 MPa</strong> &nbsp;along <strong>n₂</strong> = (1/√5) ${col("1", "−2")} &nbsp;(<strong>n₁</strong>·<strong>n₂</strong> = 0)
+                </div>
+                <p style="margin:0;">Compute overlaps with cut <strong>n</strong> = ${col("3/5", "4/5")} and square them:</p>
+                <div class="math-block">
+                  <strong>n₁</strong>·<strong>n</strong> = (6 + 4)/(5√5) = 10/(5√5) = 2/√5 ⇒ (2/√5)² = <strong>4/5 (80%)</strong><br>
+                  <strong>n₂</strong>·<strong>n</strong> = (3 − 8)/(5√5) = −5/(5√5) = −1/√5 ⇒ (−1/√5)² = <strong>1/5 (20%)</strong><br>
+                  Weighted Average: 120(0.80) + 20(0.20) = 96 + 4 = <strong>100 MPa</strong> ✓
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S3}
+                <div class="svg-caption">Sandwich nᵀσn equals the squared-overlap average of eigenvalues</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-04",
+          kind: "slide",
+          shortLabel: "4. Hermitian A†",
+          subtitle: "Complex Observables · Mirror + Conjugate Flip",
+          audioSrc: "audio/l02_slide_04.mp3",
+          narration: "Now wait—why do physics textbooks insist operators must be Hermitian? Because every real laboratory dial needs a real number, never an imaginary reading like plus i! To test any matrix, take its Hermitian adjoint A-dagger in two quick steps: mirror across the diagonal, then flip every plus-i to minus-i. Pauli Y passes cleanly and yields real eigenvalues plus one and minus one! Whereas matrix B with plus i in both off-diagonal corners flips sign to minus B—producing imaginary eigenvalues. Watch how mirror balance locks readings onto the real line!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 2: Hermitian Adjoint (A = A†)</h3>
+                <p style="margin:0;">To build <strong>A†</strong> ("A-dagger"): (1) <strong>Mirror</strong> across the diagonal, then (2) <strong>Flip</strong> +i ↔ −i.</p>
+                <div class="math-block">
+                  <strong>Diagonal entries</strong> stay fixed by mirroring, so A<sub>jj</sub> = A<sub>jj</sub>* ⇒ diagonal must be real!<br>
+                  <strong>Off-diagonal pairs</strong> (top-right = flipped bottom-left): A<sub>12</sub> = A<sub>21</sub>*. <em>(Check counterexample: B|+⟩ = +i|+⟩!)</em>
+                </div>
+                <div class="callout callout-exact" style="margin:0;">
+                  <strong>Spectral Theorem:</strong> Any Hermitian observable (A = A†) guarantees <strong>strictly real</strong> eigenvalues a<sub>j</sub> and perpendicular eigenstates ⟨a<sub>j</sub>|a<sub>k</sub>⟩ = δ<sub>jk</sub>.
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S4}
+                <div class="svg-caption">Pauli Y satisfies Y† = Y (real ±1), while asymmetric B fails (imaginary ±i)</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-05",
+          kind: "video",
+          clipNum: 1,
+          shortLabel: "5. 🎬 Video: Hermitian",
+          subtitle: "Conceptual Video Checkpoint 1 · Mirror-Flip & Real Spectrum (8s)",
+          takeaway: "Conceptual visualization: Mirror-and-conjugate balance A = A† pins eigenvalues to the real measurement axis, echoing symmetric FEA stress/stiffness matrices.",
+          narration: "Mirror across the diagonal and flip plus-i to minus-i! When both sides balance out, every reading snaps cleanly onto the real axis—zero imaginary meters needed!"
+        },
+        {
+          id: "slide-06",
+          kind: "slide",
+          shortLabel: "6. Pauli X, Y, Z",
+          subtitle: "Single-Qubit Observables · Three 2×2 Measurement Axes",
+          audioSrc: "audio/l02_slide_06.mp3",
+          narration: "Meet the rockstars of single-qubit measurements: the three two-by-two Pauli observables Z, X, and Y! Every single one is Hermitian, squares straight back to the identity matrix, and outputs only plus one or minus one. Z is the sign checker, reading zero as plus one and one as minus one. X is the slot swapper, matching our diagonal plus and minus states. And Y does a swap plus a clock twist—check its math on ket plus-i from Lesson 1: minus-i times i equals plus one!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 3: The Three Pauli Observables (Z, X, Y)</h3>
+                <p style="margin:0;">All three are Hermitian, square to the do-nothing Identity matrix (X² = Y² = Z² = I = ${m2("1", "0", "0", "1")}), and have eigenvalues <strong>+1</strong> and <strong>−1</strong>:</p>
+                <div class="math-block">
+                  Z|0⟩ = ${m2("1", "0", "0", "−1")}${col("1", "0")} = +1|0⟩, &nbsp; Z|1⟩ = −1|1⟩<br>
+                  X|+⟩ = ${m2("0", "1", "1", "0")}(1/√2)${col("1", "1")} = +1|+⟩, &nbsp; X|−⟩ = −1|−⟩
+                </div>
+                <div class="mini-card">
+                  <strong>Callback to Lesson 1.1 Quiz Q3 (|±i⟩):</strong><br>
+                  <span class="math">Y|+i⟩ = ${m2("0", "−i", "i", "0")}(1/√2)${col("1", "i")} = (1/√2)${col("−i²", "i")} = (1/√2)${col("−(−1)", "i")} = <strong>+1|+i⟩</strong></span>
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S6}
+                <div class="svg-caption">Z checks basis sign, X swaps slots, and Y swaps with a 90° clock twist</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-07",
+          kind: "slide",
+          shortLabel: "7. Sandwich ⟨A⟩",
+          subtitle: "Expectation Value · Two Routes Give the Same Average",
+          audioSrc: "audio/l02_slide_07.mp3",
+          narration: "Time for one of the most important ideas in all of quantum computing: the expectation value, written bracket A! Imagine preparing thousands of identical copies of our Lesson 1 state psi—three-fifths zero plus four-i over five one—and measuring Z on each one. Two completely different routes give the exact same answer! Either form the sandwich bra-psi times Z times ket-psi to get nine twenty-fifths minus sixteen twenty-fifths, minus seven twenty-fifths—or take Born's weighted average: thirty-six percent times plus one plus sixty-four percent times minus one, minus zero point two eight!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 4: Expectation Value ⟨A⟩ = ⟨ψ | A | ψ⟩</h3>
+                <p style="margin:0;">Test our Lesson 1.1 state <span class="math">|ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩</span> (bra <span class="math">⟨ψ| = [3/5, −4i/5]</span>) under <strong>Z</strong>:</p>
+                <div class="math-block">
+                  <strong>Method A (Sandwich):</strong> Z|ψ⟩ = ${col("3/5", "−4i/5")}<br>
+                  ⟨Z⟩ = [3/5, −4i/5] · ${col("3/5", "−4i/5")} = 9/25 + 16i²/25 = 9/25 + 16(−1)/25 = 9/25 − 16/25 = <strong>−7/25 (−0.28)</strong>
+                </div>
+                <div class="math-block">
+                  <strong>Method B (Born Average):</strong> (+1)(36%) + (−1)(64%) = 0.36 − 0.64 = <strong>−0.28</strong> ✓
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S7}
+                <div class="svg-caption">Matrix sandwich ⟨ψ|Z|ψ⟩ matches the Born-weighted balance point</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-08",
+          kind: "slide",
+          shortLabel: "8. Die-Average Trap",
+          subtitle: "Complete Readout Fingerprint · Avoid the Single-Shot Trap",
+          audioSrc: "audio/l02_slide_08.mp3",
+          narration: "Look what happens when we compute all three Pauli expectations on that same state! Along X, our fifty-fifty split balances cleanly to zero. Along Y, ninety-eight percent versus two percent scores plus zero point nine six! Check that seven, twenty-four, twenty-five Pythagorean triple: squared means add up to one! Wait—avoid the Die-Average Trap! A fair die averages three point five, yet you never roll a three point five! Every single Z shot lands strictly on plus one or minus one—never minus zero point two eight!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 5: ⟨Z⟩, ⟨X⟩, ⟨Y⟩ &amp; The Die-Average Trap</h3>
+                <div class="math-block">
+                  • <strong>⟨X⟩:</strong> X|ψ⟩ = ${col("4i/5", "3/5")} (swap!) ⇒ (3/5)(4i/5) + (−4i/5)(3/5) = <strong>0.00</strong> (50%/50%)<br>
+                  • <strong>⟨Y⟩:</strong> Y|ψ⟩ = ${col("(−i)(4i/5)", "i(3/5)")} = ${col("4/5", "3i/5")} ⇒ (3/5)(4/5) + (−4i/5)(3i/5) = 12/25 − 12i²/25 = <strong>+24/25 (+0.96)</strong> (98%/2%)<br>
+                  • <strong>7–24–25 Unity Check:</strong> 0² + (24/25)² + (−7/25)² = (576 + 49)/625 = <strong>1</strong>
+                </div>
+                <div class="callout callout-warn" style="margin:0;">
+                  <strong>The "Die-Average" Trap:</strong> A fair 6-sided die averages <strong>3.5</strong>, yet you <strong>never</strong> roll a 3.5! Likewise, every single Z shot collapses strictly to <strong>+1</strong> or <strong>−1</strong>—never −0.28.
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S8}
+                <div class="svg-caption">Ensemble expectation values vs. discrete single-shot ±1 collapse</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-09",
+          kind: "video",
+          clipNum: 2,
+          shortLabel: "9. 🎬 Video: Shots",
+          subtitle: "Conceptual Video Checkpoint 2 · Stress Gauge vs. Qubit Shots (8s)",
+          takeaway: "Conceptual visualization: Continuum steel normal traction yields one steady needle reading, whereas discrete ±1 quantum shots fluctuate while their running average settles near −0.28.",
+          narration: "Steel stress gives one steady reading right away! A qubit only clicks plus-one or minus-one per shot—yet watch the sliding average marker settle smoothly between them!"
+        },
+        {
+          id: "slide-10",
+          kind: "slide",
+          shortLabel: "10. Commutator",
+          subtitle: "Spread & Non-Commuting Operators · 3D Rotation Analogy",
+          audioSrc: "audio/l02_slide_10.mp3",
+          narration: "How tightly clustered are those shots around the mean? Engineers use standard deviation delta A—square root of one minus bracket A squared! For our state, X has maximum spread one point zero zero, Z has spread zero point nine six, and Y is super tight at zero point two eight! Why can't X and Z both be tight at once? Hold a book in front of you: pitch forward ninety degrees then yaw right, versus yaw right first then pitch forward—you end up facing two totally different walls! Operators X and Z fail to commute just like 3D rotations, giving commutator X-Z minus Z-X equal to minus two i Y!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 6: Spread (ΔA) &amp; Non-Commuting Operators</h3>
+                <p style="margin:0;">Since every (±1)² = 1, ⟨A²⟩ = 1, giving standard deviation <strong>ΔA = √(1 − ⟨A⟩²)</strong>:</p>
+                <div class="math-block">
+                  On |ψ⟩: ΔZ = √(1 − (−7/25)²) = √(576/625) = <strong>24/25 (0.96)</strong>, &nbsp;ΔX = <strong>1.00</strong>, &nbsp;ΔY = 7/25 = <strong>0.28</strong>
+                </div>
+                <p style="margin:0;">Define <strong>[A, B] = AB − BA</strong> <em>(to multiply AB, feed each column of B into machine A)</em>:</p>
+                <div class="math-block">
+                  XZ = ${m2("0", "−1", "1", "0")}, &nbsp;ZX = ${m2("0", "1", "−1", "0")} ⇒ [X, Z] = ${m2("0", "−2", "2", "0")} = −2i${m2("0", "−i", "i", "0")} = <strong>−2iY ≠ 0</strong>
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S10}
+                <div class="svg-caption">3D rigid-body rotations do not commute (R<sub>z</sub>R<sub>x</sub> ≠ R<sub>x</sub>R<sub>z</sub>), just like [X, Z] = −2iY</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-11",
+          kind: "slide",
+          shortLabel: "11. Uncertainty",
+          subtitle: "Robertson–Heisenberg Relation · Exact Bound Saturation",
+          audioSrc: "audio/l02_slide_11.mp3",
+          narration: "That non-zero commutator leads straight to the Robertson–Heisenberg uncertainty relation: delta X times delta Z is always at least half the size of commutator X-Z, which equals the size of bracket Y! Plug in our Lesson 1.2 state: one point zero zero times zero point nine six equals zero point nine six, hitting the theoretical floor on the nose! Push state zero into a super crisp Z reading with delta Z equal to zero, and delta X immediately springs out to maximum spread one point zero zero! Check out this animation pairing 3D rotations with the uncertainty seesaw!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 7: Robertson–Heisenberg Uncertainty Limit</h3>
+                <div class="math-block">
+                  ΔA · ΔB ≥ ½|⟨[A, B]⟩| &nbsp;⇒&nbsp; <strong>ΔX · ΔZ ≥ ½|⟨−2iY⟩| = |⟨Y⟩|</strong> <em>(since |−2i| = 2 and ½·2 = 1)</em>
+                </div>
+                <ul>
+                  <li><strong>On |ψ⟩ = [3/5 ; 4i/5]:</strong> ΔX·ΔZ = (1.00)(0.96) = <strong>0.96</strong> ≥ |+0.96| <em>(exact saturation!)</em></li>
+                  <li><strong>On |0⟩:</strong> ⟨Z⟩ = +1 ⇒ <strong>ΔZ = 0</strong> (100% sharp!), while |0⟩ = (|+⟩ + |−⟩)/√2 splits 50/50 in X (<strong>ΔX = 1.00</strong>).</li>
+                </ul>
+                <div class="callout callout-info" style="margin:0;">
+                  <strong>Rule of Thumb:</strong> Non-commuting observables share zero common eigenvectors—tightening one inevitably widens its partner.
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S11}
+                <div class="svg-caption">Sharp Z forces wide X on |0⟩; state |ψ⟩ sits right on the Robertson floor</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-12",
+          kind: "video",
+          clipNum: 3,
+          shortLabel: "12. 🎬 Video: Uncertainty",
+          subtitle: "Conceptual Video Checkpoint 3 · Non-Commuting Rotations & Seesaw (9s)",
+          takeaway: "Conceptual visualization: 3D rotation order (pitch→yaw vs. yaw→pitch) illustrates [X, Z] = −2iY ≠ 0 driving the inverse histogram spread seesaw.",
+          narration: "Order matters in 3D space—pitch then yaw beats yaw then pitch! Because X and Z fail to commute, squeezing one reading razor-sharp automatically widens its partner!"
+        },
+        {
+          id: "slide-13",
+          kind: "slide",
+          shortLabel: "13. Noise Separation",
+          subtitle: "Physics Integrity Check · Intrinsic vs. Shots vs. NISQ",
+          audioSrc: "audio/l02_slide_13.mp3",
+          narration: "Let's keep our engineer's hat firmly on and separate three completely different kinds of randomness! First, intrinsic quantum uncertainty delta A exists even on a zero-noise ideal chip whenever operators fail to commute. Second, finite-shot sampling scatter shrinks smoothly like one over square root of shots. Third, real NISQ chips add hardware T1 relaxation, T2 dephasing, and readout errors—whereas classical finite element solvers compute exact stress averages in one clean deterministic shot!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Physics Integrity: Three Distinct Randomness Sources</h3>
+                <ol style="margin:0;">
+                  <li><strong>Intrinsic Uncertainty (ΔA):</strong> Non-zero even on a perfect absolute-zero (0 K) noiseless chip whenever [A, B] ≠ 0.</li>
+                  <li><strong>Finite-Shot Scatter (1/√N<sub>shots</sub>):</strong> Each run collapses to one bit (±1), requiring many shots to pin down ⟨A⟩.</li>
+                  <li><strong>NISQ Hardware Noise (T₁, T₂):</strong> Energy relaxation, dephasing, and readout errors bias hardware results—while classical FEA eigensolvers compute <strong>nᵀσn</strong> deterministically without collapse!</li>
+                </ol>
+              </div>
+              <div class="svg-card">
+                ${SVG_S13}
+                <div class="svg-caption">Never lump fundamental quantum uncertainty together with NISQ hardware noise</div>
+              </div>
+            </div>`
+        },
+        {
+          id: "slide-14",
+          kind: "slide",
+          shortLabel: "14. Summary & Lab",
+          subtitle: "Next Steps · Test Yourself & Explore Live Qiskit Plots",
+          audioSrc: "audio/l02_slide_14.mp3",
+          narration: "Fantastic work—you just bridged continuum stress tensors all the way to Pauli observables, expectation values, commutators, and quantum uncertainty! Now lock it in! Test yourself on the five-question self-grading quiz with basic-algebra hints, and explore our exact Qiskit verification plots plus the live theta-phi expectation and uncertainty slider right in the Lab tab!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Ready to Verify &amp; Explore?</h3>
+                <p style="margin:0;">Check your understanding and play with live Pauli numbers:</p>
+                <ul style="margin:0;">
+                  <li><strong>5-Question Quiz (quiz_02):</strong> Every question includes a step-by-step algebra hint &amp; ME bridge.</li>
+                  <li><strong>Exact Qiskit Lab:</strong> Inspect shot-noise convergence and use the interactive (tilt θ, phase φ) Pauli uncertainty slider!</li>
+                </ul>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;">
+                  <button type="button" class="btn btn-primary" id="cta-open-quiz">Take 5-Question Quiz →</button>
+                  <button type="button" class="btn btn-teal" id="cta-open-project">Open Qiskit Plots &amp; Explorer →</button>
+                </div>
+              </div>
+              <div class="svg-card">
+                ${SVG_S14}
+                <div class="svg-caption">Your Lesson 1.2 toolkit from 2D plate cuts to Robertson uncertainty</div>
+              </div>
+            </div>`
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: "m01_l02_q01",
+          type: "conceptual",
+          hint: "Two-step test for A = A† (Hermitian): Step 1, mirror entries across the top-left-to-bottom-right diagonal (swap row 1 col 2 with row 2 col 1). Step 2, flip every +i to −i (and −i to +i). For Pauli Y = [[0, −i], [i, 0]]: mirroring swaps −i and +i, then flipping signs switches them right back to [[0, −i], [i, 0]] = Y! Notice any entry on the main diagonal must also be real (no i), eliminating [[i, 0], [0, −i]].",
+          question: "Which 2×2 matrix is a valid Hermitian observable (satisfying A = A†), guaranteeing strictly real measurement eigenvalues and mutually orthogonal eigenstates?",
+          options: [
+            "[[0, i], [i, 0]]",
+            "[[1, 1], [0, −1]]",
+            "Pauli Y = [[0, −i], [i, 0]]",
+            "[[i, 0], [0, −i]]"
+          ],
+          correct_index: 2,
+          explanation: "To form the Hermitian adjoint A†, mirror A across its main diagonal and flip every +i ↔ −i. For Pauli Y = [[0, −i], [i, 0]], the transpose is [[0, i], [−i, 0]] and complex conjugation restores [[0, −i], [i, 0]] = Y. By the spectral theorem, every Hermitian operator has strictly real eigenvalues (here +1 and −1) and orthogonal eigenstates.",
+          me_analogy: "Just as real symmetric stiffness (K) and stress (σ) matrices always satisfy K = Kᵀ to yield real frequencies/principal stresses, complex quantum observables satisfy A = A† so diagonal entries stay real and eigenvalues never pick up imaginary units."
+        },
+        {
+          id: "m01_l02_q02",
+          type: "mathematical",
+          hint: "Do the two-step sandwich with basic arithmetic: Step 1, compute traction t = σn: Top slot = 100(3/5) + 40(4/5) = 60 + 32 = 92; Bottom slot = 40(3/5) + 40(4/5) = 24 + 32 = 56. Step 2, dot with nᵀ = [3/5, 4/5]: (3/5)(92) + (4/5)(56) = (276 + 224)/5 = 500/5!",
+          question: "A 2D plate has plane-stress tensor σ = [[100, 40], [40, 40]] MPa. Using the directional 'sandwich' σₙₙ = nᵀ σ n along unit cut normal n = [3/5 ; 4/5], what is the normal stress σₙₙ?",
+          options: [
+            "70 MPa",
+            "100 MPa",
+            "120 MPa",
+            "56 MPa"
+          ],
+          correct_index: 1,
+          explanation: "First compute the traction vector t = σ n = [100·(3/5) + 40·(4/5) ; 40·(3/5) + 40·(4/5)] = [60 + 32 ; 24 + 32] = [92 ; 56] MPa. Then take the dot product with nᵀ: (3/5)(92) + (4/5)(56) = (276 + 224)/5 = 500/5 = 100 MPa (matching 120×80% + 20×20% = 100 MPa!).",
+          me_analogy: "Computing nᵀ σ n in continuum mechanics follows the exact same sandwich recipe as computing a quantum expectation value ⟨ψ|A|ψ⟩: multiply the operator matrix by the vector on the right, then project onto the dual vector on the left."
+        },
+        {
+          id: "m01_l02_q03",
+          type: "mathematical",
+          hint: "Recall |+i⟩ = (1/√2)[1 ; i]. Multiply Pauli Y = [[0, −i], [i, 0]] row by column (ignore 1/√2 at first, then put it back): Top slot = (0)(1) + (−i)(i) = −i² = −(−1) = +1. Bottom slot = (i)(1) + (0)(i) = +i. Put 1/√2 back: (1/√2)[+1 ; i] = +1|+i⟩!",
+          question: "Recall the complex state |+i⟩ = (1/√2)(|0⟩ + i|1⟩). Applying the Pauli Y matrix [[0, −i], [i, 0]] to |+i⟩ yields what result (and eigenvalue)?",
+          options: [
+            "+1 |+i⟩ (eigenvalue +1)",
+            "−1 |+i⟩ (eigenvalue −1)",
+            "+i |−i⟩ (imaginary eigenvalue +i)",
+            "0 (annihilated)"
+          ],
+          correct_index: 0,
+          explanation: "Multiplying row by column: top slot = (−i)(i/√2) = −i²/√2 = +1/√2; bottom slot = (i)(1/√2) = i/√2. Thus Y|+i⟩ = (1/√2)[1 ; i] = +1|+i⟩, proving |+i⟩ is an exact eigenstate of Y with eigenvalue +1.",
+          me_analogy: "Just as multiplying the stress tensor σ by a principal direction n₁ stretches it purely along itself without twisting (σ n₁ = σ₁ n₁), Pauli Y maps |+i⟩ cleanly back onto itself scaled by real eigenvalue +1."
+        },
+        {
+          id: "m01_l02_q04",
+          type: "mathematical",
+          hint: "First compute ⟨Z⟩ via Born's weighted average: P(0) = (3/5)² = 9/25 = 0.36 (value +1) and P(1) = |4i/5|² = 16/25 = 0.64 (value −1). Multiply and add: (+1)(9/25) + (−1)(16/25) = −7/25 = −0.28. Second, remember the Die-Average Trap: like averaging 3.5 on a fair die, any SINGLE measurement can ONLY return one of Z's eigenvalues (+1 or −1)!",
+          question: "For the normalized qubit state |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, what is the expectation value ⟨Z⟩ = ⟨ψ|Z|ψ⟩, and what values can any single Z measurement actually return?",
+          options: [
+            "⟨Z⟩ = +0.28, and a single shot can directly return +0.28.",
+            "⟨Z⟩ = 0.00, and every single shot returns +1 or −1.",
+            "⟨Z⟩ = −0.28, and every single shot returns −0.28.",
+            "⟨Z⟩ = −7/25 (−0.28), while every single shot strictly collapses to +1 or −1."
+          ],
+          correct_index: 3,
+          explanation: "Using either ⟨ψ|Z|ψ⟩ = (3/5)² − |4i/5|² = 9/25 − 16/25 = −7/25 = −0.28 or Born's weighted average (+1)(0.36) + (−1)(0.64) = −0.28 gives ⟨Z⟩ = −0.28. However, like rolling a fair die whose average is 3.5, every individual measurement strictly returns one of Z's eigenvalues (+1 or −1), never −0.28.",
+          me_analogy: "Expectation value ⟨Z⟩ is the long-run sample average over many tensile/coin-flip coupons (which need not match any single coupon), whereas an individual shot returns only a discrete allowed eigenvalue—unlike deterministic classical gauges."
+        },
+        {
+          id: "m01_l02_q05",
+          type: "conceptual",
+          hint: "Substitute [X, Z] = −2iY into ½|⟨[X, Z]⟩|: because |−2i| = 2, the 1/2 and 2 cancel cleanly, leaving |⟨Y⟩| = 0.96! Also notice that [X, Z] ≠ 0 is a fundamental property of quantum operators (not hardware noise): even a zero-noise ideal chip cannot give zero spread to two non-commuting observables simultaneously.",
+          question: "Given [X, Z] = −2iY and ⟨Y⟩ = +0.96 on |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, what does the Robertson–Heisenberg uncertainty relation ΔX · ΔZ ≥ ½|⟨[X, Z]⟩| tell us?",
+          options: [
+            "Only noisy NISQ hardware has ΔX · ΔZ ≥ 0.96; a perfect noiseless quantum computer would achieve ΔX = ΔZ = 0 simultaneously.",
+            "The uncertainty product satisfies ΔX · ΔZ ≥ 0.96 (saturated at 1.00 × 0.96 = 0.96), and because [X, Z] ≠ 0, no quantum state can ever have ΔX = 0 and ΔZ = 0 at the same time.",
+            "Since ⟨X⟩ = 0, ΔX must also equal 0.",
+            "X and Z share identical eigenvectors because they both have eigenvalues +1 and −1."
+          ],
+          correct_index: 1,
+          explanation: "With [X, Z] = −2iY, the uncertainty lower bound is (1/2)|⟨−2iY⟩| = |⟨Y⟩| = 0.96. For |ψ⟩, ΔX = √(1 − 0²) = 1.00 and ΔZ = √(1 − (−0.28)²) = 0.96, saturating 1.00 × 0.96 = 0.96. Because X and Z do not commute ([X, Z] ≠ 0), intrinsic quantum uncertainty forbids simultaneous zero spread even on ideal zero-noise hardware.",
+          me_analogy: "Just as finite 3D rigid-body rotations R<sub>z</sub>R<sub>x</sub> ≠ R<sub>x</sub>R<sub>z</sub> depend on sequence order, non-commuting observables X and Z share no common principal axes—sharpening one to zero scatter forces the other into maximum spread."
+        }
+      ];
+
+      // --- Stage & Audio Controls ---
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipNum) {
+        return document.getElementById(`video-el-${clipNum}`);
+      }
+
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipNum) : slideAudio;
+      }
+
+      function pauseAllMedia() {
+        slideAudio.pause();
+        [1, 2, 3].forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        [1, 2, 3].forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${item.clipNum + 3}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${item.clipNum + 3})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          [1, 2, 3].forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipNum);
+          });
+
+          const vid = getVideoEl(item.clipNum);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${item.clipNum + 3}`;
+          if (shouldAutoPlay) {
+            vid.play().catch(() => {});
+          }
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) {
+            slideAudio.play().catch(() => {});
+          }
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      [1, 2, 3].forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${n + 3}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) {
+            onMediaEnded();
+          }
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) {
+          m.play().catch(() => {});
+        } else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      // --- Quiz Renderer ---
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => {
+          if (quizAnswers[q.id] === q.correct_index) correct += 1;
+        });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+
+          const header = document.createElement("div");
+          header.style.display = "flex";
+          header.style.justifyContent = "space-between";
+          header.style.alignItems = "center";
+          header.style.flexWrap = "wrap";
+          header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex";
+          rightGroup.style.alignItems = "center";
+          rightGroup.style.gap = "0.5rem";
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-outline btn-sm";
+          hintBtn.textContent = "💡 Basic Algebra Hint";
+
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem";
+          idCode.style.color = "var(--muted)";
+          idCode.textContent = q.id;
+
+          rightGroup.appendChild(hintBtn);
+          rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup);
+          card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0";
+          promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden";
+          hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optsWrap);
+          card.appendChild(feedback);
+          quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        quizAnswers = {};
+        renderQuiz();
+      });
+
+      // --- Interactive Pauli Expectation & Uncertainty Explorer ---
+      const expTheta = document.getElementById("exp-theta");
+      const expPhi = document.getElementById("exp-phi");
+      const expThetaVal = document.getElementById("exp-theta-val");
+      const expPhiVal = document.getElementById("exp-phi-val");
+      const expMetrics = document.getElementById("exp-metrics");
+
+      function updateExplorer() {
+        const thetaDeg = Number(expTheta.value);
+        const phiDeg = Number(expPhi.value);
+        expThetaVal.textContent = `${thetaDeg.toFixed(2)}°`;
+        expPhiVal.textContent = `${phiDeg.toFixed(0)}°`;
+
+        const th = (thetaDeg * Math.PI) / 180.0;
+        const ph = (phiDeg * Math.PI) / 180.0;
+        const ex = Math.sin(th) * Math.cos(ph);
+        const ey = Math.sin(th) * Math.sin(ph);
+        const ez = Math.cos(th);
+
+        const dx = Math.sqrt(Math.max(0, 1.0 - ex * ex));
+        const dz = Math.sqrt(Math.max(0, 1.0 - ez * ez));
+        const dy = Math.sqrt(Math.max(0, 1.0 - ey * ey));
+        const prod = dx * dz;
+        const bound = Math.abs(ey);
+        const p0 = 0.5 * (1.0 + ez);
+        const p1 = 0.5 * (1.0 - ez);
+
+        expMetrics.innerHTML = `
+          <div class="metric-tile"><strong>Born Odds (Z)</strong><br>P(0) = ${(p0 * 100).toFixed(1)}% · P(1) = ${(p1 * 100).toFixed(1)}%</div>
+          <div class="metric-tile"><strong>Expectation ⟨Z⟩</strong><br><span style="color:var(--accent); font-weight:700;">${ez.toFixed(3)}</span> (ΔZ = ${dz.toFixed(3)})</div>
+          <div class="metric-tile"><strong>Expectation ⟨X⟩</strong><br><span style="color:var(--muted); font-weight:700;">${ex.toFixed(3)}</span> (ΔX = ${dx.toFixed(3)})</div>
+          <div class="metric-tile"><strong>Expectation ⟨Y⟩</strong><br><span style="color:var(--teal); font-weight:700;">${ey.toFixed(3)}</span> (ΔY = ${dy.toFixed(3)})</div>
+          <div class="metric-tile"><strong>Robertson Check</strong><br>ΔX·ΔZ = <strong>${prod.toFixed(3)}</strong> ≥ |⟨Y⟩| = <strong>${bound.toFixed(3)}</strong> ✓</div>
+        `;
+      }
+
+      expTheta.addEventListener("input", updateExplorer);
+      expPhi.addEventListener("input", updateExplorer);
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          expTheta.value = btn.dataset.theta;
+          expPhi.value = btn.dataset.phi;
+          updateExplorer();
+        });
+      });
+
+      updateExplorer();
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 4.3: BB84 QKD & Physical Qubit Hardware Engineering</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_algo_02.html">← Lesson 4.2</a> <a class="back-link" href="lesson_sci_01.html">Module 5: Lesson 5.1 →</a>
+          <span class="course-badge">Module 4 · Lesson 4.3</span>
+          <strong style="font-size:0.93rem;">BB84 Cryptography & Hardware Engineering</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact BB84 QBER Monte Carlo &amp; Cryogenic Hardware Verification</h2>
+        <span class="exact-badge">Verified in project_02b/simulation.py</span>
+      </div>
+      <p>Simulations of 4,000–8,000 BB84 photon pulses verify 0.000% baseline QBER and 25.0% intercept-resend QBER, paired with cryogenic Boltzmann &amp; T₂/t₂Q hardware engineering benchmarks.</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_02b_bb84_qber_hardware.png" alt="BB84 QBER curve and physical qubit gate budgets"><figcaption>Left: BB84 QBER sweep cleanly crossing the 11% Shor–Preskill abort line toward 25%. Right: Representative coherent operations per T₂ window across leading qubit architectures.</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--accent);">Interactive Lab: BB84 Eavesdropper QBER &amp; Hardware Trade-Off</h3>
+  <div class="explorer-controls">
+    <label>Eve Intercept Fraction p_Eve: <strong id="a03-peve-val">40%</strong>
+      <input id="a03-peve" type="range" min="0" max="100" step="2" value="40" style="width:100%;">
+    </label>
+    <label>Intrinsic Fiber/Detector Noise Baseline: <strong id="a03-noise-val">1.5%</strong>
+      <input id="a03-noise" type="range" min="0" max="6" step="0.5" value="1.5" style="width:100%;">
+    </label>
+  </div>
+  <canvas id="a03-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Expected Sifted QBER: <strong id="a03-qber">11.20%</strong></div>
+    <div class="metric-tile">Shor–Preskill Limit (11.0%): <strong id="a03-verdict" style="color:var(--red);">ABORT LINK!</strong></div>
+    <div class="metric-tile">Sifted Raw Key Efficiency: <strong id="a03-sift">50.0% of arriving photons</strong></div>
+    <div class="metric-tile">5 GHz Transmon @ 15 mK Clean |0⟩: <strong>99.99999%</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-the-tamper-evident-wax-seal">0. Basic Algebra Warm-Up: The Tamper-Evident Wax Seal</a><a href="#sec-1-end-to-end-bb84-protocol-amp-shor-preskill-security-threshold">1. End-to-End BB84 Protocol &amp; Shor–Preskill Security Threshold</a><a href="#sec-2-physical-qubit-hardware-engineering-a-mechanical-amp-thermal-perspective">2. Physical Qubit Hardware Engineering: A Mechanical &amp; Thermal Perspective</a><a href="#sec-3-chapter-cheat-sheet-amp-common-pitfalls">3. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-4-self-check-practice-problems">4. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 4 — Core Quantum Algorithms, Cryptography &amp; Physical Hardware <strong>Estimated Reading &amp; Problem Time:</strong> 75–90 minutes <strong>University Alignment:</strong> MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford EE 222, TU Delft QuTech <strong>Paired Interactive Lab:</strong> <code>web/lesson_algo_03.html</code> (<code>BB84 Eavesdropper QBER &amp; Physical Hardware Comparator</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Trace the <strong>BB84 Quantum Key Distribution (QKD)</strong> protocol end-to-end: Alice's random <span class="math">Z/X</span> basis preparation (<span class="math">| 0⟩, | 1⟩, | +⟩, | -⟩</span>), Bob's independent <span class="math">Z/X</span> basis measurement, public basis <strong>sifting</strong> (<span class="math">50%</span> raw key retention), and classical privacy amplification.</li><li>Derive <strong>exact Eve intercept-resend security detection</strong>: proving that an attacker who intercepts and re-transmits qubits introduces an exact <strong><span class="math">25%</span> Quantum Bit Error Rate (QBER)</strong> on sifted bits (<span class="math">P<sub>QBER</sub> = <span class="frac"><span class="num">1</span><span class="den">4</span></span>p<sub>Eve</sub></span>), triggering the <strong>11% Shor–Preskill abort threshold</strong> cleanly from <strong>No-Cloning</strong> and non-orthogonal basis disturbance (<span class="math">Z → X → Z</span>).</li><li>Contrast <strong>Quantum Key Distribution (QKD)</strong> against classical <strong>Post-Quantum Cryptography (PQC)</strong> (lattice-based NIST standards such as ML-KEM), explaining physical fiber attenuation vs. trusted-repeater operational limits.</li><li>Evaluate the <strong>five leading physical qubit hardware platforms</strong> (<strong>Superconducting Transmons</strong>, <strong>Trapped Ions</strong>, <strong>Neutral Atoms in Optical Tweezers</strong>, <strong>Silicon Spin Qubits</strong>, and <strong>Photonic Qubits</strong>) through a <strong>mechanical, thermal, and systems engineering</strong> lens: cryostat heat loads (<code>15 mK</code> dilution refrigerators), UHV vacuum mechanics, gate speeds, <span class="math">T<sub>1</sub>/T<sub>2</sub></span> ratios, native connectivity, and scaling bottlenecks.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-the-tamper-evident-wax-seal" class="notes-h2">0. Basic Algebra Warm-Up: The Tamper-Evident Wax Seal</h2>
+<p>When you ship an aerospace flight recorder or cryptographic hardware module, you guard it against silent snooping—not just brute-force cracking. On classical Ethernet cables, an eavesdropper can inductively tap or copy every <code>0</code>/<code>1</code> voltage pulse without altering the receiver's waveform by even a millivolt!</p>
+<p>Look at what changes when Alice transmits single photons encoded randomly in one of <strong>two incompatible bases</strong> from Module 1 &amp; Module 2:</p>
+<ul><li><strong>Rectilinear (<span class="math">Z</span>) Basis (<span class="math">+</span>):</strong> Bit <span class="math">0 ↦ | 0⟩</span>, Bit <span class="math">1 ↦ | 1⟩</span>.</li><li><strong>Diagonal (<span class="math">X</span>) Basis (<span class="math">×</span>):</strong> Bit <span class="math">0 ↦ | +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>, Bit <span class="math">1 ↦ | -⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩)</span>.</li></ul>
+<p>Because <span class="math">| 0⟩</span> and <span class="math">| +⟩</span> are <strong>non-orthogonal</strong> (<span class="math">|⟨ 0| +⟩|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>) and <strong>No-Cloning (Lesson 1.4)</strong> forbids Eve from copying an unknown qubit before forwarding it, <strong>Eve MUST guess a basis (<span class="math">Z</span> or <span class="math">X</span>) to measure!</strong> Guess wrong just <span class="math">50%</span> of the time, and she collapses the photon into the wrong basis, scrambling Bob's downstream reading!</p>
+<h3>0.1 Worked Example 1: Exact <span class="math">25%</span> Intercept-Resend QBER Proof</h3>
+<p>Verify the exact BB84 error probability step by step when Eve intercepts <strong>every photon</strong> (<span class="math">p<sub>Eve</sub> = 1.0</span>) with a <span class="math">50/50</span> random guess of basis <span class="math">Z</span> or <span class="math">X</span>, then resends her post-measurement state to Bob:</p>
+<p>Suppose Alice and Bob later reveal bases over an ordinary public phone line and keep <strong>only the sifted photons</strong> where Bob happened to match Alice's original basis (say both picked <span class="math">Z</span>, sending bit <span class="math">0 ↦ | 0⟩</span>):</p>
+<ol><li><strong>Case A (Eve guessed <span class="math">Z</span>, matching Alice — probability <span class="math">1/2</span>):</strong> <p>Eve reads exact <span class="math">| 0⟩</span> cleanly without disturbing it, resends <span class="math">| 0⟩</span>, and Bob (<span class="math">Z</span>) reads <span class="math">0</span> with <strong><span class="math"><strong>0%</strong></span> error</strong>.</p></li><li><strong>Case B (Eve guessed <span class="math">X</span>, mismatching Alice — probability <span class="math">1/2</span>):</strong> <p>Alice sent <span class="math">| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| +⟩ + | -⟩)</span>, so Eve collapses it randomly to <span class="math">| +⟩</span> or <span class="math">| -⟩</span> and forwards that <span class="math">X</span>-eigenstate to Bob! When Bob measures along <span class="math">Z</span>, <strong>both</strong> <span class="math">| +⟩</span> and <span class="math">| -⟩</span> return <span class="math">0</span> or <span class="math">1</span> with <strong><span class="math">50/50</span> random odds</strong>! Thus Case B introduces a bit error half the time!</p></li></ol>
+<p>Multiply and sum both mutually exclusive branches:</p>
+<div class="math-block">QBER<sub>intercept</sub> = [<span class="frac"><span class="num">1</span><span class="den">2</span></span>]<sub>Eve matches</sub>· (0)  +  [<span class="frac"><span class="num">1</span><span class="den">2</span></span>]<sub>Eve mismatches</sub>· (<span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <strong><span class="frac"><span class="num">1</span><span class="den">4</span></span> = 25.0%</strong></div>
+<p>More generally, if Eve taps fraction <span class="math">p<sub>Eve</sub> ∈ [0, 1]</span> of all sent qubits, expected sifted error rate scales linearly as:</p>
+<div class="math-block">QBER(p<sub>Eve</sub>) = <strong>0.25  p<sub>Eve</sub></strong></div>
+<p>Checking Project 2B's simulation (<code>simulate_bb84_channel</code> over <code>4,000</code> pulses) gives <span class="math"><strong>0.0000</strong></span> QBER cleanly with <span class="math">p<sub>Eve</sub> = 0</span>, and <span class="math"><strong>26.66%</strong></span> (converging cleanly onto <span class="math">25.0%</span> within statistical <span class="math">± 1.5%</span> sampling fluctuations) at <span class="math">p<sub>Eve</sub> = 1.0</span>!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-end-to-end-bb84-protocol-amp-shor-preskill-security-threshold" class="notes-h2">1. End-to-End BB84 Protocol &amp; Shor–Preskill Security Threshold</h2>
+<p>Let us trace all five operational stages of Bennett &amp; Brassard's <strong>1984 (BB84)</strong> protocol step by step (<strong>MIT 8.370</strong>, <strong>TU Delft QuTech</strong>):</p>
+<ol><li><strong>Quantum Transmission:</strong> Alice draws <span class="math">N<sub>raw</sub></span> random bits <span class="math">b<sub>i</sub> ∈ {0,1}</span> and random basis choices <span class="math">θ<sub>i</sub> ∈ {Z, X}</span>, firing weak attenuated laser pulses (ideally single photons) through optical fiber or free-space telescopes to Bob.</li><li><strong>Independent Random Measurement:</strong> Bob independently chooses random measurement bases <span class="math">θ&#x27;<sub>i</sub> ∈ {Z, X}</span> and records detector clicks <span class="math">b&#x27;<sub>i</sub> ∈ {0,1}</span>.</li><li><strong>Public Basis Sifting (Classical Channel):</strong> Over an <strong>authenticated</strong> (tamper-evident, NOT encrypted!) classical channel, Alice and Bob broadcast <em>only</em> their basis lists <span class="math">{θ<sub>i</sub>}</span> and <span class="math">{θ&#x27;<sub>i</sub>}</span>—never the bit values! <ul><li>When <span class="math">θ<sub>i</sub> ≠ θ&#x27;<sub>i</sub></span> (happens <span class="math">50%</span> of the time), outcomes are uncorrelated and discarded.</li><li>When <span class="math">θ<sub>i</sub> = θ&#x27;<sub>i</sub></span> (<strong>sifted key</strong>, average size <span class="math">N<sub>sift</sub> ≈ 0.50  N<sub>raw</sub></span>), bits should match identically absent eavesdropping or channel noise!</li></ul></li><li><strong>Parameter Estimation (QBER Audit):</strong> Alice and Bob sacrifice a random subset of sifted bits (say <span class="math">20%</span>), compare values publicly, and compute the sample Quantum Bit Error Rate <span class="math">QBER<sub>est</sub></span>. <ul><li><strong>Shor–Preskill Unconditional Threshold (<span class="math"><strong>11.0%</strong></span>):</strong> Beyond <span class="math">QBER ≥ 11%</span>, Eve could theoretically hold as much mutual information as Bob—protocol <strong>ABORTS</strong>! Notice <span class="math">25%</span> full intercept-resend sits <strong>more than <span class="math">2×</span> above</strong> this abort limit!</li><li>Even partial eavesdropping at <span class="math">p<sub>Eve</sub> = 44%</span> hits <span class="math">QBER = 0.25(0.44) = 11.0%</span> and triggers immediate shutdown!</li></ul></li><li><strong>Information Reconciliation &amp; Privacy Amplification:</strong> If <span class="math">QBER<sub>est</sub> &lt; 11%</span> (realistic lab fibers run <span class="math">1%–3%</span>), classical error-correcting parity codes align mismatches and universal hashing shrinks any partial Eve correlation exponentially toward zero!</li></ol>
+<h3>1.1 Worked Example 2: BB84 Key Budget Under Real Fiber Attenuation &amp; Sifting</h3>
+<p>Suppose Alice fires <span class="math">N<sub>raw</sub> = 20,000</span> single-photon pulses over a metropolitan optical link where channel fiber loss + detector inefficiency causes only <span class="math">40%</span> of photons to trigger clicks at Bob:</p>
+<ul><li><strong>Detected photons at Bob:</strong> <span class="math">20,000 × 0.40 = <strong>8,000</strong></span>.</li><li><strong>After <span class="math">50%</span> basis sifting (<span class="math">θ<sub>i</sub> = θ&#x27;<sub>i</sub></span>):</strong> <span class="math">8,000 × 0.50 = <strong>4,000 sifted bits</strong></span>.</li><li><strong>After sacrificing <span class="math">20%</span> for QBER audit:</strong> <span class="math">4,000 × 0.80 = <strong>3,200 verification-ready bits</strong></span>.</li><li>If <span class="math">QBER<sub>est</sub> = 2.0%</span>, Shannon binary entropy <span class="math">h<sub>2</sub>(q) = -qlog<sub>2</sub> q - (1-q)log<sub>2</sub>(1-q)</span> gives <span class="math">h<sub>2</sub>(0.02) ≈ 0.1414</span>, dictating privacy-amplification / error-correction shrinkage leaving <span class="math">3,200(1 - 2 h<sub>2</sub>(0.02)) ≈ <strong>2,295 information-theoretically secret key bits</strong></span>!</li></ul>
+<h3>1.2 Honest Comparison: QKD vs. Post-Quantum Cryptography (PQC)</h3>
+<p>Should organizations deploy BB84 fiber hardware everywhere to defend against Shor's algorithm? Examine the <strong>systems engineering trade-offs</strong>:</p>
+<ul><li><strong>BB84 QKD Advantages:</strong> Security proven mathematically by laws of physics (No-Cloning + Heisenberg disturbance), immune even to future unanticipated mathematical breakthroughs!</li><li><strong>BB84 QKD Limits:</strong> Exponential optical fiber attenuation (<span class="math">0.2 dB/km</span>) limits unrepeatered point-to-point fiber links to roughly <strong><span class="math">100–150 km</span></strong> (forcing untrusted-risk intermediate <em>"trusted repeater"</em> nodes or expensive satellite relays until fault-tolerant quantum repeaters mature), plus high hardware cost per endpoint and vulnerability to classical side-channel laser-blinding attacks if imperfectly engineered.</li><li><strong>NIST Post-Quantum Cryptography (ML-KEM / ML-DSA):</strong> Pure <strong>software mathematics</strong> (structured Module-LWE lattices) running today on existing laptops, routers, and TLS servers worldwide at negligible cost!</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-2-physical-qubit-hardware-engineering-a-mechanical-amp-thermal-perspective" class="notes-h2">2. Physical Qubit Hardware Engineering: A Mechanical &amp; Thermal Perspective</h2>
+<p>Every quantum algorithm we have built—Grover, QFT, QPE, HHL, VQE, QAOA—assumes physical qubits exist on real laboratory hardware. Ask a mechanical, cryogenic, or systems engineer <em>how you actually build and cool a qubit chip</em>, and five competing architectures dominate research worldwide (<strong>UC Berkeley CS 191</strong>, <strong>TU Delft QuTech</strong>):</p>
+<table class="eng-table"><thead><tr><th>Hardware Platform</th><th>Physical Qubit Carrier</th><th>Operating Temperature &amp; Enclosure</th><th>2-Qubit Gate Time</th><th>Typical <span class="math">T<sub>2</sub></span> Coherence</th><th>Core Engineering Bottleneck</th></tr></thead><tbody><tr><td><strong>Superconducting Transmon</strong></td><td>Cooper-pair anharmonic LC oscillator (<span class="math">∼ 5 GHz</span>)</td><td><strong><code>10–20 mK</code></strong> in multistage <strong><span class="math"><sup>3</sup>He/<sup>4</sup>He</span> dilution cryostat</strong></td><td><strong><code>20–100 ns</code></strong> (ultra-fast microwave pulses)</td><td><code>50–300 μs</code> (~<code>1,500</code> ops/<span class="math">T<sub>2</sub></span>)</td><td>Cryogenic coax heat load, planar nearest-neighbor 2D grid, two-level-system (TLS) oxide defects</td></tr><tr><td><strong>Trapped Ion (<span class="math"><sup>171</sup>Yb<sup>+</sup>, <sup>40</sup>Ca<sup>+</sup></span>)</strong></td><td>Hyperfine atomic clock states suspended in RF Paul trap</td><td><strong>Ultra-high vacuum (<code>10⁻¹¹ Torr</code>)</strong>, cryogenic or room-temp RF electrodes</td><td><strong><code>10–200 μs</code></strong> (phonon bus via laser Mølmer–Sørensen)</td><td><strong><code>0.1–10 s</code></strong> (~<code>20,000+</code> ops/<span class="math">T<sub>2</sub></span>)</td><td>Slow millisecond shuttling/gate speed, laser beam crosstalk at <span class="math">&gt; 50</span> ions/chain</td></tr><tr><td><strong>Neutral Atom Arrays</strong></td><td>Hyperfine states of <span class="math"><sup>87</sup>Rb</span> / <span class="math"><sup>171</sup>Yb</span> in optical tweezers</td><td><strong>UHV glass cell</strong> + laser Doppler/Rydberg excitation</td><td><strong><code>0.2–1 μs</code></strong> (Rydberg blockade)</td><td><code>0.1–2 s</code> (~<code>5,000</code> ops/<span class="math">T<sub>2</sub></span>)</td><td>Dynamic optical tweezer acoustic-optic shuttling latency, atom loss reload</td></tr><tr><td><strong>Silicon Spin Qubits</strong></td><td>Single electron spin in isotopically purified <span class="math"><sup>28</sup>Si</span> CMOS quantum dot</td><td><strong><code>20–100 mK</code></strong> (up to <code>1 K</code> <em>"hot qubits"</em>)</td><td><strong><code>50–200 ns</code></strong> (exchange / Electric-Dipole Spin Resonance, EDSR)</td><td><code>100 μs – 10 ms</code></td><td>Nanometer <code>30 nm</code> pitch gate wiring fan-out, charge/valley disorder</td></tr><tr><td><strong>Photonic Qubits</strong></td><td>Dual-rail optical photons in integrated Silicon Nitride (<span class="math">SiN</span>) waveguides</td><td><strong>Room temp</strong> waveguides + <strong><code>0.8–2 K</code> Superconducting Nanowire Single-Photon Detectors (SNSPDs)</strong></td><td>Probabilistic measurement-induced fusion</td><td>Minimal decoherence in fiber</td><td>Probabilistic non-linear two-photon entangling gates &amp; optical loss overhead</td></tr></tbody></table>
+<h3>2.1 Mechanical &amp; Cryogenic Engineering Deep Dive (Why <code>15 mK</code> Matters!)</h3>
+<p>Why must superconducting transmon chips sit inside a <strong>golden multi-tier dilution refrigerator</strong> cooled below <strong><span class="math">15 millikelvin</span></strong> (<code>0.015 K</code>, colder than outer space at <code>2.7 K</code>!)?</p>
+<p>Check <strong>Worked Example 3 (Thermal Boltzmann Noise Floor <span class="math">k<sub>B</sub> T</span> vs. <span class="math">h f<sub>01</sub></span>):</strong> Recall Lesson 2.4's superconducting transmon qubit transition frequency <span class="math">f<sub>01</sub> = 5.0 GHz</span>:</p>
+<ol><li>Convert <span class="math">h f<sub>01</sub></span> into an equivalent <strong>Kelvin temperature</strong> using Boltzmann's constant (<span class="math">h / k<sub>B</sub> ≈ 4.799 × 10<sup>-11</sup> K/Hz</span>): <div class="math-block">T<sub>qubit</sub> = <span class="frac"><span class="num">h f<sub>01</sub></span><span class="den">k<sub>B</sub></span></span> = (4.799 × 10<sup>-11</sup> K/Hz)(5.0 × 10<sup>9</sup> Hz) ≈ <strong>0.240 K = 240 mK</strong></div></li><li>Compute the Boltzmann <strong>excited-to-ground ratio</strong> <span class="math">P<sub>1</sub>/P<sub>0</sub> = e<sup>-h f<sub>01</sub> / (k<sub>B</sub> T)</sup></span> (giving normalized excited-state occupancy <span class="math">P<sub>1</sub> = <span class="frac"><span class="num">P<sub>1</sub>/P<sub>0</sub></span><span class="den">1 + P<sub>1</sub>/P<sub>0</sub></span></span></span>) at three hardware temperatures: <ul><li><strong>Room temperature (<span class="math">T = 300 K</span>):</strong> <span class="math">0.240 / 300 = 8× 10<sup>-4</sup> ⇒ P<sub>1</sub>/P<sub>0</sub> = e<sup>-0.0008</sup> ≈ <strong>99.92%</strong></span> (<span class="math">P<sub>1</sub> ≈ 49.98%</span>—equal thermal scrambling destroys <span class="math">| 0⟩</span> instantly!).</li><li><strong>Liquid Helium (<span class="math">T = 4.2 K</span>):</strong> <span class="math">0.240 / 4.2 = 0.057 ⇒ P<sub>1</sub>/P<sub>0</sub> = e<sup>-0.057</sup> ≈ <strong>94.4%</strong></span> (<span class="math">P<sub>1</sub> ≈ 48.6%</span>—near-50/50 thermal scrambling, still unusable!).</li><li><strong>Dilution Refrigerator Mixing Chamber (<span class="math">T = 15 mK = 0.015 K</span>):</strong> <div class="math-block"><span class="frac"><span class="num">h f<sub>01</sub></span><span class="den">k<sub>B</sub> T</span></span> = <span class="frac"><span class="num">240 mK</span><span class="den">15 mK</span></span> = <strong>16.0</strong> ⇒ P<sub>1</sub>/P<sub>0</sub> = e<sup>-16.0</sup> ≈ <strong>1.125 × 10<sup>-7</sup></strong>    (<strong>99.99999%</strong> clean | 0⟩!)</div></li></ul></li></ol>
+<p>Look directly at the <strong>cryogenic mechanical engineering challenge</strong> when scaling from <code>100</code> qubits to <code>1,000,000</code> qubits:</p>
+<ul><li>A state-of-the-art dilution fridge's <code>15 mK</code> mixing plate absorbs only <strong><span class="math">∼ 20–400 μW</span></strong> of cooling power!</li><li>Every microwave coaxial line carries static thermal conduction (<span class="math">Q̇ = k A Δ T / L</span>) plus active RF dissipation down through <code>50 K</code>, <code>4 K</code>, <code>800 mK</code> still, <code>100 mK</code> cold plate, and <code>15 mK</code> mixing chamber stages!</li><li>Packing <span class="math">10<sup>6</sup></span> coax lines directly into one cryostat violates thermal and geometric flange limits—driving active ME/EE research into <strong>4 K cryo-CMOS control electronics</strong>, <strong>optical-to-microwave transducers</strong>, <strong>mechanical vibration isolation</strong> (keeping pulse-tube cryocooler acoustic harmonics from shaking optical traps or coaxial connectors), and <strong>modular optical interconnects</strong> linking multiple smaller cryostats!</li></ul>
+<h3>2.2 Worked Example 4: Comparing Coherent Circuit Budgets (<span class="math">T<sub>2</sub> / t<sub>gate</sub></span>) vs. Error Correction Thresholds</h3>
+<p>Compare two platforms in Project 2B's plot (<code>project_02b_bb84_qber_hardware.png</code>):</p>
+<ul><li><strong>Transmon:</strong> <span class="math">T<sub>2</sub> = 150 μs</span>, 2-qubit gate <span class="math">t<sub>2Q</sub> = 100 ns ⇒ T<sub>2</sub> / t<sub>2Q</sub> = <strong>1,500</strong></span> coherent gate windows, and each circuit runs in <strong>microseconds</strong> (high repetition/shot throughput!).</li><li><strong>Trapped Ion:</strong> <span class="math">T<sub>2</sub> = 2.0 s</span>, 2-qubit gate <span class="math">t<sub>2Q</sub> = 100 μs ⇒ T<sub>2</sub> / t<sub>2Q</sub> = <strong>20,000</strong></span> gate windows with native all-to-all chain connectivity—yet <code>1,000x</code> slower clock speed per shot!</li></ul>
+<p>Even with <span class="math">20,000</span> coherent windows or <span class="math">99.9%</span> two-qubit gate fidelity (<span class="math">p = 10<sup>-3</sup></span>), running a million-gate Shor or HHL FEA circuit requires <strong><span class="math">1,000×</span> physical-to-logical surface-code overhead</strong> (<span class="math">∼ 10<sup>3</sup></span> physical qubits per clean logical qubit!), explaining why <strong>hardware systems engineering</strong>—thermal management, UHV mechanics, vibration damping, and modular cryo-packaging—is just as decisive as quantum algorithm theory!</p>
+<h3>2.3 Mechanical Systems Checklist for Cryogenic &amp; Vacuum Qubit Facilities</h3>
+<p>When mechanical engineers join national laboratories or quantum hardware companies, five structural, thermal, and fluid design tasks dominate day-to-day physical hardware reliability:</p>
+<ol><li><strong>Conductive + Radiative Heat-Load Budgeting:</strong> Computing integrated thermal conductivity <span class="math">∫<sub>T<sub>1</sub></sub><sup>T<sub>2</sub></sup> k(T) dT</span> across stainless steel, CuNi, and superconducting NbTi coaxial harnesses (<code>50 K → 4 K → 800 mK → 15 mK</code>) alongside blackbody radiation shields (<span class="math">∝ ε σ<sub>SB</sub> (T<sub>2</sub><sup>4</sup> - T<sub>1</sub><sup>4</sup>)</span>) to stay under strict <code>15 mK</code> microwatt cooling envelopes.</li><li><strong>Cryo-Vibration &amp; Pulse-Tube Damping:</strong> Isolating <code>1.4 Hz</code> Gifford–McMahon / pulse-tube cryocooler helium piston impulses using flexible copper-braid thermal straps, bellows decouplers, and pneumatic optical tables—preventing sub-nanometer mirror jitter in trapped-ion/neutral-atom lasers and microphonic triboelectric voltage noise on coax lines.</li><li><strong>Differential Thermal Contraction &amp; Bolt Preload:</strong> Modeling room-temperature (<code>300 K</code>) to <code>15 mK</code> strain contraction across dissimilar metals (OFHC copper vs. aluminum 6061 vs. Nb/Si dies) using Belleville disc springs so chip packages neither crack silicon dies nor lose thermal contact pressure upon cooldown.</li><li><strong>Ultra-High Vacuum (<code>10⁻¹¹ Torr</code>) Outgassing Control:</strong> Selecting low-vapor-pressure titanium/ceramic feedthroughs, RF vacuum-brazed joints, and high-temperature bakeouts so stray <span class="math">H<sub>2</sub></span> gas molecules do not collide with laser-cooled <span class="math"><sup>171</sup>Yb<sup>+</sup></span> ion chains or <span class="math"><sup>87</sup>Rb</span> tweezers.</li><li><strong>High-Throughput Liquid/Cold-Stage Exhaust &amp; He-3 Containment:</strong> Designing closed-loop <span class="math"><sup>3</sup>He/<sup>4</sup>He</span> gas-handling manifolds and pressure-relief burst disks to guarantee zero loss of rare <span class="math"><sup>3</sup>He</span> isotope during power failures or magnet quenches.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">3. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula / Value</th><th>Mechanical / Systems Engineering Meaning</th></tr></thead><tbody><tr><td><strong>BB84 Bases</strong></td><td><span class="math">Z = {| 0⟩,| 1⟩}</span>, <span class="math">X = {| +⟩,| -⟩}</span></td><td>Incompatible channels (<span class="math">|⟨ 0| +⟩|<sup>2</sup> = 1/2</span>)</td></tr><tr><td><strong>BB84 Sifting</strong></td><td>Keep only <span class="math">θ<sub>Alice</sub> = θ<sub>Bob</sub></span> (<span class="math">≈ 50%</span>)</td><td>Discard mismatched basis shots over public channel</td></tr><tr><td><strong>Intercept-Resend QBER</strong></td><td><span class="math">QBER = 0.25  p<sub>Eve</sub></span> (<span class="math">25%</span> full tap)</td><td>Triggers <strong><span class="math">11%</span> Shor–Preskill abort</strong> cleanly</td></tr><tr><td><strong>Boltzmann Thermal Floor</strong></td><td><span class="math">h f<sub>01</sub>/(k<sub>B</sub> T) = 240 mK / 15 mK = 16</span></td><td>Why superconducting qubits need <span class="math">15 mK</span> cryostats</td></tr><tr><td><strong>Coherent Gate Budget</strong></td><td><span class="math">N<sub>ops</sub> ∼ T<sub>2</sub> / t<sub>2Q</sub></span> (<code>1,500</code>–<code>20,000</code>)</td><td>Trades speed (<code>ns</code> transmons) vs. all-to-all longevity (<code>ms–s</code> ions/atoms)</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"BB84 stops Eve from reading or tampering with photons along the fiber."</em></td><td>No! Eve can always cut or measure photons—BB84 <strong>guarantees detection</strong> via the <span class="math">25%</span> QBER signature before Alice and Bob use the key!</td></tr><tr><td><em>"BB84 replaces all classical encryption across the global internet immediately."</em></td><td>Untrue: fiber attenuation limits single spans to ~<span class="math">100–150 km</span>, making classical NIST PQC (lattice cryptography) vastly cheaper for internet TLS today.</td></tr><tr><td><em>"Whichever qubit platform has the longest <span class="math">T<sub>2</sub></span> wins automatically."</em></td><td>False! Coherent operations per decoherence time (<span class="math">T<sub>2</sub> / t<sub>gate</sub></span>), two-qubit gate fidelity, clock shot rate, connectivity, and cryo thermal load all compete simultaneously.</td></tr><tr><td><em>"Liquid Helium (<span class="math">4.2 K</span>) is cold enough for <span class="math">5 GHz</span> superconducting qubits."</em></td><td>Never! At <span class="math">4.2 K</span>, <span class="math">k<sub>B</sub> T ≫ h f<sub>01</sub></span>, leaving Boltzmann ratio <span class="math">P<sub>1</sub>/P<sub>0</sub> ≈ 94.4%</span> (<span class="math">P<sub>1</sub> ≈ 48.6%</span>, near-50/50 scrambled)—requiring <span class="math">15 mK</span> <span class="math"><sup>3</sup>He/<sup>4</sup>He</span> dilution refrigerators!</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-4-self-check-practice-problems" class="notes-h2">4. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (Partial Eavesdropping QBER):</strong> Eve intercepts and re-transmits <span class="math">p<sub>Eve</sub> = 60%</span> of photons on a noiseless BB84 link (leaving <span class="math">40%</span> untouched). Compute the expected sifted QBER and determine whether Alice and Bob abort under the <span class="math">11%</span> Shor–Preskill bound.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Using <span class="math">QBER = 0.25  p<sub>Eve</sub> = 0.25 × 0.60 = <strong>0.150 = 15.0%</strong></span>.</li><li>Since <span class="math">15.0% &gt; 11.0%</span>, the link triggers the <strong>abort threshold immediately</strong>!</li></ol></div></details>
+<p><strong>Problem 2 (BB84 Sifted Key Yield):</strong> Alice sends <span class="math">100,000</span> photons across a <span class="math">40 km</span> fiber link with <span class="math">0.2 dB/km</span> loss (so <span class="math">8 dB</span> total attenuation gives transmission factor <span class="math">10<sup>-8/10</sup> = 10<sup>-0.8</sup> ≈ 15.85%</span> arrival) into <span class="math">50%</span> efficient single-photon detectors. Assuming <span class="math">50%</span> basis sifting and saving <span class="math">80%</span> of sifted bits after QBER check, approximately how many usable sifted bits remain?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Clicks at Bob: <span class="math">100,000 × 0.1585 × 0.50 ≈ 7,925</span> detections.</li><li>After <span class="math">50%</span> basis sifting: <span class="math">3,962</span> sifted bits. Keeping <span class="math">80%</span> past QBER test yields <span class="math">≈ <strong>3,170 bits</strong></span> before error-correction shrinkage.</li></ol></div></details>
+<p><strong>Problem 3 (Cryogenic Frequency Design):</strong> A superconducting resonator qubit is designed with higher transition frequency <span class="math">f<sub>01</sub> = 8.0 GHz</span> instead of <span class="math">5.0 GHz</span>. Using <span class="math">h / k<sub>B</sub> = 4.799 × 10<sup>-11</sup> K/Hz</span>, calculate <span class="math">T<sub>qubit</sub> = h f<sub>01</sub>/k<sub>B</sub></span> and the thermal excitation ratio <span class="math">e<sup>-h f<sub>01</sub>/(k<sub>B</sub> T)</sup></span> at <span class="math">T = 20 mK</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><span class="math">T<sub>qubit</sub> = (4.799 × 10<sup>-11</sup>)(8.0 × 10<sup>9</sup>) ≈ <strong>0.3839 K = 383.9 mK</strong></span>.</li><li>Ratio <span class="math">383.9 / 20 = 19.20 ⇒ e<sup>-19.20</sup> ≈ <strong>4.60 × 10<sup>-9</sup></strong></span> (<span class="math">99.9999995%</span> clean <span class="math">| 0⟩</span>!).</li></ol></div></details>
+<p><strong>Problem 4 (Hardware Shot-Rate vs. Depth Trade-Off):</strong> A VQE chemistry/FEA ansatz requires <span class="math">200</span> sequential two-qubit gates and <span class="math">10,000</span> circuit shots per optimizer step. Compare total raw circuit execution time (excluding readout/reset) between a fast superconducting transmon (<span class="math">t<sub>2Q</sub> = 80 ns</span>) and a trapped-ion chip (<span class="math">t<sub>2Q</sub> = 150 μs</span>).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Transmon:</strong> <span class="math">200 × 80 ns = 16 μs</span> per shot <span class="math">× 10,000 = <strong>0.16 s</strong></span> per optimizer step.</li><li><strong>Trapped Ion:</strong> <span class="math">200 × 150 μs = 30 ms</span> per shot <span class="math">× 10,000 = <strong>300 s = 5.0 minutes</strong></span> per single optimizer step! Speed vs. coherence fidelity explains why variational algorithms favor fast clocks while deep QEC experiments leverage long ion/atom coherence.</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "Tamper-Evident Quantum Keys",
+    "narration": "Welcome to Lesson 4.3! On classical wires, an eavesdropper can copy voltage pulses invisibly. BB84 protects keys by randomly encoding single photons in two incompatible bases: rectilinear Z and diagonal X.",
+    "audioSrc": "audio/algo03_slide_01.mp3",
+    "html": "<h3>Incompatible Z & X Bases</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Classical wire taps read copper voltages invisibly</li><li>BB84 encodes bits into Z = {|0⟩, |1⟩} and X = {|+⟩, |−⟩}</li><li>No-Cloning forces Eve to measure and disturb wrong bases!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"BB84 Z and X Photon Bases\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"92\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Z Basis (+): 0° / 90°</text>\n        <text x=\"92\" y=\"84\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Bit 0 → |0⟩ (↑)</text>\n        <text x=\"92\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Bit 1 → |1⟩ (→)</text>\n        <text x=\"92\" y=\"160\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Orthogonal inside Z</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"268\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">X Basis (×): 45° / 135°</text>\n        <text x=\"268\" y=\"84\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Bit 0 → |+⟩ (↗)</text>\n        <text x=\"268\" y=\"118\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Bit 1 → |−⟩ (↖)</text>\n        <text x=\"268\" y=\"160\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#b91c1c\">|⟨0|+⟩|² = 50% disturbance!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Worked Example 1: 25% QBER",
+    "narration": "Because No-Cloning forbids copying an unknown qubit before forwarding it, Eve must guess a basis! Half the time she guesses wrong and introduces fifty percent disturbance, creating an exact twenty-five percent QBER signature.",
+    "audioSrc": "audio/algo03_slide_02.mp3",
+    "html": "<h3>Intercept-Resend Proof</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Eve matches Alice basis (50%) → <strong>0% error</strong></li><li>Eve guesses wrong basis (50%) → scrambles Bob <strong>50% of time</strong></li><li>Total sifted QBER = ½(0) + ½(½) = <strong>25.0%</strong> (0.25 p<sub>Eve</sub>)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: 25% Intercept-Resend QBER\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 1: Exact 25.0% Eve QBER Proof (Sifted Bits)</text>\n        <rect x=\"28\" y=\"56\" width=\"140\" height=\"84\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#047857\"/>\n        <text x=\"98\" y=\"80\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Eve Picks Right (50%)</text>\n        <text x=\"98\" y=\"106\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">0% Bob Error</text>\n        <rect x=\"192\" y=\"56\" width=\"140\" height=\"84\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#b91c1c\"/>\n        <text x=\"262\" y=\"80\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">Eve Picks Wrong (50%)</text>\n        <text x=\"262\" y=\"106\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">50% Bob Error!</text>\n        <text x=\"180\" y=\"172\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Total QBER = ½(0) + ½(½) = 25.0% (0.25 p_Eve)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "Sifting & 11% Abort Bound",
+    "narration": "After public basis sifting discards mismatched bases, Alice and Bob audit a sample subset. Beyond the eleven percent Shor–Preskill threshold, they immediately abort long before Eve gains key knowledge.",
+    "audioSrc": "audio/algo03_slide_03.mp3",
+    "html": "<h3>Shor–Preskill Threshold</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Broadcast bases publicly → sift ~50% matching shots</li><li>Audit random subset for QBER &lt; <strong>11.0%</strong></li><li>Partial tap p<sub>Eve</sub> ≥ 44% crosses 11% and triggers immediate abort!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"BB84 Sifting & Shor-Preskill 11% Abort\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Five Stages + 11.0% Shor–Preskill Abort Tripwire</text>\n        <line x1=\"42\" y1=\"158\" x2=\"318\" y2=\"158\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <line x1=\"42\" y1=\"158\" x2=\"318\" y2=\"62\" stroke=\"#0f4c81\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"114\" x2=\"318\" y2=\"114\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n        <text x=\"180\" y=\"106\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">11.0% Abort Threshold (p_Eve ≥ 44%)</text>\n        <text x=\"275\" y=\"54\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">25% at p_Eve=1</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Raw Pulses → Sifted (50%) → QBER Audit → Privacy Amp</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "Worked Example 2: Key Yield",
+    "narration": "In Worked Example 2 over a metropolitan fiber link, sending twenty thousand pulses through forty percent detection, fifty percent sifting, and privacy amplification yields two thousand two hundred ninety-five secret bits.",
+    "audioSrc": "audio/algo03_slide_04.mp3",
+    "html": "<h3>Real Fiber Link Budget</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>20,000 pulses × 40% arrive = 8,000 detections</li><li>50% basis sifting → 4,000 bits; 20% audit → 3,200 bits</li><li>At 2% fiber QBER → <strong>2,295 secret bits</strong> after privacy amp</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 2: Optical Fiber Key Yield\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Worked Ex 2: Metropolitan Fiber Key Budget</text>\n        <text x=\"180\" y=\"74\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">20,000 sent → 40% detect = <strong>8,000 clicks</strong></text>\n        <text x=\"180\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">50% Basis Sifting = <strong>4,000 sifted bits</strong></text>\n        <text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Keep 80% past QBER audit → 3,200 bits</text>\n        <text x=\"180\" y=\"162\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">Privacy Amp (2% QBER) ⇒ 2,295 Secret Bits!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "QKD vs. NIST PQC (ML-KEM)",
+    "narration": "Compare systems trade-offs honestly: optical attenuation limits point-to-point BB84 spans around one hundred to one hundred fifty kilometers, making classical NIST Post-Quantum Lattice Cryptography far cheaper for global internet traffic today.",
+    "audioSrc": "audio/algo03_slide_05.mp3",
+    "html": "<h3>Systems Deployment Trade-Off</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Optical fiber attenuation (0.2 dB/km) caps links at ~100–150 km</li><li>NIST lattice PQC deploys via pure software worldwide</li><li>QKD targets dedicated short physical optical links</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QKD vs NIST Post-Quantum Cryptography\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"92\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">BB84 Fiber QKD</text>\n        <text x=\"92\" y=\"76\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">Physics-backed secrecy</text>\n        <text x=\"92\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#b91c1c\">0.2 dB/km attenuation</text>\n        <text x=\"92\" y=\"128\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#b91c1c\">Caps unrepeatered spans</text>\n        <text x=\"92\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#b91c1c\">around ~100–150 km</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"268\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">NIST PQC (ML-KEM)</text>\n        <text x=\"268\" y=\"76\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">Pure software lattices</text>\n        <text x=\"268\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Runs on existing TLS</text>\n        <text x=\"268\" y=\"128\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">routers &amp; laptops today</text>\n        <text x=\"268\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">Zero optical hardware!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Physical Qubit Platforms",
+    "narration": "Now look inside real quantum computers as a mechanical engineer! Five physical qubit technologies compete today: superconducting transmons, trapped ions, neutral atoms, silicon spins, and photonic waveguides.",
+    "audioSrc": "audio/algo03_slide_06.mp3",
+    "html": "<h3>Five Architectures Compared</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li><strong>Transmons:</strong> fast ns microwave gates inside 15 mK cryostats</li><li><strong>Trapped Ions:</strong> UHV RF traps, long 0.1–10 s coherence</li><li><strong>Neutral Atoms / Si Spins / Photonics:</strong> optical vs. CMOS trade-offs</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five Physical Qubit Platforms\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Five Competing Hardware Platforms</text>\n        <text x=\"28\" y=\"68\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">• Transmons: 15 mK cryostat, ns microwave gates</text>\n        <text x=\"28\" y=\"96\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">• Trapped Ions: 10⁻¹¹ Torr UHV Paul trap, 0.1–10s T₂</text>\n        <text x=\"28\" y=\"124\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">• Neutral Atoms: Reconfigurable optical tweezers</text>\n        <text x=\"28\" y=\"152\" font-size=\"9.8\" font-weight=\"700\" fill=\"#7c3aed\">• Silicon Spins: 30 nm CMOS dots (up to 1 K)</text>\n        <text x=\"28\" y=\"180\" font-size=\"9.8\" font-weight=\"700\" fill=\"#475569\">• Photonics: Room-temp SiN + 1 K SNSPD detectors</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Worked Ex 3: Why 15 mK?",
+    "narration": "Why do transmon chips hang inside golden dilution refrigerators below fifteen millikelvin? Because a five gigahertz qubit corresponds to two hundred forty millikelvin: at four point two Kelvin the excited-to-ground ratio exceeds ninety-four percent leaving roughly forty-nine percent excited noise, whereas fifteen millikelvin stays ninety-nine point nine nine nine nine nine percent clean!",
+    "audioSrc": "audio/algo03_slide_07.mp3",
+    "html": "<h3>Boltzmann Noise Calculation</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>5 GHz qubit frequency ⇒ T<sub>q</sub> = hf₀₁/k<sub>B</sub> = <strong>240 mK</strong></li><li>At 4.2 K LHe: P₁/P₀ = e<sup>−0.24/4.2</sup> = <strong>94.4%</strong> (P₁ ≈ 48.6%)!</li><li>At 15 mK mixing stage: e<sup>−16</sup> = <strong>1.1×10⁻⁷</strong> (99.99999% |0⟩)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Boltzmann Thermal Floor 15 mK vs 4.2 K\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 3: Why Transmons Need 15 mK (T_q = 240 mK)</text>\n        <rect x=\"34\" y=\"60\" width=\"90\" height=\"106\" rx=\"7\" fill=\"#fef2f2\" stroke=\"#b91c1c\"/>\n        <text x=\"79\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">300 K Room</text>\n        <text x=\"79\" y=\"114\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#7f1d1d\">P₁/P₀ = 99.9%</text>\n        <text x=\"79\" y=\"132\" text-anchor=\"middle\" font-size=\"9\" fill=\"#7f1d1d\">(P₁ ≈ 50%)</text>\n        <rect x=\"135\" y=\"60\" width=\"90\" height=\"106\" rx=\"7\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">4.2 K LHe</text>\n        <text x=\"180\" y=\"114\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#78350f\">P₁/P₀ = 94.4%</text>\n        <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"9\" fill=\"#78350f\">(P₁ ≈ 48.6%)</text>\n        <rect x=\"236\" y=\"60\" width=\"90\" height=\"106\" rx=\"7\" fill=\"#ecfdf5\" stroke=\"#047857\"/>\n        <text x=\"281\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">15 mK Mix</text>\n        <text x=\"281\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#065f46\">1.1×10⁻⁷ e⁻¹⁶</text>\n        <text x=\"281\" y=\"144\" text-anchor=\"middle\" font-size=\"9\" fill=\"#047857\">99.99999% |0⟩</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Cryogenic Heat-Load Bottleneck",
+    "narration": "That fifteen millikelvin mixing plate cools only tens to hundreds of microwatts—making coaxial thermal conduction, four-Kelvin cryo-CMOS electronics, and optical interconnects prime mechanical engineering frontiers.",
+    "audioSrc": "audio/algo03_slide_08.mp3",
+    "html": "<h3>Microwatts at 15 mK</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>15 mK plate removes only <strong>~20–400 μW</strong> total heat</li><li>Million coax cables overload fridge conduction limits</li><li>Drives 4 K cryo-CMOS &amp; optical-to-microwave research</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Dilution Cryostat Thermal Stages\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Dilution Refrigerator Thermal Staircase</text>\n        <line x1=\"70\" y1=\"62\" x2=\"290\" y2=\"62\" stroke=\"#64748b\" stroke-width=\"3\"/>\n        <text x=\"180\" y=\"56\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#334155\">50 K → 4 K Radiation Shields (Watts cooling)</text>\n        <line x1=\"94\" y1=\"104\" x2=\"266\" y2=\"104\" stroke=\"#0f766e\" stroke-width=\"3\"/>\n        <text x=\"180\" y=\"98\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#0f766e\">800 mK Still / 100 mK Cold Plate (mW)</text>\n        <line x1=\"118\" y1=\"148\" x2=\"242\" y2=\"148\" stroke=\"#0f4c81\" stroke-width=\"4\"/>\n        <text x=\"180\" y=\"142\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">15 mK Mixing Plate (ONLY ~20–400 μW!)</text>\n        <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#b91c1c\">Million-coax heat leak drives 4 K Cryo-CMOS &amp; optics!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Worked Ex 4: T₂/t<sub>2Q</sub> Budgets",
+    "narration": "Compare coherent budgets carefully: transmons execute blazing nanosecond gates for fast variational shots, while trapped ions in ultra-high vacuum achieve twenty thousand coherent operations per T2 with all-to-all connectivity.",
+    "audioSrc": "audio/algo03_slide_09.mp3",
+    "html": "<h3>Speed vs. Coherence Depth</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Transmon: 150 μs / 100 ns = <strong>1,500 ops/T₂</strong> (1,000× faster shots!)</li><li>Trapped Ion: 2 s / 100 μs = <strong>20,000+ ops/T₂</strong> (all-to-all phonons)</li><li>Fault-tolerant surface codes still need ~1,000× physical/logical</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Gate Budget T2 over Gate Time\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Ex 4: Coherent Windows T₂ / t_2Q vs Shot Rate</text>\n        <rect x=\"28\" y=\"60\" width=\"144\" height=\"110\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"100\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Transmon (100 ns)</text>\n        <text x=\"100\" y=\"112\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">~1,500 ops / T₂</text>\n        <text x=\"100\" y=\"140\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">1,000× faster VQE shots!</text>\n        <rect x=\"188\" y=\"60\" width=\"144\" height=\"110\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"260\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Trapped Ion (100 μs)</text>\n        <text x=\"260\" y=\"112\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">~20,000+ ops / T₂</text>\n        <text x=\"260\" y=\"140\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f766e\">All-to-all connectivity</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "ME Hardware Engineering Roles",
+    "narration": "Across quantum facilities, mechanical engineers own thermal heat-load budgeting, one point four hertz pulse-tube vibration damping, differential thermal contraction preloads, and ultra-high-vacuum sealing.",
+    "audioSrc": "audio/algo03_slide_10.mp3",
+    "html": "<h3>Thermal, Vibration & UHV</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Radiation + coaxial conduction cryo thermal modeling</li><li>1.4 Hz pulse-tube vibration damping for tweezers/traps</li><li>300 K → 15 mK contraction preloads &amp; 10⁻¹¹ Torr seals</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five ME Systems Roles in Hardware\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Mechanical Systems Checklist for Quantum Hardware</text>\n        <text x=\"28\" y=\"68\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f172a\">1. Conduction &amp; radiation cryo heat-load budgets</text>\n        <text x=\"28\" y=\"96\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f172a\">2. 1.4 Hz pulse-tube vibration damping (optical tables)</text>\n        <text x=\"28\" y=\"124\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f172a\">3. Differential 300 K → 15 mK thermal contraction preloads</text>\n        <text x=\"28\" y=\"152\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f172a\">4. 10⁻¹¹ Torr UHV outgassing &amp; He-3 containment loops</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Interactive BB84 & Hardware Lab",
+    "narration": "Test the live BB84 eavesdropper simulator below by sweeping Eve's intercept fraction from zero to one hundred percent and watching sifted QBER cross the eleven percent abort line!",
+    "audioSrc": "audio/algo03_slide_11.mp3",
+    "html": "<h3>Live Channel Eavesdropping</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Sweep Eve intercept fraction p<sub>Eve</sub> and watch QBER climb</li><li>Verify 11% Shor–Preskill abort line &amp; hardware ops/T₂!</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open BB84 &amp; Hardware Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive BB84 & Hardware Lab\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Live BB84 QBER &amp; Hardware Lab</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1. Slide Eve's intercept fraction p_Eve from 0% to 100%</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b91c1c\">2. Watch sifted QBER cross 11% Abort toward 25.0%</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">3. Compare T₂/t_2Q gate budgets across platforms!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Four Crypto & Cryo Pitfalls",
+    "narration": "Keep four pitfalls sharp: BB84 detects tampering rather than preventing wire cutting, four point two Kelvin is way too hot for transmons, always normalize T2 by gate duration, and respect software PQC scalability.",
+    "audioSrc": "audio/algo03_slide_12.mp3",
+    "html": "<h3>Engineering Checkpoints</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>BB84 guarantees eavesdropper detection, not cable invincibility</li><li>4.2 K liquid Helium is far too warm for 5 GHz transmons</li><li>Compare gate duration alongside T₂ coherence always</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four Crypto and Hardware Pitfalls\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Pitfalls to Avoid</text>\n        <text x=\"26\" y=\"72\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">1. BB84 detects eavesdropping—doesn't block fiber cuts</text>\n        <text x=\"26\" y=\"102\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">2. 4.2 K LHe leaves P₁/P₀ = 94.4% (P₁ ≈ 48.6%)</text>\n        <text x=\"26\" y=\"132\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">3. Long T₂ means little unless compared via T₂ / t_2Q</text>\n        <text x=\"26\" y=\"162\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">4. Software PQC beats QKD for long global internet spans</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Module 4 Complete!",
+    "narration": "Congratulations on completing Module 4! Complete Quiz 4.3 below, then step into Module 5 for Scientific Computing and Mechanical Engineering Quantum Algorithms.",
+    "audioSrc": "audio/algo03_slide_13.mp3",
+    "html": "<h3>Quiz 4.3 & Path to Module 5</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Core algorithms, QKD &amp; cryo hardware engineering mastered!</li><li>Take Quiz 4.3, then enter Module 5 (Scientific Computing)!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 4.3 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 4 Complete -> Module 5 SciComp\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Module 4 Complete! Ready for Module 5</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Grover, QFT/QPE, Shor, BB84 &amp; Cryo Hardware mastered</text>\n        <text x=\"180\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Next: Quiz 4.3 → Module 5 (Trotter–Suzuki, HHL,</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Block Encoding / QSVT, VQE, QAOA &amp; CFD!)</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m04_l03_q01",
+    "type": "mathematical",
+    "question": "In BB84 Quantum Key Distribution, Eve intercepts and resends every photon (p_Eve = 1.0) using a 50/50 random choice of Z or X basis. On the sifted bits where Alice and Bob matched bases, what theoretical QBER does Eve produce?",
+    "options": [
+      "0.0% (undetectable unless Eve guesses Bob's bit)",
+      "50.0% (half of all sifted bits flip)",
+      "12.5% (one-eighth error rate)",
+      "25.0% (0.25 * p_Eve)"
+    ],
+    "correct_index": 3,
+    "explanation": "With probability 1/2 Eve picks the right basis (0 error); with probability 1/2 she picks the wrong basis and projects Bob into an incompatible basis, causing a 50% bit flip: (1/2)*(0) + (1/2)*(1/2) = 1/4 = 25.0%.",
+    "me_analogy": "Like an unauthorized technician inspecting a tamper-evident torque seal with the wrong wrench 50% of the time—re-torquing leaves random misalignment detectable upon audit.",
+    "hint": "Weight 50% matched-basis (0% error) plus 50% mismatched-basis (50% error)."
+  },
+  {
+    "id": "m04_l03_q02",
+    "type": "mathematical",
+    "question": "If Eve intercepts p_Eve = 60% of photons on a noiseless BB84 optical channel, what sifted QBER is expected, and does it cross the 11% Shor-Preskill security abort bound?",
+    "options": [
+      "6.0% QBER — safely below 11% so the key is kept without warning",
+      "15.0% QBER — yes, exceeds 11% and triggers immediate protocol abort",
+      "60.0% QBER — every intercepted bit flips",
+      "10.0% QBER — just below the abort threshold"
+    ],
+    "correct_index": 1,
+    "explanation": "QBER = 0.25 * p_Eve = 0.25 * 0.60 = 0.150 (15.0%). Because 15.0% > 11.0%, Alice and Bob reject the compromised channel immediately.",
+    "me_analogy": "A 15% structural tolerance deviation easily crosses the 11% safety tripwire for emergency shutdown.",
+    "hint": "Evaluate 0.25 * 0.60 and compare against the 11% Shor-Preskill threshold."
+  },
+  {
+    "id": "m04_l03_q03",
+    "type": "mathematical",
+    "question": "A superconducting transmon qubit has transition frequency f_01 = 5.0 GHz (equivalent temperature T_q = h*f_01/k_B = 240 mK). Approximately what Boltzmann excited-to-ground ratio P_1/P_0 = exp(-h*f_01/(k_B*T)) survives at dilution refrigerator stage T = 15 mK vs. liquid Helium T = 4.2 K?",
+    "options": [
+      "~10^-3 at 15 mK vs. ~10^-5 at 4.2 K",
+      "~0.50 at 15 mK vs. ~0.01 at 4.2 K",
+      "~1.1 x 10^-7 at 15 mK (99.99999% ground state) vs. P_1/P_0 ~ 94.4% (P_1 ~ 48.6%, near 50/50 mixed) at 4.2 K",
+      "0.000 at 4.2 K because Helium already freezes microwave photons"
+    ],
+    "correct_index": 2,
+    "explanation": "At 15 mK, h*f_01/(k_B*T) = 240/15 = 16.0, giving P_1/P_0 = exp(-16) = 1.125 x 10^-7! At 4.2 K, 0.240/4.2 = 0.057, giving Boltzmann ratio P_1/P_0 = exp(-0.057) = 94.4% (meaning P_1 ~ 48.6% excited, near 50/50 thermal scrambling).",
+    "me_analogy": "Just like cooling a sensitive cryogenic sensor well below its resonant thermal activation threshold so ambient k_B*T noise cannot trigger false counts.",
+    "hint": "Compute h*f_01/(k_B*T) = 240 mK / 15 mK = 16 -> exp(-16) vs 240 mK / 4200 mK."
+  },
+  {
+    "id": "m04_l03_q04",
+    "type": "conceptual",
+    "question": "Comparing Superconducting Transmons and Trapped Ions for variational/QEC workloads, which systems-engineering trade-off is accurate?",
+    "options": [
+      "Transmons execute gates ~1,000x faster (ns) under millikelvin coax heat-load limits, while Trapped Ions offer longer T2/t_gate ratios and all-to-all connectivity at slower microsecond gate speeds",
+      "Trapped Ions require 15 mK dilution refrigerators while Transmons run at room temperature",
+      "Transmons achieve 10-second T2 coherence times with zero two-qubit gate errors",
+      "Both platforms have identical gate speeds and wiring footprints"
+    ],
+    "correct_index": 0,
+    "explanation": "Superconducting transmons run fast ns microwave pulses limited by 15 mK dilution cryostat cooling budgets (~uW scale), whereas UHV RF trapped ions achieve 0.1-10 s coherence and ~20,000+ ops/T2 with slower us laser gates.",
+    "me_analogy": "Like comparing a high-RPM turbine rotor (fast throughput, tight thermal management) against a precision low-drift inertial reference pendulum (high Q-factor, slower cycle time).",
+    "hint": "Contrast nanosecond transmon speed vs second-scale UHV ion trap coherence."
+  },
+  {
+    "id": "m04_l03_q05",
+    "type": "conceptual",
+    "question": "Why are classical NIST Post-Quantum Cryptography (PQC) lattice standards still deployed across global internet TLS networks instead of replacing all fiber cables with BB84 QKD?",
+    "options": [
+      "Because QKD violates Shannon's No-Cloning theorem",
+      "Because BB84 is broken by Grover's search algorithm",
+      "Because PQC relies on sending un-cloned single photons over copper Ethernet",
+      "BB84 suffers exponential optical fiber attenuation (~0.2 dB/km, limiting spans to ~100-150 km without trusted repeaters) and dedicated hardware costs, whereas PQC runs purely in software"
+    ],
+    "correct_index": 3,
+    "explanation": "Lattice-based PQC deploys instantaneously via software updates worldwide at near-zero cost, whereas optical fiber loss restricts unrepeatered BB84 links to ~100-150 km metropolitan distances.",
+    "me_analogy": "Software cryptographic upgrades work like rolling out a firmware filter globally overnight, whereas QKD requires laying specialized tamper-monitored optical instrumentation hardware.",
+    "hint": "Compare exponential optical fiber loss (0.2 dB/km) against pure software PQC updates."
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const a03Peve = document.getElementById("a03-peve");
+const a03Noise = document.getElementById("a03-noise");
+const a03Cv = document.getElementById("a03-canvas");
+function drawAlgo03() {
+  const ctx = a03Cv.getContext("2d");
+  const W = a03Cv.width, H = a03Cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const pEve = Number(a03Peve.value) / 100;
+  const pNoise = Number(a03Noise.value) / 100;
+  document.getElementById("a03-peve-val").textContent = `${Math.round(pEve * 100)}%`;
+  document.getElementById("a03-noise-val").textContent = `${(pNoise * 100).toFixed(1)}%`;
+
+  const qber = pNoise + 0.25 * pEve * (1 - 2 * pNoise);
+  document.getElementById("a03-qber").textContent = `${(qber * 100).toFixed(2)}%`;
+  const vEl = document.getElementById("a03-verdict");
+  if (qber >= 0.11) { vEl.textContent = "ABORT LINK! (>11%)"; vEl.style.color = "var(--red)"; }
+  else { vEl.textContent = "SAFE TO DISTILL KEY"; vEl.style.color = "var(--emerald)"; }
+
+  // Left: BB84 QBER Curve vs pEve
+  const ox = 58, oy = 278, pw = 420, ph = 215, qMax = 0.30;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("BB84 QBER vs. Eve Intercept Fraction", ox + pw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, 48); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.font = "10px system-ui"; ctx.textAlign = "right";
+  [0, 0.1, 0.2, 0.3].forEach((tick) => {
+    const ty = oy - (tick / qMax) * ph;
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(ox, ty); ctx.lineTo(ox + pw, ty); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillText(`${Math.round(tick * 100)}%`, ox - 6, ty + 3);
+  });
+  ctx.textAlign = "center";
+  [0, 0.5, 1.0].forEach((tick) => {
+    const tx = ox + tick * pw;
+    ctx.fillStyle = "#64748b"; ctx.fillText(`${Math.round(tick * 100)}%`, tx, oy + 14);
+  });
+
+  const y11 = oy - (0.11 / qMax) * ph;
+  ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ox, y11); ctx.lineTo(ox + pw, y11); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#b91c1c"; ctx.font = "bold 10.5px system-ui";
+  ctx.fillText("11.0% Abort Line", ox + pw - 58, y11 - 6);
+
+  ctx.strokeStyle = "#0f4c81"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 50; i++) {
+    const r = i / 50;
+    const q = pNoise + 0.25 * r * (1 - 2 * pNoise);
+    const px = ox + r * pw, py = oy - Math.min(1, q / qMax) * ph;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  const pxCur = ox + pEve * pw, pyCur = oy - Math.min(1, qber / qMax) * ph;
+  ctx.fillStyle = qber >= 0.11 ? "#b91c1c" : "#047857";
+  ctx.beginPath(); ctx.arc(pxCur, pyCur, 6, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("Eve Intercept Rate p_Eve (0% → 100%)", ox + pw/2, 306);
+
+  // Right: Coherent Hardware Gate Budget T2 / t_2Q (log scale bar chart)
+  const bx = 545, bw = 375, by = 278, bh = 215;
+  ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("Hardware Gates per T₂ Window (Log Scale)", bx + bw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(bx, 48); ctx.lineTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke();
+  ctx.font = "9.5px system-ui"; ctx.textAlign = "right";
+  [2, 3, 4, 5].forEach((p10) => {
+    const ty = by - (p10 / 5.0) * (bh - 16);
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(bx, ty); ctx.lineTo(bx + bw, ty); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillText(`10^${p10}`, bx - 4, ty + 3);
+  });
+  ctx.textAlign = "center";
+  const plats = [
+    { name: "Transmon", ops: 1500, col: "#0f4c81", tag: "15 mK / ns" },
+    { name: "Trapped Ion", ops: 20000, col: "#0f766e", tag: "UHV / μs" },
+    { name: "Neutral Atom", ops: 5000, col: "#b45309", tag: "Tweezers" },
+    { name: "Si Spin", ops: 1200, col: "#7c3aed", tag: "CMOS 30nm" }
+  ];
+  plats.forEach((pl, i) => {
+    const x = bx + 24 + i * 88, barW = 54;
+    const hNorm = Math.log10(pl.ops) / 5.0;
+    const barH = hNorm * (bh - 16);
+    ctx.fillStyle = pl.col;
+    ctx.fillRect(x, by - barH, barW, barH);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px system-ui";
+    ctx.fillText(pl.ops.toLocaleString(), x + barW/2, by - barH - 6);
+    ctx.fillText(pl.name, x + barW/2, by + 15);
+    ctx.fillStyle = "#475569"; ctx.font = "9.5px system-ui";
+    ctx.fillText(pl.tag, x + barW/2, by + 29);
+  });
+}
+a03Peve.addEventListener("input", drawAlgo03);
+a03Noise.addEventListener("input", drawAlgo03);
+drawAlgo03();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

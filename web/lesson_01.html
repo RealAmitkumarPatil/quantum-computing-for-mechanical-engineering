@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1, Lesson 1: Quantum State Vectors, Hilbert Space &amp; Bra-Ket Notation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      padding-bottom: 5.5rem;
+    }
+
+    /* Sticky Top Navigation & Unified Player Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+
+    .course-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .view-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .player-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.4rem 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .player-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .player-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      cursor: pointer;
+    }
+
+    .voice-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    /* Main Container */
+    main.container {
+      max-width: 1140px;
+      margin: 1.3rem auto 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.85rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.45rem 1.7rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.32rem;
+    }
+
+    /* Unified Stage (Slides + Embedded Narrated Videos) */
+    .stage-shell {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      min-height: 455px;
+      padding: 1.35rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .stage-shell.is-video-slide {
+      background: #0b1324;
+      color: #f8fafc;
+      border-color: #14b8a6;
+      aspect-ratio: 16 / 9;
+      padding: 1rem 1.25rem;
+      overflow: hidden;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .stage-shell.is-video-slide .stage-top {
+      color: #cbd5e1;
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+      margin-bottom: 0.55rem;
+    }
+
+    .stage-kind-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .stage-kind-badge.video-badge {
+      background: #14b8a6;
+      color: #042f2e;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .slide-content h3 {
+      margin: 0 0 0.2rem 0;
+      font-size: clamp(1.2rem, 2.05vw, 1.62rem);
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    .slide-content ul, .slide-content ol {
+      margin: 0.2rem 0;
+      padding-left: 1.35rem;
+    }
+    .slide-content li { margin-bottom: 0.34rem; }
+
+    /* Responsive 2-Column Slide + SVG Diagram Layout */
+    .slide-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    .slide-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      min-width: 0;
+    }
+
+    .svg-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .svg-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-caption {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Embedded Video Slide Viewport */
+    .video-slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-height: 0;
+    }
+
+    .video-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .video-panel-item {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .video-panel-item video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #020617;
+    }
+
+    .video-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7;
+      border: 1px solid rgba(252, 211, 77, 0.55);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .video-overlay-corner-mask {
+      position: absolute;
+      bottom: 44px;
+      right: 10px;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .video-takeaway-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    /* Filmstrip Navigation */
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.95rem;
+    }
+
+    .filmstrip-item {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.42rem 0.55rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.76rem;
+      line-height: 1.3;
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .filmstrip-item.is-video {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .filmstrip-item.is-video.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .stage-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    details.formula-box, details.script-box {
+      margin-top: 0.55rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.88rem;
+    }
+    details.formula-box summary, details.script-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Math & Tables */
+    .math-block {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0;
+      border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 0.98rem;
+      overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+
+    .mat {
+      display: inline-grid;
+      vertical-align: middle;
+      border-left: 2px solid #0f172a;
+      border-right: 2px solid #0f172a;
+      border-radius: 4px;
+      padding: 0.1rem 0.38rem;
+      margin: 0 0.15rem;
+      gap: 0.1rem 0.5rem;
+      text-align: center;
+      font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    .mat-3 { grid-template-columns: repeat(3, auto); }
+
+    table.eng-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.55rem 0;
+      font-size: 0.87rem;
+    }
+    table.eng-table th, table.eng-table td {
+      border: 1px solid var(--border);
+      padding: 0.44rem 0.62rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.eng-table th {
+      background: #f1f5f9;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 0.72rem 0.95rem;
+      margin: 0.45rem 0;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+    }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+    .mini-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      background: var(--surface-alt);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin-top: 0.7rem;
+    }
+    .quiz-option {
+      text-align: left;
+      padding: 0.62rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+
+    .quiz-hint-box {
+      margin-top: 0.55rem;
+      padding: 0.65rem 0.88rem;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      font-size: 0.89rem;
+      color: #78350f;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.7rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.91rem;
+    }
+
+    /* Project 1 Showcase */
+    .exact-badge {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.2rem;
+      margin: 1rem 0;
+    }
+    figure.plot-card {
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+    }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+
+    .is-hidden { display: none !important; }
+
+    /* Live Caption Strip */
+    .caption-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border-top: 2px solid #38bdf8;
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      justify-content: center;
+    }
+    .caption-strip-inner {
+      max-width: 1140px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .caption-source {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  
+    /* TEXTBOOK_RENDERER_CSS */
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a>
+          <a class="back-link" href="lesson_02.html">Next: Lesson 1.2 →</a>
+          <span class="course-badge">Module 1 · Lesson 1</span>
+          <strong style="font-size:0.94rem;">Starting from Basic Algebra: States, Hilbert Space &amp; Bra-Ket</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Project 1 Exact Simulation</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <!-- 1. UNIFIED SLIDES + EMBEDDED VIDEOS STAGE -->
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First · Zero Quantum Prerequisites</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Narrated Slide</span>
+        </div>
+
+        <!-- Text + SVG Slide Container -->
+        <div class="slide-content" id="slide-content"></div>
+
+        <!-- Video Slide Container (Shown on Slides 5, 7, 12) -->
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Geometric Intuition Only (Not a Quantitative FEA or Quantum Solver)</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_01_stress_eigenvectors.mp4?v=2" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Illustrative Analogy (See Project 1 for Exact NumPy/Qiskit Simulation)</span>
+              <span class="video-overlay-corner-mask">Conceptual Visual · See Project 1 for Exact Solver</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_02_modal_superposition.mp4?v=2" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-3">
+              <span class="video-overlay-top">Conceptual Visualization — Complex Phase Intuition (See Slide 11 &amp; Notes Example 3 for Exact Algebra)</span>
+              <video id="video-el-3" controls playsinline preload="metadata">
+                <source src="media/clip_03_relative_phase.mp4?v=2" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <!-- 2. SELF-GRADING 5-QUESTION QUIZ WITH BASIC ALGEBRA HINTS -->
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <!-- 3. PROJECT 1 EXACT SIMULATION SHOWCASE -->
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Hands-On Project 1: 2-DOF Coupled Oscillator vs. 1-Qubit Rabi Oscillation</h2>
+        <span class="exact-badge">Exact Numerical Simulation (NumPy / SciPy / Qiskit)</span>
+      </div>
+
+      <div class="callout callout-exact">
+        <strong>Exact Physics vs. Conceptual Videos:</strong> Every curve below is computed by
+        <code>projects/project_01_coupled_oscillator_vs_qubit/simulation.py</code> (analytical equations, SciPy <code>DOP853</code> ODE solver,
+        NumPy matrix exponential, Qiskit <code>Statevector</code>, and Qiskit <code>StatevectorSampler</code> with 2,048 shots per point).
+      </div>
+
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/project_01_weak_coupling.png" alt="Project 1 weak coupling comparison plot">
+          <figcaption>
+            <strong>Weak Coupling (<span class="math">k<sub>c</sub>/k = 0.05</span>):</strong>
+            Block 1's energy fraction tracks Qiskit's exact Rabi curve <span class="math">cos²(Ωt/2)</span> closely (max difference <strong>0.0238</strong>), while red <span class="math">±2σ</span> bars show quantum shot-noise scatter.
+          </figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/project_01_strong_coupling.png" alt="Project 1 strong coupling comparison plot">
+          <figcaption>
+            <strong>Strong Coupling (<span class="math">k<sub>c</sub>/k = 0.50</span>):</strong>
+            Extra energy stored in the center spring causes fast carrier ripples (max difference <strong>0.1667</strong>)—showing where the classical analogy weakens.
+          </figcaption>
+        </figure>
+      </div>
+
+      <table class="eng-table">
+        <thead>
+          <tr><th>Verification Gate</th><th>Observed Residual</th><th>What It Proves</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Max |x<sub>1,analytical</sub> − x<sub>1,ODE</sub>|</td><td><code>7.669e-10 m</code></td><td>Numerical ODE solver matches exact closed-form motion</td></tr>
+          <tr><td>Max Classical ODE Energy Rel. Drift</td><td><code>5.274e-10</code></td><td>Total mechanical energy stays constant</td></tr>
+          <tr><td>Max Qiskit ||α|² + |β|² − 1|</td><td><code>2.220e-16</code></td><td>Qubit probabilities always sum to 100%</td></tr>
+          <tr><td>Max |P<sub>0,NumPy expm</sub> − P<sub>0,Qiskit SV</sub>|</td><td><code>8.882e-16</code></td><td>Qiskit circuit matches matrix exponential to machine precision</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. FULL STUDY NOTES (BASIC ALGEBRA TO FULL STEP-BY-STEP WORKED EXAMPLES) -->
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Complete Textbook Study Notes (Basic Algebra + Worked Examples + Practice Problems)</h2>
+        <span class="course-badge">Full Lesson 1.1 Textbook Chapter + 4 Practice Problems</span>
+      </div>
+      <div class="notes-body">
+<div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-no-linear-algebra-required">0. Basic Algebra Warm-Up (No Linear Algebra Required)</a><a href="#sec-1-the-mechanical-engineering-bridge-you-already-work-in-orthonormal-vector-spaces">1. The Mechanical Engineering Bridge: You Already Work in Orthonormal Vector Spaces</a><a href="#sec-2-from-real-n-to-complex-hilbert-space">2. From Real <span class="math">ℝ<sup>N</sup></span> to Complex Hilbert Space <span class="math">ℋ</span></a><a href="#sec-3-dirac-bra-ket-notation-an-engineer-s-rosetta-stone">3. Dirac Bra-Ket Notation: An Engineer's Rosetta Stone</a><a href="#sec-4-the-qubit-state-space-2-amp-born-s-rule">4. The Qubit State Space (<span class="math">ℂ<sup>2</sup></span>) &amp; Born's Rule</a><a href="#sec-5-worked-numerical-examples">5. Worked Numerical Examples</a><a href="#sec-6-where-the-classical-analogy-breaks-down-physics-integrity-check">6. Where the Classical Analogy Breaks Down (Physics Integrity Check)</a><a href="#sec-7-formula-amp-concept-quick-reference-cheat-sheet">7. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-8-common-engineering-misconceptions-amp-pitfalls">8. Common Engineering Misconceptions &amp; Pitfalls</a><a href="#sec-9-self-check-practice-problems">9. Self-Check Practice Problems</a><a href="#sec-10-summary-amp-next-steps">10. Summary &amp; Next Steps</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 1 — Foundations (Linear Algebra, Modal Analysis Bridge, State Vectors &amp; Unitary Evolution) <strong>Estimated Reading &amp; Problem Time:</strong> 60–75 minutes <strong>Paired Hands-On Project:</strong> <code>projects/project_01_coupled_oscillator_vs_qubit/</code></p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Map finite element modal analysis (<span class="math"><strong>K</strong><strong>φ</strong><sub>n</sub> = λ<sub>n</sub> <strong>M</strong><strong>φ</strong><sub>n</sub></span>) and 3D Cauchy stress eigenvectors directly to orthonormal bases and Hermitian spectral decompositions in quantum mechanics.</li><li>Define a finite-dimensional complex Hilbert space <span class="math">ℋ = ℂ<sup>d</sup></span>, compute Hermitian inner products <span class="math">⟨ φ | ψ ⟩</span>, and normalize quantum state vectors.</li><li>Translate fluently between matrix/index engineering notation and Dirac bra-ket notation (kets, bras, inner products, outer products, and projectors).</li><li>Apply Born's rule (<span class="math">P(j) = |⟨ j | ψ ⟩|<sup>2</sup></span>) and prove numerically why <strong>relative complex phase</strong> produces observable interference while <strong>global phase</strong> does not.</li><li>State clearly where classical mechanical analogies hold and where quantum measurement and multi-qubit scaling depart fundamentally from classical mechanics.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-no-linear-algebra-required" class="notes-h2">0. Basic Algebra Warm-Up (No Linear Algebra Required)</h2>
+<p>New to matrix notation or eigenvalues? Start right here. Every single idea in this lesson rests on three pieces of basic high-school algebra.</p>
+<h3>0.1 A Vector Is Just a List of Numbers</h3>
+<p>Imagine walking <span class="math">3 m</span> East and <span class="math">4 m</span> North. You can package those two instructions into a single stacked list (a <strong>vector</strong>):</p>
+<div class="math-block"><strong>v</strong> = <span class="mat mat-1"><span>3</span><span>4</span></span></div>
+<p>How far are you from the starting point? By the <strong>Pythagorean theorem</strong>, the total length (or <strong>norm</strong>) is:</p>
+<div class="math-block">‖<strong>v</strong>‖ = √(3<sup>2</sup> + 4<sup>2</sup>) = √(9 + 16) = √(25) = 5 m</div>
+<p>To keep track of <em>direction</em> only (a <strong>unit vector</strong> of total length <span class="math">1</span>), simply divide every slot by the length <span class="math">5</span>:</p>
+<div class="math-block"><strong>v</strong>̂ = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>3</span><span>4</span></span> = <span class="mat mat-1"><span>3/5</span><span>4/5</span></span></div>
+<p>Check its squared components:</p>
+<div class="math-block">(<span class="frac"><span class="num">3</span><span class="den">5</span></span>)<sup>2</sup> + (<span class="frac"><span class="num">4</span><span class="den">5</span></span>)<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">25</span></span> + <span class="frac"><span class="num">16</span><span class="den">25</span></span> = 0.36 + 0.64 = 1.00    (36% + 64% = 100%)</div>
+<p>That's <strong>normalization</strong>—making sure the squared parts always add up to <span class="math">100%</span>.</p>
+<h3>0.2 Measuring Overlap (Dot Product = Multiply &amp; Add)</h3>
+<p>How much do two lists <span class="math"><strong>a</strong> = [a<sub>1</sub>, a<sub>2</sub>]<sup>T</sup></span> and <span class="math"><strong>b</strong> = [b<sub>1</sub>, b<sub>2</sub>]<sup>T</sup></span> point in the same direction? Multiply matching slots and add them up:</p>
+<div class="math-block"><strong>a</strong> · <strong>b</strong> = a<sub>1</sub> b<sub>1</sub> + a<sub>2</sub> b<sub>2</sub></div>
+<ul><li><strong>Everyday intuition:</strong> If you push horizontally on a crate while it slides horizontally, <span class="math">100%</span> of your push does work (<strong>parallel</strong>, unit dot product <span class="math">= 1</span>). If you push straight <em>down</em> on the crate while it slides horizontally, <span class="math">0%</span> of your push moves it forward (<strong>perpendicular / orthogonal</strong> at <span class="math">90<sup>∘</sup></span>, dot product <span class="math">= 0</span>).</li><li><strong>Quick check:</strong> Take <span class="math">[1/√2,  1/√2]</span> and <span class="math">[1/√2,  -1/√2]</span>. Multiply and add: <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>(1) + <span class="frac"><span class="num">1</span><span class="den">2</span></span>(-1) = 0</span>. Zero overlap means <span class="math">90<sup>∘</sup></span> perpendicular!</li></ul>
+<h3>0.3 Complex Numbers as a Size + Clock-Hand Angle</h3>
+<p>In basic algebra, the imaginary unit <span class="math">i</span> is defined by <span class="math">i<sup>2</sup> = -1</span>. A complex number <span class="math">z = a + bi</span> has two parts:</p>
+<ul><li>a <strong>size (magnitude)</strong> <span class="math">|z| = √(a<sup>2</sup> + b<sup>2</sup>)</span>, and</li><li>a <strong>direction angle</strong> (like the hand on a clock: <span class="math">1</span> points at 3 o'clock, <span class="math">i</span> points <span class="math">90<sup>∘</sup></span> upward at 12 o'clock, <span class="math">-1</span> points left at 9 o'clock).</li></ul>
+<p>Wait—if we want the length of a list containing <span class="math">i</span>, like <span class="math">[3, 4i]<sup>T</sup></span>, what happens if we just square and add naively?</p>
+<div class="math-block">3<sup>2</sup> + (4i)<sup>2</sup> = 9 + 16 i<sup>2</sup> = 9 - 16 = -7 &lt; 0    (negative length makes no sense!)</div>
+<p>To get a positive length, we first flip the sign of <span class="math">i</span> on one copy (<span class="math">+i → -i</span>, called the <strong>complex conjugate</strong> <span class="math">z<sup>*</sup> = a - bi</span>) before multiplying:</p>
+<div class="math-block">3 · 3 + (-4i)(4i) = 9 - 16 i<sup>2</sup> = 9 + 16 = 25 ⇒ √(25) = 5</div>
+<p>Now dividing by <span class="math">5</span> gives <span class="math">[3/5,  4i/5]<sup>T</sup></span>, whose squared sizes again sum to <span class="math">0.36 + 0.64 = 1.00</span> (<span class="math">100%</span>). That single sign-flip rule is the entire secret behind the Hermitian inner product below!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-the-mechanical-engineering-bridge-you-already-work-in-orthonormal-vector-spaces" class="notes-h2">1. The Mechanical Engineering Bridge: You Already Work in Orthonormal Vector Spaces</h2>
+<p>Quantum mechanics is often introduced through unfamiliar wavefunctions and notation that make it feel disconnected from engineering. Yet as a mechanical engineer, you already rely on its exact mathematical backbone every time you run a <strong>modal analysis</strong> in Finite Element Analysis (FEA) or compute <strong>principal stresses</strong> in continuum mechanics.</p>
+<h3>1.1 FEA Modal Analysis (<span class="math"><strong>K</strong><strong>φ</strong> = λ <strong>M</strong><strong>φ</strong></span>)</h3>
+<p>Consider an undamped <span class="math">N</span>-degree-of-freedom (DOF) linear elastic structure governed by Newton's second law:</p>
+<div class="math-block"><strong>M</strong><strong>u</strong>̈(t) + <strong>K</strong><strong>u</strong>(t) = <strong>0</strong></div>
+<p>where:</p>
+<ul><li><span class="math"><strong>u</strong>(t) ∈ ℝ<sup>N</sup></span> is the nodal displacement vector as a function of time <span class="math">t</span> (in meters, <span class="math">m</span>),</li><li><span class="math"><strong>u</strong>̈(t) = <span class="frac"><span class="num">d<sup>2</sup> <strong>u</strong></span><span class="den">dt<sup>2</sup></span></span></span> is the nodal acceleration vector (<span class="math">m/s<sup>2</sup></span>),</li><li><span class="math"><strong>M</strong> ∈ ℝ<sup>N × N</sup></span> is the real symmetric <strong>positive-definite</strong> mass matrix (<span class="math"><strong>M</strong> = <strong>M</strong><sup>T</sup> ≻ 0</span>, meaning any nonzero velocity vector <span class="math"><strong>u</strong>̇ ≠ <strong>0</strong></span> carries strictly positive kinetic energy <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong>̇<sup>T</sup><strong>M</strong><strong>u</strong>̇ &gt; 0</span>),</li><li><span class="math"><strong>K</strong> ∈ ℝ<sup>N × N</sup></span> is the real symmetric <strong>positive semi-definite</strong> stiffness matrix (<span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup> ≽ 0</span>, meaning elastic strain energy <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong> ≥ 0</span>, or strictly positive definite <span class="math"><strong>K</strong> ≻ 0</span> once rigid-body modes are constrained).</li></ul>
+<p>Assuming harmonic motion <span class="math"><strong>u</strong>(t) = <strong>φ</strong> cos(ω t)</span> (where <span class="math"><strong>φ</strong> ∈ ℝ<sup>N</sup></span> is a time-independent mode shape vector and <span class="math">ω ∈ ℝ<sub>≥ 0</sub></span> is the angular frequency) leads to the generalized eigenvalue problem:</p>
+<div class="math-block"><strong>K</strong><strong>φ</strong><sub>n</sub> = λ<sub>n</sub> <strong>M</strong><strong>φ</strong><sub>n</sub>,      λ<sub>n</sub> = ω<sub>n</sub><sup>2</sup>    (n = 1, 2, …, N)</div>
+<p>where:</p>
+<ul><li><span class="math"><strong>φ</strong><sub>n</sub> ∈ ℝ<sup>N</sup></span> is the <span class="math">n</span>-th <strong>mode shape</strong> (eigenvector),</li><li><span class="math">λ<sub>n</sub> ∈ ℝ<sub>≥ 0</sub></span> is the <span class="math">n</span>-th <strong>eigenvalue</strong>, and <span class="math">ω<sub>n</sub> = √(λ<sub>n</sub>)</span> is the <span class="math">n</span>-th natural angular frequency (<span class="math">rad/s</span>).</li></ul>
+<p>Because <span class="math"><strong>K</strong></span> and <span class="math"><strong>M</strong></span> are real symmetric (and <span class="math"><strong>M</strong></span> is positive definite), the eigenvectors can be chosen to satisfy <strong>mass-orthonormality</strong>:</p>
+<div class="math-block"><strong>φ</strong><sub>m</sub><sup>T</sup> <strong>M</strong> <strong>φ</strong><sub>n</sub> = δ<sub>mn</sub> = { 1,  m = n;  0,  m ≠ n }</div>
+<p>where <span class="math">δ<sub>mn</sub></span> is the Kronecker delta and <span class="math">(·)<sup>T</sup></span> denotes matrix transpose.</p>
+<p>Because <span class="math">{<strong>φ</strong><sub>1</sub>, …, <strong>φ</strong><sub>N</sub>}</span> spans <span class="math">ℝ<sup>N</sup></span>, <strong>any</strong> displacement field <span class="math"><strong>u</strong>(t)</span> can be expanded as a linear superposition of normal modes:</p>
+<div class="math-block"><strong>u</strong>(t) = ∑<sub>n=1</sub><sup>N</sup> q<sub>n</sub>(t)<strong>φ</strong><sub>n</sub></div>
+<p>where the scalar <strong>modal coordinate</strong> (participation coefficient) <span class="math">q<sub>n</sub>(t)</span> is extracted by taking the mass-weighted inner product with <span class="math"><strong>φ</strong><sub>n</sub></span>:</p>
+<div class="math-block">q<sub>n</sub>(t) = <strong>φ</strong><sub>n</sub><sup>T</sup> <strong>M</strong> <strong>u</strong>(t)</div>
+<p>Notice the operational pattern:</p>
+<ol><li>A symmetric physical operator defines real eigenvalues and an orthonormal basis.</li><li>Any system state is written as a weighted sum of basis states.</li><li>Each weight is extracted by projecting the state onto a basis vector via an inner product.</li></ol>
+<h3>1.2 3D Cauchy Stress Tensor &amp; Principal Directions</h3>
+<p>Now consider the 3D Cauchy stress tensor <span class="math"><strong>σ</strong> ∈ ℝ<sup>3 × 3</sup></span> at a material point. Balance of angular momentum ensures <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span> (real symmetric). Solving the standard eigenvalue problem:</p>
+<div class="math-block"><strong>σ</strong><strong>n</strong><sub>j</sub> = σ<sub>j</sub> <strong>n</strong><sub>j</sub>      (j = 1, 2, 3)</div>
+<p>yields three real <strong>principal stresses</strong> <span class="math">σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub></span> and three mutually orthogonal unit <strong>principal directions</strong> <span class="math"><strong>n</strong><sub>1</sub>, <strong>n</strong><sub>2</sub>, <strong>n</strong><sub>3</sub> ∈ ℝ<sup>3</sup></span> satisfying <span class="math"><strong>n</strong><sub>i</sub><sup>T</sup> <strong>n</strong><sub>j</sub> = δ<sub>ij</sub></span>.</p>
+<p>By the <strong>spectral theorem</strong>, the stress tensor can be reconstructed from rank-1 outer products of its eigenvectors:</p>
+<div class="math-block"><strong>σ</strong> = ∑<sub>j=1</sub><sup>3</sup> σ<sub>j</sub> <strong>n</strong><sub>j</sub> <strong>n</strong><sub>j</sub><sup>T</sup></div>
+<p>Furthermore, if we slice the continuum along an arbitrary plane with unit normal vector <span class="math"><strong>v</strong> ∈ ℝ<sup>3</sup></span> (Euclidean 2-norm <span class="math">‖<strong>v</strong>‖<sub>2</sub> = √(<strong>v</strong><sup>T</sup> <strong>v</strong>) = 1</span>), the normal stress component <span class="math">σ<sub>nn</sub></span> on that plane is:</p>
+<div class="math-block">σ<sub>nn</sub> = <strong>v</strong><sup>T</sup> <strong>σ</strong> <strong>v</strong> = ∑<sub>j=1</sub><sup>3</sup> σ<sub>j</sub> (<strong>n</strong><sub>j</sub><sup>T</sup> <strong>v</strong>)<sup>2</sup></div>
+<p>Keep this formula in mind—it is the real-space twin of the quantum <strong>expectation value</strong> <span class="math">⟨ ψ | Â | ψ ⟩ = ∑<sub>j</sub> a<sub>j</sub> |⟨ a<sub>j</sub> | ψ ⟩|<sup>2</sup></span>, where <span class="math">Â</span> is a Hermitian observable operator with real eigenvalues <span class="math">a<sub>j</sub></span> and orthonormal eigenstates <span class="math">|a<sub>j</sub>⟩</span> (formalized in Section 3).</p>
+<h3>1.3 Side-by-Side Concept Bridge</h3>
+<table class="eng-table"><thead><tr><th>Mechanical Engineering (<span class="math">ℝ<sup>N</sup></span>)</th><th>Quantum Mechanics (<span class="math">ℋ = ℂ<sup>d</sup></span>)</th></tr></thead><tbody><tr><td>Real displacement / unit normal vector <span class="math"><strong>u</strong>, <strong>v</strong></span></td><td>Quantum state vector (ket) <span class="math">|ψ⟩</span></td></tr><tr><td>Mass-weighted / Euclidean inner product <span class="math"><strong>u</strong><sup>T</sup> <strong>M</strong> <strong>v</strong></span> or <span class="math"><strong>u</strong><sup>T</sup> <strong>v</strong></span></td><td>Hermitian inner product <span class="math">⟨ φ | ψ ⟩ = <strong>φ</strong>† <strong>ψ</strong></span></td></tr><tr><td>Mass-normalized mode shapes <span class="math">{<strong>φ</strong><sub>n</sub>}</span> or principal axes <span class="math">{<strong>n</strong><sub>j</sub>}</span></td><td>Orthonormal eigenbasis <span class="math">{| n⟩}</span></td></tr><tr><td>Real symmetric stiffness / stress matrix (<span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup></span>, <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span>)</td><td>Hermitian observable operator (<span class="math">Â = Â†</span>)</td></tr><tr><td>Rank-1 projection matrix <span class="math"><strong>n</strong><sub>j</sub> <strong>n</strong><sub>j</sub><sup>T</sup></span></td><td>Outer-product projector <span class="math">P̂<sub>j</sub> = | j⟩⟨ j|</span></td></tr><tr><td>Modal coordinate <span class="math">q<sub>n</sub> = <strong>φ</strong><sub>n</sub><sup>T</sup> <strong>M</strong> <strong>u</strong></span></td><td>Complex probability amplitude <span class="math">c<sub>n</sub> = ⟨ n | ψ ⟩ ∈ ℂ</span></td></tr><tr><td>Normal stress <span class="math"><strong>v</strong><sup>T</sup> <strong>σ</strong> <strong>v</strong> = ∑<sub>j</sub> σ<sub>j</sub> (<strong>n</strong><sub>j</sub><sup>T</sup> <strong>v</strong>)<sup>2</sup></span></td><td>Expectation value <span class="math">⟨ ψ | Â | ψ ⟩ = ∑<sub>j</sub> a<sub>j</sub> |⟨ a<sub>j</sub> | ψ ⟩|<sup>2</sup></span></td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-2-from-real-n-to-complex-hilbert-space" class="notes-h2">2. From Real <span class="math">ℝ<sup>N</sup></span> to Complex Hilbert Space <span class="math">ℋ</span></h2>
+<p>Why do quantum state vectors live in a <strong>complex</strong> vector space <span class="math">ℂ<sup>d</sup></span> rather than <span class="math">ℝ<sup>N</sup></span>?</p>
+<p>In mechanical vibrations, engineers already use complex phasors <span class="math">ũ = A e<sup>i(ω t + φ)</sup></span> (where <span class="math">i = √(-1)</span> is the imaginary unit, <span class="math">A ≥ 0</span> is amplitude, and <span class="math">φ</span> is phase) to compute Frequency Response Functions (FRFs) conveniently—taking <span class="math">Re(ũ)</span> at the end. In quantum mechanics, however, <strong>complex phase is not merely algebraic shorthand</strong>. Relative phases between basis components directly govern constructive and destructive interference in observable probabilities.</p>
+<h3>2.1 Definition of a Finite-Dimensional Hilbert Space</h3>
+<p>For discrete quantum systems such as qubits (or finite-level systems), a <strong>Hilbert space</strong> <span class="math">ℋ = ℂ<sup>d</sup></span> of dimension <span class="math">d</span> is a complex vector space equipped with the <strong>Hermitian inner product</strong> (also called the sesquilinear inner product). Given two column vectors <span class="math"><strong>φ</strong>, <strong>ψ</strong> ∈ ℂ<sup>d</sup></span>:</p>
+<div class="math-block"><strong>φ</strong> = <span class="mat mat-1"><span>φ<sub>1</sub></span><span>φ<sub>2</sub></span><span>⋮</span><span>φ<sub>d</sub></span></span>,      <strong>ψ</strong> = <span class="mat mat-1"><span>ψ<sub>1</sub></span><span>ψ<sub>2</sub></span><span>⋮</span><span>ψ<sub>d</sub></span></span></div>
+<p>their Hermitian inner product is defined as:</p>
+<div class="math-block">⟨ φ | ψ ⟩ ≡ <strong>φ</strong>† <strong>ψ</strong> = ∑<sub>j=1</sub><sup>d</sup> φ<sub>j</sub><sup>*</sup> ψ<sub>j</sub></div>
+<p>where:</p>
+<ul><li><span class="math">(·)<sup>*</sup></span> denotes complex conjugation (for <span class="math">z = a + bi</span> with <span class="math">a, b ∈ ℝ</span>, <span class="math">z<sup>*</sup> = a - bi</span>),</li><li><span class="math">(·)† = ((·)<sup>*</sup>)<sup>T</sup></span> denotes the <strong>conjugate transpose</strong> (Hermitian adjoint).</li></ul>
+<p>Why must we conjugate the first vector? If we forgot the complex conjugate and took <span class="math"><strong>ψ</strong><sup>T</sup> <strong>ψ</strong></span> for <span class="math"><strong>ψ</strong> = [1, i]<sup>T</sup></span>, we would get <span class="math">1<sup>2</sup> + i<sup>2</sup> = 0</span> for a non-zero vector! Using <span class="math"><strong>ψ</strong>† <strong>ψ</strong></span> guarantees a strictly positive-definite squared norm:</p>
+<div class="math-block">‖ψ‖<sup>2</sup> = ⟨ ψ | ψ ⟩ = ∑<sub>j=1</sub><sup>d</sup> |ψ<sub>j</sub>|<sup>2</sup> ≥ 0,      ‖ψ‖ = 0 ⇔ |ψ⟩ = <strong>0</strong></div>
+<p>where <span class="math">|z|<sup>2</sup> = z<sup>*</sup> z = a<sup>2</sup> + b<sup>2</sup></span> is the squared modulus of <span class="math">z ∈ ℂ</span>.</p>
+<p>Key properties of the Hermitian inner product (for any complex scalars <span class="math">c<sub>1</sub>, c<sub>2</sub> ∈ ℂ</span>):</p>
+<ol><li><strong>Conjugate symmetry:</strong> <span class="math">⟨ φ | ψ ⟩ = ⟨ ψ | φ ⟩<sup>*</sup></span>.</li><li><strong>Linearity in the second argument (ket):</strong> <span class="math">⟨ φ | (c<sub>1</sub> |ψ<sub>1</sub>⟩ + c<sub>2</sub> |ψ<sub>2</sub>⟩) = c<sub>1</sub> ⟨ φ | ψ<sub>1</sub> ⟩ + c<sub>2</sub> ⟨ φ | ψ<sub>2</sub> ⟩</span>.</li><li><strong>Antilinearity in the first argument (bra):</strong> <span class="math">⟨ (c<sub>1</sub> φ<sub>1</sub> + c<sub>2</sub> φ<sub>2</sub>) | ψ ⟩ = c<sub>1</sub><sup>*</sup> ⟨ φ<sub>1</sub> | ψ ⟩ + c<sub>2</sub><sup>*</sup> ⟨ φ<sub>2</sub> | ψ ⟩</span>.</li><li><strong>Orthogonality:</strong> <span class="math">|φ⟩</span> and <span class="math">|ψ⟩</span> are orthogonal if and only if <span class="math">⟨ φ | ψ ⟩ = 0</span>.</li></ol>
+<h3>2.2 Normalization Condition</h3>
+<p>Every valid pure quantum state vector <span class="math">|ψ⟩ ∈ ℋ</span> must be normalized to unit length:</p>
+<div class="math-block">⟨ ψ | ψ ⟩ = 1</div>
+<p>Just as FEA codes mass-normalize mode shapes (<span class="math"><strong>φ</strong><sub>n</sub><sup>T</sup> <strong>M</strong> <strong>φ</strong><sub>n</sub> = 1</span>) to remove arbitrary scale ambiguity, normalizing <span class="math">|ψ⟩</span> ensures total probability sums to <span class="math">100%</span>.</p>
+<hr class="notes-rule">
+<h2 id="sec-3-dirac-bra-ket-notation-an-engineer-s-rosetta-stone" class="notes-h2">3. Dirac Bra-Ket Notation: An Engineer's Rosetta Stone</h2>
+<p>Paul Dirac split the inner product "bracket" <span class="math">⟨ φ | ψ ⟩</span> into two halves: a <strong>bra</strong> <span class="math">⟨ φ |</span> and a <strong>ket</strong> <span class="math">|ψ⟩</span>. Every symbol in Dirac notation has an exact matrix-algebra translation:</p>
+<table class="eng-table"><thead><tr><th>Dirac Object</th><th>Name</th><th>Matrix Representation (<span class="math">ℂ<sup>d</sup></span>)</th><th>Dimensions</th><th>Mechanical Engineering Parallel</th></tr></thead><tbody><tr><td><span class="math">|ψ⟩</span></td><td><strong>Ket</strong></td><td>Column vector <span class="math"><strong>ψ</strong></span></td><td><span class="math">d × 1</span></td><td>Nodal displacement vector <span class="math"><strong>u</strong></span> or mode shape <span class="math"><strong>φ</strong><sub>n</sub></span></td></tr><tr><td><span class="math">⟨ φ |</span></td><td><strong>Bra</strong></td><td>Conjugate-transpose row vector <span class="math"><strong>φ</strong>†</span></td><td><span class="math">1 × d</span></td><td>Transposed mode shape <span class="math"><strong>φ</strong><sub>n</sub><sup>T</sup></span> (or <span class="math"><strong>φ</strong><sub>n</sub><sup>T</sup> <strong>M</strong></span>)</td></tr><tr><td><span class="math">⟨ φ | ψ ⟩</span></td><td><strong>Inner product</strong></td><td>Scalar <span class="math"><strong>φ</strong>† <strong>ψ</strong> = ∑<sub>j</sub> φ<sub>j</sub><sup>*</sup> ψ<sub>j</sub></span></td><td><span class="math">1 × 1</span> (<span class="math">∈ ℂ</span>)</td><td>Modal projection <span class="math">q<sub>n</sub> = <strong>φ</strong><sub>n</sub><sup>T</sup> <strong>M</strong> <strong>u</strong></span></td></tr><tr><td><span class="math">|φ⟩⟨ ψ|</span></td><td><strong>Outer product</strong></td><td>Matrix <span class="math"><strong>φ</strong><strong>ψ</strong>†</span> with entries <span class="math">φ<sub>j</sub> ψ<sub>k</sub><sup>*</sup></span></td><td><span class="math">d × d</span></td><td>Rank-1 dyadic product <span class="math"><strong>n</strong><sub>j</sub> <strong>n</strong><sub>j</sub><sup>T</sup></span> in stress tensor</td></tr><tr><td><span class="math">Â|ψ⟩</span></td><td><strong>Operator action</strong></td><td>Matrix-vector product <span class="math"><strong>A</strong><strong>ψ</strong></span></td><td><span class="math">d × 1</span></td><td>Traction vector <span class="math"><strong>t</strong> = <strong>σ</strong><strong>n</strong></span> or elastic force <span class="math"><strong>f</strong> = <strong>K</strong><strong>u</strong></span></td></tr><tr><td><span class="math">⟨ φ | Â | ψ ⟩</span></td><td><strong>Matrix element</strong></td><td>Scalar <span class="math"><strong>φ</strong>† <strong>A</strong> <strong>ψ</strong></span></td><td><span class="math">1 × 1</span> (<span class="math">∈ ℂ</span>)</td><td>Normal stress <span class="math"><strong>v</strong><sup>T</sup> <strong>σ</strong> <strong>v</strong></span> or modal stiffness <span class="math"><strong>φ</strong><sub>m</sub><sup>T</sup> <strong>K</strong> <strong>φ</strong><sub>n</sub></span></td></tr></tbody></table>
+<h3>3.1 Projection Operators &amp; Resolution of the Identity</h3>
+<p>For any orthonormal basis <span class="math">{|e<sub>1</sub>⟩, |e<sub>2</sub>⟩, …, |e<sub>d</sub>⟩}</span> satisfying <span class="math">⟨ e<sub>j</sub> | e<sub>k</sub> ⟩ = δ<sub>jk</sub></span>, the outer product <span class="math">P̂<sub>j</sub> = |e<sub>j</sub>⟩⟨ e<sub>j</sub>|</span> is a <strong>projection operator</strong> onto basis state <span class="math">|e<sub>j</sub>⟩</span>:</p>
+<div class="math-block">P̂<sub>j</sub> |ψ⟩ = |e<sub>j</sub>⟩⟨ e<sub>j</sub> | ψ ⟩ = (⟨ e<sub>j</sub> | ψ ⟩)|e<sub>j</sub>⟩</div>
+<p>Summing all orthogonal projectors recovers the <span class="math">d × d</span> identity operator <span class="math"><strong>I</strong></span> (<strong>completeness relation</strong> or <strong>resolution of the identity</strong>):</p>
+<div class="math-block">∑<sub>j=1</sub><sup>d</sup> |e<sub>j</sub>⟩⟨ e<sub>j</sub>| = <strong>I</strong></div>
+<p>Multiplying any state <span class="math">|ψ⟩</span> on the left by <span class="math"><strong>I</strong></span> automatically produces its basis expansion:</p>
+<div class="math-block">|ψ⟩ = <strong>I</strong>|ψ⟩ = ∑<sub>j=1</sub><sup>d</sup> |e<sub>j</sub>⟩⟨ e<sub>j</sub> | ψ ⟩ = ∑<sub>j=1</sub><sup>d</sup> c<sub>j</sub> |e<sub>j</sub>⟩,      c<sub>j</sub> = ⟨ e<sub>j</sub> | ψ ⟩</div>
+<p>In continuum mechanics, the exact same completeness relation holds for the principal stress unit vectors: <span class="math">∑<sub>j=1</sub><sup>3</sup> <strong>n</strong><sub>j</sub> <strong>n</strong><sub>j</sub><sup>T</sup> = <strong>I</strong><sub>3</sub></span> (the <span class="math">3 × 3</span> identity matrix).</p>
+<hr class="notes-rule">
+<h2 id="sec-4-the-qubit-state-space-2-amp-born-s-rule" class="notes-h2">4. The Qubit State Space (<span class="math">ℂ<sup>2</sup></span>) &amp; Born's Rule</h2>
+<p>The simplest non-trivial quantum system is a <strong>qubit</strong> (quantum bit), whose state lives in the two-dimensional complex Hilbert space <span class="math">ℋ = ℂ<sup>2</sup></span>.</p>
+<h3>4.1 Computational Basis and Superposition</h3>
+<p>We define the <strong>computational basis</strong> (also called the <span class="math">Z</span>-basis, the eigenbasis of the Pauli-<span class="math">σ<sub>z</sub></span> operator introduced in Lesson 1.2):</p>
+<div class="math-block">|0⟩ = <span class="mat mat-1"><span>1</span><span>0</span></span>,      |1⟩ = <span class="mat mat-1"><span>0</span><span>1</span></span></div>
+<p>These vectors are orthonormal: <span class="math">⟨ 0 | 0 ⟩ = ⟨ 1 | 1 ⟩ = 1</span> and <span class="math">⟨ 0 | 1 ⟩ = ⟨ 1 | 0 ⟩ = 0</span>.</p>
+<p>A general normalized single-qubit state is a complex linear combination (<strong>superposition</strong>) of <span class="math">|0⟩</span> and <span class="math">|1⟩</span>:</p>
+<div class="math-block">|ψ⟩ = α |0⟩ + β |1⟩ = <span class="mat mat-1"><span>α</span><span>β</span></span>,      α, β ∈ ℂ,      |α|<sup>2</sup> + |β|<sup>2</sup> = 1</div>
+<p>where <span class="math">α = ⟨ 0 | ψ ⟩</span> and <span class="math">β = ⟨ 1 | ψ ⟩</span> are complex <strong>probability amplitudes</strong>.</p>
+<p>Another ubiquitous orthonormal basis is the <strong>Hadamard (<span class="math">X</span>) basis</strong> (eigenbasis of the Pauli-<span class="math">σ<sub>x</sub></span> operator):</p>
+<div class="math-block">|+⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(|0⟩ + |1⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span>,      |-⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(|0⟩ - |1⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span></div>
+<p>Look closely at <span class="math">|+⟩</span> and <span class="math">|-⟩</span>: they are algebraically identical to the <strong>symmetric (in-phase)</strong> and <strong>antisymmetric (out-of-phase)</strong> normal modes of two identical coupled spring-mass oscillators!</p>
+<h3>4.2 Born's Rule (Connecting Amplitudes to Probabilities)</h3>
+<p>When we measure a qubit in an orthonormal basis <span class="math">{|b<sub>0</sub>⟩, |b<sub>1</sub>⟩}</span>, <strong>Born's rule</strong> states that the probability of obtaining outcome <span class="math">b<sub>k</sub></span> is the squared modulus of the inner product:</p>
+<div class="math-block">P(b<sub>k</sub>) = |⟨ b<sub>k</sub> | ψ ⟩|<sup>2</sup></div>
+<p>In the computational basis <span class="math">{|0⟩, |1⟩}</span>:</p>
+<div class="math-block">P(0) = |⟨ 0 | ψ ⟩|<sup>2</sup> = |α|<sup>2</sup>,      P(1) = |⟨ 1 | ψ ⟩|<sup>2</sup> = |β|<sup>2</sup>,      P(0) + P(1) = |α|<sup>2</sup> + |β|<sup>2</sup> = 1</div>
+<p>Immediately after yielding outcome <span class="math">0</span>, the post-measurement state collapses to <span class="math">|0⟩</span>; if it yields <span class="math">1</span>, it collapses to <span class="math">|1⟩</span>.</p>
+<h3>4.3 Global Phase vs. Relative Phase</h3>
+<p>Because any normalized qubit satisfies <span class="math">|α|<sup>2</sup> + |β|<sup>2</sup> = 1</span>, we can parameterize it using polar angles <span class="math">θ ∈ [0, π]</span>, relative phase <span class="math">φ ∈ [0, 2π)</span>, and global phase <span class="math">γ ∈ [0, 2π)</span>:</p>
+<div class="math-block">|ψ⟩ = e<sup>iγ</sup>(cos<span class="frac"><span class="num">θ</span><span class="den">2</span></span>|0⟩ + e<sup>iφ</sup>sin<span class="frac"><span class="num">θ</span><span class="den">2</span></span>|1⟩)</div>
+<ul><li><strong>Global phase <span class="math">e<sup>iγ</sup></span> is physically unobservable:</strong> For any measurement basis vector <span class="math">|b⟩</span>, <span class="math">|⟨ b | (e<sup>iγ</sup>|ψ⟩)|<sup>2</sup> = |e<sup>iγ</sup>|<sup>2</sup> |⟨ b | ψ ⟩|<sup>2</sup> = 1 · |⟨ b | ψ ⟩|<sup>2</sup></span>.</li><li><strong>Relative phase <span class="math">e<sup>iφ</sup></span> IS physically observable:</strong> Although <span class="math">|cos(θ/2)|<sup>2</sup></span> and <span class="math">|e<sup>iφ</sup>sin(θ/2)|<sup>2</sup></span> are independent of <span class="math">φ</span> in the computational basis <span class="math">{|0⟩, |1⟩}</span>, measuring in a rotated basis such as <span class="math">{|+⟩, |-⟩}</span> mixes the amplitudes and causes constructive or destructive interference depending on <span class="math">φ</span>!</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-5-worked-numerical-examples" class="notes-h2">5. Worked Numerical Examples</h2>
+<p>Every numerical result below can be reproduced in Python using NumPy/SciPy (see Project 1 for executable code).</p>
+<h3>Worked Example 1: 2-DOF Coupled Spring-Mass Oscillator &amp; the Hadamard Basis</h3>
+<p><strong>Problem:</strong> Consider two identical masses <span class="math">m = 1.0 kg</span> anchored to rigid walls by springs of stiffness <span class="math">k = 1.0 N/m</span> and linked by a coupling spring <span class="math">k<sub>c</sub> = 0.5 N/m</span>.</p>
+<ol><li>Construct <span class="math"><strong>M</strong></span> and <span class="math"><strong>K</strong></span> and solve <span class="math"><strong>K</strong><strong>φ</strong><sub>n</sub> = λ<sub>n</sub> <strong>M</strong><strong>φ</strong><sub>n</sub></span>.</li><li>Decompose the initial state <span class="math"><strong>u</strong>(0) = [1.0, 0.0]<sup>T</sup> m</span> (with <span class="math"><strong>u</strong>̇(0) = <strong>0</strong></span>) into the mass-orthonormal modal basis and compare with expanding <span class="math">|0⟩</span> in the <span class="math">{|+⟩, |-⟩}</span> basis.</li></ol>
+<p><strong>Solution:</strong></p>
+<ol><li><strong>System matrices:</strong> <div class="math-block"><strong>M</strong> = <span class="mat mat-2"><span>1.0</span><span>0</span><span>0</span><span>1.0</span></span> kg,      <strong>K</strong> = <span class="mat mat-2"><span>k + k<sub>c</sub></span><span>-k<sub>c</sub></span><span>-k<sub>c</sub></span><span>k + k<sub>c</sub></span></span> = <span class="mat mat-2"><span>1.5</span><span>-0.5</span><span>-0.5</span><span>1.5</span></span> N/m</div></li><li><strong>Eigenvalues:</strong> Solve <span class="math">det(<strong>K</strong> - λ <strong>M</strong>) = 0</span>: <div class="math-block">(1.5 - λ)<sup>2</sup> - (-0.5)<sup>2</sup> = (1.0 - λ)(2.0 - λ) = 0</div>
+<ul><li><span class="math">λ<sub>1</sub> = 1.0 rad<sup>2</sup>/s<sup>2</sup> ⇒ ω<sub>1</sub> = 1.0 rad/s</span> (symmetric mode)</li><li><span class="math">λ<sub>2</sub> = 2.0 rad<sup>2</sup>/s<sup>2</sup> ⇒ ω<sub>2</sub> = √2 ≈ 1.4142 rad/s</span> (antisymmetric mode)</li></ul></li><li><strong>Mass-orthonormal eigenvectors:</strong> <div class="math-block"><strong>φ</strong><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> ≡ |+⟩,      <strong>φ</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> ≡ |-⟩</div>
+<p>Verification: <span class="math"><strong>φ</strong><sub>1</sub><sup>T</sup> <strong>M</strong> <strong>φ</strong><sub>1</sub> = 1</span>, <span class="math"><strong>φ</strong><sub>2</sub><sup>T</sup> <strong>M</strong> <strong>φ</strong><sub>2</sub> = 1</span>, and <span class="math"><strong>φ</strong><sub>1</sub><sup>T</sup> <strong>M</strong> <strong>φ</strong><sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 - 1) = 0</span>.</p></li><li><strong>Modal decomposition of <span class="math"><strong>u</strong>(0) = [1, 0]<sup>T</sup></span>:</strong> <div class="math-block">q<sub>1</sub>(0) = <strong>φ</strong><sub>1</sub><sup>T</sup> <strong>M</strong> <strong>u</strong>(0) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>,      q<sub>2</sub>(0) = <strong>φ</strong><sub>2</sub><sup>T</sup> <strong>M</strong> <strong>u</strong>(0) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span></div>
+<p>Thus:</p>
+<div class="math-block"><strong>u</strong>(0) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>φ</strong><sub>1</sub> + <span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>φ</strong><sub>2</sub>    ⇔    |0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>|+⟩ + <span class="frac"><span class="num">1</span><span class="den">√2</span></span>|-⟩</div>
+<p>As time evolves freely, the two modes oscillate at slightly different frequencies <span class="math">ω<sub>1</sub></span> and <span class="math">ω<sub>2</sub></span>. Applying the sum-to-product trig identities <span class="math">cos A + cos B = 2cos<span class="frac"><span class="num">A-B</span><span class="den">2</span></span>cos<span class="frac"><span class="num">A+B</span><span class="den">2</span></span></span> and <span class="math">cos A - cos B = 2sin<span class="frac"><span class="num">B-A</span><span class="den">2</span></span>sin<span class="frac"><span class="num">A+B</span><span class="den">2</span></span></span> splits each displacement into a slow beat envelope times a fast carrier:</p>
+<div class="math-block">u<sub>1</sub>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(cos(ω<sub>1</sub> t) + cos(ω<sub>2</sub> t)) = cos(<span class="frac"><span class="num">ω<sub>2</sub> - ω<sub>1</sub></span><span class="den">2</span></span>t)cos(<span class="frac"><span class="num">ω<sub>2</sub> + ω<sub>1</sub></span><span class="den">2</span></span>t)</div>
+<div class="math-block">u<sub>2</sub>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(cos(ω<sub>1</sub> t) - cos(ω<sub>2</sub> t)) = sin(<span class="frac"><span class="num">ω<sub>2</sub> - ω<sub>1</sub></span><span class="den">2</span></span>t)sin(<span class="frac"><span class="num">ω<sub>2</sub> + ω<sub>1</sub></span><span class="den">2</span></span>t)</div>
+<p>Total mechanical energy stays strictly constant at <span class="math">E<sub>tot</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(k + k<sub>c</sub>)u<sub>1</sub>(0)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1.0 + 0.5)(1.0)<sup>2</sup> = 0.75 J</span>, while energy sloshes periodically between Mass 1 and Mass 2 at beat angular frequency <span class="math">Ω<sub>beat</sub> = ω<sub>2</sub> - ω<sub>1</sub></span>. In <strong>Project 1</strong>, you will compare this classical beat envelope directly to a 1-qubit Rabi oscillation!</p></li></ol>
+<hr class="notes-rule">
+<h3>Worked Example 2: 3D Cauchy Stress Spectral Decomposition in Bra-Ket Form</h3>
+<p><strong>Problem:</strong> A structural component experiences the following 3D Cauchy stress state (in <span class="math">MPa</span>):</p>
+<div class="math-block"><strong>σ</strong> = <span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>50</span><span>40</span><span>0</span><span>40</span><span>110</span><span>0</span><span>0</span><span>0</span><span>20</span></span> MPa</div>
+<ol><li>Find the principal stresses <span class="math">σ<sub>j</sub></span> and orthonormal principal directions <span class="math">|n<sub>j</sub>⟩</span>.</li><li>Express <span class="math"><strong>σ</strong></span> in Dirac outer-product form <span class="math"><strong>σ</strong>̂ = ∑<sub>j=1</sub><sup>3</sup> σ<sub>j</sub> |n<sub>j</sub>⟩⟨ n<sub>j</sub>|</span>.</li><li>Compute the normal stress <span class="math">⟨ v | <strong>σ</strong>̂ | v ⟩</span> along <span class="math">|v⟩ = [1, 0, 0]<sup>T</sup></span> using the spectral expansion.</li></ol>
+<p><strong>Solution:</strong></p>
+<ol><li><strong>Eigenvalues:</strong> Because the <span class="math">z</span>-direction is decoupled, <span class="math">σ<sub>3</sub> = 20 MPa</span> with <span class="math">|n<sub>3</sub>⟩ = [0, 0, 1]<sup>T</sup></span>. For the upper-left <span class="math">2 × 2</span> block, the mean stress is <span class="math"><span class="frac"><span class="num">50 + 110</span><span class="den">2</span></span> = 80 MPa</span>, half-difference is <span class="math"><span class="frac"><span class="num">110 - 50</span><span class="den">2</span></span> = 30 MPa</span>, and shear is <span class="math">40 MPa</span>, giving Mohr's circle radius <span class="math">R = √(30<sup>2</sup> + 40<sup>2</sup>) = 50 MPa</span>: <div class="math-block">σ<sub>1</sub> = 80 + 50 = 130 MPa,      σ<sub>2</sub> = 80 - 50 = 30 MPa</div>
+<p>Trace check (first stress invariant): <span class="math">I<sub>1</sub> = 50 + 110 + 20 = 180 = 130 + 30 + 20 MPa</span>.</p></li><li><strong>Principal eigenvectors:</strong> <ul><li>For <span class="math">σ<sub>1</sub> = 130 MPa</span>: <span class="math">(<strong>σ</strong> - 130<strong>I</strong>)<strong>n</strong><sub>1</sub> = <strong>0</strong> ⇒ -80 n<sub>1x</sub> + 40 n<sub>1y</sub> = 0 ⇒ |n<sub>1</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>1</span><span>2</span><span>0</span></span></span>.</li><li>For <span class="math">σ<sub>2</sub> = 30 MPa</span>: <span class="math">(<strong>σ</strong> - 30<strong>I</strong>)<strong>n</strong><sub>2</sub> = <strong>0</strong> ⇒ 20 n<sub>2x</sub> + 40 n<sub>2y</sub> = 0 ⇒ |n<sub>2</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span><span class="mat mat-1"><span>-2</span><span>1</span><span>0</span></span></span>.</li><li>For <span class="math">σ<sub>3</sub> = 20 MPa</span>: <span class="math">|n<sub>3</sub>⟩ = <span class="mat mat-1"><span>0</span><span>0</span><span>1</span></span></span>.</li></ul></li><li><strong>Outer-product spectral reconstruction:</strong> <div class="math-block"><strong>σ</strong>̂ = 130|n<sub>1</sub>⟩⟨ n<sub>1</sub>| + 30|n<sub>2</sub>⟩⟨ n<sub>2</sub>| + 20|n<sub>3</sub>⟩⟨ n<sub>3</sub>|</div>
+<div class="math-block">= <span class="frac"><span class="num">130</span><span class="den">5</span></span><span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>1</span><span>2</span><span>0</span><span>2</span><span>4</span><span>0</span><span>0</span><span>0</span><span>0</span></span> + <span class="frac"><span class="num">30</span><span class="den">5</span></span><span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>4</span><span>-2</span><span>0</span><span>-2</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span></span> + 20<span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span> = <span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>50</span><span>40</span><span>0</span><span>40</span><span>110</span><span>0</span><span>0</span><span>0</span><span>20</span></span> MPa</div></li><li><strong>Expectation-value parallel (normal stress along <span class="math">|v⟩ = [1, 0, 0]<sup>T</sup></span>):</strong> <p>Projections: <span class="math">⟨ n<sub>1</sub> | v ⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span></span>, <span class="math">⟨ n<sub>2</sub> | v ⟩ = -<span class="frac"><span class="num">2</span><span class="den">√5</span></span></span>, <span class="math">⟨ n<sub>3</sub> | v ⟩ = 0</span>.</p>
+<div class="math-block">σ<sub>nn</sub> = ⟨ v | <strong>σ</strong>̂ | v ⟩ = ∑<sub>j=1</sub><sup>3</sup> σ<sub>j</sub> |⟨ n<sub>j</sub> | v ⟩|<sup>2</sup> = 130(<span class="frac"><span class="num">1</span><span class="den">5</span></span>) + 30(<span class="frac"><span class="num">4</span><span class="den">5</span></span>) + 20(0) = 26 + 24 = 50 MPa = σ<sub>xx</sub></div></li></ol>
+<hr class="notes-rule">
+<h3>Worked Example 3: Normalization, Complex Inner Products &amp; Relative Phase Interference</h3>
+<p><strong>Problem:</strong> Consider the unnormalized qubit ket <span class="math">|ψ̃⟩ = <span class="mat mat-1"><span>3</span><span>4i</span></span></span>.</p>
+<ol><li>Normalize <span class="math">|ψ̃⟩</span> to obtain <span class="math">|ψ⟩</span> and compute measurement probabilities <span class="math">P(0)</span> and <span class="math">P(1)</span>.</li><li>Compute <span class="math">P(+)</span> and <span class="math">P(-)</span> in the Hadamard basis <span class="math">{|+⟩, |-⟩}</span>.</li><li>Compare with <span class="math">|φ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>|0⟩ + <span class="frac"><span class="num">4</span><span class="den">5</span></span>|1⟩</span> (identical computational-basis probabilities, zero relative phase).</li></ol>
+<p><strong>Solution:</strong></p>
+<ol><li><strong>Normalization:</strong> <div class="math-block">⟨ ψ̃ | ψ̃ ⟩ = (3<sup>*</sup>)(3) + (4i)<sup>*</sup>(4i) = 9 + (-4i)(4i) = 9 + 16 = 25 ⇒ ‖ψ̃‖ = 5</div>
+<div class="math-block">|ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>3</span><span>4i</span></span> = <span class="frac"><span class="num">3</span><span class="den">5</span></span>|0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>|1⟩</div>
+<p>Check Born's rule in the computational basis:</p>
+<div class="math-block">P(0) = |<span class="frac"><span class="num">3</span><span class="den">5</span></span>|<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">25</span></span> = 0.36,      P(1) = |<span class="frac"><span class="num">4i</span><span class="den">5</span></span>|<sup>2</sup> = <span class="frac"><span class="num">16</span><span class="den">25</span></span> = 0.64,      P(0) + P(1) = 1.00</div></li><li><strong>Measurement of <span class="math">|ψ⟩</span> in the <span class="math">{|+⟩, |-⟩}</span> basis:</strong> <div class="math-block">⟨ + | ψ ⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>1</span></span><span class="mat mat-1"><span>3/5</span><span>4i/5</span></span> = <span class="frac"><span class="num">3 + 4i</span><span class="den">5√2</span></span></div>
+<div class="math-block">P<sub>ψ</sub>(+) = |⟨ + | ψ ⟩|<sup>2</sup> = <span class="frac"><span class="num">3<sup>2</sup> + 4<sup>2</sup></span><span class="den">50</span></span> = <span class="frac"><span class="num">25</span><span class="den">50</span></span> = 0.50,      P<sub>ψ</sub>(-) = |<span class="frac"><span class="num">3 - 4i</span><span class="den">5√2</span></span>|<sup>2</sup> = <span class="frac"><span class="num">25</span><span class="den">50</span></span> = 0.50</div></li><li><strong>Comparison with <span class="math">|φ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>|0⟩ + <span class="frac"><span class="num">4</span><span class="den">5</span></span>|1⟩</span>:</strong> <p>In the computational basis, <span class="math">|φ⟩</span> has the <strong>exact same probabilities</strong>: <span class="math">P<sub>φ</sub>(0) = 0.36</span> and <span class="math">P<sub>φ</sub>(1) = 0.64</span>. Yet in the Hadamard basis:</p>
+<div class="math-block">⟨ + | φ ⟩ = <span class="frac"><span class="num">3 + 4</span><span class="den">5√2</span></span> = <span class="frac"><span class="num">7</span><span class="den">5√2</span></span> ⇒ P<sub>φ</sub>(+) = <span class="frac"><span class="num">49</span><span class="den">50</span></span> = 0.98,      P<sub>φ</sub>(-) = |<span class="frac"><span class="num">3 - 4</span><span class="den">5√2</span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">50</span></span> = 0.02</div></li></ol>
+<p><strong>Engineering Takeaway:</strong> A classical probability table <span class="math">[0.36, 0.64]</span> cannot distinguish <span class="math">|ψ⟩</span> from <span class="math">|φ⟩</span>. Only the complex relative phase (<span class="math">φ = π/2</span> vs. <span class="math">φ = 0</span>) explains why <span class="math">|φ⟩</span> constructively interferes along <span class="math">|+⟩</span> (<span class="math">98%</span>) while <span class="math">|ψ⟩</span> splits evenly (<span class="math">50%/50%</span>).</p>
+<hr class="notes-rule">
+<h2 id="sec-6-where-the-classical-analogy-breaks-down-physics-integrity-check" class="notes-h2">6. Where the Classical Analogy Breaks Down (Physics Integrity Check)</h2>
+<p>Engineering analogies accelerate intuition, but honest engineers always check where a model loses validity:</p>
+<ol><li><strong>Deterministic Continuous Readout vs. Probabilistic Collapse:</strong> <ul><li>With accelerometers on a 2-DOF coupled oscillator, a single run measures <span class="math">u<sub>1</sub>(t)</span> and <span class="math">u<sub>2</sub>(t)</span> simultaneously to machine precision.</li><li>Measuring a single qubit yields only one binary bit (<span class="math">0</span> or <span class="math">1</span>) and collapses <span class="math">|ψ⟩</span>. Estimating <span class="math">|α|<sup>2</sup></span> to statistical precision <span class="math">ε</span> requires repeating the entire state preparation and measurement <span class="math">N<sub>shots</sub> = O(1/ε<sup>2</sup>)</span> times (shot noise scales as <span class="math">1/√(N<sub>shots</sub>)</span>).</li></ul></li><li><strong>Linear vs. Exponential State-Space Scaling:</strong> <ul><li>Coupling <span class="math">N</span> classical spring-mass oscillators gives an <span class="math">N</span>-dimensional displacement space (or <span class="math">2N</span>-dimensional phase space). Adding one oscillator adds 1 DOF.</li><li>Combining <span class="math">n</span> qubits via the tensor product (Module 2) creates a Hilbert space of dimension <span class="math">2<sup>n</sup></span>. Adding one qubit <strong>doubles</strong> the state-space dimension—enabling entanglement, which has no classical spring-mass counterpart.</li></ul></li><li><strong>Ideal State Vectors vs. Real NISQ Hardware:</strong> <ul><li>This lesson models ideal, isolated pure states <span class="math">|ψ⟩ ∈ ℂ<sup>d</sup></span>. Real Noisy Intermediate-Scale Quantum (NISQ) processors suffer from amplitude damping (<span class="math">T<sub>1</sub></span>), dephasing (<span class="math">T<sub>2</sub></span>), gate errors, and readout errors. Reaching fault-tolerant quantum computation requires quantum error correction with substantial physical-to-logical qubit overhead—meaning today's classical FEA and dynamics solvers remain far faster and more accurate for practical engineering simulations.</li></ul></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-7-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">7. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning &amp; Units</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Normalized State Ket</strong></td><td><span class="math">|ψ⟩ = α| 0⟩ + β| 1⟩</span>, <span class="math">|α|<sup>2</sup> + |β|<sup>2</sup> = 1</span></td><td>Unit column vector of complex probability amplitudes (dimensionless)</td><td>Unit-norm normalized mode-shape vector <span class="math"><strong>φ</strong><sup>T</sup><strong>M</strong><strong>φ</strong> = 1</span></td></tr><tr><td><strong>Bra Dual Vector</strong></td><td><span class="math">⟨φ| = (|φ⟩)† = [φ<sub>1</sub><sup>*</sup>,  φ<sub>2</sub><sup>*</sup>, …]</span></td><td>Transpose to row vector AND flip <span class="math">+i ↔ -i</span></td><td>Row mode vector <span class="math"><strong>φ</strong><sub>m</sub><sup>T</sup></span></td></tr><tr><td><strong>Inner Product (Overlap)</strong></td><td><span class="math">⟨φ|ψ⟩ = ∑<sub>j</sub> φ<sub>j</sub><sup>*</sup> ψ<sub>j</sub> ∈ ℂ</span></td><td>Measures directional alignment; zero iff orthogonal</td><td>Generalized modal inner product <span class="math"><strong>φ</strong><sub>m</sub><sup>T</sup> <strong>M</strong> <strong>u</strong></span></td></tr><tr><td><strong>Born's Probability Rule</strong></td><td><span class="math">P(j) = |⟨ j|ψ⟩|<sup>2</sup></span></td><td>Measurement probability equals squared amplitude magnitude</td><td>Modal energy fraction stored in <span class="math">j</span>-th normal mode</td></tr><tr><td><strong>Projector &amp; Identity</strong></td><td><span class="math">P̂<sub>j</sub> = | j⟩⟨ j|</span>, <span class="math">∑<sub>j</sub> | j⟩⟨ j| = <strong>I</strong></span></td><td>Rank-1 directional shadow; completeness decomposes any vector</td><td>Modal expansion matrix <span class="math">∑<sub>j</sub> <strong>φ</strong><sub>j</sub> <strong>φ</strong><sub>j</sub><sup>T</sup> <strong>M</strong> = <strong>I</strong></span></td></tr><tr><td><strong>Relative Phase Shift</strong></td><td><span class="math">|ψ⟩ ∼ |α|| 0⟩ + |β| e<sup>iφ</sup>| 1⟩</span></td><td>Physically observable phase difference <span class="math">φ</span> driving interference</td><td>Relative phase lag between two coupled spring-mass modes</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-8-common-engineering-misconceptions-amp-pitfalls" class="notes-h2">8. Common Engineering Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Pitfall / Mistake</th><th>Why It Breaks Math or Physics</th><th>Safe Engineering Habit</th></tr></thead><tbody><tr><td>Forgetting complex conjugation in <span class="math">⟨φ|ψ⟩</span></td><td>Produces <span class="math">α<sup>2</sup> + β<sup>2</sup></span> instead of <span class="math">|α|<sup>2</sup> + |β|<sup>2</sup></span>; squared norm can even go negative!</td><td>Always flip signs on all <span class="math">i</span>'s whenever converting a ket <span class="math">|φ⟩</span> to a bra <span class="math">⟨φ|</span>.</td></tr><tr><td>Dropping normalization denominator <span class="math">√(|α|<sup>2</sup>+|β|<sup>2</sup>)</span></td><td>Probabilities sum to <span class="math">N ≠ 1</span>, breaking Born's rule conservation law.</td><td>Check <span class="math">∑ P(j) = 1.0000</span> at the end of every vector step.</td></tr><tr><td>Treating global phase <span class="math">e<sup>iγ</sup>|ψ⟩</span> as measurable</td><td>Cancels identically inside every probability <span class="math">| e<sup>iγ</sup>⟨ j|ψ⟩|<sup>2</sup> = |⟨ j|ψ⟩|<sup>2</sup></span>.</td><td>Ignore overall constant phase factors, but NEVER drop relative phase differences between <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span>!</td></tr><tr><td>Confusing classical bit array <span class="math">[p<sub>0</sub>, p<sub>1</sub>]</span> with quantum superposition</td><td>Loses cross-interference <span class="math">2Re(α<sup>*</sup>β)</span> measured in rotated bases such as <span class="math">|±⟩</span>.</td><td>Track complex amplitudes <span class="math">(α, β)</span> right up until final Born squaring.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-9-self-check-practice-problems" class="notes-h2">9. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Complex Normalization &amp; Born Odds</h3>
+<p>Given the unnormalized state <span class="math">|ψ̃⟩ = (1 + i)| 0⟩ + 2i| 1⟩</span>, normalize it to <span class="math">|ψ⟩</span> and compute <span class="math">P(0)</span>, <span class="math">P(1)</span>, and <span class="math">P(+)</span> in the Hadamard basis <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Squared norm:</strong> <div class="math-block">⟨ψ̃|ψ̃⟩ = | 1+i|<sup>2</sup> + | 2i|<sup>2</sup> = (1<sup>2</sup> + 1<sup>2</sup>) + (0<sup>2</sup> + 2<sup>2</sup>) = 2 + 4 = 6</div></li><li><strong>Normalized state:</strong> <div class="math-block">|ψ⟩ = <span class="frac"><span class="num">1 + i</span><span class="den">√6</span></span>| 0⟩ + <span class="frac"><span class="num">2i</span><span class="den">√6</span></span>| 1⟩</div></li><li><strong>Computational probabilities:</strong> <div class="math-block">P(0) = <span class="frac"><span class="num">2</span><span class="den">6</span></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> ≈ 33.3%,      P(1) = <span class="frac"><span class="num">4</span><span class="den">6</span></span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span> ≈ 66.7%,      P(0)+P(1) = 1.000 ✓</div></li><li><strong>Hadamard probability <span class="math">P(+)</span>:</strong> <div class="math-block">⟨ +|ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(<span class="frac"><span class="num">1+i</span><span class="den">√6</span></span> + <span class="frac"><span class="num">2i</span><span class="den">√6</span></span>) = <span class="frac"><span class="num">1 + 3i</span><span class="den">√(12)</span></span> ⇒ P(+) = <span class="frac"><span class="num">1<sup>2</sup> + 3<sup>2</sup></span><span class="den">12</span></span> = <span class="frac"><span class="num">10</span><span class="den">12</span></span> = <strong><span class="frac"><span class="num">5</span><span class="den">6</span></span> ≈ 83.3%</strong></div></li></ol></div></details>
+<h3>Problem 2 — Modal Basis Expansion in <span class="math">ℝ<sup>2</sup></span></h3>
+<p>An engineering displacement vector is <span class="math"><strong>u</strong> = [5,  1]<sup>T</sup></span>. Expand <span class="math"><strong>u</strong></span> in the orthonormal Hadamard basis <span class="math"><strong>φ</strong><sub>+</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span> and <span class="math"><strong>φ</strong><sub>-</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, -1]<sup>T</sup></span>, verify reconstruction <span class="math"><strong>u</strong> = c<sub>+</sub><strong>φ</strong><sub>+</sub> + c<sub>-</sub><strong>φ</strong><sub>-</sub></span>, and check Parseval's energy equality <span class="math"><strong>u</strong><sup>T</sup><strong>u</strong> = c<sub>+</sub><sup>2</sup> + c<sub>-</sub><sup>2</sup></span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Modal coefficients:</strong> <div class="math-block">c<sub>+</sub> = <strong>φ</strong><sub>+</sub><sup>T</sup> <strong>u</strong> = <span class="frac"><span class="num">5 + 1</span><span class="den">√2</span></span> = <span class="frac"><span class="num">6</span><span class="den">√2</span></span> = 3√2,      c<sub>-</sub> = <strong>φ</strong><sub>-</sub><sup>T</sup> <strong>u</strong> = <span class="frac"><span class="num">5 - 1</span><span class="den">√2</span></span> = <span class="frac"><span class="num">4</span><span class="den">√2</span></span> = 2√2</div></li><li><strong>Reconstruction:</strong> <div class="math-block">3√2·<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> + 2√2·<span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> = <span class="mat mat-1"><span>3</span><span>3</span></span> + <span class="mat mat-1"><span>2</span><span>-2</span></span> = <span class="mat mat-1"><span>5</span><span>1</span></span> = <strong>u</strong> ✓</div></li><li><strong>Parseval length check:</strong> <span class="math"><strong>u</strong><sup>T</sup><strong>u</strong> = 5<sup>2</sup> + 1<sup>2</sup> = 26</span>, and <span class="math">c<sub>+</sub><sup>2</sup> + c<sub>-</sub><sup>2</sup> = 18 + 8 = <strong>26</strong> ✓</span>.</li></ol></div></details>
+<h3>Problem 3 — Outer-Product Projector &amp; Completeness</h3>
+<p>Form the <span class="math">2× 2</span> outer-product projector matrix <span class="math">P̂<sub>+</sub> = | +⟩⟨ +|</span> and verify <span class="math">P̂<sub>+</sub><sup>2</sup> = P̂<sub>+</sub></span> and <span class="math">P̂<sub>+</sub> + P̂<sub>-</sub> = <strong>I</strong></span> where <span class="math">P̂<sub>-</sub> = | -⟩⟨ -|</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Explicit matrices:</strong> <div class="math-block">P̂<sub>+</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span>[1,  1] = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>1</span></span>,      P̂<sub>-</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span>[1,  -1] = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>-1</span><span>-1</span><span>1</span></span></div></li><li><strong>Idempotence check:</strong> <div class="math-block">P̂<sub>+</sub><sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">4</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>1</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">4</span></span><span class="mat mat-2"><span>2</span><span>2</span><span>2</span><span>2</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>1</span></span> = P̂<sub>+</sub> ✓</div></li><li><strong>Resolution of identity:</strong> <div class="math-block">P̂<sub>+</sub> + P̂<sub>-</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>2</span><span>0</span><span>0</span><span>2</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = <strong>I</strong> ✓</div></li></ol></div></details>
+<h3>Problem 4 — Relative Phase Interference Sensitivity</h3>
+<p>Compare <span class="math">|ψ<sub>a</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span>| 0⟩ + <span class="frac"><span class="num">2</span><span class="den">√5</span></span>| 1⟩</span> and <span class="math">|ψ<sub>b</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span>| 0⟩ - <span class="frac"><span class="num">2</span><span class="den">√5</span></span>| 1⟩</span>. Show both yield identical computational probabilities <span class="math">P(0), P(1)</span>, yet opposite probabilities <span class="math">P(+)</span> and <span class="math">P(-)</span> in the Hadamard basis.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Computational basis:</strong> Both satisfy <span class="math">P(0) = 1/5 = 20%</span> and <span class="math">P(1) = 4/5 = 80%</span>.</li><li><strong>For <span class="math">|ψ<sub>a</sub>⟩</span>:</strong> <div class="math-block">P<sub>a</sub>(+) = |<span class="frac"><span class="num">1 + 2</span><span class="den">√(10)</span></span>|<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">10</span></span> = <strong>90%</strong>,      P<sub>a</sub>(-) = |<span class="frac"><span class="num">1 - 2</span><span class="den">√(10)</span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">10</span></span> = <strong>10%</strong></div></li><li><strong>For <span class="math">|ψ<sub>b</sub>⟩</span>:</strong> <div class="math-block">P<sub>b</sub>(+) = |<span class="frac"><span class="num">1 - 2</span><span class="den">√(10)</span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">10</span></span> = <strong>10%</strong>,      P<sub>b</sub>(-) = |<span class="frac"><span class="num">1 + 2</span><span class="den">√(10)</span></span>|<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">10</span></span> = <strong>90%</strong></div>
+<p>Flipping relative phase <span class="math">π</span> completely reverses constructive vs. destructive interference along <span class="math">|±⟩</span>!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-10-summary-amp-next-steps" class="notes-h2">10. Summary &amp; Next Steps</h2>
+<ul><li><strong>Key Equations to Keep Handy:</strong> <ul><li>Hermitian inner product: <span class="math">⟨ φ | ψ ⟩ = ∑<sub>j</sub> φ<sub>j</sub><sup>*</sup> ψ<sub>j</sub></span></li><li>Normalization &amp; Born's rule: <span class="math">∑<sub>j</sub> |⟨ j | ψ ⟩|<sup>2</sup> = 1</span>, <span class="math">P(j) = |⟨ j | ψ ⟩|<sup>2</sup></span></li><li>Resolution of the identity: <span class="math">∑<sub>j</sub> |j⟩⟨ j| = <strong>I</strong></span></li></ul></li><li><strong>Check Your Understanding:</strong> Complete the 5-question self-grading quiz in <code>curriculum/module_01_foundations/quiz_01.json</code>.</li><li><strong>Hands-On Verification:</strong> Open and run <code>projects/project_01_coupled_oscillator_vs_qubit/notebook.ipynb</code> (and <code>simulation.py</code>) to compare the exact 2-DOF coupled oscillator against a Qiskit 1-qubit Rabi oscillation, including finite-shot sampling noise!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Bottom Caption Strip -->
+  <div class="caption-strip" id="caption-strip" role="status" aria-live="polite">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Hey there, and welcome to Lesson 1! Press "Play Full Narrated Lesson" above to hear friendly studio narration across all slides and Google Flow videos.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Bespoke inline SVG teaching graphics (100% self-contained, crisp scaling)
+      const SVG_S1 = `<div class="svg-card">
+        <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lesson 1 3-Step Visual Roadmap">
+          <rect x="6" y="10" width="106" height="196" rx="10" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.5"/>
+          <text x="59" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">1. Vector List</text>
+          <polyline points="28,132 82,132 82,78 28,132" fill="rgba(15,76,129,0.12)" stroke="#0f4c81" stroke-width="2.5"/>
+          <rect x="72" y="122" width="10" height="10" fill="none" stroke="#0f4c81" stroke-width="1.5"/>
+          <text x="55" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">3</text>
+          <text x="92" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4</text>
+          <text x="45" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">5</text>
+          <text x="59" y="176" text-anchor="middle" font-size="10.5" fill="#334155">3² + 4² = 5²</text>
+          <text x="59" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">Stacked Numbers</text>
+
+          <rect x="127" y="10" width="106" height="196" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="180" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">2. Born Odds</text>
+          <rect x="148" y="106" width="24" height="36" rx="3" fill="#0f4c81"/>
+          <rect x="186" y="78" width="24" height="64" rx="3" fill="#0f766e"/>
+          <line x1="142" y1="142" x2="216" y2="142" stroke="#334155" stroke-width="1.5"/>
+          <text x="160" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">36%</text>
+          <text x="198" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">64%</text>
+          <text x="180" y="176" text-anchor="middle" font-size="10.5" fill="#334155">0.36 + 0.64 = 1</text>
+          <text x="180" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Sums to 100%</text>
+
+          <rect x="248" y="10" width="106" height="196" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="301" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">3. Clock i</text>
+          <circle cx="301" cy="102" r="30" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+          <line x1="301" y1="102" x2="324" y2="102" stroke="#0f4c81" stroke-width="2.8"/>
+          <line x1="301" y1="102" x2="301" y2="78" stroke="#b45309" stroke-width="2.8"/>
+          <circle cx="301" cy="102" r="3" fill="#0f172a"/>
+          <text x="336" y="106" font-size="11" font-weight="700" fill="#0f4c81">1</text>
+          <text x="301" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">i</text>
+          <text x="301" y="176" text-anchor="middle" font-size="10.5" fill="#334155">i² = −1</text>
+          <text x="301" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Bra-Ket &amp; Phase</text>
+        </svg>
+        <div class="svg-caption">Everything in Lesson 1 builds directly from these 3 basic-algebra tools</div>
+      </div>`;
+
+      const SVG_S2 = `<div class="svg-card">
+        <svg viewBox="0 0 360 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-4-5 Triangle and Unit Circle Normalization">
+          <text x="86" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">Raw Walk [3 ; 4]</text>
+          <line x1="22" y1="145" x2="150" y2="145" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="34" y1="34" x2="34" y2="155" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="34" y1="145" x2="112" y2="145" stroke="#0f4c81" stroke-width="3"/>
+          <line x1="112" y1="145" x2="112" y2="41" stroke="#0f766e" stroke-width="3"/>
+          <line x1="34" y1="145" x2="112" y2="41" stroke="#b45309" stroke-width="3"/>
+          <rect x="102" y="135" width="10" height="10" fill="none" stroke="#334155" stroke-width="1.3"/>
+          <text x="73" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">3 m East</text>
+          <text x="135" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">4 m</text>
+          <text x="60" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">5 m</text>
+
+          <text x="180" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">÷ 5 →</text>
+
+          <text x="274" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Unit Vector v̂ (Len = 1)</text>
+          <path d="M 232 69 A 76 76 0 0 1 308 145" fill="none" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.6"/>
+          <line x1="226" y1="145" x2="314" y2="145" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="232" y1="62" x2="232" y2="152" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="232" y1="145" x2="278" y2="145" stroke="#0f4c81" stroke-width="2.5"/>
+          <line x1="278" y1="145" x2="278" y2="84" stroke="#0f766e" stroke-width="2.5"/>
+          <line x1="232" y1="145" x2="278" y2="84" stroke="#b45309" stroke-width="3"/>
+          <text x="255" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">0.6</text>
+          <text x="295" y="117" font-size="10.5" font-weight="700" fill="#0f766e">0.8</text>
+          <text x="243" y="108" font-size="11" font-weight="700" fill="#b45309">1.0</text>
+
+          <rect x="26" y="185" width="111" height="26" rx="4" fill="#0f4c81"/>
+          <rect x="137" y="185" width="197" height="26" rx="4" fill="#0f766e"/>
+          <text x="81" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">(0.6)² = 36%</text>
+          <text x="235" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">(0.8)² = 64%</text>
+          <text x="180" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">36% + 64% = 100% (Total Length² = 1)</text>
+        </svg>
+        <div class="svg-caption">Dividing by 5 shrinks the hypotenuse to 1 so squared parts sum to 100%</div>
+      </div>`;
+
+      const SVG_S3 = `<div class="svg-card">
+        <svg viewBox="0 0 360 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Crate Pushing and 45-Degree Perpendicular Arrows">
+          <rect x="10" y="10" width="164" height="95" rx="8" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.2"/>
+          <text x="92" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">Push Forward (0°)</text>
+          <rect x="74" y="45" width="38" height="30" rx="4" fill="#64748b"/>
+          <line x1="28" y1="60" x2="68" y2="60" stroke="#047857" stroke-width="3.5"/>
+          <polygon points="68,55 76,60 68,65" fill="#047857"/>
+          <line x1="116" y1="60" x2="148" y2="60" stroke="#0f4c81" stroke-width="2" stroke-dasharray="3 2"/>
+          <polygon points="148,56 155,60 148,64" fill="#0f4c81"/>
+          <text x="92" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Overlap = 1 (100%)</text>
+
+          <rect x="186" y="10" width="164" height="95" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+          <text x="268" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Push Straight Down (90°)</text>
+          <rect x="249" y="55" width="38" height="28" rx="4" fill="#64748b"/>
+          <line x1="268" y1="33" x2="268" y2="51" stroke="#b91c1c" stroke-width="3.5"/>
+          <polygon points="263,49 268,56 273,49" fill="#b91c1c"/>
+          <line x1="292" y1="69" x2="326" y2="69" stroke="#0f4c81" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="268" y="97" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">Overlap = 0 (Perpendicular)</text>
+
+          <rect x="10" y="116" width="340" height="120" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="180" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">45° Diagonal Check: Always 90° Apart (Overlap = 0)</text>
+          <line x1="34" y1="182" x2="144" y2="182" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="76" y1="142" x2="76" y2="226" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="76" y1="182" x2="112" y2="146" stroke="#0f4c81" stroke-width="3"/>
+          <polygon points="107,145 115,143 113,151" fill="#0f4c81"/>
+          <line x1="76" y1="182" x2="112" y2="218" stroke="#b45309" stroke-width="3"/>
+          <polygon points="107,219 115,221 113,213" fill="#b45309"/>
+          <path d="M 85 173 L 94 182 L 85 191" fill="none" stroke="#047857" stroke-width="1.5"/>
+          <text x="156" y="160" font-size="10.2" font-weight="700" fill="#0f4c81">a = [1/√2 ; +1/√2] (+45°)</text>
+          <text x="156" y="196" font-size="10.2" font-weight="700" fill="#b45309">b = [1/√2 ; −1/√2] (−45°)</text>
+          <text x="156" y="218" font-size="10.2" font-weight="700" fill="#047857">1/2 − 1/2 = 0 (90° apart!)</text>
+        </svg>
+        <div class="svg-caption">Dot product = multiply matching slots &amp; add; zero means 90° perpendicular</div>
+      </div>`;
+
+      const SVG_S4 = `<div class="svg-card">
+        <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and After Rotating a Stress Square to Principal Axes">
+          <text x="80" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Original View (Messy Shear)</text>
+          <rect x="46" y="66" width="68" height="68" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <line x1="80" y1="66" x2="80" y2="38" stroke="#0f4c81" stroke-width="2.5"/><polygon points="76,40 80,32 84,40" fill="#0f4c81"/>
+          <line x1="114" y1="100" x2="140" y2="100" stroke="#0f4c81" stroke-width="2.5"/><polygon points="138,96 146,100 138,104" fill="#0f4c81"/>
+          <line x1="54" y1="58" x2="106" y2="58" stroke="#dc2626" stroke-width="2.2"/><polygon points="104,54 111,58 104,62" fill="#dc2626"/>
+          <line x1="122" y1="126" x2="122" y2="74" stroke="#dc2626" stroke-width="2.2"/><polygon points="118,76 122,69 126,76" fill="#dc2626"/>
+          <line x1="38" y1="74" x2="38" y2="126" stroke="#dc2626" stroke-width="2.2"/><polygon points="34,124 38,131 42,124" fill="#dc2626"/>
+          <text x="80" y="164" text-anchor="middle" font-size="10.5" fill="#dc2626" font-weight="700">Red = Sideways Rubbing (Shear)</text>
+
+          <text x="178" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">Rotate →</text>
+
+          <text x="272" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Rotated View (Shear = 0)</text>
+          <g transform="translate(272, 100) rotate(-32)">
+            <rect x="-32" y="-32" width="64" height="64" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <line x1="32" y1="0" x2="66" y2="0" stroke="#0f766e" stroke-width="3"/><polygon points="64,-4 72,0 64,4" fill="#0f766e"/>
+            <line x1="-32" y1="0" x2="-66" y2="0" stroke="#0f766e" stroke-width="3"/><polygon points="-64,-4 -72,0 -64,4" fill="#0f766e"/>
+            <line x1="0" y1="-32" x2="0" y2="-56" stroke="#0f4c81" stroke-width="2.5"/><polygon points="-4,-54 0,-62 4,-54" fill="#0f4c81"/>
+            <line x1="0" y1="32" x2="0" y2="56" stroke="#0f4c81" stroke-width="2.5"/><polygon points="-4,54 0,62 4,54" fill="#0f4c81"/>
+          </g>
+          <text x="272" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Axis 1: 130 MPa · Axis 2: 30 MPa</text>
+          <text x="272" y="200" text-anchor="middle" font-size="10" fill="#334155">Only pure 90° pushes remain!</text>
+        </svg>
+        <div class="svg-caption">Rotating to eigenvectors removes shear, leaving clean 90° principal axes</div>
+      </div>`;
+
+      const SVG_S6 = `<div class="svg-card">
+        <svg viewBox="0 0 360 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="In-Phase and Out-of-Phase Spring Block Modes Adding to Push Block 1">
+          <rect x="8" y="8" width="344" height="64" rx="8" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.2"/>
+          <text x="18" y="25" font-size="11" font-weight="700" fill="#0f4c81">Mode 1 (In-Phase |+⟩): Move Together [+1/2 ; +1/2]</text>
+          <rect x="22" y="34" width="10" height="28" fill="#64748b"/>
+          <polyline points="32,48 45,42 55,54 65,42 75,54 88,48" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <rect x="88" y="34" width="34" height="28" rx="4" fill="#0f4c81"/>
+          <line x1="126" y1="48" x2="152" y2="48" stroke="#0f4c81" stroke-width="3"/><polygon points="150,44 157,48 150,52" fill="#0f4c81"/>
+          <polyline points="162,48 174,42 184,54 194,42 204,54 216,48" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <rect x="216" y="34" width="34" height="28" rx="4" fill="#0f4c81"/>
+          <line x1="254" y1="48" x2="280" y2="48" stroke="#0f4c81" stroke-width="3"/><polygon points="278,44 285,48 278,52" fill="#0f4c81"/>
+          <polyline points="290,48 302,42 312,54 322,42 332,48" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <rect x="332" y="34" width="10" height="28" fill="#64748b"/>
+
+          <rect x="8" y="82" width="344" height="64" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+          <text x="18" y="99" font-size="10.5" font-weight="700" fill="#b45309">Mode 2 (Out-of-Phase |−⟩): Opposite [+½ ; −½]</text>
+          <rect x="22" y="108" width="10" height="28" fill="#64748b"/>
+          <polyline points="32,122 45,116 55,128 65,116 75,128 88,122" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <rect x="88" y="108" width="34" height="28" rx="4" fill="#b45309"/>
+          <line x1="126" y1="122" x2="152" y2="122" stroke="#b45309" stroke-width="3"/><polygon points="150,118 157,122 150,126" fill="#b45309"/>
+          <polyline points="162,122 170,114 176,130 182,114 188,130 196,122" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <line x1="212" y1="122" x2="198" y2="122" stroke="#b91c1c" stroke-width="3"/><polygon points="200,118 193,122 200,126" fill="#b91c1c"/>
+          <rect x="216" y="108" width="34" height="28" rx="4" fill="#b45309"/>
+          <polyline points="256,122 276,116 294,128 314,116 332,122" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <rect x="332" y="108" width="10" height="28" fill="#64748b"/>
+
+          <rect x="8" y="156" width="344" height="70" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1.5"/>
+          <text x="180" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">Add Mode 1 + Mode 2 = Pull ONLY Block 1 ([1 ; 0])!</text>
+          <text x="102" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">Block 1: ½ + ½ = 1 m →</text>
+          <text x="256" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">Block 2: ½ − ½ = 0 m (Still!)</text>
+          <text x="180" y="216" text-anchor="middle" font-size="9.5" fill="#334155">Two modes beat at different speeds → energy sloshes back &amp; forth</text>
+        </svg>
+        <div class="svg-caption">Adding the two perpendicular vibration modes reproduces the initial displacement [1 ; 0]</div>
+      </div>`;
+
+      const SVG_S8 = `<div class="svg-card">
+        <svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complex Clock Face Conjugate Flip and 3+4i Triangle">
+          <text x="88" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c81">Clock Face &amp; Conjugate Flip</text>
+          <circle cx="88" cy="114" r="54" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="28" y1="114" x2="148" y2="114" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="88" y1="54" x2="88" y2="174" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="88" y1="114" x2="134" y2="114" stroke="#0f4c81" stroke-width="3"/><circle cx="134" cy="114" r="4" fill="#0f4c81"/>
+          <line x1="88" y1="114" x2="88" y2="66" stroke="#0f766e" stroke-width="3"/><circle cx="88" cy="66" r="4" fill="#0f766e"/>
+          <line x1="88" y1="114" x2="88" y2="162" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="88" cy="162" r="4" fill="#b91c1c"/>
+          <path d="M 96 72 C 112 96, 112 132, 96 156" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <polygon points="93,154 96,161 100,155" fill="#b91c1c"/>
+          <text x="146" y="110" font-size="10" font-weight="700" fill="#0f4c81">1 (3:00)</text>
+          <text x="88" y="46" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">+i (12:00)</text>
+          <text x="88" y="192" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">−i (Flip: +i → −i)</text>
+          <text x="16" y="110" font-size="10.2" font-weight="700" fill="#64748b">−1</text>
+
+          <text x="274" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Size of 3 + 4i</text>
+          <rect x="200" y="38" width="148" height="150" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+          <line x1="224" y1="156" x2="314" y2="156" stroke="#0f4c81" stroke-width="3"/>
+          <line x1="314" y1="156" x2="314" y2="66" stroke="#0f766e" stroke-width="3"/>
+          <line x1="224" y1="156" x2="314" y2="66" stroke="#b45309" stroke-width="3"/>
+          <rect x="304" y="146" width="10" height="10" fill="none" stroke="#334155" stroke-width="1.3"/>
+          <text x="269" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">3 (Real)</text>
+          <text x="331" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">4i</text>
+          <text x="252" y="104" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">|3+4i|=5</text>
+          <text x="274" y="212" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">(3−4i)(3+4i) = 9+16 = 25</text>
+        </svg>
+        <div class="svg-caption">Conjugate mirror-flips +i to −i so complex lengths are always positive</div>
+      </div>`;
+
+      const SVG_S9 = `<div class="svg-card">
+        <svg viewBox="0 0 360 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ket Flips into Bra and Snaps Together to Measure Overlap">
+          <rect x="16" y="14" width="112" height="96" rx="10" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.6"/>
+          <text x="72" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c81">Ket |ψ⟩ (Column)</text>
+          <line x1="48" y1="45" x2="48" y2="96" stroke="#0f172a" stroke-width="2"/>
+          <line x1="96" y1="45" x2="96" y2="96" stroke="#0f172a" stroke-width="2"/>
+          <text x="72" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">3/5</text>
+          <text x="72" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">+4i/5</text>
+
+          <path d="M 134 55 C 160 35, 178 35, 198 55" fill="none" stroke="#b91c1c" stroke-width="2"/>
+          <polygon points="195,57 203,58 199,50" fill="#b91c1c"/>
+          <text x="166" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">Lay flat</text>
+          <text x="166" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">Flip +i→−i</text>
+
+          <rect x="206" y="22" width="140" height="80" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="276" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Bra ⟨ψ| (Flipped Row)</text>
+          <rect x="220" y="54" width="112" height="32" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="247" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">3/5</text>
+          <text x="302" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">−4i/5</text>
+
+          <rect x="16" y="124" width="330" height="100" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="181" y="144" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">Snap Bra + Ket → ⟨ψ|ψ⟩ (Multiply &amp; Add)</text>
+          <text x="85" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">[ 3/5 , −4i/5 ]</text>
+          <text x="150" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">·</text>
+          <text x="210" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">[ 3/5 ; +4i/5 ]</text>
+          <path d="M 65 180 C 90 198, 165 198, 190 180" fill="none" stroke="#0f4c81" stroke-width="1.6"/>
+          <path d="M 108 180 C 135 205, 210 205, 236 180" fill="none" stroke="#b91c1c" stroke-width="1.6"/>
+          <text x="181" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">= 9/25 + (−16i²)/25 = 9/25 + 16/25 = 1 ✓</text>
+        </svg>
+        <div class="svg-caption">A Bra lays a Ket flat and flips +i → −i so ⟨ψ|ψ⟩ always equals +1</div>
+      </div>`;
+
+      const SVG_S10 = `<div class="svg-card">
+        <svg viewBox="0 0 360 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qubit Slot Amplitudes and Born Rule Bar Chart">
+          <rect x="12" y="14" width="156" height="205" rx="10" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.4"/>
+          <text x="90" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c81">Qubit State |ψ⟩</text>
+          <rect x="26" y="48" width="128" height="66" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="42" y="70" font-size="11.5" font-weight="700" fill="#0f4c81">Slot |0⟩:</text>
+          <text x="42" y="92" font-size="13" font-weight="700" fill="#0f172a">α = 3/5</text>
+          <circle cx="128" cy="80" r="16" fill="#f8fafc" stroke="#0f4c81" stroke-width="1.5"/>
+          <line x1="128" y1="80" x2="141" y2="80" stroke="#0f4c81" stroke-width="2.5"/>
+
+          <rect x="26" y="126" width="128" height="66" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="42" y="148" font-size="11.5" font-weight="700" fill="#0f766e">Slot |1⟩:</text>
+          <text x="42" y="170" font-size="13" font-weight="700" fill="#0f172a">β = 4i/5</text>
+          <circle cx="128" cy="158" r="16" fill="#f8fafc" stroke="#0f766e" stroke-width="1.5"/>
+          <line x1="128" y1="158" x2="128" y2="145" stroke="#0f766e" stroke-width="2.5"/>
+
+          <text x="180" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">→</text>
+
+          <rect x="192" y="14" width="156" height="205" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="270" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Born's Rule Odds</text>
+          <line x1="210" y1="168" x2="332" y2="168" stroke="#334155" stroke-width="1.8"/>
+          <rect x="226" y="114" width="34" height="54" rx="4" fill="#0f4c81"/>
+          <rect x="282" y="72" width="34" height="96" rx="4" fill="#0f766e"/>
+          <text x="243" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">36%</text>
+          <text x="299" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">64%</text>
+          <text x="243" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Get |0⟩</text>
+          <text x="299" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Get |1⟩</text>
+          <text x="270" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Square Sizes → 100%</text>
+        </svg>
+        <div class="svg-caption">Measurement collapses |ψ⟩ to ONE outcome: 36% chance of 0, 64% chance of 1</div>
+      </div>`;
+
+      const SVG_S11 = `<div class="svg-card">
+        <svg viewBox="0 0 360 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tip-to-Tail Clock Arrow Addition Showing 98% vs 50% Interference">
+          <rect x="8" y="8" width="168" height="232" rx="10" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.4"/>
+          <text x="92" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c81">State |φ⟩: Aligned (0°)</text>
+          <text x="92" y="44" text-anchor="middle" font-size="10" fill="#334155">3 + 4 = 7 (Constructive!)</text>
+          <line x1="26" y1="80" x2="72" y2="80" stroke="#0f4c81" stroke-width="4"/><polygon points="70,76 77,80 70,84" fill="#0f4c81"/>
+          <line x1="80" y1="80" x2="146" y2="80" stroke="#0f766e" stroke-width="4"/><polygon points="144,76 151,80 144,84" fill="#0f766e"/>
+          <text x="50" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f4c81">3</text>
+          <text x="114" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">4</text>
+          <text x="92" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Total = 7 → 7²/50 = 49/50</text>
+          <line x1="34" y1="204" x2="150" y2="204" stroke="#334155" stroke-width="1.5"/>
+          <rect x="48" y="120" width="32" height="84" rx="4" fill="#0f4c81"/>
+          <rect x="104" y="200" width="32" height="4" rx="1" fill="#94a3b8"/>
+          <text x="64" y="115" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c81">98%</text>
+          <text x="120" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">2%</text>
+          <text x="64" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">|+⟩</text>
+          <text x="120" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">|−⟩</text>
+
+          <rect x="184" y="8" width="168" height="232" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+          <text x="268" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">State |ψ⟩: Rotated (90°)</text>
+          <text x="268" y="44" text-anchor="middle" font-size="10" fill="#334155">3 right + 4i up = 5 (3-4-5!)</text>
+          <line x1="226" y1="96" x2="274" y2="96" stroke="#0f4c81" stroke-width="3.5"/>
+          <line x1="274" y1="96" x2="274" y2="54" stroke="#b45309" stroke-width="3.5"/>
+          <line x1="226" y1="96" x2="274" y2="54" stroke="#0f766e" stroke-width="3"/>
+          <text x="250" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#0f4c81">3</text>
+          <text x="286" y="78" font-size="10" font-weight="700" fill="#b45309">4i</text>
+          <text x="242" y="70" font-size="10.5" font-weight="700" fill="#0f766e">5</text>
+          <text x="268" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5²/50 = 25/50</text>
+          <line x1="210" y1="204" x2="326" y2="204" stroke="#334155" stroke-width="1.5"/>
+          <rect x="224" y="158" width="32" height="46" rx="4" fill="#0f766e"/>
+          <rect x="280" y="158" width="32" height="46" rx="4" fill="#b45309"/>
+          <text x="240" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">50%</text>
+          <text x="296" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">50%</text>
+          <text x="240" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">|+⟩</text>
+          <text x="296" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">|−⟩</text>
+        </svg>
+        <div class="svg-caption">Same 36%/64% start, yet rotating one arrow 90° forms a 3-4-5 triangle: 98% drops to 50%!</div>
+      </div>`;
+
+      const SVG_S13 = `<div class="svg-card">
+        <svg viewBox="0 0 360 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three Limits: Shot Noise, Exponential Scaling, and NISQ Noise">
+          <rect x="8" y="8" width="344" height="66" rx="8" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1.2"/>
+          <text x="18" y="26" font-size="11" font-weight="700" fill="#0f4c81">1. Continuous Wave vs. Repeated Coin-Flip Shots</text>
+          <path d="M 22 52 Q 36 34, 50 52 T 78 52 T 106 52" fill="none" stroke="#0f4c81" stroke-width="2.5"/>
+          <text x="64" y="68" text-anchor="middle" font-size="9.5" fill="#334155">1 Sensor Run</text>
+          <text x="136" y="54" font-size="11" font-weight="700" fill="#475569">vs.</text>
+          <rect x="168" y="48" width="16" height="16" fill="#0f766e"/><rect x="188" y="38" width="16" height="26" fill="#0f4c81"/>
+          <rect x="218" y="45" width="16" height="19" fill="#0f766e"/><rect x="238" y="34" width="16" height="30" fill="#0f4c81"/>
+          <text x="305" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#0f4c81">10× less error</text>
+          <text x="305" y="62" text-anchor="middle" font-size="10" fill="#334155">= 100× more runs</text>
+
+          <rect x="8" y="84" width="344" height="68" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="18" y="102" font-size="11" font-weight="700" fill="#0f766e">2. Exponential List Growth (n Qubits = 2ⁿ Slots)</text>
+          <text x="18" y="122" font-size="10" fill="#0f172a">10 blocks = <tspan font-weight="700">10</tspan></text>
+          <rect x="132" y="112" width="14" height="12" rx="2" fill="#64748b"/>
+          <text x="18" y="141" font-size="10" fill="#0f766e">10 qubits = <tspan font-weight="700">1,024</tspan></text>
+          <rect x="132" y="130" width="210" height="14" rx="3" fill="#0f766e"/>
+          <text x="237" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">30 qubits ≈ 1 billion slots!</text>
+
+          <rect x="8" y="162" width="344" height="64" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+          <text x="18" y="180" font-size="11" font-weight="700" fill="#b45309">3. Real NISQ Chips Have Heat &amp; Clock-Angle Noise (T₁/T₂)</text>
+          <circle cx="54" cy="204" r="15" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+          <line x1="54" y1="204" x2="66" y2="195" stroke="#b91c1c" stroke-width="2" stroke-dasharray="2 2"/>
+          <line x1="54" y1="204" x2="67" y2="207" stroke="#0f4c81" stroke-width="2"/>
+          <text x="82" y="200" font-size="10" fill="#334155">Environment jiggles clock angle &amp; loses energy;</text>
+          <text x="82" y="214" font-size="10" font-weight="700" fill="#92400e">classical FEA remains faster &amp; exact for real meshes.</text>
+        </svg>
+        <div class="svg-caption">Three honest limits: shot noise, 2ⁿ scaling, and NISQ hardware decoherence</div>
+      </div>`;
+
+      const SVG_S14 = `<div class="svg-card">
+        <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lesson 1 Four-Step Algebra Cheat Sheet">
+          <text x="180" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">Lesson 1 Quick Cheat Sheet</text>
+          <rect x="12" y="34" width="162" height="80" rx="8" fill="#e0f2fe" stroke="#0f4c81"/>
+          <text x="93" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">1. Ket = Column List</text>
+          <text x="93" y="76" text-anchor="middle" font-size="11.5" fill="#0f172a">|ψ⟩ = [3/5 ; 4i/5]</text>
+          <text x="93" y="96" text-anchor="middle" font-size="10" fill="#334155">Normalized length = 1</text>
+
+          <rect x="186" y="34" width="162" height="80" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+          <text x="267" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">2. Bra = Flip +i → −i</text>
+          <text x="267" y="76" text-anchor="middle" font-size="11.5" fill="#0f172a">⟨ψ| = [3/5 , −4i/5]</text>
+          <text x="267" y="96" text-anchor="middle" font-size="10" fill="#334155">Keeps lengths positive!</text>
+
+          <rect x="12" y="126" width="162" height="80" rx="8" fill="#fef3c7" stroke="#b45309"/>
+          <text x="93" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">3. Bra-Ket = Overlap</text>
+          <text x="93" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⟨φ|ψ⟩ = a₁<tspan dy="-3" font-size="9">*</tspan><tspan dy="3">·b₁ + a₂</tspan><tspan dy="-3" font-size="9">*</tspan><tspan dy="3">·b₂</tspan></text>
+          <text x="93" y="188" text-anchor="middle" font-size="9.5" fill="#334155">(* flips +i→−i · 0 = 90° apart)</text>
+
+          <rect x="186" y="126" width="162" height="80" rx="8" fill="#d1fae5" stroke="#047857"/>
+          <text x="267" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">4. Born's Rule Odds</text>
+          <text x="267" y="168" text-anchor="middle" font-size="11.5" fill="#0f172a">P = |⟨outcome|ψ⟩|²</text>
+          <text x="267" y="188" text-anchor="middle" font-size="10" fill="#334155">Relative phase shifts odds!</text>
+        </svg>
+        <div class="svg-caption">Keep these 4 equations open while trying the Quiz &amp; Project 1 below</div>
+      </div>`;
+
+      const ITEMS = [
+        {
+          kind: "slide",
+          shortLabel: "1. Welcome",
+          audioSrc: "audio/slide_01.mp3?v=3",
+          subtitle: "Basic Algebra First · Zero Quantum Prerequisites",
+          narration: "Hey there, and welcome to Lesson 1! Take a deep breath—you don't need a PhD in physics or scary matrix math to get this. State vectors are just stacked lists of numbers, Hilbert space is just a room for complex lists, and bra-ket is friendly bracket shorthand. If you know Pythagoras, percentages, and i squared equals minus one, let's jump right in!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Quantum State Vectors, Hilbert Space &amp; Bra-Ket Notation</h3>
+                <p style="color:var(--teal); font-weight:600; margin:0;">Module 1, Lesson 1 — Starting from Pure Basic Algebra</p>
+                <div class="mini-card">
+                  <strong>Plain-English Decoder:</strong>
+                  <ul style="margin:0.25rem 0 0 0; padding-left:1.2rem;">
+                    <li><strong>State Vector:</strong> Just a stacked list of numbers.</li>
+                    <li><strong>Hilbert Space:</strong> A complex room for lists with a positive-length rule.</li>
+                    <li><strong>Bra-Ket:</strong> Bracket shorthand for lists and overlap.</li>
+                  </ul>
+                </div>
+                <div class="callout callout-info" style="margin:0;">
+                  <strong>All You Need Today:</strong>
+                  1) <span class="math">3² + 4² = 5²</span> &nbsp;|&nbsp;
+                  2) <span class="math">0.36 + 0.64 = 1.00</span> (= 36% + 64% = 100%) &nbsp;|&nbsp;
+                  3) <span class="math">i² = −1</span>
+                </div>
+              </div>
+              ${SVG_S1}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "2. Vector Lists",
+          audioSrc: "audio/slide_02.mp3?v=3",
+          subtitle: "Basic Algebra Warm-Up · Step 1",
+          narration: "Let's kick off with the easiest idea of all! A vector is literally just a stacked list of numbers. Walk three meters East and four meters North, and Pythagoras gives a total length of five. Divide both slots by five to get our length-one unit vector v-hat: three-fifths and four-fifths, whose squares nine twenty-fifths plus sixteen twenty-fifths equal thirty-six percent plus sixty-four percent—one hundred percent! And notice the quick bonus check: walking one East and one North has length root two, giving one over root two in each slot.",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 1: A Vector Is Just a List of Numbers</h3>
+                <p style="margin:0;">Walk <strong>3 m East</strong> and <strong>4 m North</strong>. Stack them into a column list (semicolon <code>[a ; b]</code> means <code>a</code> stacked over <code>b</code>):</p>
+                <div class="math-block">
+                  <b>v</b> = <span class="mat mat-1"><span>3</span><span>4</span></span>, &nbsp;
+                  Length = √(3² + 4²) = √(9 + 16) = √25 = <b>5 m</b>
+                </div>
+                <p style="margin:0;">Divide by 5 to get a length-1 unit vector <strong>v̂</strong> (<em>"v-hat"</em>):</p>
+                <div class="math-block">
+                  <b>v̂</b> = <span class="mat mat-1"><span>3 ÷ 5</span><span>4 ÷ 5</span></span> = <span class="mat mat-1"><span>3/5</span><span>4/5</span></span><br>
+                  (3/5)² + (4/5)² = 9/25 + 16/25 = 0.36 + 0.64 = <b>1.00 (100%)</b>
+                </div>
+                <div class="callout callout-info" style="margin:0;">
+                  <strong>Quick Check (used on Slide 3!):</strong> Walking <strong>1 East &amp; 1 North</strong> has length <span class="math">√(1² + 1²) = √2</span>, so its length-1 list is <span class="math">[1/√2 ; 1/√2]</span>!
+                </div>
+              </div>
+              ${SVG_S2}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "3. Overlap Rule",
+          audioSrc: "audio/slide_03.mp3?v=3",
+          subtitle: "Basic Algebra Warm-Up · Step 2",
+          narration: "Now, how do we measure how much two lists overlap? Easy—multiply matching slots and add! Push a crate forward, and you get full overlap. Push straight down at ninety degrees, and your overlap is zero. Check East one-zero against North zero-one: one times zero plus zero times one equals zero. Even on forty-five-degree diagonal arrows with one over root two in each slot, one over root two times itself equals one-half, so one-half plus minus one-half still equals zero!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 2: Measuring Overlap (Multiply &amp; Add)</h3>
+                <p style="margin:0;">For two column lists <span class="math">[a₁ ; a₂]</span> and <span class="math">[b₁ ; b₂]</span>, multiply matching slots and add:</p>
+                <div class="math-block">Overlap = a₁·b₁ + a₂·b₂ &nbsp;&nbsp;(0 = 90° perpendicular!)</div>
+                <div class="mini-card">
+                  <strong>Worked Example A (East vs. North):</strong><br>
+                  <span class="math">[1 ; 0] · [0 ; 1] = (1)(0) + (0)(1) = 0 + 0 = <b>0</b></span> ✓
+                </div>
+                <div class="mini-card">
+                  <strong>Worked Example B (+45° vs. −45°):</strong> Remember <span class="math">(1/√2)(1/√2) = 1/2</span>:<br>
+                  <span class="math"><span class="mat mat-1"><span>1/√2</span><span>1/√2</span></span> · <span class="mat mat-1"><span>1/√2</span><span>−1/√2</span></span> = (1/√2)(1/√2) + (1/√2)(−1/√2) = 1/2 − 1/2 = <b>0</b></span> ✓
+                </div>
+              </div>
+              ${SVG_S3}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "4. Stress Cube",
+          audioSrc: "audio/slide_04.mp3?v=3",
+          subtitle: "Engineering Bridge 1 · Principal Axes",
+          narration: "Mechanical engineers use this ninety-degree trick every day in Finite Element Analysis, or FEA! Imagine a tiny steel cube inside a bridge beam getting pushed and rubbed sideways—what engineers call shear. Tilt your view to the cube's sweet spot, and sideways rubbing drops to zero, leaving clean perpendicular axes called eigenvectors with pure push numbers called eigenvalues. That turns any messy directional force into a simple weighted average—like one-fifth of 130 plus four-fifths of 30 equals 50 megapascals. Let's watch it spin!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Engineering Bridge 1: Rotating a Steel Cube</h3>
+                <p style="margin:0;">In Finite Element Analysis (<strong>FEA</strong>), a tiny steel cube inside a beam feels pushes plus sideways rubbing (<strong>shear</strong>, like sliding playing cards).</p>
+                <div class="mini-card">
+                  <strong>Worked Example (Simple Weighted Average):</strong><br>
+                  Rotated to clean 90° axes of <strong>130 MPa</strong> and <strong>30 MPa</strong>, a tilted cut with squared overlaps <strong>1/5 (20%)</strong> and <strong>4/5 (80%)</strong> feels:<br>
+                  <span class="math">130×(1/5) + 30×(4/5) = 26 + 24 = <b>50 MPa</b></span>
+                </div>
+                <div class="callout callout-info" style="margin:0; font-size:0.84rem;">
+                  <strong>Vocab Decoder:</strong> Real <strong>symmetric matrices</strong> (<b>K</b>, <b>σ</b>) always yield real numbers (<strong>eigenvalues</strong>) and 90°-perpendicular axes (<strong>eigenvectors</strong>, where <span class="math">δ<sub>mn</sub> = 1</span> if <span class="math">m = n</span> same axis, else <span class="math">0</span>).
+                </div>
+                <details class="formula-box">
+                  <summary>Optional ME Formula Box (3D Stress Tensor)</summary>
+                  <div><span class="math"><b>σn</b><sub>j</sub> = σ<sub>j</sub><b>n</b><sub>j</sub></span> &nbsp;|&nbsp; <span class="math">σ<sub>nn</sub> = <b>v</b><sup>T</sup><b>σv</b> = ∑σ<sub>j</sub>(<b>n</b><sub>j</sub><sup>T</sup><b>v</b>)²</span> (<span class="math"><sup>T</sup></span> flips column to row).</div>
+                </details>
+              </div>
+              ${SVG_S4}
+            </div>
+          `
+        },
+        {
+          kind: "video",
+          clipNum: 1,
+          shortLabel: "🎬 5. Stress Clip",
+          subtitle: "Google Flow Conceptual Video 1 (8s) · Narrated",
+          takeaway: "Key Takeaway: Rotating away shear reveals 3 perpendicular reference axes (its basis)—just like projecting a quantum state.",
+          narration: "Watch what happens as this steel cube spins! All that messy sideways shear just melts away, leaving three crisp perpendicular axes—the exact visual secret behind quantum states!"
+        },
+        {
+          kind: "slide",
+          shortLabel: "6. Spring Blocks",
+          audioSrc: "audio/slide_06.mp3?v=3",
+          subtitle: "Engineering Bridge 2 · Coupled Vibrations",
+          narration: "Okay, next cool mechanical twin: two metal blocks hooked together by springs! Pull Block 1 one meter while holding Block 2 at zero—that's the column list one, zero. Watch the simple arithmetic: take one over root two of our in-phase pattern plus one over root two of our out-of-phase pattern. Multiply through and you get one-half plus one-half equals one on Block 1, and one-half minus one-half equals zero on Block 2! Let's see those two spring dances morph into a qubit!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Engineering Bridge 2: Two Blocks on Springs</h3>
+                <p style="margin:0;">Pull Block 1 (<strong>1 m</strong>) while Block 2 starts at <strong>0 m</strong>: list <span class="math">[1 ; 0]</span>. Mix <span class="math">1/√2</span> of the in-phase and out-of-phase patterns (<span class="math">(1/√2)² = 50%</span> each!):</p>
+                <div class="math-block">
+                  (1/√2)<span class="mat mat-1"><span>1/√2</span><span>1/√2</span></span> + (1/√2)<span class="mat mat-1"><span>1/√2</span><span>−1/√2</span></span>
+                  = <span class="mat mat-1"><span>1/2</span><span>1/2</span></span> + <span class="mat mat-1"><span>1/2</span><span>−1/2</span></span>
+                  = <span class="mat mat-1"><span>1/2 + 1/2</span><span>1/2 − 1/2</span></span> = <span class="mat mat-1"><span><b>1</b></span><span><b>0</b></span></span> ✓
+                </div>
+                <p style="margin:0; font-size:0.87rem; color:var(--muted);"><em>(Physicists nickname these two perpendicular patterns <strong>|+⟩</strong> and <strong>|−⟩</strong>—we'll unpack those brackets on Slide 9!)</em></p>
+                <details class="formula-box">
+                  <summary>Optional ME Formula Box (2-DOF Modal Analysis)</summary>
+                  <div><span class="math"><b>Kφ</b><sub>n</sub> = λ<sub>n</sub><b>Mφ</b><sub>n</sub></span>, <span class="math"><b>φ</b><sub>m</sub><sup>T</sup><b>Mφ</b><sub>n</sub> = δ<sub>mn</sub></span>, beat frequency <span class="math">Ω<sub>beat</sub> = ω₂ − ω₁</span>.</div>
+                </details>
+              </div>
+              ${SVG_S6}
+            </div>
+          `
+        },
+        {
+          kind: "video",
+          clipNum: 2,
+          shortLabel: "🎬 7. Spring Clip",
+          subtitle: "Google Flow Conceptual Video 2 (8s) · Narrated",
+          takeaway: "Key Takeaway: In-phase (symmetric) and out-of-phase (antisymmetric) spring modes match the qubit |+⟩ and |−⟩ basis.",
+          narration: "Look at these two springy blocks! Their dance is just two simple patterns—moving together, and moving apart—which morph right into a qubit's two perpendicular directions!"
+        },
+        {
+          kind: "slide",
+          shortLabel: "8. Clock Angle i",
+          audioSrc: "audio/slide_08.mp3?v=3",
+          subtitle: "Basic Algebra Warm-Up · Step 3",
+          narration: "Wait—why do qubits need imaginary numbers like i? Picture i as a clock hand pointing straight up at twelve o'clock, where i squared equals minus one. Square three and four i naively and you get nine minus sixteen equals minus seven—a negative length! So we flip plus i to minus i on one copy first: three times three plus minus four i times four i gives nine plus sixteen equals twenty-five—length five, and dividing by five normalizes it cleanly! A room of complex lists using this positive-length rule is called a Hilbert space, and its Hermitian operators act just like symmetric engineering matrices!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 3: Complex Clock Hand, Hilbert Space &amp; Hermitian Twin</h3>
+                <div class="callout callout-warn" style="margin:0; font-size:0.86rem;">
+                  <strong>The Trap:</strong> Naively squaring <span class="math">[3 ; 4i]</span> gives <span class="math">3² + (4i)² = 9 + 16(−1) = <b>−7</b></span> (a negative length!).
+                </div>
+                <div class="mini-card">
+                  <strong>Worked Example A (Normalize [3 ; 4i]):</strong> Flip <span class="math">+i → −i</span> on the first copy (written <span class="math">z<sup>*</sup></span>, <em>"z-star"</em>):<br>
+                  <span class="math">(3)(3) + (−4i)(4i) = 9 − 16i² = 9 − 16(−1) = 9 + 16 = <b>25</b></span><br>
+                  Length = <span class="math">√25 = <b>5</b></span> &nbsp;⇒&nbsp; Normalized = <span class="mat mat-1"><span>3/5</span><span>4i/5</span></span>
+                </div>
+                <div class="mini-card">
+                  <strong>Worked Example B (Size² of mixed 3 + 4i):</strong><br>
+                  <span class="math">|3 + 4i|² = (3 − 4i)(3 + 4i) = 9 + 12i − 12i − 16(−1) = 9 + 16 = <b>25</b></span>
+                </div>
+                <div class="callout callout-info" style="margin:0; font-size:0.85rem;">
+                  <strong>Two Big Names Decoded:</strong> A room of complex lists using this sign-flipped overlap rule is a <strong>Hilbert space</strong>. And the complex twin of a real symmetric matrix is a <strong>Hermitian operator (Â = Â†)</strong>—guaranteed real measurement values and 90° basis axes!
+                </div>
+              </div>
+              ${SVG_S8}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "9. Bra-Ket",
+          audioSrc: "audio/slide_09.mp3?v=3",
+          subtitle: "Step 4 · Dirac Shorthand",
+          narration: "Don't let Paul Dirac's bra-ket brackets scare you! A ket—like ket psi, pronounced sigh—is just a vertical column list. A bra—like bra phi, pronounced fye—lays that list flat as a horizontal row and flips every plus i to minus i. Snap a bra and ket together to get three-fifths times three-fifths plus minus four i over five times four i over five, which equals twenty-five over twenty-five—exactly one! And checking ket psi against zero gives three-fifths!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 4: Bra-Ket Notation Made Simple</h3>
+                <p style="margin:0; font-size:0.88rem; color:var(--muted);">Pronunciation: <strong>ψ</strong> = <em>"psi" (sigh)</em>, <strong>φ</strong> = <em>"phi" (fye)</em>.</p>
+                <table class="eng-table" style="margin:0.15rem 0;">
+                  <thead><tr><th>Symbol</th><th>Name</th><th>Plain-Algebra Meaning</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="math">|ψ⟩</span></td><td><strong>Ket</strong></td><td>Vertical column list: <span class="mat mat-1"><span>3/5</span><span>4i/5</span></span></td></tr>
+                    <tr><td><span class="math">⟨φ|</span></td><td><strong>Bra</strong></td><td>Horizontal row list with every <span class="math">+i → −i</span> flipped</td></tr>
+                    <tr><td><span class="math">⟨φ|ψ⟩</span></td><td><strong>Bra-Ket</strong></td><td>Multiply matching slots &amp; add (overlap!)</td></tr>
+                    <tr><td><span class="math">|j⟩⟨j|</span></td><td><strong>Ket-Bra</strong></td><td><em>(Optional preview)</em> Projector matrix onto axis <span class="math">|j⟩</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="mini-card">
+                  <strong>Worked Checks:</strong><br>
+                  • <span class="math">⟨ψ|ψ⟩ = (3/5)(3/5) + (−4i/5)(4i/5) = 9/25 + 16/25 = <b>1</b></span> ✓<br>
+                  • <span class="math">⟨0|ψ⟩ = [1, 0] · [3/5 ; 4i/5] = 1·(3/5) + 0·(4i/5) = <b>3/5</b></span> <em>(previewing <span class="math">⟨0| = [1, 0]</span>)</em>
+                </div>
+              </div>
+              ${SVG_S9}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "10. Born's Rule",
+          audioSrc: "audio/slide_10.mp3?v=3",
+          subtitle: "Step 5 · Qubits & Probabilities",
+          narration: "Meet a single qubit! It's just a two-slot list built from our standard computational basis, zero and one, with complex weights alpha and beta whose squared sizes sum to one hundred percent. Born's rule says: multiply your overlap by its flipped self to get the odds! For three-fifths and four i over five, zero happens nine twenty-fifths or thirty-six percent of the time, and one happens sixteen twenty-fifths or sixty-four percent of the time!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 5: Qubits, Computational Basis &amp; Born's Rule</h3>
+                <p style="margin:0;">The standard <strong>computational basis</strong> is <span class="math">|0⟩ = [1 ; 0]</span> and <span class="math">|1⟩ = [0 ; 1]</span>. With weights <strong>α</strong> (<em>alpha</em>) and <strong>β</strong> (<em>beta</em>):</p>
+                <div class="math-block">
+                  |ψ⟩ = α<span class="mat mat-1"><span>1</span><span>0</span></span> + β<span class="mat mat-1"><span>0</span><span>1</span></span> = <span class="mat mat-1"><span>α</span><span>0</span></span> + <span class="mat mat-1"><span>0</span><span>β</span></span> = <span class="mat mat-1"><span>α</span><span>β</span></span>, &nbsp;&nbsp; |α|² + |β|² = 1
+                </div>
+                <p style="margin:0;"><strong>Born's Rule:</strong> <span class="math">P(outcome) = |⟨outcome | ψ⟩|²</span> (flip <span class="math">+i → −i</span> when squaring!)</p>
+                <div class="mini-card">
+                  <strong>Worked Example for <span class="math">|ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩</span>:</strong><br>
+                  • <span class="math">⟨0|ψ⟩ = 3/5 ⇒ P(0) = (3/5)(3/5) = 9/25 = 0.36 = <b>36%</b></span><br>
+                  • <span class="math">⟨1|ψ⟩ = 4i/5 ⇒ P(1) = (−4i/5)(4i/5) = −16i²/25 = +16/25 = 0.64 = <b>64%</b></span> ✓
+                </div>
+              </div>
+              ${SVG_S10}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "11. Phase Math",
+          audioSrc: "audio/slide_11.mp3?v=3",
+          subtitle: "Step 6 · Why Clock-Hand Angle Matters",
+          narration: "Hold on—if probabilities square sizes, does that clock-hand angle on four i matter? Big time! Both phi and psi give thirty-six percent zero and sixty-four percent one. Now measure diagonally in the plus-and-minus basis, where five times root two squared equals fifty. For aligned phi, arrows three and four add tip-to-tail to seven, giving forty-nine over fifty—ninety-eight percent! For rotated psi, three right and four up form our three-four-five triangle of length five, giving twenty-five over fifty—an even fifty-fifty split! Remember: rotating both slots together is an invisible global phase, while rotating one slot is a relative phase that changes interference. Check out this animation!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Step 6: Why the Clock-Hand Angle Matters</h3>
+                <p style="margin:0; font-size:0.86rem;">Recall <span class="math">⟨+| = [1/√2, 1/√2]</span>, <span class="math">⟨−| = [1/√2, −1/√2]</span>, and <span class="math">(5√2)² = 25 × 2 = <b>50</b></span>:</p>
+                <div class="mini-card" style="font-size:0.86rem;">
+                  <strong>Case A — Aligned |φ⟩ = [3/5 ; 4/5] (0° angle):</strong><br>
+                  <span class="math">⟨+|φ⟩ = (1/√2)(3/5) + (1/√2)(4/5) = (3+4)/(5√2) = 7/(5√2)</span><br>
+                  <span class="math">P(+) = 7²/50 = 49/50 = <b>98%</b></span>, &nbsp; <span class="math">P(−) = (3−4)²/50 = 1/50 = <b>2%</b></span>
+                </div>
+                <div class="mini-card" style="font-size:0.86rem;">
+                  <strong>Case B — Rotated |ψ⟩ = [3/5 ; 4i/5] (90° angle):</strong><br>
+                  <span class="math">⟨+|ψ⟩ = (3 + 4i)/(5√2)</span> &nbsp;⇒&nbsp; <span class="math">|3 + 4i|² = 3² + 4² = <b>25</b></span><br>
+                  <span class="math">P(+) = 25/50 = <b>50%</b></span>, &nbsp; <span class="math">P(−) = |3 − 4i|²/50 = 25/50 = <b>50%</b></span>
+                </div>
+                <div class="callout callout-info" style="margin:0; font-size:0.83rem;">
+                  <strong>Global vs. Relative Phase:</strong> Rotating <em>both</em> slots together (e.g. <span class="math">i|ψ⟩</span>) is an invisible <strong>global phase</strong>. Rotating <em>one</em> slot is a <strong>relative phase</strong> that drives interference!
+                </div>
+              </div>
+              ${SVG_S11}
+            </div>
+          `
+        },
+        {
+          kind: "video",
+          clipNum: 3,
+          shortLabel: "🎬 12. Phase Clip",
+          subtitle: "Google Flow Conceptual Video 3 (9s) · Narrated",
+          takeaway: "Key Takeaway: Same 36% / 64% starting bars, but a 90° dial turn shifts 98% constructive buildup to a 50/50 split.",
+          narration: "Crazy, right? Both sides start at thirty-six and sixty-four percent! Yet spinning one tiny phase dial ninety degrees turns a huge peak into an even fifty-fifty split!"
+        },
+        {
+          kind: "slide",
+          shortLabel: "13. Limits",
+          audioSrc: "audio/slide_13.mp3?v=3",
+          subtitle: "Physics Integrity Check",
+          narration: "Before we celebrate too fast, let's keep it real like good engineers! First, sensors on blocks give smooth curves in one go, while measuring a qubit acts like a coin flip—error shrinks as one over square root of shots, so cutting error ten times takes one hundred times more runs! Second, ten blocks need ten slots, while ten qubits need one thousand twenty-four, and thirty qubits need a billion! And third, today's noisy NISQ chips lose energy and scramble clock angles, so classical FEA solvers still win on real engineering meshes.",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>Where Mechanical Analogies Stop (Honest Reality)</h3>
+                <ol style="font-size:0.9rem;">
+                  <li><strong>Coin-Flip Collapse &amp; Shot Noise:</strong> Classical sensors read positions smoothly in 1 run. A qubit collapses to 0 or 1; error shrinks as <span class="math">1/√N<sub>shots</sub></span> — cutting error <strong>10×</strong> needs <strong>100×</strong> more runs (10,000 instead of 100)!</li>
+                  <li><strong>Exponential Doubling:</strong> 10 spring blocks = <strong>10</strong> slots. 10 qubits = <span class="math">2¹⁰ = <b>1,024</b></span> slots; 30 qubits ≈ <strong>1 billion</strong> slots.</li>
+                  <li><strong>NISQ Hardware Noise:</strong> Today's Noisy Intermediate-Scale Quantum (<strong>NISQ</strong>) chips suffer energy loss and clock-angle scrambling (<span class="math">T₁/T₂</span> decoherence) — classical FEA remains vastly faster for real engineering meshes.</li>
+                </ol>
+              </div>
+              ${SVG_S13}
+            </div>
+          `
+        },
+        {
+          kind: "slide",
+          shortLabel: "14. Try Quiz & Code",
+          audioSrc: "audio/slide_14.mp3?v=3",
+          subtitle: "Exact Verification & Self-Check",
+          narration: "Awesome job—you just mastered quantum state vectors, Hilbert space, and bra-ket notation using basic algebra! Ready to try it yourself? Jump into the five-question quiz right below—each one has a step-by-step algebra decoder hint—and inspect Project 1 comparing weak and strong center springs against Qiskit's one-qubit oscillation circuit!",
+          html: `
+            <div class="slide-split">
+              <div class="slide-text-col">
+                <h3>You're Ready for Exact Code &amp; Self-Check!</h3>
+                <ul style="font-size:0.92rem;">
+                  <li><strong>5-Question Self-Grading Quiz:</strong> Includes step-by-step <em>Basic Algebra Hints</em> and engineering analogies.</li>
+                  <li><strong>Project 1 Exact Simulation:</strong> Compares weak center spring (<span class="math">k<sub>c</sub>/k = 0.05</span>) vs. strong center spring (<span class="math">k<sub>c</sub>/k = 0.50</span>) against Qiskit's 1-qubit oscillation circuit (<span class="math">R<sub>x</sub>(Ωt)</span> cycling smoothly between <span class="math">|0⟩</span> and <span class="math">|1⟩</span>).</li>
+                </ul>
+                <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.25rem;">
+                  <button type="button" class="btn btn-primary" id="cta-open-quiz">Take the 5-Question Quiz →</button>
+                  <button type="button" class="btn btn-teal" id="cta-open-project">View Project 1 Exact Plots →</button>
+                </div>
+              </div>
+              ${SVG_S14}
+            </div>
+          `
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: "m01_l01_q01",
+          type: "conceptual",
+          hint: "Symbol decoder: φₘᵀ M φₙ = δₘₙ (where ᵀ flips a column into a row) simply says different mode shapes have 0 overlap (90° perpendicular) and 1 with themselves (δₘₙ = 1 if m = n, else 0). Real symmetric matrices (K, M, σ) always yield real numbers (eigenvalues) and 90°-perpendicular axes (eigenvectors). In quantum physics with complex numbers, the exact counterpart is a Hermitian operator (A = A†), which likewise guarantees real measurement values and perpendicular basis states ⟨m|n⟩ = δₘₙ.",
+          question: "In FEA modal analysis, mass-orthonormal eigenvectors satisfy φₘᵀ M φₙ = δₘₙ for real symmetric matrices K and M. Which quantum mechanical property is the direct mathematical counterpart?",
+          options: [
+            "Non-commuting operators always share identical eigenvectors.",
+            "Hermitian operators (A = A†) have real eigenvalues and admit an orthonormal eigenbasis satisfying ⟨m|n⟩ = δₘₙ.",
+            "Every quantum state vector must contain strictly real-valued entries.",
+            "Quantum measurements always return complex-valued eigenvalues."
+          ],
+          correct_index: 1,
+          explanation: "A Hermitian operator satisfies A = A† (the complex generalization of a real symmetric matrix). By the spectral theorem, its eigenvalues are strictly real and its eigenvectors can be chosen to form an orthonormal basis ⟨m|n⟩ = δₘₙ of the Hilbert space.",
+          me_analogy: "Just as real symmetric stiffness (K) and Cauchy stress (σ) matrices yield real natural frequencies/principal stresses and mutually orthogonal mode shapes/principal axes, Hermitian observables guarantee real measurement outcomes and orthogonal eigenstates."
+        },
+        {
+          id: "m01_l01_q02",
+          type: "mathematical",
+          hint: "Symbol note: |ψ̃⟩ with a wavy tilde just means 'not normalized yet.' Step 1 (Length of [3 ; 4i]): Flip +i → −i on one copy and multiply-and-add: 3·3 + (−4i)(4i) = 9 − 16(−1) = 9 + 16 = 25, so length = √25 = 5. Step 2 (Normalize): Divide both slots by 5 → [3/5 ; 4i/5]. Step 3 (Born's Rule in the {|0⟩, |1⟩} computational basis): Square slot 1's size by flipping +i → −i first: |4i/5|² = (−4i/5)(4i/5) = −16(−1)/25 = +16/25!",
+          question: "An unnormalized qubit state is given by |ψ̃⟩ = 3|0⟩ + 4i|1⟩. After normalizing to |ψ⟩, what is the probability P(1) of measuring outcome |1⟩ in the computational basis?",
+          options: [
+            "−16/7",
+            "4/7",
+            "16/25 (0.64)",
+            "9/25 (0.36)"
+          ],
+          correct_index: 2,
+          explanation: "Using the Hermitian inner product, ⟨ψ̃|ψ̃⟩ = |3|² + |4i|² = 9 + (−4i)(4i) = 9 + 16 = 25, so ‖ψ̃‖ = 5 and |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩. By Born's rule, P(1) = |⟨1|ψ⟩|² = |4i/5|² = 16/25 = 0.64 (and P(0) = 9/25 = 0.36, summing to 1).",
+          me_analogy: "Normalizing a complex ket by √(∑|cⱼ|²) mirrors computing the magnitude of a complex vibration phasor |A·e^(iφ)| = A (or mass-normalizing a mode shape) so total energy or probability sums cleanly to 1."
+        },
+        {
+          id: "m01_l01_q03",
+          type: "mathematical",
+          hint: "Step 1 (Write as 2-slot lists, pronouncing χ as 'kai'): |χ₊⟩ is [1/√2 ; +i/√2] and |χ₋⟩ is [1/√2 ; −i/√2]. Step 2 (Form the bra ⟨χ₊| by flipping +i → −i): [1/√2 ; +i/√2] becomes [1/√2 , −i/√2] (yes, now both lists have −i in slot 2!). Step 3 (Multiply matching slots using (1/√2)(1/√2) = 1/2): Slot 1 gives (1/2)(1·1) = 1/2; Slot 2 gives (1/2)(−i)(−i) = (1/2)(+i²) = −1/2 (since (−1)(−1) = +1 and i² = −1). Step 4 (Add): 1/2 + (−1/2) = ?",
+          question: "Let |χ₊⟩ = (1/√2)(|0⟩ + i|1⟩) and |χ₋⟩ = (1/√2)(|0⟩ − i|1⟩). What is the Hermitian inner product ⟨χ₊ | χ₋⟩?",
+          options: [
+            "1",
+            "0",
+            "i",
+            "−1"
+          ],
+          correct_index: 1,
+          explanation: "To form the bra ⟨χ₊|, take the conjugate transpose of |χ₊⟩, flipping +i to −i: ⟨χ₊| = (1/√2)[1, −i]. Multiplying by |χ₋⟩ = (1/√2)[1 ; −i] gives (1/2)·(1·1 + (−i)·(−i)) = (1/2)·(1 + i²) = (1/2)·(1 − 1) = 0. Thus |χ₊⟩ and |χ₋⟩ are orthogonal!",
+          me_analogy: "Forgetting the complex conjugate on the bra is like taking a dot product between two mode shapes without using the proper metric—you get a spurious overlap (1 instead of 0) and fail to recognize two orthogonal basis directions."
+        },
+        {
+          id: "m01_l01_q04",
+          type: "mathematical",
+          hint: "A global phase multiplies BOTH slots by the same angle (which is completely invisible). Here, i multiplies ONLY the |1⟩ slot—that's a relative phase! In the {|0⟩, |1⟩} computational basis, both states have slot sizes 3/5 and 4/5, giving 9/25 = 0.36 and 16/25 = 0.64. When mixed in the diagonal {|+⟩, |−⟩} basis, aligned hands add to (3+4)²/50 = 49/50 = 0.98, whereas 90°-apart hands add by Pythagoras to (3²+4²)/50 = 25/50 = 0.50!",
+          question: "Compare two normalized qubit states: |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩ and |φ⟩ = (3/5)|0⟩ + (4/5)|1⟩. Which statement is true?",
+          options: [
+            "They are physically identical because they differ only by an unobservable global phase.",
+            "They have different probabilities in the {|0⟩, |1⟩} basis, but identical probabilities in the {|+⟩, |−⟩} basis.",
+            "They have identical probabilities in the {|0⟩, |1⟩} basis (0.36 and 0.64), but different probabilities in the {|+⟩, |−⟩} basis (P(+) = 0.50 vs. 0.98).",
+            "Neither state is properly normalized because one contains an imaginary amplitude."
+          ],
+          correct_index: 2,
+          explanation: "The factor i multiplies only the |1⟩ component, so it is a relative phase (π/2 vs. 0), not a global phase. Both states yield P(0)=0.36 and P(1)=0.64 in the computational basis, but projecting onto |+⟩ = (|0⟩+|1⟩)/√2 gives P<sub>ψ</sub>(+) = |(3+4i)/(5√2)|² = 25/50 = 0.50 versus P<sub>φ</sub>(+) = |(3+4)/(5√2)|² = 49/50 = 0.98.",
+          me_analogy: "Like combining two harmonic waves (of amplitudes 3/5 and 4/5) in a beam—if they are in phase (0°), their amplitudes add constructively, whereas a 90° phase shift eliminates the cross-term interference."
+        },
+        {
+          id: "m01_l01_q05",
+          type: "conceptual",
+          hint: "Quick decoder: 2-DOF just means our 2 moving spring blocks, x₁(t) and x₂(t) are their positions over time, and |α|² is the probability of getting 0. Remember Slide 13's coin-flip rule: physical gauges record smooth continuous curves in a single run, whereas measuring a qubit returns one random 0 or 1, collapses the state, and requires many repeated shots!",
+          question: "How does reading out the state of a 1-qubit quantum superposition differ fundamentally from measuring the displacements of a classical 2-DOF coupled spring-mass oscillator?",
+          options: [
+            "Classical oscillators cannot conserve total energy, whereas qubits always do.",
+            "A classical oscillator's displacements x₁(t) and x₂(t) can be read continuously and deterministically in one experiment, whereas measuring a qubit yields a single binary outcome (0 or 1), collapses the state, and requires repeated shots to estimate |α|².",
+            "A single qubit automatically solves any N-DOF finite element mesh exponentially faster without measurement overhead.",
+            "Classical coupled oscillators require complex-valued spatial coordinates to beat between masses."
+          ],
+          correct_index: 1,
+          explanation: "While a 2-DOF oscillator's slow beat envelope mathematically mirrors a 1-qubit Rabi oscillation, physical readout is fundamentally different: quantum measurement collapses the superposition to a single basis state with probability given by Born's rule, requiring N<sub>shots</sub> repeated runs (with 1/√N<sub>shots</sub> statistical noise) to estimate probabilities.",
+          me_analogy: "In structural testing, two strain gauges/accelerometers simultaneously record the full continuous displacement history of both masses in one run; in quantum computing, you can only sample one collapsed snapshot per run and must rebuild statistics over many trials."
+        }
+      ];
+
+      // --- State & Elements ---
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipNum) {
+        return document.getElementById(`video-el-${clipNum}`);
+      }
+
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipNum) : slideAudio;
+      }
+
+      function pauseAllMedia() {
+        slideAudio.pause();
+        [1, 2, 3].forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        [1, 2, 3].forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${item.clipNum}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${item.clipNum})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          [1, 2, 3].forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipNum);
+          });
+
+          const vid = getVideoEl(item.clipNum);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${item.clipNum}`;
+          if (shouldAutoPlay) {
+            vid.play().catch(() => {});
+          }
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) {
+            slideAudio.play().catch(() => {});
+          }
+        }
+        syncTimeUI();
+      }
+
+      // Build 14-item Filmstrip
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => {
+          renderStage(idx, lessonPlaying);
+        });
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      [1, 2, 3].forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${n}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipNum === n) {
+            onMediaEnded();
+          }
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) {
+          m.currentTime = 0;
+          m.play().catch(() => {});
+        }
+      });
+
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) {
+          m.play().catch(() => {});
+        } else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+
+      document.getElementById("btn-replay-slide").addEventListener("click", () => {
+        renderStage(currentIndex, true);
+      });
+
+      document.getElementById("btn-prev-slide").addEventListener("click", () => {
+        renderStage(currentIndex - 1, lessonPlaying);
+      });
+      document.getElementById("btn-next-slide").addEventListener("click", () => {
+        renderStage(currentIndex + 1, lessonPlaying);
+      });
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => {
+        isSeeking = false;
+      });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") {
+          renderStage(currentIndex + 1, lessonPlaying);
+        } else if (e.key === "ArrowLeft") {
+          renderStage(currentIndex - 1, lessonPlaying);
+        } else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      // --- View Switcher ---
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      // --- Self-Grading Quiz with Step-by-Step Algebra Hints ---
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => {
+          if (quizAnswers[q.id] === q.correct_index) correct += 1;
+        });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+
+          const header = document.createElement("div");
+          header.style.display = "flex";
+          header.style.justifyContent = "space-between";
+          header.style.alignItems = "center";
+          header.style.flexWrap = "wrap";
+          header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex";
+          rightGroup.style.alignItems = "center";
+          rightGroup.style.gap = "0.5rem";
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-outline btn-sm";
+          hintBtn.textContent = "💡 Basic Algebra Hint";
+
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem";
+          idCode.style.color = "var(--muted)";
+          idCode.textContent = q.id;
+
+          rightGroup.appendChild(hintBtn);
+          rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup);
+          card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0";
+          promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden";
+          hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => {
+            hintBox.classList.toggle("is-hidden");
+          });
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optsWrap);
+          card.appendChild(feedback);
+          quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        quizAnswers = {};
+        renderQuiz();
+      });
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

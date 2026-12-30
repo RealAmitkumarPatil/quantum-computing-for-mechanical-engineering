@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4, Lesson 3: QAOA for Discrete Truss Sizing</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_10.html">← Lesson 5.4 (VQE)</a> <a class="back-link" href="lesson_12.html">Next: Lesson 5.6 (QLBM CFD) →</a>
+          <span class="course-badge">Module 5 · Lesson 5.5 + Project 3 Part C</span>
+          <strong style="font-size:0.93rem;">QAOA Discrete Truss Sizing vs. Classical MILP</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (4 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — QAOA Interference Amplification</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_23_qaoa_phase_mixer.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — QAOA Heuristics vs Classical Branch-and-Bound</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_24_qaoa_vs_branch_bound.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (4 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 4</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Project 3 QAOA Verification &amp; Interactive (γ, β) Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit QAOA + Brute-Force MILP)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Plots verify Project 3 Qiskit QAOA (p=1 hitting <code>81.0%</code> and p=2 hitting <code>99.7%</code> optimal <code>|10⟩</code> vs. exact enumeration cost <code>1.0</code>).</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/project_03_qaoa_truss_sizing.png" alt="Project 3 Part C QAOA p=1 and p=2 probability distribution vs exact QUBO costs">
+          <figcaption><strong>Left:</strong> Starting at uniform 25% guessing baseline, QAOA <span class="math">p=1</span> boosts <span class="math">|10⟩</span> (Cost = 1) to 81.0% and <span class="math">p=2</span> concentrates 99.7% (matching 10,000 Qiskit shots). <strong>Right:</strong> Honest log-log condition number <span class="math">κ</span> suppression across FEA meshes.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Design (x₁, x₂)</th><th>Cost C</th><th>p = 0 Random</th><th>p = 2 QAOA (Project 3)</th></tr></thead>
+          <tbody>
+            <tr><td>|00⟩ (Collapse)</td><td><code>4.0</code></td><td>25.0%</td><td>0.0%</td></tr>
+            <tr><td><strong>|10⟩ (Optimal Light Bar)</strong></td><td><code>1.0 ★</code></td><td>25.0%</td><td><strong>99.7% ✓</strong></td></tr>
+            <tr><td>|01⟩ (Heavier Valid)</td><td><code>2.0</code></td><td>25.0%</td><td>0.2%</td></tr>
+            <tr><td>|11⟩ (Overbuilt)</td><td><code>7.0</code></td><td>25.0%</td><td>0.1%</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
+            <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps Exact p=1 QAOA Phase γ &amp; Mixer β Truss Optimizer</strong>
+            <button type="button" class="btn btn-teal" id="l11-opt-btn" style="padding:0.32rem 0.72rem; font-size:0.82rem;">Load Optimal p=1 (81.0% |10⟩)</button>
+          </div>
+          <canvas id="l11-canvas" width="760" height="220" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Cost Angle γ (rad): <span id="l11-g-val" style="color:var(--accent);">2.20</span>
+              <input id="l11-g" type="range" min="0.00" max="3.14" step="0.01" value="2.20" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Mixer Angle β (rad): <span id="l11-b-val" style="color:var(--teal);">2.23</span>
+              <input id="l11-b" type="range" min="0.00" max="3.14" step="0.01" value="2.23" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <div class="explorer-metrics" id="l11-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-amp-mechanical-engineering-bridge-binary-catalog-bars-to-qubo">0. Warm-Up &amp; Mechanical Engineering Bridge: Binary Catalog Bars to QUBO</a><a href="#sec-1-exact-qubo-to-ising-translation-xi-1-zi2">1. Exact QUBO-to-Ising Translation (<span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span></span>)</a><a href="#sec-2-inside-qaoa-phase-separation-x-mixer-interference-amp-circuit-synthesis">2. Inside QAOA: Phase Separation, X-Mixer Interference &amp; Circuit Synthesis</a><a href="#sec-3-physics-integrity-check-qaoa-vs-classical-milp-amp-hardware-limits">3. Physics Integrity Check: QAOA vs. Classical MILP &amp; Hardware Limits</a><a href="#sec-4-formula-quick-reference-cheat-sheet">4. Formula Quick-Reference Cheat Sheet</a><a href="#sec-5-common-misconceptions-amp-pitfalls">5. Common Misconceptions &amp; Pitfalls</a><a href="#sec-6-self-check-practice-problems">6. Self-Check Practice Problems</a><a href="#sec-summary-checklist">Summary Checklist</a></nav>
+<p><strong>Course Bridge:</strong> In <code>Lesson 4.2</code>, displacements <span class="math">u<sub>i</sub> ∈ ℝ</span> were continuous variables smoothly minimizing total potential energy <span class="math">Π(<strong>u</strong>)</span>. Structural optimization, however, often jumps from smooth calculus to <strong>combinatorial integer choices</strong>: steel suppliers only stock discrete catalog bar sizes—say <em>Light I-beam</em> (<span class="math">x<sub>i</sub> = 0</span>) or <em>Heavy I-beam</em> (<span class="math">x<sub>i</sub> = 1</span>). Across <span class="math">M</span> structural members, that leaves <span class="math">2<sup>M</sup></span> discrete configurations! With <span class="math">M = 100</span> bars, brute-force enumeration requires <span class="math">2<sup>100</sup> ≈ 1.27 × 10<sup>30</sup></span> FEA solves.</p>
+<p>The <strong>Quantum Approximate Optimization Algorithm (QAOA)</strong>—paired directly with <strong>Project 3 Part C</strong> (<code>projects/project_03_truss_fea_hhl_qaoa/</code>)—translates discrete catalog choices (<strong>QUBO</strong>: <em>Quadratic Unconstrained Binary Optimization</em>) into diagonal Ising Pauli spin Hamiltonians (<span class="math">H<sub>C</sub></span>) and alternates phase-tagging rotations with transverse quantum mixers to amplify low-cost structural designs through interference. Just as importantly, <strong>engineering honesty</strong> demands comparing QAOA step by step against industrial Mixed-Integer Linear Programming (<strong>MILP</strong> Branch-and-Bound) solvers and exposing two practical barriers: <strong>soft-penalty constraint leakage</strong> and planar <strong><code>SWAP</code> routing depth</strong>.</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li><strong>Formulate discrete structural sizing as a QUBO problem</strong>, converting binary design variables <span class="math">x<sub>i</sub> ∈ {0, 1}</span> and structural load-bearing constraints into quadratic penalty weights <span class="math">P(∑ x<sub>i</sub> - k)<sup>2</sup></span> using binary idempotency <span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span>.</li><li><strong>Map QUBO costs exactly into Pauli-<span class="math">Z</span> Ising spin Hamiltonians <span class="math">H<sub>C</sub></span></strong> via <span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span></span> and verify diagonal eigenvalues directly across all bitstrings.</li><li><strong>Synthesize QAOA circuits layer by layer</strong>, deriving exact gate decompositions (<span class="math">R<sub>Z</sub></span> and <span class="math">R<sub>ZZ</sub> = CNOT–R<sub>Z</sub>–CNOT</span>) for cost separator <span class="math">U<sub>C</sub>(γ) = e<sup>-iγ H<sub>C</sub></sup></span> and transverse mixer <span class="math">U<sub>M</sub>(β) = e<sup>-iβ∑ X<sub>i</sub></sup></span>.</li><li><strong>Compute and interpret QAOA interference amplitudes</strong> across depths <span class="math">p = 1</span> (<span class="math">81.0%</span>) and <span class="math">p = 2</span> (<span class="math">99.7%</span>) on Project 3's 2-bar truss relative to the <span class="math">25%</span> uniform random baseline.</li><li><strong>Audit QAOA realistically against Classical Branch-and-Bound MILP</strong>, diagnosing penalty-tuning failures, hardware <code>SWAP</code> overhead on dense trusses, and variational parameter challenges.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-amp-mechanical-engineering-bridge-binary-catalog-bars-to-qubo" class="notes-h2">0. Warm-Up &amp; Mechanical Engineering Bridge: Binary Catalog Bars to QUBO</h2>
+<p>Consider choosing discrete steel cross-sections <span class="math">x<sub>1</sub>, x<sub>2</sub> ∈ {0, 1}</span> for two candidate truss bars (<span class="math">x<sub>i</sub> = 1</span> selects Bar <span class="math">i</span> / upgrades to the heavier section; <span class="math">x<sub>i</sub> = 0</span> leaves it out / light):</p>
+<ul><li>Bar 1 costs <strong><span class="math">1</span> mass unit</strong> (<span class="math">+x<sub>1</sub></span>).</li><li>Bar 2 costs <strong><span class="math">2</span> mass units</strong> (<span class="math">+2x<sub>2</sub></span>).</li><li>Engineering strength requirement: <strong>exactly one bar must carry the load</strong> (<span class="math">x<sub>1</sub> + x<sub>2</sub> = 1</span>). Having <span class="math">0</span> bars triggers structural collapse, while purchasing both (<span class="math">x<sub>1</sub> + x<sub>2</sub> = 2</span>) wastes excess steel.</li></ul>
+<p>Because quantum annealers and QAOA optimize <strong>unconstrained</strong> bitstrings, we fold the equality constraint into the objective as a <strong>quadratic penalty</strong> multiplied by penalty stiffness weight <span class="math">P &gt; 0</span> (here <span class="math">P = 4</span>):</p>
+<div class="math-block">C(x<sub>1</sub>, x<sub>2</sub>) = x<sub>1</sub> + 2x<sub>2</sub> + 4(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup></div>
+<h3>Worked Example 1 — QUBO Simplification (<span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span>) &amp; Exact Exhaustive Enumeration</h3>
+<p>Expand <span class="math">(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup></span> algebraically:</p>
+<div class="math-block">(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup> = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + 2x<sub>1</sub> x<sub>2</sub> - 2x<sub>1</sub> - 2x<sub>2</sub> + 1</div>
+<p>Apply the fundamental <strong>binary bit rule</strong>: for <span class="math">x<sub>i</sub> ∈ {0, 1}</span>, <span class="math">0<sup>2</sup> = 0</span> and <span class="math">1<sup>2</sup> = 1</span>, so <strong><span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span> always</strong>! Replace <span class="math">x<sub>1</sub><sup>2</sup> → x<sub>1</sub></span> and <span class="math">x<sub>2</sub><sup>2</sup> → x<sub>2</sub></span>:</p>
+<div class="math-block">(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup> = -x<sub>1</sub> - x<sub>2</sub> + 2x<sub>1</sub> x<sub>2</sub> + 1</div>
+<p>Multiply by <span class="math">P = 4</span> and add linear steel weights <span class="math">x<sub>1</sub> + 2x<sub>2</sub></span>:</p>
+<div class="math-block">C(x<sub>1</sub>, x<sub>2</sub>) = x<sub>1</sub> + 2x<sub>2</sub> + 4(-x<sub>1</sub> - x<sub>2</sub> + 2x<sub>1</sub> x<sub>2</sub> + 1) = <span class="boxed-math">4 - 3x<sub>1</sub> - 2x<sub>2</sub> + 8 x<sub>1</sub> x<sub>2</sub></span></div>
+<p>Evaluate all <span class="math">2<sup>2</sup> = 4</span> binary catalog combinations directly (verifying exact agreement with raw <span class="math">x<sub>1</sub> + 2x<sub>2</sub> + 4(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup></span>):</p>
+<table class="eng-table"><thead><tr><th>Binary Design <span class="math">(x<sub>1</sub>, x<sub>2</sub>)</span></th><th>Engineering Interpretation</th><th>Constraint <span class="math">(x<sub>1</sub>+x<sub>2</sub>-1)<sup>2</sup></span></th><th>Raw Objective</th><th>QUBO Formula <span class="math">4 - 3x<sub>1</sub> - 2x<sub>2</sub> + 8x<sub>1</sub> x<sub>2</sub></span></th></tr></thead><tbody><tr><td><code>(0, 0)</code> <span class="math">→ | 00⟩</span></td><td><strong>0 bars</strong> (structural collapse!)</td><td><span class="math">1</span> (<span class="math">× 4</span>)</td><td><span class="math">0 + 0 + 4 = <strong>4.0</strong></span></td><td><span class="math">4 - 0 - 0 + 0 = <strong>4.0</strong></span></td></tr><tr><td><strong><code>(1, 0)</code> <span class="math">→ | 10⟩</span></strong></td><td><strong>Bar 1 only (optimal light design)</strong></td><td><span class="math">0</span> (<span class="math">× 4</span>)</td><td><span class="math">1 + 0 + 0 = <strong>1.0 ⋆</strong></span></td><td><span class="math">4 - 3 - 0 + 0 = <strong>1.0 ⋆</strong></span></td></tr><tr><td><code>(0, 1)</code> <span class="math">→ | 01⟩</span></td><td>Bar 2 only (valid, heavier)</td><td><span class="math">0</span> (<span class="math">× 4</span>)</td><td><span class="math">0 + 2 + 0 = <strong>2.0</strong></span></td><td><span class="math">4 - 0 - 2 + 0 = <strong>2.0</strong></span></td></tr><tr><td><code>(1, 1)</code> <span class="math">→ | 11⟩</span></td><td>Both bars (redundant heavy)</td><td><span class="math">1</span> (<span class="math">× 4</span>)</td><td><span class="math">1 + 2 + 4 = <strong>7.0</strong></span></td><td><span class="math">4 - 3 - 2 + 8 = <strong>7.0</strong></span></td></tr></tbody></table>
+<p>Unique feasible minimum sits cleanly at <strong><span class="math">(x<sub>1</sub>, x<sub>2</sub>) = (1, 0)</span> (<span class="math">| 10⟩</span>)</strong> with cost <strong><span class="math">C = 1.0</span></strong>!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-exact-qubo-to-ising-translation-xi-1-zi2" class="notes-h2">1. Exact QUBO-to-Ising Translation (<span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span></span>)</h2>
+<p>Quantum gates act natively on Pauli spin operators <span class="math">Z<sub>i</sub> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-1</span></span></span> whose eigenvalues are <span class="math">+1</span> (on <span class="math">| 0⟩</span>) and <span class="math">-1</span> (on <span class="math">| 1⟩</span>), whereas classical engineering bits take values <span class="math">0</span> and <span class="math">1</span>. Bridge them linearly:</p>
+<div class="math-block">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span> ⇒ { state | 0⟩ (Z<sub>i</sub> = +1) ⇒ x<sub>i</sub> = <span class="frac"><span class="num">1 - 1</span><span class="den">2</span></span> = 0;  state | 1⟩ (Z<sub>i</sub> = -1) ⇒ x<sub>i</sub> = <span class="frac"><span class="num">1 - (-1)</span><span class="den">2</span></span> = 1 }</div>
+<h3>Worked Example 2 — Translating Project 3's Truss to Ising Spin Hamiltonian <span class="math">H<sub>C</sub></span></h3>
+<p>Substitute <span class="math">x<sub>1</sub> = <span class="frac"><span class="num">1 - Z<sub>1</sub></span><span class="den">2</span></span></span> and <span class="math">x<sub>2</sub> = <span class="frac"><span class="num">1 - Z<sub>2</sub></span><span class="den">2</span></span></span> directly into <span class="math">C(x<sub>1</sub>, x<sub>2</sub>) = 4 - 3x<sub>1</sub> - 2x<sub>2</sub> + 8 x<sub>1</sub> x<sub>2</sub></span>:</p>
+<ol><li><strong>Linear terms:</strong> <div class="math-block">4 - <span class="frac"><span class="num">3</span><span class="den">2</span></span>(1 - Z<sub>1</sub>) - <span class="frac"><span class="num">2</span><span class="den">2</span></span>(1 - Z<sub>2</sub>) = 4 - 1.5 + 1.5 Z<sub>1</sub> - 1.0 + 1.0 Z<sub>2</sub> = 1.5 I + 1.5 Z<sub>1</sub> + 1.0 Z<sub>2</sub></div></li><li><strong>Quadratic cross-coupling term (<span class="math">8 x<sub>1</sub> x<sub>2</sub></span>):</strong> <div class="math-block">8(<span class="frac"><span class="num">1 - Z<sub>1</sub></span><span class="den">2</span></span>)(<span class="frac"><span class="num">1 - Z<sub>2</sub></span><span class="den">2</span></span>) = 2(1 - Z<sub>1</sub> - Z<sub>2</sub> + Z<sub>1</sub> Z<sub>2</sub>) = 2.0 I - 2.0 Z<sub>1</sub> - 2.0 Z<sub>2</sub> + 2.0 Z<sub>1</sub> Z<sub>2</sub></div></li><li><strong>Sum both parts carefully:</strong> <div class="math-block"><span class="boxed-math">H<sub>C</sub> = (1.5 + 2.0)I + (1.5 - 2.0)Z<sub>1</sub> + (1.0 - 2.0)Z<sub>2</sub> + 2.0 Z<sub>1</sub> Z<sub>2</sub> = 3.5 I - 0.5 Z<sub>1</sub> - 1.0 Z<sub>2</sub> + 2.0 Z<sub>1</sub> Z<sub>2</sub></span></div></li></ol>
+<p>Verify all four diagonal energies of <span class="math">H<sub>C</sub></span> in Project 3 (<code>CANONICAL_H_C</code>):</p>
+<ul><li>On <span class="math">| 00⟩</span> (<span class="math">Z<sub>1</sub>=+1, Z<sub>2</sub>=+1</span>): <span class="math">3.5 - 0.5 - 1.0 + 2.0 = <strong>4.0</strong> ✓</span></li><li>On <span class="math">| 01⟩</span> (<span class="math">Z<sub>1</sub>=+1, Z<sub>2</sub>=-1</span>): <span class="math">3.5 - 0.5 + 1.0 - 2.0 = <strong>2.0</strong> ✓</span></li><li>On <span class="math">| 10⟩</span> (<span class="math">Z<sub>1</sub>=-1, Z<sub>2</sub>=+1</span>): <span class="math">3.5 + 0.5 - 1.0 - 2.0 = <strong>1.0</strong> ✓</span></li><li>On <span class="math">| 11⟩</span> (<span class="math">Z<sub>1</sub>=-1, Z<sub>2</sub>=-1</span>): <span class="math">3.5 + 0.5 + 1.0 + 2.0 = <strong>7.0</strong> ✓</span></li></ul>
+<hr class="notes-rule">
+<h2 id="sec-2-inside-qaoa-phase-separation-x-mixer-interference-amp-circuit-synthesis" class="notes-h2">2. Inside QAOA: Phase Separation, X-Mixer Interference &amp; Circuit Synthesis</h2>
+<p>Notice a puzzle: because <span class="math">H<sub>C</sub></span> is purely diagonal, its time evolution <span class="math">U<sub>C</sub>(γ) = e<sup>-iγ H<sub>C</sub></sup></span> only rotates complex phases without changing <span class="math">|amplitude|<sup>2</sup></span> at all! Why doesn't QAOA stay stuck at <span class="math">25% / 25% / 25% / 25%</span>?</p>
+<p>Because QAOA (invented by <strong>Farhi, Goldstone, and Gutmann, 2014</strong>) borrows an insight straight out of mechanical wave optics and discrete adiabatic evolution: <strong>alternate phase tagging with bit-flip mixing</strong>!</p>
+<p>Walk through the circuit recipe repeated for <span class="math">p</span> alternating layers (<code>gammas = [γ_1..γ_p]</code>, <code>betas = [β_1..β_p]</code>):</p>
+<ol><li><strong>Equal Superposition Initialization:</strong> Apply Hadamards <span class="math">H<sup>⊗ n</sup></span> to <span class="math">| 00⟩ ⇒ | +⟩<sup>⊗ 2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 00⟩ + | 01⟩ + | 10⟩ + | 11⟩)</span>, giving uniform <span class="math">25%</span> random guessing baseline.</li><li><strong>Cost Phase Separator <span class="math">U<sub>C</sub>(γ) = e<sup>-iγ H<sub>C</sub></sup></span>:</strong> Leaves bit probabilities untouched while imprinting cost-proportional clock phase <span class="math">e<sup>-iγ C(x)</sup></span> onto each basis design <span class="math">| x⟩</span>. <p>Ignoring unobservable global phase <span class="math">e<sup>-i 3.5γ I</sup></span>, translate each Pauli term into exact hardware gates (recall Qiskit convention <span class="math">R<sub>Z</sub>(α) = e<sup>-i<span class="frac"><span class="num">α</span><span class="den">2</span></span> Z</sup></span>, <span class="math">R<sub>ZZ</sub>(α) = e<sup>-i<span class="frac"><span class="num">α</span><span class="den">2</span></span> Z⊗ Z</sup></span>):</p>
+<ul><li><span class="math">-0.5γ Z<sub>1</sub> ⇒ R<sub>Z</sub>(-1.0γ)</span> on Wire 1;</li><li><span class="math">-1.0γ Z<sub>2</sub> ⇒ R<sub>Z</sub>(-2.0γ)</span> on Wire 2;</li><li><span class="math">+2.0γ Z<sub>1</sub> Z<sub>2</sub> ⇒ R<sub>ZZ</sub>(+4.0γ)</span> synthesized explicitly as <strong><code>CNOT(1→2) — R_Z(4γ) on Wire 2 — CNOT(1→2)</code></strong>!</li></ul></li><li><strong>Transverse Bit-Flip Mixer <span class="math">U<sub>M</sub>(β) = e<sup>-iβ (X<sub>1</sub> + X<sub>2</sub>)</sup></span>:</strong> Executes parallel <span class="math">R<sub>X</sub>(2β)</span> rotations simultaneously on every qubit (<code>rx(2*beta)</code> in Project 3 <code>simulation.py</code>), scrambling neighbors together so cost-tagged phases interfere constructively onto low-cost states and cancel high-cost states!</li></ol>
+<h3>Worked Example 3 — Exact Project 3 <span class="math">p = 1</span> vs. <span class="math">p = 2</span> QAOA Results &amp; Penalty-Failure Trap</h3>
+<ol><li><strong>Project 3 exact <span class="math">p = 1</span> and <span class="math">p = 2</span> truss optimization (<code>simulation.py</code>):</strong> <ul><li><strong>Baseline (<span class="math">p = 0</span>):</strong> Uniform <span class="math">| +⟩<sup>⊗ 2</sup></span> guesses optimal <span class="math">| 10⟩</span> only <strong><span class="math">25.0%</span></strong> of shots, expected cost <span class="math">⟨ H<sub>C</sub>⟩ = <span class="frac"><span class="num">4+2+1+7</span><span class="den">4</span></span> = <strong>3.500</strong></span>.</li><li><strong>Single QAOA round (<span class="math">p = 1</span>, <span class="math">γ<sub>1</sub> ≈ 2.2045 rad</span>, <span class="math">β<sub>1</sub> ≈ 2.2261 rad</span>):</strong> <p>Phase separator rotates basis states by angles <span class="math">-8.818, -4.409, -2.2045, -15.4315 rad</span>; applying <span class="math">R<sub>X</sub>(2β<sub>1</sub>) ⊗ R<sub>X</sub>(2β<sub>1</sub>)</span> channels amplitudes straight into optimal light design:</p>
+<div class="math-block">P(| 10⟩) = <strong>81.04%</strong>,    P(| 01⟩) = 11.18%,    P(| 00⟩) = 6.84%,    P(| 11⟩) = 0.94%,    ⟨ H<sub>C</sub>⟩ = <strong>1.373</strong></div></li><li><strong>Two QAOA rounds (<span class="math">p = 2</span>, BFGS-tuned angles):</strong> Interference concentrates <strong><span class="math">P(| 10⟩) = <strong>99.66%</strong></span></strong> (<span class="math">∼ 99.7%</span> across <span class="math">10,000</span> Qiskit <code>StatevectorSampler</code> shots!), slashing invalid leakage below <span class="math">0.4%</span>!</li></ul></li><li><strong>Constraint Leakage Pitfall — What Happens When Penalty Weight <span class="math">P</span> Is Too Small?</strong> <p>Suppose an engineer carelessly picks penalty stiffness <span class="math">P = 0.5</span> instead of <span class="math">P = 4</span>:</p>
+<div class="math-block">C<sub>bad</sub>(x<sub>1</sub>, x<sub>2</sub>) = x<sub>1</sub> + 2x<sub>2</sub> + 0.5(x<sub>1</sub> + x<sub>2</sub> - 1)<sup>2</sup></div>
+<p>Evaluate all four designs:</p>
+<ul><li><code>(0, 0)</code> collapse: <span class="math">0 + 0 + 0.5(1) = <strong>0.50</strong></span>!</li><li><code>(1, 0)</code> valid bar 1: <span class="math">1 + 0 + 0 = <strong>1.00</strong></span>.</li><li><code>(0, 1)</code> valid bar 2: <span class="math">0 + 2 + 0 = 2.00</span>.</li><li><code>(1, 1)</code> redundant: <span class="math">3 + 0.5(1) = 3.50</span>.</li></ul>
+<p>Because <strong><span class="math">0.50 &lt; 1.00</span></strong>, even a <strong>perfect quantum computer</strong> finds <code>(0, 0)</code>—recommending total <strong>structural collapse</strong> just to save bar mass! You must set <span class="math">P</span> strictly larger than the maximum possible cost reduction across violated bars (here <span class="math">P &gt; 2</span>), yet not so huge (<span class="math">P = 10,000</span>) that dynamic phase wrapping destroys optimizer smoothness!</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-physics-integrity-check-qaoa-vs-classical-milp-amp-hardware-limits" class="notes-h2">3. Physics Integrity Check: QAOA vs. Classical MILP &amp; Hardware Limits</h2>
+<p>Should structural optimization groups replace <code>Gurobi</code>, <code>HiGHS</code>, or <code>SCIP</code> Branch-and-Bound Mixed-Integer Linear Programming (<strong>MILP</strong>) solvers with shallow NISQ QAOA today? <strong>Absolutely not—here is why:</strong></p>
+<ol><li><strong>Circuit Depth vs. Bar Connectivity (<code>SWAP</code> Overhead):</strong> <p>In a planar finite-element bridge truss where Node 1 connects across long diagonal braces to Nodes 8, 12, and 25, every <span class="math">Z<sub>i</sub> Z<sub>j</sub></span> coupling needs a 2-qubit <span class="math">R<sub>ZZ</sub></span> interaction. On 2D nearest-neighbor superconducting chips (<code>Lesson 3.3</code>), each non-adjacent bar coupling forces chains of <strong><code>SWAP</code> gates</strong> (<span class="math">1 SWAP = 3 CNOTs</span>!). By <span class="math">M = 30–50</span> coupled bars, two-qubit depth explodes far past NISQ <span class="math">(1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup></span> survival limits.</p></li><li><strong>Classical Branch-and-Bound Gives Exact Dual Certificates:</strong> <p>Linear programming relaxations + cutting planes prune suboptimal discrete branches rigorously and prove <strong>exact global optimality gaps</strong> across thousands of sparse catalog variables in seconds—whereas QAOA is an <strong>approximate variational heuristic</strong> with zero provable optimality guarantee at fixed finite <span class="math">p</span>.</p></li><li><strong>Soft Constraints Leak Infeasible Designs:</strong> <p>MILP enforces hard stress, buckling, and equilibrium constraints (<span class="math">x<sub>1</sub> + x<sub>2</sub> = 1</span>) natively. QUBO penalties require delicate penalty scaling <span class="math">P</span> and still risk outputting collapsed <code>00</code> shots if hardware noise or insufficient depth blurs the wavepacket.</p></li><li><strong>Honest Research Frontier:</strong> Where QAOA stays scientifically active involves dense spin-glass / MaxCut / non-convex graph topologies lacking tight linear relaxations, warm-started initial states, and high-connectivity neutral-atom / trapped-ion architectures—<strong>always benchmarked fairly against classical Branch-and-Bound!</strong></li></ol>
+<table class="eng-table"><thead><tr><th>Comparison Criterion</th><th>Classical <strong>MILP (Branch-and-Bound)</strong></th><th>Simulated Annealing (Classical)</th><th>Quantum <strong>QAOA</strong></th></tr></thead><tbody><tr><td><strong>Optimality Proof</strong></td><td><strong>Yes</strong> (exact LP dual lower bound gap)</td><td>No (stochastic heuristic)</td><td>No (variational bound only)</td></tr><tr><td><strong>Equality Constraints</strong></td><td>Exact native linear inequalities</td><td>Soft penalties</td><td>Soft QUBO penalties (<span class="math">P(∑ x - k)<sup>2</sup></span>)</td></tr><tr><td><strong>Hardest Bottleneck</strong></td><td>Exponential worst-case branching tree on dense coupled instances</td><td>Slow cooling across narrow barriers</td><td>Two-qubit <code>SWAP</code> depth, <span class="math">T<sub>2</sub></span> noise, outer <span class="math">(γ, β)</span> barren angles</td></tr><tr><td><strong>Current Engineering Use</strong></td><td><strong>Standard for truss catalog sizing today</strong></td><td>Quick metaheuristic prototyping</td><td>Small-scale research &amp; benchmark algorithms</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-4-formula-quick-reference-cheat-sheet" class="notes-h2">4. Formula Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Exact Formula / Gate</th><th>Physical / Structural Role</th></tr></thead><tbody><tr><td><strong>Binary Idempotency</strong></td><td><span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span> for <span class="math">x<sub>i</sub> ∈ {0, 1}</span></td><td>Collapses quadratic squares into linear terms inside QUBO</td></tr><tr><td><strong>Spin Mapping</strong></td><td><span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span></span> (<span class="math">| 0⟩→ 0</span>, <span class="math">| 1⟩→ 1</span>)</td><td>Translates binary bits into Pauli spin-<span class="math">Z</span> Hamiltonian <span class="math">H<sub>C</sub></span></td></tr><tr><td><strong>2-Bar Truss Ising</strong></td><td><span class="math">H<sub>C</sub> = 3.5I - 0.5Z<sub>1</sub> - 1.0Z<sub>2</sub> + 2.0Z<sub>1</sub> Z<sub>2</sub></span></td><td>Locks optimal light bar <span class="math">| 10⟩</span> at lowest eigenvalue <span class="math">1.0</span></td></tr><tr><td><strong>Phase Separator</strong></td><td><span class="math">U<sub>C</sub>(γ) = e<sup>-iγ H<sub>C</sub></sup></span> (<code>R_Z</code>, <code>CNOT–R_Z–CNOT</code>)</td><td>Tags each truss design with phase proportional to structural cost</td></tr><tr><td><strong>Transverse Mixer</strong></td><td><span class="math">U<sub>M</sub>(β) = e<sup>-iβ∑ X<sub>i</sub></sup> = R<sub>X</sub>(2β)<sup>⊗ n</sup></span></td><td>Drives bit-flip interference onto minimum-cost states</td></tr><tr><td><strong>Approximation Ratio</strong></td><td><span class="math">r<sub>approx</sub> = <span class="frac"><span class="num">C<sub>max</sub> - ⟨ H<sub>C</sub>⟩</span><span class="den">C<sub>max</sub> - C<sub>min</sub></span></span></span></td><td>Measures closeness to optimal design (<span class="math">1.0 =</span> perfect ground hit)</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-common-misconceptions-amp-pitfalls" class="notes-h2">5. Common Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Reality Check (Why It Breaks)</th></tr></thead><tbody><tr><td><strong>"Phase separator <span class="math">U<sub>C</sub>(γ)</span> alone changes measurement probabilities."</strong></td><td>Diagonal <span class="math">Z</span> gates only shift complex phases (<span class="math">| e<sup>-iγ E</sup>|<sup>2</sup> = 1</span>). Without transverse <span class="math">X</span>-mixer <span class="math">U<sub>M</sub>(β)</span>, every outcome probability remains locked at uniform <span class="math">25%</span>!</td></tr><tr><td><strong>"Any positive penalty weight <span class="math">P &gt; 0</span> enforces <span class="math">x<sub>1</sub> + x<sub>2</sub> = 1</span>."</strong></td><td>If <span class="math">P</span> is too small (e.g., <span class="math">P = 0.5 &lt; c<sub>min</sub></span>), violating the constraint (<code>00</code> collapse!) becomes cheaper than paying for a valid bar! Penalty <span class="math">P</span> must dominate objective savings.</td></tr><tr><td><strong>"Huge penalty weight <span class="math">P = 10<sup>6</sup></span> is always safer in QAOA."</strong></td><td>Extreme <span class="math">P</span> makes tiny angle steps <span class="math">Δγ</span> wrap phases <span class="math">e<sup>-iγ P</sup></span> violently through <span class="math">2π</span> while creating steep narrow energy cliffs that cripple classical optimizers.</td></tr><tr><td><strong>"QAOA automatically beats classical integer optimization on industrial trusses."</strong></td><td>Sparse truss MILP solves thousands of discrete bars to proven optimality via Branch-and-Bound + cutting planes, whereas dense <code>SWAP</code> chains and gate errors cap raw NISQ QAOA.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-self-check-practice-problems" class="notes-h2">6. Self-Check Practice Problems</h2>
+<h3>Problem 1 — 3-Bar Discrete Bridge Sizing QUBO to Ising Translation</h3>
+<p>Consider choosing <strong>two active bars out of three candidates</strong> (<span class="math">x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 2</span>, <span class="math">x<sub>i</sub> ∈ {0, 1}</span>) with individual catalog costs <span class="math">c = (2, 3, 5)</span> and penalty weight <span class="math">P = 6</span>:</p>
+<div class="math-block">C(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) = 2x<sub>1</sub> + 3x<sub>2</sub> + 5x<sub>3</sub> + 6(x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> - 2)<sup>2</sup></div>
+<ol><li>Expand <span class="math">(x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> - 2)<sup>2</sup></span> using <span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span> to write <span class="math">C</span> in simplified QUBO polynomial form <span class="math">c<sub>0</sub> + ∑ a<sub>i</sub> x<sub>i</sub> + ∑<sub>i&lt;j</sub> b<sub>ij</sub> x<sub>i</sub> x<sub>j</sub></span>.</li><li>Substitute <span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub></span><span class="den">2</span></span></span> to derive exact Ising spin coefficients <span class="math">H<sub>C</sub> = h<sub>0</sub> I + h<sub>1</sub> Z<sub>1</sub> + h<sub>2</sub> Z<sub>2</sub> + h<sub>3</sub> Z<sub>3</sub> + J(Z<sub>1</sub> Z<sub>2</sub> + Z<sub>1</sub> Z<sub>3</sub> + Z<sub>2</sub> Z<sub>3</sub>)</span>.</li><li>Identify the unique optimal bitstring <span class="math">| x<sub>1</sub> x<sub>2</sub> x<sub>3</sub>⟩</span> and verify its <span class="math">H<sub>C</sub></span> eigenvalue!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Simplified QUBO (<span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span>):</strong> <div class="math-block">(x<sub>1</sub>+x<sub>2</sub>+x<sub>3</sub>-2)<sup>2</sup> = ∑ x<sub>i</sub><sup>2</sup> + 2(x<sub>1</sub>x<sub>2</sub> + x<sub>1</sub>x<sub>3</sub> + x<sub>2</sub>x<sub>3</sub>) - 4∑ x<sub>i</sub> + 4 = 4 - 3(x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub>) + 2(x<sub>1</sub>x<sub>2</sub> + x<sub>1</sub>x<sub>3</sub> + x<sub>2</sub>x<sub>3</sub>)</div>
+<p>Multiply by <span class="math">P = 6</span> and add <span class="math">2x<sub>1</sub> + 3x<sub>2</sub> + 5x<sub>3</sub></span>:</p>
+<div class="math-block">C(x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) = <strong>24 - 16x<sub>1</sub> - 15x<sub>2</sub> - 13x<sub>3</sub> + 12(x<sub>1</sub> x<sub>2</sub> + x<sub>1</sub> x<sub>3</sub> + x<sub>2</sub> x<sub>3</sub>)</strong></div></li><li><strong>Exact Ising translation (<span class="math">x<sub>i</sub> = <span class="frac"><span class="num">1-Z<sub>i</sub></span><span class="den">2</span></span></span>, <span class="math">x<sub>i</sub> x<sub>j</sub> = <span class="frac"><span class="num">1 - Z<sub>i</sub> - Z<sub>j</sub> + Z<sub>i</sub> Z<sub>j</sub></span><span class="den">4</span></span></span>):</strong> <ul><li>Constant term <span class="math">h<sub>0</sub></span>: <span class="math">24 - <span class="frac"><span class="num">16+15+13</span><span class="den">2</span></span> + 3(<span class="frac"><span class="num">12</span><span class="den">4</span></span>) = 24 - 22 + 9 = <strong>11.0</strong></span>.</li><li>Single-qubit fields <span class="math">Z<sub>i</sub></span>: notice <span class="math">+12 x<sub>i</sub> x<sub>j</sub> = 3(1 - Z<sub>i</sub> - Z<sub>j</sub> + Z<sub>i</sub> Z<sub>j</sub>)</span> contributes <span class="math">-3 Z<sub>i</sub></span> from each of Bar <span class="math">i</span>'s <strong>two</strong> pairs (<span class="math">⇒ -6 Z<sub>i</sub></span>)! Combining with linear <span class="math">-<span class="frac"><span class="num">a<sub>i</sub></span><span class="den">2</span></span> Z<sub>i</sub> = +<span class="frac"><span class="num">16</span><span class="den">2</span></span>, <span class="frac"><span class="num">15</span><span class="den">2</span></span>, <span class="frac"><span class="num">13</span><span class="den">2</span></span></span>: <p><span class="math">h<sub>1</sub> = +8 - 6 = <strong>+2.0</strong></span>, <span class="math">h<sub>2</sub> = +7.5 - 6 = <strong>+1.5</strong></span>, <span class="math">h<sub>3</sub> = +6.5 - 6 = <strong>+0.5</strong></span>.</p></li><li>Pairwise couplings: <span class="math">J = <span class="frac"><span class="num">12</span><span class="den">4</span></span> = <strong>+3.0</strong></span> on all three pairs!</li></ul>
+<div class="math-block">H<sub>C</sub> = 11.0 I + 2.0 Z<sub>1</sub> + 1.5 Z<sub>2</sub> + 0.5 Z<sub>3</sub> + 3.0(Z<sub>1</sub> Z<sub>2</sub> + Z<sub>1</sub> Z<sub>3</sub> + Z<sub>2</sub> Z<sub>3</sub>)</div></li><li><strong>Optimal bitstring check:</strong> Cheapest pair of 2 bars is Bar 1 + Bar 2 (<span class="math">| 110⟩</span>, meaning <span class="math">Z<sub>1</sub> = -1, Z<sub>2</sub> = -1, Z<sub>3</sub> = +1</span>): <div class="math-block">H<sub>C</sub>(| 110⟩) = 11.0 + 2.0(-1) + 1.5(-1) + 0.5(+1) + 3.0(+1 - 1 - 1) = 11 - 2 - 1.5 + 0.5 - 3 = <strong>5.0</strong></div>
+<p>Matching <span class="math">2(1) + 3(1) + 5(0) + 6(2-2)<sup>2</sup> = <strong>5.0</strong> ✓</span> (beats <span class="math">| 101⟩ → 7</span>, <span class="math">| 011⟩ → 8</span>, <span class="math">| 100⟩ → 8</span>, <span class="math">| 111⟩ → 16</span>, and <span class="math">| 000⟩ → 24</span>!).</p></li></ol></div></details>
+<h3>Problem 2 — Checking QAOA Gate Synthesis (<span class="math">R<sub>ZZ</sub> → CNOT–R<sub>Z</sub>–CNOT</span>)</h3>
+<p>Using our 1-indexed two-bar qubits <span class="math">(q<sub>1</sub>, q<sub>2</sub>)</span> matching Worked Example 2, prove by direct <span class="math">4× 4</span> diagonal action on all four computational basis states <span class="math">| 00⟩, | 01⟩, | 10⟩, | 11⟩</span> that applying <code>CNOT(1→2)</code>, then <span class="math">R<sub>Z</sub>(4γ)</span> on target qubit <span class="math">q<sub>2</sub></span>, then <code>CNOT(1→2)</code> implements <span class="math">e<sup>-i 2γ Z<sub>1</sub> Z<sub>2</sub></sup></span> identically!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><p>Track how <code>CNOT(1→2)</code> computes classical parity <span class="math">q<sub>1</sub> ⊕ q<sub>2</sub></span> onto Wire <span class="math">q<sub>2</sub></span> before <span class="math">R<sub>Z</sub>(4γ) = diag(e<sup>-i 2γ</sup>, e<sup>+i 2γ</sup>)</span> applies phase:</p>
+<ul><li><span class="math">| 00⟩  —[CNOT]→  | 00⟩  —[I⊗ R<sub>Z</sub>(4γ)]→  e<sup>-i 2γ</sup>| 00⟩  —[CNOT]→  e<sup>-i 2γ</sup>| 00⟩</span> (matches <span class="math">Z<sub>1</sub> Z<sub>2</sub> = +1 ⇒ e<sup>-i2γ</sup> ✓</span>).</li><li><span class="math">| 01⟩  —[CNOT]→  | 01⟩  —[I⊗ R<sub>Z</sub>(4γ)]→  e<sup>+i 2γ</sup>| 01⟩  —[CNOT]→  e<sup>+i 2γ</sup>| 01⟩</span> (matches <span class="math">Z<sub>1</sub> Z<sub>2</sub> = -1 ⇒ e<sup>+i2γ</sup> ✓</span>).</li><li><span class="math">| 10⟩  —[CNOT]→  | 11⟩  —[I⊗ R<sub>Z</sub>(4γ)]→  e<sup>+i 2γ</sup>| 11⟩  —[CNOT]→  e<sup>+i 2γ</sup>| 10⟩</span> (matches <span class="math">Z<sub>1</sub> Z<sub>2</sub> = -1 ✓</span>).</li><li><span class="math">| 11⟩  —[CNOT]→  | 10⟩  —[I⊗ R<sub>Z</sub>(4γ)]→  e<sup>-i 2γ</sup>| 10⟩  —[CNOT]→  e<sup>-i 2γ</sup>| 11⟩</span> (matches <span class="math">Z<sub>1</sub> Z<sub>2</sub> = +1 ✓</span>).</li></ul></div></details>
+<h3>Problem 3 — Diagnosing Optimal vs. Broken Penalty Scaling</h3>
+<p>Suppose you add an expensive third catalog option with weight <span class="math">c<sub>3</sub> = 9</span> into a sizing problem requiring <span class="math">x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 1</span>, using objective <span class="math">C(x) = 1x<sub>1</sub> + 2x<sub>2</sub> + 9x<sub>3</sub> + P(x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> - 1)<sup>2</sup></span>. (a) What happens if you choose <span class="math">P = 0.8</span>? Compare collapse cost <span class="math">C(0, 0, 0)</span> vs. cheapest valid design <span class="math">C(1, 0, 0)</span>. (b) Prove mathematically what minimum strict integer threshold <span class="math">P<sub>min</sub></span> guarantees <code>(0, 0, 0)</code> can <strong>never</strong> beat even the worst valid single-bar option <span class="math">x = (0, 0, 1)</span>? <em>(Check both <span class="math">(0,0,0)</span> vs. <span class="math">(1,0,0)</span> and <span class="math">(0,0,1)</span> carefully!)</em></p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Test <span class="math">P = 0.8</span>:</strong> <ul><li>Invalid collapse <code>(0,0,0)</code>: <span class="math">C = 0 + 0.8(0 - 1)<sup>2</sup> = <strong>0.80</strong></span>.</li><li>Cheapest valid <code>(1,0,0)</code>: <span class="math">C = 1 + 0 = <strong>1.00</strong></span>.</li></ul>
+<p>Because <span class="math">0.80 &lt; 1.00</span>, the optimizer picks collapse <code>(0,0,0)</code>!</p></li><li><strong>Exact safety threshold:</strong> <ul><li>Guaranteeing invalid <code>(0,0,0)</code> (<code>C = P</code>) cannot beat true optimum <code>(1,0,0)</code> (<code>C = 1</code>) requires <strong><span class="math">P &gt; 1</span></strong>.</li><li>Even stricter (often used cleanly in QUBO design so <em>no</em> invalid state undercuts any valid candidate up to max valid cost <span class="math">c<sub>max</sub> = 9</span>): making <span class="math">P &gt; max(c<sub>i</sub>) = <strong>9</strong></span> (e.g., <span class="math">P = 10</span>) ensures <strong>every</strong> valid single-bar design (<code>cost ≤ 9</code>) strictly outranks <strong>every</strong> zero-bar or double-bar infeasible bitstring (<code>cost ≥ P = 10</code>)! Notice <span class="math">P &gt; c<sub>1</sub> = 1</span> already prevents global optimum takeover, while <span class="math">P &gt; 9</span> cleanly separates the feasible subspace below the infeasible ceiling.</li></ul></li></ol></div></details>
+<h3>Problem 4 — Counting Hardware CNOTs &amp; <code>SWAP</code> Overhead on a 10-Bar Truss</h3>
+<p>Suppose a 10-bar planar bridge truss couples every bar in an all-to-all <span class="math">Z<sub>i</sub> Z<sub>j</sub></span> penalty constraint <span class="math">(∑<sub>i=1</sub><sup>10</sup> x<sub>i</sub> - 4)<sup>2</sup></span> on a quantum chip whose physical qubits sit only in a 1D chain (<span class="math">q<sub>1</sub>–q<sub>2</sub>–…–q<sub>10</sub></span>). Each logical <span class="math">R<sub>ZZ</sub></span> pair requires <span class="math">2</span> CNOTs, and routing all <span class="math">(<span class="frac"><span class="num" style="border-bottom:none;">10</span><span class="den">2</span></span>) = 45</span> pairs along a linear chain with a Swap network adds <span class="math">∼ 45</span> <code>SWAP</code> gates (<span class="math">1 SWAP = 3 CNOTs</span>). Compute total 2-qubit CNOT count for a single <span class="math">p = 3</span> QAOA circuit, and estimate zero-error survival <span class="math">F = (1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup></span> with <span class="math">ε<sub>2</sub> = 0.005</span> (<span class="math">99.5%</span> CNOT fidelity). Compare briefly against classical Branch-and-Bound!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>CNOT count per <span class="math">p = 1</span> layer:</strong> <ul><li>Direct couplings: <span class="math">45  pairs × 2 CNOTs/pair = 90 CNOTs</span>.</li><li>Swap-network routing (<code>45 SWAPs * 3 CNOTs</code>): <span class="math">45 × 3 = 135 CNOTs</span>.</li><li>Total per QAOA round: <span class="math">90 + 135 = <strong>225 CNOTs/layer</strong></span>.</li></ul></li><li><strong>Total 2-qubit gates for <span class="math">p = 3</span> layers &amp; survival probability:</strong> <div class="math-block">N<sub>2Q</sub> = 3 × 225 = <strong>675 CNOTs</strong></div>
+<div class="math-block">F ≈ (0.995)<sup>675</sup> ≈ e<sup>-3.383</sup> ≈ <strong>3.4%</strong></div>
+<p>Even for a tiny <strong>10-bar</strong> truss, <span class="math">&gt;96%</span> of shots suffer at least one hardware error! Meanwhile a classical Branch-and-Bound MILP solver resolves a 10-bar discrete sizing problem in <strong>under 1 millisecond</strong> with a mathematical optimality proof.</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-summary-checklist" class="notes-h2">Summary Checklist</h2>
+<ul><li>Binary sizing <span class="math">x<sub>i</sub> ∈ {0, 1}</span> simplifies via <span class="math">x<sub>i</sub><sup>2</sup> = x<sub>i</sub></span> into a quadratic QUBO polynomial and maps via <span class="math">x<sub>i</sub> = (1 - Z<sub>i</sub>)/2</span> cleanly to diagonal Pauli Hamiltonian <span class="math">H<sub>C</sub></span>.</li><li>Project 3's 2-bar truss QUBO <span class="math">C = x<sub>1</sub> + 2x<sub>2</sub> + 4(x<sub>1</sub>+x<sub>2</sub>-1)<sup>2</sup></span> yields exact <span class="math">H<sub>C</sub> = 3.5I - 0.5Z<sub>1</sub> - 1.0Z<sub>2</sub> + 2.0Z<sub>1</sub> Z<sub>2</sub></span> with optimal bar <span class="math">| 10⟩</span> at cost <span class="math">1.0</span>.</li><li>Alternating cost phases <span class="math">e<sup>-iγ H<sub>C</sub></sup></span> with <span class="math">X</span>-mixers <span class="math">e<sup>-iβ∑ X<sub>i</sub></sup></span> boosts <span class="math">| 10⟩</span> probability from <span class="math">25%</span> (<span class="math">p=0</span>) to <span class="math">81.0%</span> (<span class="math">p=1</span>) and <span class="math">99.7%</span> (<span class="math">p=2</span>).</li><li>Honest industrial benchmarking pairs QAOA strictly against <strong>Branch-and-Bound MILP</strong>, noting soft-penalty leakage and planar <code>SWAP</code> depth overhead.</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 4, Lesson 3 · Combinatorial Truss Catalog Optimization",
+    "audioSrc": "audio/l11_slide_01.mp3",
+    "narration": "Welcome to Lesson 3 of Module 4! Real structural handbooks use discrete catalog steel sizes, not arbitrary floating-point numbers. Today we encode binary truss bar selection into Q-A-O-A quantum interference—and benchmark it fairly against classical integer solvers!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>QAOA for Discrete Truss Sizing</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Turning Catalog Bar Decisions into Quantum Wave Interference</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>QUBO Variable x_i ∈ {0,1}:</strong> <em>Quadratic Unconstrained Binary Optimization</em>: light section (<code>0</code>) vs. heavy beam (<code>1</code>).</li>\n                <li><strong>Ising Hamiltonian H_C:</strong> Diagonal Pauli-Z energy matrix scoring every catalog bar choice.</li>\n                <li><strong>QAOA Loop:</strong> Alternating phase separator <code>e^(−iγH_C)</code> + transverse mixer <code>R_x(2β)</code>.</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.3 Three Pillars: Binary QUBO Sizing, QAOA Phase+Mixer, MILP Baseline\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. QUBO Design</text>\n      <text x=\"60\" y=\"58\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">x_i ∈ {0, 1}</text>\n      <text x=\"60\" y=\"76\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">light vs heavy bar</text>\n      <rect x=\"20\" y=\"96\" width=\"80\" height=\"28\" rx=\"5\" fill=\"#0f4c81\"/>\n      <text x=\"60\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Best: 10 (C=1)</text>\n      <text x=\"60\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">x_i = (1−Z_i)/2</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. QAOA Circuit</text>\n      <text x=\"180\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">|+⟩⊗² (25% eq)</text>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">↓ U_C(γ) phase</text>\n      <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">↓ U_M(β) mixer</text>\n      <text x=\"180\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">p=2 → 99.7% |10⟩!</text>\n      <text x=\"180\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Constructive gain</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. MILP Check</text>\n      <text x=\"300\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">Branch &amp; Bound</text>\n      <text x=\"300\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Exact bounds on</text>\n      <text x=\"300\" y=\"100\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">1,000+ bars!</text>\n      <text x=\"300\" y=\"132\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">QAOA Caveats:</text>\n      <text x=\"300\" y=\"150\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">SWAPs + leakage</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#475569\">Catalog sizing via phase tagging + X-mixer interference</text>\n    </svg><div class=\"svg-caption\">QAOA amplifies low-cost discrete truss designs via phase interference</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. QUBO Design",
+    "subtitle": "Worked Example 0 · Enumerating All 4 Catalog Combinations",
+    "audioSrc": "audio/l11_slide_02.mp3",
+    "narration": "Build a clean two-bar discrete sizing cost function! Let x-one and x-two choose light bar zero or heavy bar one, adding weight plus a safety penalty if zero or two bars carry the load. Because binary bits obey x squared equals x, expanding yields four exact design costs—locking design one-zero as unique lightest optimum at cost one!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 0: Exact 2-Bar Catalog Costs</h3>\n              <p style=\"margin:0;\">Weight <code>x₁ + 2x₂</code> plus penalty <code>4(x₁ + x₂ − 1)² = 4(x₁² + 2x₁x₂ + x₂² − 2x₁ − 2x₂ + 1)</code>:</p>\n              <div class=\"math-block\">\n                Since x_i² = x_i on {0,1}: 4(1 − x₁ − x₂ + 2x₁x₂) + x₁ + 2x₂ = <strong>4 − 3x₁ − 2x₂ + 8x₁x₂</strong><br>\n                • C(0,0) = 4.0 · <strong>C(1,0) = 1.0 (Unique Optimal ✓)</strong> · C(0,1) = 2.0 · C(1,1) = 7.0\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Enumerating All Four Catalog Designs for 2-Bar Truss\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Objective: C(x₁, x₂) = x₁ + 2x₂ + 4(x₁ + x₂ − 1)²</text>\n      <text x=\"180\" y=\"50\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Because x_i² = x_i on {0, 1}: C = 4 − 3x₁ − 2x₂ + 8x₁x₂</text>\n\n      <rect x=\"10\" y=\"80\" width=\"78\" height=\"122\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"49\" y=\"105\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">00</text>\n      <text x=\"49\" y=\"134\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#b91c1c\">C = 4.0</text>\n      <text x=\"49\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">0 bars fail!</text>\n\n      <rect x=\"96\" y=\"80\" width=\"84\" height=\"122\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#047857\" stroke-width=\"2\"/>\n      <text x=\"138\" y=\"105\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">10 (Best!)</text>\n      <text x=\"138\" y=\"134\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#065f46\">C = 1.0 ✓</text>\n      <text x=\"138\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#065f46\">Lightest valid!</text>\n\n      <rect x=\"188\" y=\"80\" width=\"78\" height=\"122\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"227\" y=\"105\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">01</text>\n      <text x=\"227\" y=\"134\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">C = 2.0</text>\n      <text x=\"227\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Heavier bar 2</text>\n\n      <rect x=\"274\" y=\"80\" width=\"76\" height=\"122\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"312\" y=\"105\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">11</text>\n      <text x=\"312\" y=\"134\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#b45309\">C = 7.0</text>\n      <text x=\"312\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">Overbuilt</text>\n    </svg><div class=\"svg-caption\">Design 10 carries the load with minimum structural weight cost 1.0</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. Spin Map H_C",
+    "subtitle": "Converting Binary Bits to Pauli-Z Operators Step by Step",
+    "audioSrc": "audio/l11_slide_03.mp3",
+    "narration": "Now translate zero-one bits into quantum Pauli-Z spins using x equals one minus Z over two! Substituting gives exact Ising Hamiltonian three point five I minus zero point five Z-one minus Z-two plus two Z-one Z-two. Plug in one-zero, and energy evaluates cleanly to one point zero!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Spin Substitution x<sub>i</sub> = (1 − Z<sub>i</sub>)/2</h3>\n              <div class=\"math-block\">\n                • Keep +4: 4 − 3(1−Z₁)/2 − 2(1−Z₂)/2 + 8(1−Z₁)(1−Z₂)/4 = <strong>4 − 1.5 + 1.5Z₁ − 1.0 + 1.0Z₂ + 2 − 2Z₁ − 2Z₂ + 2Z₁Z₂</strong><br>\n                ⇒ <strong>H<sub>C</sub> = 3.5 I − 0.5 Z₁ − 1.0 Z₂ + 2.0 Z₁Z₂</strong> · Check |10⟩ (q₁=1 → Z₁=−1, q₂=0 → Z₂=+1): 3.5 + 0.5 − 1.0 − 2.0 = <strong>1.00</strong> ✓\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Exact Ising Conversion via x_i = (1 - Z_i)/2\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Substitute x_i = (1 − Z_i)/2  (|0⟩→Z=+1→x=0, |1⟩→Z=−1→x=1)</text>\n      <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">H_C = 3.5 I − 0.5 Z₁ − 1.0 Z₂ + 2.0 Z₁Z₂</text>\n\n      <rect x=\"8\" y=\"82\" width=\"344\" height=\"126\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Check Ground State |10⟩ (Z₁ = −1, Z₂ = +1)</text>\n      <text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">E(10) = 3.5 − 0.5(−1) − 1.0(+1) + 2.0(−1)(+1)</text>\n      <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#047857\">= 3.5 + 0.5 − 1.0 − 2.0 = 1.00 = C(1, 0) ✓</text>\n      <text x=\"180\" y=\"186\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">All 4 Ising eigenvalues [4, 2, 1, 7] match QUBO costs identically!</text>\n    </svg><div class=\"svg-caption\">Zero approximation error: Ising energy levels match QUBO identically</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. QAOA Circuit",
+    "subtitle": "Why Phase Tagging Alone Needs an X-Mixer to Interfere",
+    "audioSrc": "audio/l11_slide_04.mp3",
+    "narration": "Inside Q-A-O-A, start all four designs tied equally at twenty-five percent, then repeat two gates! First, cost unitary U-C rotates each design's clock hand proportionally to its cost. Second, transverse X-rotations mix neighbor bits so misaligned bad bars cancel and optimal one-zero shoots tall!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Phase Separator + Transverse Mixer</h3>\n              <ol style=\"margin:0;\">\n                <li>Start uniform <code>|+⟩⊗²</code> (25% chance on every design).</li>\n                <li>Apply <strong>U<sub>C</sub>(γ)</strong>: because <code>R_Z(α)=e^(−i(α/2)Z)</code>, <code>e^(−iγ·2Z₁Z₂)</code> uses <code>CNOT–R_Z(4γ)–CNOT</code> (e.g. <code>γ=0.55</code> rad).</li>\n                <li>Apply <strong>U<sub>M</sub>(β)</strong>: <code>e^(−iβX) = R_X(2β)</code> (<code>β=0.42</code> rad) flips neighbor bits so low-cost <code>|10⟩</code> interferes constructively!</li>\n              </ol>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QAOA Circuit Gate Architecture: H, Cost ZZ, Mixer RX\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"114\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">QAOA Layer p = 1 Quantum Circuit</text>\n      <text x=\"18\" y=\"60\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">q₁: |0⟩</text>\n      <line x1=\"60\" y1=\"56\" x2=\"342\" y2=\"56\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n      <text x=\"18\" y=\"96\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">q₂: |0⟩</text>\n      <line x1=\"60\" y1=\"92\" x2=\"342\" y2=\"92\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n\n      <rect x=\"72\" y=\"42\" width=\"26\" height=\"26\" rx=\"4\" fill=\"#0f4c81\"/>\n      <text x=\"85\" y=\"59\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">H</text>\n      <rect x=\"72\" y=\"78\" width=\"26\" height=\"26\" rx=\"4\" fill=\"#0f4c81\"/>\n      <text x=\"85\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">H</text>\n\n      <rect x=\"116\" y=\"40\" width=\"128\" height=\"68\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#0f766e\" stroke-dasharray=\"3 2\"/>\n      <text x=\"180\" y=\"64\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">Cost U_C(γ) = e^(−iγH_C)</text>\n      <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"9\" fill=\"#0f172a\">R_Z + CNOT–R_Z(4γ)–CNOT</text>\n\n      <rect x=\"262\" y=\"42\" width=\"60\" height=\"26\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"292\" y=\"59\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#ffffff\">R_x(2β)</text>\n      <rect x=\"262\" y=\"78\" width=\"60\" height=\"26\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"292\" y=\"95\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#ffffff\">R_x(2β)</text>\n\n      <text x=\"180\" y=\"152\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Why BOTH steps? U_C(γ) only rotates phase (stuck at 25%!).</text>\n      <text x=\"180\" y=\"174\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">X-mixer flips bits so low-cost phases interfere onto |10⟩!</text>\n    </svg><div class=\"svg-caption\">Alternating diagonal cost and bit-flip mixer transfers probability downhill</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Video: QAOA Wave",
+    "subtitle": "Conceptual Video Checkpoint 1 · Phase Tagging + X-Mixer Boost (8s)",
+    "takeaway": "Conceptual visualization: Cost phases twist clock speeds by structural mass, allowing the X-mixer wave to cancel heavy bars and raise |10>.",
+    "narration": "Q-A-O-A starts all truss choices equal, tags each design phase by cost, then fires an X-mixer wave so bad designs cancel and the best bar shoots tall!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. p=1 vs p=2",
+    "subtitle": "Worked Example 1 · Project 3 QAOA Convergence Results",
+    "audioSrc": "audio/l11_slide_06.mp3",
+    "narration": "Check Project 3's Qiskit verification numbers! Random guessing hits best bar one-zero only twenty-five percent of the time. Running just one Q-A-O-A layer jumps probability to eighty-one percent, and two layers concentrate probability at ninety-nine point seven percent!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Qiskit Probability Concentration</h3>\n              <p style=\"margin:0;\">On Project 3's 2-bar sizing benchmark, optimizing <code>(γ, β)</code> shifts probability away from high-cost <code>|00⟩</code> and <code>|11⟩</code> directly onto optimal <code>|10⟩</code>: <strong>25% (random) → 81.0% (p=1) → 99.7% (p=2)</strong>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Project 3 QAOA Probability Concentration p=0 vs p=1 vs p=2\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Project 3 Qiskit QAOA Boosts Optimal Design |10⟩</text>\n\n      <text x=\"24\" y=\"68\" font-size=\"10.5\" font-weight=\"700\" fill=\"#475569\">Random Guess (p=0):</text>\n      <rect x=\"166\" y=\"53\" width=\"44\" height=\"22\" rx=\"4\" fill=\"#94a3b8\"/>\n      <text x=\"220\" y=\"68\" font-size=\"10\" font-weight=\"700\" fill=\"#475569\">25.0% baseline</text>\n\n      <text x=\"24\" y=\"106\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">QAOA p = 1 Layer:</text>\n      <rect x=\"166\" y=\"91\" width=\"142\" height=\"22\" rx=\"4\" fill=\"#0f4c81\"/>\n      <text x=\"237\" y=\"106\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">81.0% on |10⟩!</text>\n\n      <text x=\"24\" y=\"144\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">QAOA p = 2 Layers:</text>\n      <rect x=\"166\" y=\"129\" width=\"174\" height=\"22\" rx=\"4\" fill=\"#047857\"/>\n      <text x=\"253\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">99.7% on |10⟩! ✓</text>\n\n      <text x=\"180\" y=\"184\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#065f46\">10,000-shot Qiskit sampler matches exact p=2 distribution!</text>\n    </svg><div class=\"svg-caption\">Stacking just p = 2 QAOA layers hits 99.7% exact optimal catalog shots</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Soft Penalties",
+    "subtitle": "Caveat 1 · Why Soft QUBO Constraints Leak Invalid Shots",
+    "audioSrc": "audio/l11_slide_07.mp3",
+    "narration": "Now notice two practical engineering subtleties! QUBO encodes safety rules as soft quadratic penalties rather than hard limits: pick penalty weights too weak and infeasible designs leak out; pick weights too large and optimizer steps overshoot delicate mass differences!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 1: Penalty Tuning vs. Constraint Leakage</h3>\n              <p style=\"margin:0;\">Unlike hard inequality constraints in classical MILP, QUBO turns safety limits into quadratic penalty terms. Set penalty <code>P</code> too low and invalid designs appear; set <code>P</code> huge and parameter steps overshoot!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Penalty Weight Tradeoff: Constraint Leakage vs Steep Barriers\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Penalty Too Weak</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Small P in P(x₁+x₂−1)²</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">QAOA leaks shots into</text>\n      <text x=\"91\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">invalid |00⟩ collapse!</text>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Soft constraints ≠ strict</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Penalty Too Huge</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Giant P overwhelms weights</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">γ steps overshoot fast</text>\n      <text x=\"269\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Optimizer misses subtle gaps!</text>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">Classic MILP wins hard bounds</text>\n    </svg><div class=\"svg-caption\">Soft quadratic penalties always risk non-zero infeasible shot leakage</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. SWAP Overhead",
+    "subtitle": "Caveat 2 · Hardware Routing Depth on Coupled Truss Grids",
+    "audioSrc": "audio/l11_slide_08.mp3",
+    "narration": "And what about larger multi-bay aerospace trusses? Any diagonal Z-i Z-j coupling connecting non-neighbor bars forces planar superconducting chips to insert noisy SWAP chains—expanding two-qubit gate depth rapidly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Caveat 2: Planar Qubit Routing (SWAPs)</h3>\n              <p style=\"margin:0;\">Multi-member trusses couple bars across distant joints. Each non-adjacent <code>Z_i Z_j</code> interaction forces planar superconducting hardware to insert chained <strong>SWAP relays</strong> (3 two-qubit CNOT gates per hop), multiplying gate errors rapidly!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"SWAP Routing Cost on Planar Qubit Grids for Dense Trusses\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Planar Chip Connectivity Bottleneck</text>\n      <circle cx=\"80\" cy=\"86\" r=\"16\" fill=\"#0f4c81\"/>\n      <text x=\"80\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">q₁</text>\n      <line x1=\"96\" y1=\"86\" x2=\"164\" y2=\"86\" stroke=\"#475569\" stroke-width=\"2\"/>\n      <circle cx=\"180\" cy=\"86\" r=\"16\" fill=\"#94a3b8\"/>\n      <text x=\"180\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">q₂</text>\n      <line x1=\"196\" y1=\"86\" x2=\"264\" y2=\"86\" stroke=\"#475569\" stroke-width=\"2\"/>\n      <circle cx=\"280\" cy=\"86\" r=\"16\" fill=\"#0f766e\"/>\n      <text x=\"280\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">q₅</text>\n      <text x=\"180\" y=\"136\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">Every non-adjacent Z₁Z₅ truss tie needs 3+ SWAP gates!</text>\n      <text x=\"180\" y=\"162\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Extra SWAPs multiply two-qubit CNOT errors rapidly (Lesson 3.3).</text>\n    </svg><div class=\"svg-caption\">Dense structural coupling graphs multiply two-qubit depth rapidly</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: MILP Tree",
+    "subtitle": "Conceptual Video Checkpoint 2 · Heuristic QAOA vs. Branch-and-Bound (9s)",
+    "takeaway": "Conceptual visualization: Deterministic Branch-and-Bound prunes catalog combinations rigorously, whereas NISQ QAOA runs as an approximate heuristic.",
+    "narration": "Always check classical baselines! Branch-and-bound solvers deterministically prune catalog trees fast, whereas NISQ Q-A-O-A stays an approximate heuristic bounded by hardware routing depth and noise!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. MILP Baseline",
+    "subtitle": "Physics Integrity Check · Classical Exact Solvers Win Sparse Benchmarks",
+    "audioSrc": "audio/l11_slide_10.mp3",
+    "narration": "Never forget your classical baseline! Commercial branch-and-bound M-I-L-P solvers use linear relaxations and cutting planes to solve thousands of sparse structural bars to provable exact optimality in seconds—making NISQ Q-A-O-A purely exploratory on dense spin-glass benchmarks today!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Honest Benchmark: MILP Branch-and-Bound vs. QAOA</h3>\n              <p style=\"margin:0;\">Sparse integer truss sizing problems with thousands of catalog variables are solved to <strong>certified global optimality</strong> by classical <strong>MILP</strong> (Mixed-Integer Linear Programming) Branch-and-Bound tree search in seconds. Treat QAOA as exploratory research, never a guaranteed drop-in speedup.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Branch-and-Bound MILP vs QAOA Honest Engineering Benchmark\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">MILP Branch &amp; Bound</text>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">✓ Exact optimality certificate</text>\n      <text x=\"91\" y=\"94\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">✓ Hard inequalities enforced</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">✓ Solves 1,000+ catalog bars</text>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Sparse Industrial Winner</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">NISQ QAOA</text>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Approximate heuristic only</text>\n      <text x=\"269\" y=\"94\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Zero dual bound guarantee</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Exploratory dense graphs</text>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">Always verify vs classical!</text>\n    </svg><div class=\"svg-caption\">Certified dual bounds make classical MILP dominant on real sparse engineering sizing</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Summary",
+    "subtitle": "Lesson 4.3 Mastered · QUBO, Ising Spins & QAOA",
+    "audioSrc": "audio/l11_slide_11.mp3",
+    "narration": "Fantastic progress through Lesson 4.3! You now translate QUBO formulas into Ising Hamiltonians, wire Q-A-O-A ZZ phase separators with X mixers, and critique soft penalty and routing trade-offs.",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Discrete Truss QAOA Mastered!</h3>\n              <p style=\"margin:0;\">You can now derive binary QUBO objectives, translate cleanly to Pauli-Z Ising Hamiltonians, wire QAOA phase + mixer layers, and critique QAOA honestly against MILP solvers.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 4.3 QAOA Checklist Complete\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"22\" y=\"36\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">✓  Discrete sizing C(x) simplifies cleanly using x_i² = x_i</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"22\" y=\"87\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">✓  x_i = (1−Z_i)/2 converts QUBO identically to Ising H_C</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"22\" y=\"138\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">✓  Alternating phase + X-mixer amplifies |10⟩ to 99.7%</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"22\" y=\"189\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">✓  MILP branch-and-bound still beats NISQ on sparse trusses</text>\n    </svg><div class=\"svg-caption\">All Project 3 Part C truss optimization checks verified</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Penalty Trap P=0.5",
+    "subtitle": "Soft-Penalty Collapse Pitfall (P = 0.5 vs. Safe P = 4.0)",
+    "audioSrc": "audio/l11_slide_extra1.mp3",
+    "narration": "Watch out for the soft-penalty collapse trap! If you choose penalty stiffness P equal to zero point five instead of four, zero-bar collapse drops to cost zero point five—cheaper than the true valid optimum! Soft penalties must always dominate the heaviest constraint tradeoff!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Why Weak QUBO Penalties Output Collapse</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>With Weak P = 0.5:</strong> Zero-bar collapse <span class=\"math\">(0,0)</span> scores <span class=\"math\">0 + 0.5(1) = 0.50</span> &lt; valid <span class=\"math\">(1,0) = 1.00</span>!</li>\n                <li><strong>With Safe P = 4.0:</strong> Collapse <span class=\"math\">(0,0) = 4.00</span> cleanly loses to <span class=\"math\">(1,0) = 1.00 ★</span>.</li>\n                <li><strong>Safety Rule:</strong> Pick <span class=\"math\">P &gt; max(c_i)</span>—never gigantic <span class=\"math\">10⁶</span> that breaks optimizer smoothness!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"QAOA Penalty Weight Failure P=0.5 Collapse vs P=4 Valid\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Weak Penalty P = 0.5 ✗</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Collapse (0,0): C = 0.50 ★</text>\n      <text x=\"91\" y=\"90\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Valid (1,0): C = 1.00</text>\n      <text x=\"91\" y=\"116\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Valid (0,1): C = 2.00</text>\n      <rect x=\"22\" y=\"144\" width=\"138\" height=\"44\" rx=\"7\" fill=\"#b91c1c\"/>\n      <text x=\"91\" y=\"170\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Solver picks collapse!</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Safe Penalty P = 4.0 ✓</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Collapse (0,0): C = 4.00</text>\n      <text x=\"269\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Valid (1,0): C = 1.00 ★</text>\n      <text x=\"269\" y=\"116\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Valid (0,1): C = 2.00</text>\n      <rect x=\"200\" y=\"144\" width=\"138\" height=\"44\" rx=\"7\" fill=\"#047857\"/>\n      <text x=\"269\" y=\"170\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Locks |10⟩ optimum ✓</text>\n    </svg><div class=\"svg-caption\">Soft constraints leak infeasible shots if penalty stiffness is mis-scaled</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. 3-Bar & SWAP Depth",
+    "subtitle": "3-Bar Bridge H_C & 10-Bar Linear SWAP Routing Depth (675 CNOTs)",
+    "audioSrc": "audio/l11_slide_extra2.mp3",
+    "narration": "Now scale from two bars up to a three-bar bridge and a coupled ten-bar truss! Three coupled bars need triangle ZZ interactions, and routing ten coupled bars across a linear chip forces forty-five SWAP gates—burning six hundred seventy-five CNOTs at p equals three while classical M-I-L-P finishes in under a millisecond!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Scaling Beyond 2 Bars: Couplings &amp; SWAPs</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>3-Bar Choice (x₁+x₂+x₃ = 2, c=(2,3,5)):</strong> Triangle Hamiltonian locks <span class=\"math\">|110⟩</span> cleanly at cost <span class=\"math\">5.0</span>.</li>\n                <li><strong>10-Bar Linear Chip:</strong> Routing 45 pairs takes 45 SWAPs → <strong>675 CNOTs</strong> at <span class=\"math\">p=3</span> (<span class=\"math\">F ≈ 3.4%</span>).</li>\n                <li><strong>Classical MILP:</strong> Branch-and-Bound proves exact 10-bar optimality in &lt; 1 ms!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"3-Bar Truss Ising Coupling & 10-Bar Linear SWAP Routing Depth\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">3-Bar Truss Topology</text>\n      <text x=\"91\" y=\"62\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">x₁+x₂+x₃=2, c=(2,3,5)</text>\n      <text x=\"91\" y=\"90\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Triangle couplings:</text>\n      <text x=\"91\" y=\"112\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">+3(Z₁Z₂ + Z₁Z₃ + Z₂Z₃)</text>\n      <text x=\"91\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Ground |110⟩ → C = 5.0 ✓</text>\n      <text x=\"91\" y=\"178\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Non-planar couplers multiply</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">10-Bar SWAP Budget</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">45 pairs + 45 SWAPs</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">p = 3 → 675 CNOTs!</text>\n      <text x=\"269\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Survival F ≈ 3.4%</text>\n      <text x=\"269\" y=\"160\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">MILP proves optimality</text>\n      <text x=\"269\" y=\"180\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#065f46\">in &lt; 1 ms cleanly!</text>\n    </svg><div class=\"svg-caption\">Non-planar truss penalties inflate two-qubit SWAP routing fast</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Project 3 QAOA Lab",
+    "subtitle": "Quiz 11 & Interactive QAOA (γ, β) Truss Optimizer",
+    "audioSrc": "audio/l11_slide_12.mp3",
+    "narration": "Finish Quiz 11 below, explore Q-A-O-A gamma and beta interference inside the interactive Lab canvas, and get ready for our grand course finale on Quantum CFD in Lesson 4.4!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Inspect Project 3 QAOA &amp; Take Quiz 11!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 11 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open QAOA Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 11 and Project 3 QAOA Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Project 3 Part C: QAOA Sizing Verified!</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Ising H_C diagonal [4, 2, 1, 7] verified exact ✓</text>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• QAOA p=2 hits 99.7% optimal catalog design |10⟩</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Final Lesson 4.4: Quantum CFD / QLBM Limits →</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Quiz 11 &amp; QAOA Lab ↓</text>\n    </svg><div class=\"svg-caption\">Tune exact QAOA (γ, β) interference probabilities below</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m03_l03_q01",
+    "type": "mathematical",
+    "question": "For discrete truss sizing objective C(x1, x2) = x1 + 2*x2 + 4*(x1 + x2 - 1)^2 on binary choices x1, x2 in {0, 1}, which design achieves the unique minimum cost and what is C?",
+    "options": [
+      "Design (0, 0) with C = 0.0",
+      "Design (1, 0) with C = 1.0",
+      "Design (0, 1) with C = 2.0",
+      "Design (1, 1) with C = 3.0"
+    ],
+    "correct_index": 1,
+    "explanation": "Checking all four binary combinations: C(0,0)=4, C(1,0)=1+0+4(0)=1, C(0,1)=0+2+4(0)=2, and C(1,1)=1+2+4(1)=7. Thus (1, 0) is the unique lightest valid choice with cost 1.0.",
+    "me_analogy": "Catalog optimization chooses discrete steel section IDs satisfying equilibrium safety limits at minimum total structural mass.",
+    "hint": "Plug each of the 4 binary pairs (0,0), (1,0), (0,1), (1,1) into x1 + 2*x2 + 4*(x1 + x2 - 1)^2: (1,0) hits unique cost 1.0!"
+  },
+  {
+    "id": "m03_l03_q02",
+    "type": "mathematical",
+    "question": "Converting QUBO variables x_i in {0, 1} into Pauli-Z operators using x_i = (1 - Z_i)/2 yields H_C = 3.5*I - 0.5*Z1 - 1.0*Z2 + 2.0*Z1*Z2. Evaluate H_C on computational basis state |10> (where Z1 = -1 and Z2 = +1).",
+    "options": [
+      "1.0",
+      "4.0",
+      "2.0",
+      "7.0"
+    ],
+    "correct_index": 0,
+    "explanation": "Plugging Z1 = -1 and Z2 = +1 gives 3.5 - 0.5(-1) - 1.0(+1) + 2.0(-1)(+1) = 3.5 + 0.5 - 1.0 - 2.0 = 1.0, exactly matching C(1, 0) = 1.0.",
+    "me_analogy": "Spin encoding maps every discrete catalog combination identically onto an energy level of a coupled Ising spring network without changing a single feasible score.",
+    "hint": "Plug Z1 = -1 and Z2 = +1 into 3.5 - 0.5*Z1 - 1.0*Z2 + 2.0*Z1*Z2 = 3.5 + 0.5 - 1.0 - 2.0!"
+  },
+  {
+    "id": "m03_l03_q03",
+    "type": "conceptual",
+    "question": "Why does QAOA alternate the cost phase separator U_C(gamma) with the transverse mixer U_M(beta) = e^(-i*beta*(X1 + X2)) instead of applying U_C(gamma) alone?",
+    "options": [
+      "U_C(gamma) alone only changes bitstring phases without altering measurement probabilities; the X-mixer flips bits to swap probability amplitudes so phase differences interfere constructively on low-cost solutions.",
+      "The X-mixer makes C(x) non-Hermitian.",
+      "U_C(gamma) erases all qubits to |00> automatically.",
+      "Mixers convert binary integers into floating-point stress tensors."
+    ],
+    "correct_index": 0,
+    "explanation": "Diagonal Hamiltonians H_C only spin relative phases on basis states; without off-diagonal X-mixing to mix neighboring states, Born probabilities |c_x|^2 would remain stuck at 25% forever.",
+    "me_analogy": "Phase separation tags elevation contours as wave timing offsets, while the mixer lets waves hop across neighboring bars and interfere into the deepest valley.",
+    "hint": "Diagonal cost gates only shift complex phases without altering bitstring odds; X-mixer swaps amplitudes so those phases interfere cleanly!"
+  },
+  {
+    "id": "m03_l03_q04",
+    "type": "conceptual",
+    "question": "When comparing NISQ QAOA against classical Branch-and-Bound MILP on sparse mechanical engineering sizing problems, which assessment is scientifically accurate?",
+    "options": [
+      "QAOA guarantees exponential speedup over Gurobi and CPLEX on every truss.",
+      "Branch-and-bound certifies exact optimality quickly on thousands of sparse integer variables, whereas NISQ QAOA is an approximate heuristic limited by SWAP connectivity depth, noise, and soft constraint leakage.",
+      "MILP solvers cannot optimize binary cross-sections.",
+      "QAOA eliminates finite-shot sampling completely."
+    ],
+    "correct_index": 1,
+    "explanation": "Classical MILP with LP relaxations and cutting planes solves sparse discrete truss benchmarks rigorously, while current NISQ QAOA faces noise, qubit connectivity SWAP overhead, and non-zero infeasible shot probability.",
+    "me_analogy": "Always benchmark any new numerical heuristic directly against mature classical solvers on realistic hardware constraints before trusting marketing claims.",
+    "hint": "Classical Branch-and-Bound MILP solves sparse integer trusses with optimality proofs fast; QAOA stays heuristic under SWAP depth & penalty leakage."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 23, 2: 24};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const gEl = document.getElementById("l11-g");
+        const bEl = document.getElementById("l11-b");
+        const outEl = document.getElementById("l11-metrics");
+        const cv11 = document.getElementById("l11-canvas");
+        const ctx11 = cv11.getContext("2d");
+        function drawQaoa11(probs, expCost) {
+          const w = cv11.width, h = cv11.height;
+          ctx11.clearRect(0, 0, w, h);
+          ctx11.fillStyle = "#e2e8f0"; ctx11.font = "bold 12px Inter,sans-serif"; ctx11.textAlign = "left";
+          ctx11.fillText("Exact p=1 QAOA Bitstring Probabilities vs. 25% Random Guessing Dashed Baseline", 24, 24);
+          const labels = ["|00⟩ Collapse (C=4)", "|01⟩ Heavy Valid (C=2)", "|10⟩ OPTIMAL ★ (C=1)", "|11⟩ Redundant (C=7)"];
+          const cols = ["#f43f5e", "#38bdf8", "#10b981", "#f59e0b"];
+          const x0 = 56, y0 = 182, ch = 130, gap = 170;
+          ctx11.strokeStyle = "#475569"; ctx11.beginPath(); ctx11.moveTo(x0-10, y0-ch); ctx11.lineTo(x0-10, y0); ctx11.lineTo(w-24, y0); ctx11.stroke();
+          const y25 = y0 - 0.25 * ch;
+          ctx11.strokeStyle = "#94a3b8"; ctx11.setLineDash([5,4]); ctx11.beginPath(); ctx11.moveTo(x0-10, y25); ctx11.lineTo(w-24, y25); ctx11.stroke(); ctx11.setLineDash([]);
+          ctx11.fillStyle = "#94a3b8"; ctx11.font = "10.5px Inter,sans-serif"; ctx11.fillText("25% eq", x0-52, y25+3);
+          for (let k = 0; k < 4; k++) {
+            const bh = probs[k] * ch, bx = x0 + 24 + k * gap;
+            ctx11.fillStyle = cols[k]; ctx11.fillRect(bx, y0 - bh, 86, bh);
+            ctx11.fillStyle = "#ffffff"; ctx11.font = "bold 12px Inter,sans-serif"; ctx11.textAlign = "center";
+            ctx11.fillText(`${(probs[k]*100).toFixed(1)}%`, bx + 43, Math.max(46, y0 - bh - 6));
+            ctx11.fillStyle = "#cbd5e1"; ctx11.font = "11px Inter,sans-serif";
+            ctx11.fillText(labels[k], bx + 43, y0 + 18);
+          }
+          ctx11.textAlign = "right"; ctx11.fillStyle = "#2dd4bf"; ctx11.font = "bold 12px Inter,sans-serif";
+          ctx11.fillText(`⟨H_C⟩ = ${expCost.toFixed(3)}`, w - 26, 24);
+        }
+        function updL11() {
+          const g = Number(gEl.value), b = Number(bEl.value);
+          document.getElementById("l11-g-val").textContent = g.toFixed(2);
+          document.getElementById("l11-b-val").textContent = b.toFixed(2);
+          // Exact 4-state p=1 QAOA simulation for C = [4(00), 2(01), 1(10), 7(11)]
+          const costs = [4, 2, 1, 7];
+          const re = costs.map(c => 0.5 * Math.cos(-g * c));
+          const im = costs.map(c => 0.5 * Math.sin(-g * c));
+          const cb = Math.cos(b), sb = Math.sin(b);
+          // Mixer matrix M = (Rx(2b) tensor Rx(2b)) where Rx(2b) = [[cb, -i sb], [-i sb, cb]]
+          const outRe = [0, 0, 0, 0], outIm = [0, 0, 0, 0];
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              const ham = ((i ^ j) & 1) + (((i ^ j) >> 1) & 1);
+              let mr = 0, mi = 0;
+              if (ham === 0) { mr = cb * cb; mi = 0; }
+              else if (ham === 1) { mr = 0; mi = -cb * sb; }
+              else { mr = -sb * sb; mi = 0; }
+              outRe[i] += mr * re[j] - mi * im[j];
+              outIm[i] += mr * im[j] + mi * re[j];
+            }
+          }
+          const probs = outRe.map((r, k) => r * r + outIm[k] * outIm[k]);
+          const expCost = probs[0]*4 + probs[1]*2 + probs[2]*1 + probs[3]*7;
+          drawQaoa11(probs, expCost);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Optimal P(|10⟩)</strong><br><span style="color:var(--emerald); font-weight:700;">${(probs[2]*100).toFixed(1)}% (C=1)</span></div>
+            <div class="metric-tile"><strong>P(|01⟩) Valid Alt</strong><br><span style="color:var(--accent); font-weight:700;">${(probs[1]*100).toFixed(1)}% (C=2)</span></div>
+            <div class="metric-tile"><strong>Leakage P(00)+P(11)</strong><br><span style="color:var(--red); font-weight:700;">${((probs[0]+probs[3])*100).toFixed(1)}%</span></div>
+            <div class="metric-tile"><strong>Expected Cost ⟨H_C⟩</strong><br>${expCost.toFixed(3)} (baseline 3.50)</div>`;
+        }
+        document.getElementById("l11-opt-btn").addEventListener("click", () => {
+          gEl.value = "2.20"; bEl.value = "2.23"; updL11();
+        });
+        gEl.addEventListener("input", updL11); bEl.addEventListener("input", updL11); updL11();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

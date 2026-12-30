@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1, Lesson 4: Measurement Postulate, Shot Statistics & No-Cloning</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_03.html">← Lesson 1.3</a> <a class="back-link" href="lesson_01e.html">Next: Lesson 1.5 (Heisenberg &amp; POVMs) →</a>
+          <span class="course-badge">Module 1 · Lesson 4</span>
+          <strong style="font-size:0.93rem;">Projective Measurement, Binomial Shots & No-Cloning</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Repeatable Z→Z vs. Z→X→Z Disturbance</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_09_measurement_collapse_disturbance.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Why Linear Gates Entangle Instead of Clone</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_10_no_cloning_contradiction.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit Verification &amp; Interactive Shot-Budget Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit StatevectorSampler)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Results below were sampled directly via <code>qiskit.primitives.StatevectorSampler</code> across 16 to 10,000 shots (Z→Z vs. Z→X→Z across 4,096 shots).</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/lesson_04_shot_noise_disturbance.png" alt="Shot noise scaling and sequential Z-X-Z disturbance Qiskit plot">
+          <figcaption><strong>Left:</strong> Qiskit <code>StatevectorSampler</code> estimates p̂(1) convergence inside the exact ±2σ = ±0.96/√N band around 0.64. <strong>Right:</strong> 4,096 Qiskit shots verify Z→Z stays 100% |0⟩ while inserting X produces a ~50/50 split.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Budget Check (p = 0.64)</th><th>Standard Error σ</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>N = 100 shots</td><td><code>±0.0480 (±4.80%)</code></td><td>Rough exploratory signal</td></tr>
+            <tr><td>N = 10,000 shots</td><td><code>±0.0048 (±0.48%)</code></td><td>100× more runs shrinks error 10×</td></tr>
+            <tr><td>Target ±0.10% error</td><td><code>N = 230,400</code></td><td>Scaling O(1/ε²) limits full-field readout</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive Shot-Budget, ±1.96σ Convergence &amp; Z→X→Z Collapse Simulator</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">True Probability p: <span id="l04-p-val" style="color:var(--accent);">0.64</span>
+              <input id="l04-p" type="range" min="0.05" max="0.95" step="0.01" value="0.64" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Shot Budget N: <span id="l04-n-val" style="color:var(--teal);">10000</span>
+              <input id="l04-n" type="range" min="100" max="50000" step="100" value="10000" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <canvas id="l04-canvas" width="760" height="230" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0b1324; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-metrics" id="l04-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-shadows-on-perpendicular-walls">0. Basic Algebra Warm-Up: Shadows on Perpendicular Walls</a><a href="#sec-1-general-projective-measurement-postulate-amp-engineering-contrast">1. General Projective Measurement Postulate &amp; Engineering Contrast</a><a href="#sec-2-sequential-disturbance-z-z-vs-z-x-z-amp-bb84-eavesdropping">2. Sequential Disturbance: <span class="math">Z → Z</span> vs. <span class="math">Z → X → Z</span> &amp; BB84 Eavesdropping</a><a href="#sec-3-finite-shot-binomial-statistics-amp-readout-error-mitigation">3. Finite-Shot Binomial Statistics &amp; Readout Error Mitigation</a><a href="#sec-4-the-no-cloning-theorem-two-complete-algebraic-proofs">4. The No-Cloning Theorem: Two Complete Algebraic Proofs</a><a href="#sec-5-physics-integrity-check-classical-cad-arrays-vs-quantum-state-copy-limits">5. Physics Integrity Check: Classical CAD Arrays vs. Quantum State Copy Limits</a><a href="#sec-6-formula-amp-concept-quick-reference-cheat-sheet">6. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-7-common-engineering-misconceptions-amp-pitfalls">7. Common Engineering Misconceptions &amp; Pitfalls</a><a href="#sec-8-self-check-practice-problems">8. Self-Check Practice Problems</a><a href="#sec-9-summary-amp-next-steps">9. Summary &amp; Next Steps</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 1 — Foundations (Linear Algebra, Modal Analysis Bridge, State Vectors &amp; Unitary Evolution) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>Paired Interactive Lab:</strong> <code>web/lesson_04.html</code> (<code>Exact Qiskit Verification &amp; Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Contrast <strong>classical passive sensing</strong> (reading macroscopic strain gauges continuously without altering structural state) with <strong>quantum projective measurement</strong> (<span class="math">|ψ⟩ ↦ <span class="frac"><span class="num">P<sub>m</sub>|ψ⟩</span><span class="den">√(⟨ψ| P<sub>m</sub>|ψ⟩)</span></span></span>), including degenerate multi-state subspace projectors.</li><li>Verify projector algebra (<span class="math">P<sub>m</sub>† = P<sub>m</sub></span>, <span class="math">P<sub>m</sub><sup>2</sup> = P<sub>m</sub></span>, <span class="math">P<sub>m</sub> P<sub>k</sub> = 0</span> for <span class="math">m ≠ k</span>, <span class="math">∑<sub>m</sub> P<sub>m</sub> = I</span>) and show why inserting an incompatible <span class="math">X</span> check between two <span class="math">Z</span> checks (<span class="math">Z → X → Z</span>) turns <span class="math">0%</span> bit-flip probability into <span class="math">50%</span>—the exact basis behind BB84 eavesdropper detection.</li><li>Compute exact binomial <strong>shot-noise standard error</strong> <span class="math">σ<sub>p̂</sub> = √(p(1-p)/N)</span> and determine the required <strong>95% confidence shot budget</strong> <span class="math">N = ⌈ (1.96)<sup>2</sup> p(1-p)/ε<sup>2</sup>⌉</span> for a target engineering tolerance <span class="math">±ε</span>.</li><li>Mitigate real NISQ hardware readout bit-flip errors using a <span class="math">2× 2</span> <strong>readout confusion calibration matrix</strong> <span class="math">M<strong>p</strong><sub>true</sub> = <strong>p</strong><sub>meas</sub></span>, mirroring multi-axis sensor cross-talk calibration in instrumentation engineering.</li><li>Prove the <strong>No-Cloning Theorem</strong> in two independent ways—via 3-line CNOT linearity AND via general unitary inner-product preservation (<span class="math">⟨ψ|φ⟩ ∈ {0, 1}</span>)—and explain why quantum algorithms cannot export huge full-field FEA displacement arrays via state copying.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-shadows-on-perpendicular-walls" class="notes-h2">0. Basic Algebra Warm-Up: Shadows on Perpendicular Walls</h2>
+<p>Imagine shining a flashlight straight down onto a slanted unit vector <span class="math"><strong>v</strong> = <span class="mat mat-1"><span>3/5</span><span>4/5</span></span></span> so it casts a flat horizontal shadow purely along the East floor:</p>
+<div class="math-block">P<sub>East</sub><span class="mat mat-1"><span>3/5</span><span>4/5</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span><span class="mat mat-1"><span>3/5</span><span>4/5</span></span> = <span class="mat mat-1"><span>3/5</span><span>0</span></span></div>
+<p>What happens if you pass that already-flat East shadow through <span class="math">P<sub>East</sub></span> <strong>a second time</strong>? Nothing changes! Squaring a shadow matrix gives the exact same matrix back (<span class="math">P<sup>2</sup> = P</span>). Notice what happens if you try the North projector <span class="math">P<sub>North</sub> = <span class="mat mat-2"><span>0</span><span>0</span><span>0</span><span>1</span></span></span> onto that East shadow: you get <span class="math"><span class="mat mat-1"><span>0</span><span>0</span></span></span> (<span class="math">P<sub>North</sub> P<sub>East</sub> = 0</span>).</p>
+<p>Now notice the <strong>one radical quantum difference</strong> beyond classical optical shadows:</p>
+<ul><li>A classical camera records the horizontal <span class="math">3/5</span> and vertical <span class="math">4/5</span> shadow projections simultaneously without disturbing the arrow.</li><li>A quantum detector <strong>randomly picks one wall</strong> (East with probability <span class="math">(3/5)<sup>2</sup> = 36%</span>, or North with probability <span class="math">(4/5)<sup>2</sup> = 64%</span>), <strong>snaps</strong> the state onto that wall, and <strong>re-normalizes</strong> the surviving shadow back to total unit length <span class="math">1</span>: <div class="math-block"><span class="mat mat-1"><span>3/5</span><span>0</span></span>  —[÷ √(0.36) = 3/5]→  <span class="mat mat-1"><span>1</span><span>0</span></span> = | 0⟩</div></li></ul>
+<h3>0.1 Worked Example 1: Projectors <span class="math">P<sub>0</sub>, P<sub>1</sub></span>, Collapse &amp; Degenerate Parity Subspaces</h3>
+<p>Define the computational-basis <strong>rank-1 projectors</strong> using Lesson 1.1's outer products:</p>
+<div class="math-block">P<sub>0</sub> = | 0⟩⟨ 0| = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span>,      P<sub>1</sub> = | 1⟩⟨ 1| = <span class="mat mat-2"><span>0</span><span>0</span><span>0</span><span>1</span></span></div>
+<p>Check the four fundamental projector identities explicitly:</p>
+<ol><li><strong>Hermitian (<span class="math">P<sub>j</sub>† = P<sub>j</sub></span>):</strong> Both matrices are real and symmetric.</li><li><strong>Idempotent (<span class="math">P<sub>j</sub><sup>2</sup> = P<sub>j</sub></span>):</strong> <div class="math-block">P<sub>0</sub><sup>2</sup> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span> = P<sub>0</sub>,      P<sub>1</sub><sup>2</sup> = P<sub>1</sub></div>
+<p><em>(Physical meaning: once collapsed onto outcome <span class="math">0</span>, re-measuring the identical observable immediately repeats outcome <span class="math">0</span> with <span class="math">100%</span> certainty!)</em></p></li><li><strong>Mutually Orthogonal (<span class="math">P<sub>0</sub> P<sub>1</sub> = 0</span>):</strong> Outcome <span class="math">0</span> and outcome <span class="math">1</span> are mutually exclusive on any single shot.</li><li><strong>Complete (<span class="math">∑<sub>j</sub> P<sub>j</sub> = I</span>):</strong> <span class="math">P<sub>0</sub> + P<sub>1</sub> = diag(1,1) = I</span>, guaranteeing Born probabilities sum identically to <span class="math">1</span>: <div class="math-block">P(0) + P(1) = ⟨ψ| P<sub>0</sub>|ψ⟩ + ⟨ψ| P<sub>1</sub>|ψ⟩ = ⟨ψ| (P<sub>0</sub> + P<sub>1</sub>)|ψ⟩ = ⟨ψ| I|ψ⟩ = <strong>1</strong></div></li></ol>
+<p>Now check <strong>degenerate subspaces</strong> (crucial for quantum error correction in Module 3!): Suppose a 2-qubit parity sensor measures <span class="math">Z ⊗ Z = diag(+1, -1, -1, +1)</span> without reading individual qubits—multiplying each qubit's <span class="math">Z</span>-sign gives <span class="math">(+1)(+1)=+1</span> on <span class="math">| 00⟩</span>, <span class="math">(+1)(-1)=-1</span> on <span class="math">| 01⟩</span>, <span class="math">(-1)(+1)=-1</span> on <span class="math">| 10⟩</span>, and <span class="math">(-1)(-1)=+1</span> on <span class="math">| 11⟩</span>. Thus outcome <span class="math">+1</span> has <strong>two</strong> orthogonal eigenstates (<span class="math">| 00⟩</span> and <span class="math">| 11⟩</span>), so its <strong>rank-2 subspace projector</strong> is <span class="math">P<sub>even</sub> = | 00⟩⟨ 00| + | 11⟩⟨ 11|</span>. Measuring <span class="math">Z⊗ Z = +1</span> on <span class="math">|ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 00⟩ + | 01⟩ + | 10⟩ + | 11⟩)</span> yields probability <span class="math">P(+1) = <span class="frac"><span class="num">1</span><span class="den">4</span></span> + <span class="frac"><span class="num">1</span><span class="den">4</span></span> = 50%</span> and collapses cleanly to <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span>—<strong>preserving coherent superposition inside the even-parity subspace!</strong></p>
+<hr class="notes-rule">
+<h2 id="sec-1-general-projective-measurement-postulate-amp-engineering-contrast" class="notes-h2">1. General Projective Measurement Postulate &amp; Engineering Contrast</h2>
+<p>In structural mechanics, bonding foil strain gauges onto a steel truss beam measures axial micro-strain passively because the gauge taps less than <span class="math">10<sup>-18</sup></span> of the beam's macroscopic energy (<span class="math">∼ 10<sup>23</sup></span> atoms). At the single-quantum scale, <strong>every projective measurement strongly alters the state</strong> unless <span class="math">|ψ⟩</span> already sits cleanly inside a single eigenspace of the observable being measured.</p>
+<div class="callout callout-info"><p><strong>The Quantum Measurement Postulate (Lüders Rule):</strong> Given any Hermitian observable decomposed spectrally as <span class="math">Â = ∑<sub>m</sub> a<sub>m</sub> P<sub>m</sub></span>, where <span class="math">a<sub>m</sub> ∈ ℝ</span> are the distinct eigenvalues and <span class="math">P<sub>m</sub> = ∑<sub>k=1</sub><sup>g<sub>m</sub></sup>| a<sub>m</sub>, k⟩⟨ a<sub>m</sub>, k|</span> are the orthogonal projectors onto each eigenspace:</p>
+<ol><li><strong>Possible Meter Readings:</strong> Strictly eigenvalues <span class="math">a<sub>m</sub></span> (never intermediates like <span class="math">⟨Â⟩</span>).</li><li><strong>Outcome Probability (Born's Rule):</strong> <span class="math">P(a<sub>m</sub>) = ⟨ψ| P<sub>m</sub>|ψ⟩ = ‖ P<sub>m</sub>|ψ⟩‖<sup>2</sup></span>.</li><li><strong>Post-Measurement State Update:</strong> Immediately after registering outcome <span class="math">a<sub>m</sub></span>, the state updates to: <div class="math-block">|ψ<sub>after  a<sub>m</sub></sub>⟩ = <span class="frac"><span class="num">P<sub>m</sub>|ψ⟩</span><span class="den">√(P(a<sub>m</sub>))</span></span></div></li></ol></div>
+<p>Notice how clean the <strong>non-degenerate</strong> special case (<span class="math">g<sub>m</sub> = 1</span>, <span class="math">P<sub>m</sub> = | a<sub>m</sub>⟩⟨ a<sub>m</sub>|</span>) is: <span class="math">P(a<sub>m</sub>) = |⟨ a<sub>m</sub>|ψ⟩|<sup>2</sup></span>, and <span class="math">P<sub>m</sub>|ψ⟩ / √(P(a<sub>m</sub>))</span> reduces (up to global phase) directly to <span class="math">| a<sub>m</sub>⟩</span>.</p>
+<hr class="notes-rule">
+<h2 id="sec-2-sequential-disturbance-z-z-vs-z-x-z-amp-bb84-eavesdropping" class="notes-h2">2. Sequential Disturbance: <span class="math">Z → Z</span> vs. <span class="math">Z → X → Z</span> &amp; BB84 Eavesdropping</h2>
+<p>In Lesson 1.2, we proved Pauli <span class="math">X</span> and <span class="math">Z</span> do not commute (<span class="math">[X, Z] = -2iY ≠ 0</span>). What happens experimentally when you chain incompatible measurements in sequence?</p>
+<h3>2.1 Worked Example 2: Why <span class="math">Z → X → Z</span> Scrambles <span class="math">0%</span> Error into <span class="math">50%</span></h3>
+<p>Start with a qubit prepared cleanly in <span class="math">|ψ<sub>0</sub>⟩ = | 0⟩</span>:</p>
+<ul><li><strong>Case A (Repeat compatible <span class="math">Z</span> checks: <span class="math">Z → Z</span>):</strong> <ol><li>First <span class="math">Z</span> check measures <span class="math">+1</span> (<span class="math">| 0⟩</span>) with probability <span class="math">100%</span>.</li><li>Second <span class="math">Z</span> check measures <span class="math">+1</span> (<span class="math">| 0⟩</span>) with probability <span class="math">100%</span> (<span class="math">P<sub>final</sub>(1) = <strong>0%</strong></span>). Zero disturbance!</li></ol></li><li><strong>Case B (Insert an incompatible <span class="math">X</span> check in between: <span class="math">Z → X → Z</span>):</strong> <ol><li>Rewrite <span class="math">| 0⟩</span> in the diagonal <span class="math">X</span> basis (<span class="math">|±⟩ = <span class="frac"><span class="num">| 0⟩ ± | 1⟩</span><span class="den">√2</span></span></span>): <div class="math-block">| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| +⟩ + <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| -⟩</div></li><li>The middle <span class="math">X</span> detector randomly snaps the qubit into <strong><span class="math">| +⟩</span> (<span class="math">50%</span> probability)</strong> OR <strong><span class="math">| -⟩</span> (<span class="math">50%</span> probability)</strong>. Notice both survivors completely forgot whether the atom started in <span class="math">| 0⟩</span> or <span class="math">| 1⟩</span>!</li><li>Now measure <span class="math">Z</span> at the end. Both <span class="math">| +⟩ = <span class="frac"><span class="num">| 0⟩ + | 1⟩</span><span class="den">√2</span></span></span> and <span class="math">| -⟩ = <span class="frac"><span class="num">| 0⟩ - | 1⟩</span><span class="den">√2</span></span></span> split <span class="math">50/50</span> in <span class="math">Z</span>! Multiply and add both branches: <div class="math-block">P<sub>final</sub>(1) = (0.50)(0.50) + (0.50)(0.50) = 0.25 + 0.25 = <strong>50%</strong></div></li></ol></li></ul>
+<p>Simply asking the orthogonal question <span class="math">X</span> mid-flight flipped outcome-<span class="math">1</span> error from <span class="math">0%</span> to <strong><span class="math">50%</span></strong>!</p>
+<h3>2.2 Quantum Key Distribution Check (BB84 Eavesdropper Detection Math)</h3>
+<p>Let us apply that exact calculation to cybersecurity (<strong>Bennett–Brassard 1984 / BB84 protocol</strong>):</p>
+<ol><li>Alice randomly sends photons encoded in either the <span class="math">Z</span> basis (<span class="math">| 0⟩, | 1⟩</span>) or the <span class="math">X</span> basis (<span class="math">| +⟩, | -⟩</span>).</li><li>Bob independently measures each arriving photon in a randomly chosen <span class="math">Z</span> or <span class="math">X</span> basis, and later Alice and Bob publicly discard mismatched bases (keeping "sifted" bits where both used the same basis). Without an eavesdropper, matched-basis error rate is <strong><span class="math">0%</span></strong>.</li><li>Now suppose eavesdropper Eve intercepts every photon, measures in a random basis (<span class="math">50%</span> chance she guesses Alice's basis correctly, <strong><span class="math">50%</span> chance she guesses the opposite basis!</strong>), and forwards the collapsed photon to Bob: <ul><li>Whenever Eve guesses the <strong>same</strong> basis (<span class="math">50%</span>), she introduces <strong><span class="math">0%</span></strong> error.</li><li>Whenever Eve guesses the <strong>wrong</strong> basis (<span class="math">50%</span>), we are in exact Case B (<span class="math">Z → X → Z</span> or <span class="math">X → Z → X</span>), introducing a <strong><span class="math">50%</span></strong> bit flip at Bob's detector!</li><li>Net error rate per intercepted sifted bit: <div class="math-block">P<sub>error</sub> = (0.50)(0%) + (0.50)(50%) = <strong>25%</strong></div></li></ul></li><li>Check how quickly Alice and Bob catch Eve on just <span class="math">k = 12</span> sacrificed check bits: <div class="math-block">P(Eve escapes unseen across 12 bits) = (1 - 0.25)<sup>12</sup> = (0.75)<sup>12</sup> ≈ <strong>0.0317   (3.17%)</strong></div>
+<p>Detection certainty exceeds <strong><span class="math">96.8%</span></strong> with only 12 check bits—and reaches <span class="math">99.9999%</span> at 49 bits—enforced by measurement collapse rather than computational hardness!</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-finite-shot-binomial-statistics-amp-readout-error-mitigation" class="notes-h2">3. Finite-Shot Binomial Statistics &amp; Readout Error Mitigation</h2>
+<p>Even on a <strong>perfect, zero-noise quantum computer</strong>, a single projective measurement returns only <strong>one binary bit</strong> (<span class="math">0</span> or <span class="math">1</span>), never the underlying complex amplitude <span class="math">α</span> or <span class="math">β</span>! Estimating an unknown probability <span class="math">p = |β|<sup>2</sup></span> from <span class="math">N</span> identically prepared runs (<em>shots</em>) is mathematically identical to flipping a biased coin <span class="math">N</span> times.</p>
+<h3>3.1 Mean, Variance, <span class="math">1/√N</span> Error Scaling &amp; <span class="math">95%</span> Confidence Budgets</h3>
+<p>Let <span class="math">Y<sub>i</sub> ∈ {0, 1}</span> denote the <span class="math">i</span>-th shot outcome (<span class="math">𝔼[Y<sub>i</sub>] = p</span>, single-shot variance <span class="math">Var(Y<sub>i</sub>) = p(1 - p)</span>). For the sample average <span class="math">p̂ = <span class="frac"><span class="num">1</span><span class="den">N</span></span>∑<sub>i=1</sub><sup>N</sup> Y<sub>i</sub></span> across <span class="math">N</span> independent runs:</p>
+<div class="math-block">𝔼[p̂] = p,      Var(p̂) = <span class="frac"><span class="num">p(1 - p)</span><span class="den">N</span></span>,      σ<sub>p̂</sub> = √(<span class="frac"><span class="num">p(1 - p)</span><span class="den">N</span></span>)</div>
+<p>Look at two critical numerical consequences for engineering shot budgets:</p>
+<ol><li><strong>Worst-case variance cap:</strong> Because <span class="math">p(1-p)</span> peaks at <span class="math">p = 0.50</span> with value <span class="math">0.25</span>, the worst-case standard error for ANY qubit state is bounded above by <span class="math">σ<sub>p̂</sub> ≤ <span class="frac"><span class="num">0.50</span><span class="den">√N</span></span></span>.</li><li><strong>Quadratic <span class="math">1/ε<sup>2</sup></span> cost:</strong> To tighten tolerance by <span class="math">10×</span> (<span class="math">ε → ε/10</span>), you must execute <strong><span class="math">100×</span> more circuit shots</strong>! For a <strong><span class="math">95%</span> confidence interval</strong> (<span class="math">p̂ ± 1.96σ<sub>p̂</sub></span>) within half-width tolerance <span class="math">±ε</span>: <div class="math-block">N<sub>95%</sub> ≥ ⌈ <span class="frac"><span class="num">(1.96)<sup>2</sup> p(1 - p)</span><span class="den">ε<sup>2</sup></span></span> ⌉ ≤ ⌈ <span class="frac"><span class="num">0.9604</span><span class="den">ε<sup>2</sup></span></span> ⌉</div></li></ol>
+<h3>3.2 Worked Example 3: Shot Budget Calculation (<span class="math">p = 0.64</span> for <span class="math">|ψ⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩</span>)</h3>
+<p>Set <span class="math">p = P(1) = | 4i/5|<sup>2</sup> = 16/25 = 0.64</span>, so <span class="math">1 - p = 0.36</span> and <span class="math">√(p(1-p)) = √(0.64 × 0.36) = 0.8 × 0.6 = <strong>0.48</strong></span>:</p>
+<div class="math-block">σ<sub>p̂</sub> = <span class="frac"><span class="num">0.48</span><span class="den">√N</span></span></div>
+<p>Compare four practical circuit budgets:</p>
+<ul><li><strong><span class="math">N = 100</span> shots:</strong> <span class="math">σ<sub>p̂</sub> = 0.48 / 10 = <strong>± 0.048</strong></span> (<span class="math">± 4.8%</span>; rough classroom demo).</li><li><strong><span class="math">N = 10,000</span> shots:</strong> <span class="math">σ<sub>p̂</sub> = 0.48 / 100 = <strong>± 0.0048</strong></span> (<span class="math">± 0.48%</span>; standard Qiskit experiment).</li><li><strong>Target <span class="math">1σ</span> error <span class="math">σ<sub>p̂</sub> = 0.001</span> (<span class="math">± 0.1%</span>):</strong> Solve <span class="math"><span class="frac"><span class="num">0.48</span><span class="den">√N</span></span> = 0.001 ⇒ √N = 480 ⇒ N = 480<sup>2</sup> = <strong>230,400 shots</strong></span>!</li><li><strong>Target <span class="math">95%</span> confidence interval <span class="math">± 0.01</span> (<span class="math">± 1.0%</span>):</strong> <div class="math-block">N<sub>95%</sub> = ⌈ <span class="frac"><span class="num">1.96<sup>2</sup> × (0.64)(0.36)</span><span class="den">0.01<sup>2</sup></span></span> ⌉ = ⌈ 3.8416 × 0.2304 × 10,000 ⌉ = ⌈ 8851.05 ⌉ = <strong>8,852 shots</strong></div></li></ul>
+<h3>3.3 Worked Example 4: Correcting Hardware Readout Error via a <span class="math">2× 2</span> Calibration Matrix</h3>
+<p>On physical superconducting and trapped-ion chips, even if the qubit sits cleanly in <span class="math">| 0⟩</span> or <span class="math">| 1⟩</span>, the classical microwave resonator discriminator occasionally misreads <span class="math">0 ↔ 1</span>. Measure a calibration table on known basis states:</p>
+<ul><li>Prepare <span class="math">| 0⟩</span>: detector reports <span class="math">0</span> with <span class="math">98%</span> probability and falsely reports <span class="math">1</span> with <span class="math">2%</span> probability (<span class="math">P(1| 0) = 0.02</span>).</li><li>Prepare <span class="math">| 1⟩</span>: detector reports <span class="math">1</span> with <span class="math">95%</span> probability and falsely relaxes to <span class="math">0</span> with <span class="math">5%</span> probability (<span class="math">P(0| 1) = 0.05</span>).</li></ul>
+<p>This forms the <strong>readout confusion matrix</strong> <span class="math">M</span> mapping true probabilities <span class="math"><strong>p</strong><sub>true</sub></span> to raw measured frequencies <span class="math"><strong>p</strong><sub>meas</sub> = M<strong>p</strong><sub>true</sub></span>:</p>
+<div class="math-block">M = <span class="mat mat-2"><span>0.98</span><span>0.05</span><span>0.02</span><span>0.95</span></span>,      det(M) = (0.98)(0.95) - (0.05)(0.02) = 0.9310 - 0.0010 = <strong>0.9300</strong></div>
+<p>Suppose an experiment returns raw noisy frequencies <span class="math"><strong>p</strong><sub>meas</sub> = <span class="mat mat-1"><span>0.3910</span><span>0.6090</span></span></span>. Just like decoupling cross-talk on a 2-axis load cell via <span class="math">C<sup>-1</sup></span>, invert <span class="math">M</span> explicitly:</p>
+<div class="math-block">M<sup>-1</sup> = <span class="frac"><span class="num">1</span><span class="den">0.93</span></span><span class="mat mat-2"><span>0.95</span><span>-0.05</span><span>-0.02</span><span>0.98</span></span></div>
+<p>Multiply <span class="math"><strong>p</strong>̂<sub>mitigated</sub> = M<sup>-1</sup><strong>p</strong><sub>meas</sub></span>:</p>
+<ul><li><span class="math">p̂<sub>0</sub> = <span class="frac"><span class="num">(0.95)(0.3910) - (0.05)(0.6090)</span><span class="den">0.93</span></span> = <span class="frac"><span class="num">0.37145 - 0.03045</span><span class="den">0.93</span></span> = <span class="frac"><span class="num">0.3410</span><span class="den">0.93</span></span> = <strong>0.3667</strong></span> (vs. raw <span class="math">0.3910</span>)</li><li><span class="math">p̂<sub>1</sub> = <span class="frac"><span class="num">(-0.02)(0.3910) + (0.98)(0.6090)</span><span class="den">0.93</span></span> = <span class="frac"><span class="num">-0.00782 + 0.59682</span><span class="den">0.93</span></span> = <span class="frac"><span class="num">0.5890</span><span class="den">0.93</span></span> = <strong>0.6333</strong></span> (Notice <span class="math">0.3667 + 0.6333 = 1.0000 ✓</span>!)</li></ul>
+<p><em>(Sanity caveat: if <span class="math">M<sup>-1</sup></span> yields a tiny negative fraction on extreme low-probability runs due to shot noise, project the vector back onto the nearest valid probability simplex <span class="math">≥ 0</span> summing to <span class="math">1</span>.)</em></p>
+<hr class="notes-rule">
+<h2 id="sec-4-the-no-cloning-theorem-two-complete-algebraic-proofs" class="notes-h2">4. The No-Cloning Theorem: Two Complete Algebraic Proofs</h2>
+<p>An engineer naturally asks: <em>"Wait—if projective measurement destroys <span class="math">|ψ⟩</span>, why not wire up a fan-out buffer to clone <span class="math">|ψ⟩</span> into <span class="math">10,000</span> identical copies before measuring?"</em> In digital CMOS circuits, splitting one wire into two identical copies (<code>0 -&gt; 00</code>, <code>1 -&gt; 11</code>) happens millions of times per clock cycle. In quantum mechanics, <strong>unitarity and linearity strictly forbid universal state copying</strong>.</p>
+<h3>4.1 Proof A (Worked Example 5) — 3-Line CNOT Linearity Contradiction</h3>
+<p>Suppose a hypothetical unitary copier <span class="math">U<sub>clone</sub></span> could duplicate any unknown state <span class="math">|ψ⟩</span> onto a blank register initialized to <span class="math">| 0⟩</span>:</p>
+<div class="math-block">U<sub>clone</sub>(|ψ⟩| 0⟩) = |ψ⟩|ψ⟩</div>
+<p>Test whether it works simultaneously on computational basis states <span class="math">| 0⟩, | 1⟩</span> AND on their superposition <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>:</p>
+<ol><li><strong>What cloning basis states requires (e.g., an ordinary CNOT gate):</strong> <div class="math-block">U<sub>clone</sub>(| 0⟩| 0⟩) = | 00⟩,      U<sub>clone</sub>(| 1⟩| 0⟩) = | 11⟩</div></li><li><strong>What linearity GUARANTEES when fed <span class="math">| +⟩| 0⟩</span>:</strong> Because matrices distribute across sums (<span class="math">M(<strong>a</strong>+<strong>b</strong>) = M<strong>a</strong> + M<strong>b</strong></span>): <div class="math-block">U<sub>clone</sub>(| +⟩| 0⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> U<sub>clone</sub>(| 00⟩) + <span class="frac"><span class="num">1</span><span class="den">√2</span></span> U<sub>clone</sub>(| 10⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</div></li><li><strong>What two independent clones <span class="math">| +⟩| +⟩</span> actually look like:</strong> Expand the product explicitly: <div class="math-block">| +⟩| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)⊗<span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 00⟩ + | 01⟩ + | 10⟩ + | 11⟩)</div></li></ol>
+<p>Compare lines 2 and 3! Linearity creates an <strong>entangled Bell pair</strong> <span class="math"><span class="frac"><span class="num">| 00⟩ + | 11⟩</span><span class="den">√2</span></span></span> with <strong>zero</strong> <span class="math">| 01⟩</span> or <span class="math">| 10⟩</span> components—NOT two independent copies <span class="math">| +⟩| +⟩</span>! Check the fidelity overlap between them: <span class="math">|⟨ ++| Φ<sup>+</sup>⟩|<sup>2</sup> = (<span class="frac"><span class="num">1</span><span class="den">2√2</span></span> + <span class="frac"><span class="num">1</span><span class="den">2√2</span></span>)<sup>2</sup> = <strong>0.50</strong></span> (<span class="math">50%</span> overlap, completely wrong half the time!).</p>
+<h3>4.2 Proof B — General Unitary Inner-Product Proof (Wootters–Zurek, 1982)</h3>
+<p>Even more powerfully, drop any mention of CNOT! Suppose ANY fixed unitary machine <span class="math">U</span> successfully clones two <strong>arbitrary</strong> distinct states <span class="math">|ψ⟩</span> and <span class="math">|φ⟩</span>:</p>
+<div class="math-block">U(|ψ⟩| 0⟩) = |ψ⟩|ψ⟩,      U(|φ⟩| 0⟩) = |φ⟩|φ⟩</div>
+<p>Take the inner product between the left sides and equate it to the right sides (remembering from Lesson 1.3 that unitary <span class="math">U</span> strictly preserves inner products: <span class="math">⟨ u| U† U | v⟩ = ⟨ u| v⟩</span>!):</p>
+<ul><li><strong>Left-hand inner product:</strong> <span class="math">(⟨ψ|⟨ 0|)(|φ⟩| 0⟩) = ⟨ψ|φ⟩ · (⟨ 0| 0⟩)<sub>1</sub> = ⟨ψ|φ⟩</span>.</li><li><strong>Right-hand inner product:</strong> <span class="math">(⟨ψ|⟨ψ|)(|φ⟩|φ⟩) = ⟨ψ|φ⟩ · ⟨ψ|φ⟩ = (⟨ψ|φ⟩)<sup>2</sup></span>.</li></ul>
+<p>Set them equal:</p>
+<div class="math-block">⟨ψ|φ⟩ = (⟨ψ|φ⟩)<sup>2</sup> ⇒ x = x<sup>2</sup> ⇒ x(x - 1) = 0 ⇒ ⟨ψ|φ⟩ ∈ {0, 1}</div>
+<p>Look at that stunning scalar conclusion: <strong>the ONLY states a fixed unitary copier can duplicate cleanly are either strictly identical (<span class="math">⟨ψ|φ⟩ = 1</span>) or strictly orthogonal (<span class="math">⟨ψ|φ⟩ = 0</span>, such as classical bits <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span>)!</strong> You can NEVER build a general quantum fan-out copier for unknown non-orthogonal states (like <span class="math">| 0⟩</span> and <span class="math">| +⟩</span> where <span class="math">⟨ 0| +⟩ = 1/√2 ≠ 0, 1</span>)! <em>(Bonus hardware protection: No-Cloning also explains why quantum key distribution stops eavesdroppers and why Module 3's quantum error correction cannot copy qubit states directly—it spreads entangled parity syndromes instead!)</em></p>
+<hr class="notes-rule">
+<h2 id="sec-5-physics-integrity-check-classical-cad-arrays-vs-quantum-state-copy-limits" class="notes-h2">5. Physics Integrity Check: Classical CAD Arrays vs. Quantum State Copy Limits</h2>
+<table class="eng-table"><thead><tr><th>Engineering Operation</th><th>Classical FEA / Digital CMOS</th><th>Quantum Hardware &amp; Circuit Reality</th></tr></thead><tbody><tr><td><strong>Signal Fan-Out / Memory Copy</strong></td><td>Copy 64-bit nodal displacement vector <span class="math"><strong>u</strong></span> across <span class="math">10,000</span> CPU threads freely</td><td><strong>No-Cloning Theorem:</strong> unknown <span class="math">|ψ⟩</span> cannot be copied; re-run full prep + gate sequence <span class="math">N</span> times</td></tr><tr><td><strong>Readout Precision Cost</strong></td><td>Deterministic single floating-point readout in 1 solve</td><td>Shot noise scales as <span class="math">1/√(N<sub>shots</sub>) ⇒ O(1/ε<sup>2</sup>)</span> repeated circuit executions!</td></tr><tr><td><strong>Mid-Circuit Probes</strong></td><td>Inspect displacement/stress at every solver iteration passively</td><td>Projective probes collapse superposition unless carefully structured as stabilizer syndromes</td></tr><tr><td><strong>Sensor Calibration</strong></td><td>Linear calibration matrix decouples cross-axis gauge sensitivity</td><td>Confusion matrix <span class="math">M<sup>-1</sup></span> mitigates readout bit flips up to small-sample statistical limits</td></tr></tbody></table>
+<p><strong>Engineering Reality Check:</strong> Because you cannot copy an unknown quantum state vector—and because extracting every amplitude to <span class="math">1%</span> precision demands <span class="math">∼ 10<sup>4</sup></span> shots per component—quantum algorithms NEVER give an efficient speedup if you need to dump out a full <span class="math">10<sup>7</sup></span>-DOF FEA displacement array! Instead, Modules 3 and 4 design quantum circuits whose output is a <strong>compact scalar</strong> (natural frequency, ground potential energy <span class="math">Π</span>, total truss compliance, or optimal discrete cross-section bitstring).</p>
+<hr class="notes-rule">
+<h2 id="sec-6-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">6. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning &amp; Units</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Projector Axioms</strong></td><td><span class="math">P<sub>m</sub>† = P<sub>m</sub></span>, <span class="math">P<sub>m</sub><sup>2</sup> = P<sub>m</sub></span>, <span class="math">P<sub>m</sub> P<sub>k</sub> = 0</span> (<span class="math">m≠ k</span>), <span class="math">∑ P<sub>m</sub> = I</span></td><td>Directional shadow operators partitioning Hilbert space cleanly</td><td>Orthogonal modal projection matrices</td></tr><tr><td><strong>Projective Collapse</strong></td><td><span class="math">|ψ&#x27;⟩ = <span class="frac"><span class="num">P<sub>m</sub>|ψ⟩</span><span class="den">√(⟨ψ| P<sub>m</sub>|ψ⟩)</span></span></span></td><td>State snaps onto measured eigenspace &amp; re-normalizes to unit norm</td><td>Impulse projection / boundary constraint lock-in</td></tr><tr><td><strong>Shot-Noise Std Error</strong></td><td><span class="math">σ<sub>p̂</sub> = √(<span class="frac"><span class="num">p(1-p)</span><span class="den">N</span></span>) ≤ <span class="frac"><span class="num">0.5</span><span class="den">√N</span></span></span></td><td>Binomial uncertainty decaying inversely with <span class="math">√(N<sub>shots</sub>)</span></td><td>Monte Carlo random sampling error bar</td></tr><tr><td><strong><span class="math">95%</span> Shot Budget</strong></td><td><span class="math">N<sub>95%</sub> ≥ ⌈<span class="frac"><span class="num">(1.96)<sup>2</sup> p(1-p)</span><span class="den">ε<sup>2</sup></span></span>⌉</span></td><td>Minimum runs needed for <span class="math">p̂ ± ε</span> (<span class="math">95%</span> CI)</td><td>Experimental sample-size reliability formula</td></tr><tr><td><strong>Readout Mitigation</strong></td><td><span class="math"><strong>p</strong>̂<sub>true</sub> = M<sup>-1</sup><strong>p</strong><sub>meas</sub></span></td><td>Calibrated matrix inversion correcting detector <span class="math">0↔ 1</span> confusion flips</td><td>Load-cell cross-talk calibration inversion</td></tr><tr><td><strong>No-Cloning Equality</strong></td><td><span class="math">⟨ψ|φ⟩ = (⟨ψ|φ⟩)<sup>2</sup> ⇒ ⟨ψ|φ⟩ ∈ {0, 1}</span></td><td>Only orthogonal basis bits copy; unknown superpositions cannot clone</td><td>Zero quantum counterpart to CMOS wire fan-out</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-common-engineering-misconceptions-amp-pitfalls" class="notes-h2">7. Common Engineering Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Pitfall / Mistake</th><th>Why It Breaks Math or Physics</th><th>Safe Engineering Habit</th></tr></thead><tbody><tr><td>Forgetting post-collapse renormalization <span class="math">÷√(P(a<sub>m</sub>))</span></td><td>Leaves state shorter than <span class="math">1.0000</span>, ruining subsequent Born probabilities!</td><td>Immediately scale survivor vector back to <span class="math">⟨ψ&#x27;|ψ&#x27;⟩ = 1</span>.</td></tr><tr><td>Assuming measuring <span class="math">X</span> leaves <span class="math">Z</span> intact (<span class="math">Z→ X→ Z</span>)</td><td><span class="math">[X, Z] ≠ 0</span> erases <span class="math">Z</span> memory completely, jumping error rate from <span class="math">0%</span> to <span class="math">50%</span>!</td><td>Only commuting observables (<span class="math">ÂB̂ = B̂Â</span>) can be measured without mutual disturbance.</td></tr><tr><td>Expecting <span class="math">2×</span> shots to cut error bars in half</td><td>Error scales as <span class="math">1/√N</span>, so <span class="math">2×</span> shots cuts error only by <span class="math">1/√2 ≈ 29%</span>!</td><td>Always multiply <span class="math">N</span> by <strong>factor <span class="math">4×</span></strong> to halve error bars (or <strong><span class="math">100×</span></strong> for <span class="math">10×</span> gain).</td></tr><tr><td>Thinking CNOT "clones" <span class="math">α| 0⟩ + β| 1⟩</span></td><td>CNOT outputs entangled <span class="math">α| 00⟩ + β| 11⟩</span>, NOT separable <span class="math">(α| 0⟩+β| 1⟩)<sup>⊗ 2</sup></span>!</td><td>Check cross terms <span class="math">| 01⟩</span> and <span class="math">| 10⟩</span> before claiming two independent copies.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-8-self-check-practice-problems" class="notes-h2">8. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Collapse &amp; Post-Measurement Probabilities</h3>
+<p>Given <span class="math">|ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">√5</span></span>| 0⟩ + <span class="frac"><span class="num">2</span><span class="den">√5</span></span>| 1⟩</span>, compute the probability <span class="math">P(+)</span> of measuring Pauli <span class="math">X = +1</span> (<span class="math">| +⟩ = <span class="frac"><span class="num">| 0⟩+| 1⟩</span><span class="den">√2</span></span></span>), write the exact post-measurement state <span class="math">|ψ&#x27;⟩</span> after observing <span class="math">X = +1</span>, and determine the probability of subsequently observing <span class="math">Z = 1</span> (<span class="math">| 1⟩</span>).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Inner product with <span class="math">| +⟩</span>:</strong> <div class="math-block">⟨ +|ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(<span class="frac"><span class="num">1</span><span class="den">√5</span></span> + <span class="frac"><span class="num">2</span><span class="den">√5</span></span>) = <span class="frac"><span class="num">3</span><span class="den">√(10)</span></span></div></li><li><strong>Probability <span class="math">P(+)</span>:</strong> <div class="math-block">P(+) = |⟨ +|ψ⟩|<sup>2</sup> = <span class="frac"><span class="num">9</span><span class="den">10</span></span> = <strong>90.0%</strong></div></li><li><strong>Post-measurement state:</strong> By definition of projective collapse <span class="math">P<sub>+</sub>|ψ⟩/√(P(+)) = | +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span> (the original <span class="math">1:2</span> bias along <span class="math">Z</span> is completely erased!).</li><li><strong>Subsequent <span class="math">Z = 1</span> probability:</strong> <div class="math-block">P(1  |  X=+) = |⟨ 1| +⟩|<sup>2</sup> = (<span class="frac"><span class="num">1</span><span class="den">√2</span></span>)<sup>2</sup> = <strong>50.0%</strong></div></li></ol></div></details>
+<h3>Problem 2 — Planning a <span class="math">95%</span> Confidence Shot Budget</h3>
+<p>You run a Qiskit variational solver whose trial state has estimated probability <span class="math">p ≈ 0.50</span>. How many shots <span class="math">N</span> are required to guarantee a <span class="math">1σ</span> standard error <span class="math">σ<sub>p̂</sub> ≤ 0.005</span> (<span class="math">± 0.5%</span>), and how many for a <span class="math">95%</span> confidence margin <span class="math">± 0.005</span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Standard error formula at worst-case <span class="math">p = 0.50</span>:</strong> <span class="math">√(p(1-p)) = 0.50</span>, so <span class="math">σ<sub>p̂</sub> = <span class="frac"><span class="num">0.50</span><span class="den">√N</span></span></span>.</li><li><strong>For <span class="math">1σ ≤ 0.005</span>:</strong> <div class="math-block"><span class="frac"><span class="num">0.50</span><span class="den">√N</span></span> = 0.005 ⇒ √N = 100 ⇒ N = <strong>10,000 shots</strong></div></li><li><strong>For <span class="math">95%</span> confidence (<span class="math">1.96σ<sub>p̂</sub> ≤ 0.005</span>):</strong> <div class="math-block">N<sub>95%</sub> = ⌈ <span class="frac"><span class="num">1.96<sup>2</sup> (0.25)</span><span class="den">0.005<sup>2</sup></span></span> ⌉ = ⌈ 3.8416 × 10,000 ⌉ = <strong>38,416 shots</strong></div></li></ol></div></details>
+<h3>Problem 3 — Readout Confusion Mitigation Inversion</h3>
+<p>A superconducting qubit has symmetric calibration <span class="math">P(1| 0) = P(0| 1) = 0.04</span>, giving confusion matrix <span class="math">M = <span class="mat mat-2"><span>0.96</span><span>0.04</span><span>0.04</span><span>0.96</span></span></span>. If your raw hardware readout measures <span class="math"><strong>p</strong><sub>meas</sub> = <span class="mat mat-1"><span>0.270</span><span>0.730</span></span></span>, recover the true mitigated probabilities <span class="math"><strong>p</strong>̂<sub>true</sub></span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Determinant:</strong> <span class="math">det(M) = (0.96)<sup>2</sup> - (0.04)<sup>2</sup> = 0.9216 - 0.0016 = <strong>0.9200</strong></span>.</li><li><strong>Inverse matrix:</strong> <div class="math-block">M<sup>-1</sup> = <span class="frac"><span class="num">1</span><span class="den">0.92</span></span><span class="mat mat-2"><span>0.96</span><span>-0.04</span><span>-0.04</span><span>0.96</span></span></div></li><li><strong>Recover true probabilities:</strong> <div class="math-block">p̂<sub>0</sub> = <span class="frac"><span class="num">(0.96)(0.270) - (0.04)(0.730)</span><span class="den">0.92</span></span> = <span class="frac"><span class="num">0.2592 - 0.0292</span><span class="den">0.92</span></span> = <span class="frac"><span class="num">0.2300</span><span class="den">0.92</span></span> = <strong>0.2500   (25.0%)</strong></div>
+<div class="math-block">p̂<sub>1</sub> = 1 - 0.2500 = <strong>0.7500   (75.0%)</strong></div>
+<p>Readout errors hid a clean exact <span class="math">25%/75%</span> split behind noisy <span class="math">27%/73%</span> hardware counts!</p></li></ol></div></details>
+<h3>Problem 4 — Testing State Orthogonality Under No-Cloning</h3>
+<p>Can a single fixed unitary circuit clone both <span class="math">|ψ<sub>1</sub>⟩ = | 0⟩</span> and <span class="math">|ψ<sub>2</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span> without error? Apply the Wootters–Zurek inner-product identity directly to prove why or why not.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Compute overlap <span class="math">⟨ψ<sub>1</sub>|ψ<sub>2</sub>⟩</span>:</strong> <div class="math-block">x = ⟨ 0| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ 0.7071</div></li><li><strong>Evaluate Wootters–Zurek cloning equation <span class="math">x = x<sup>2</sup></span>:</strong> <div class="math-block">x = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≠ <span class="frac"><span class="num">1</span><span class="den">2</span></span> = x<sup>2</sup></div></li><li><strong>Conclusion:</strong> Because <span class="math">⟨ψ<sub>1</sub>|ψ<sub>2</sub>⟩ ∉ {0, 1}</span>, unitarity strictly forbids any single quantum circuit from copying both states cleanly!</li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-9-summary-amp-next-steps" class="notes-h2">9. Summary &amp; Next Steps</h2>
+<ul><li><strong>Core Takeaways:</strong> Projective measurement (<span class="math">P<sub>m</sub><sup>2</sup> = P<sub>m</sub>, ∑ P<sub>m</sub> = I</span>) collapses states onto eigenspaces; non-commuting checks (<span class="math">Z → X → Z</span>) introduce unavoidable <span class="math">50%</span> disturbance (protecting BB84 keys at <span class="math">25%</span> intercepted error); estimating probabilities costs <span class="math">N = O(1/ε<sup>2</sup>)</span> repeated shots; and linearity proves the No-Cloning Theorem (<span class="math">⟨ψ|φ⟩ ∈ {0,1}</span>).</li><li><strong>Check Your Understanding:</strong> Complete Quiz 4 (<code>curriculum/module_01_foundations/quiz_04.json</code>) and test the live <span class="math">Z→ X→ Z</span> collapse stream + Monte Carlo binomial shot-noise convergence explorer inside <code>web/lesson_04.html</code>.</li><li><strong>Module 1 Complete — Proceed to Module 2 (<code>Quantum Mechanics Core</code>):</strong> Next up, explore the laboratory experiments and differential equations of real physical quantum mechanics—starting with <strong>Photoelectric Quanta &amp; Double-Slit Interference</strong> in <code>web/lesson_qm_01.html</code>!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 1 Finale · Collapse, Shot Budgets & No-Cloning",
+    "audioSrc": "audio/l04_slide_01.mp3",
+    "narration": "Welcome to Lesson 4, the grand finale of Module 1! Today we demystify measurement collapse, shot-noise error bars, and the famous No-Cloning Theorem using simple shadows, coin-flip statistics, and three lines of basic algebra. Let's jump right in!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Measurement Postulate, Shot Statistics &amp; No-Cloning</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Module 1, Lesson 4 — Why You Cannot Copy a Qubit</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Projector P₀ = |0⟩⟨0|:</strong> Matrix that drops a state's shadow onto wall 0.</li>\n                <li><strong>Shot Error σ = √(p(1−p)/N):</strong> Binomial coin-flip uncertainty.</li>\n                <li><strong>No-Cloning:</strong> Linearity cannot duplicate an unknown superposition.</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 1.4 Three Pillars: Projector Collapse, Binomial Shot Noise, No-Cloning\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Projectors</text>\n      <line x1=\"26\" y1=\"86\" x2=\"94\" y2=\"86\" stroke=\"#0f4c81\" stroke-width=\"2\"/>\n      <line x1=\"26\" y1=\"86\" x2=\"72\" y2=\"48\" stroke=\"#b45309\" stroke-width=\"2.2\"/>\n      <line x1=\"72\" y1=\"48\" x2=\"72\" y2=\"86\" stroke=\"#94a3b8\" stroke-dasharray=\"3 2\"/>\n      <text x=\"60\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">P₀ = |0⟩⟨0|</text>\n      <text x=\"60\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">P² = P (repeat)</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Z→X→Z scrambles</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Shot Noise</text>\n      <rect x=\"148\" y=\"64\" width=\"14\" height=\"24\" rx=\"2\" fill=\"#0f4c81\"/>\n      <rect x=\"170\" y=\"48\" width=\"14\" height=\"40\" rx=\"2\" fill=\"#0f766e\"/>\n      <rect x=\"192\" y=\"70\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#b45309\"/>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">σ = √(p(1−p)/N)</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">10× tighter needs</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">100× more runs!</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. No-Cloning</text>\n      <circle cx=\"280\" cy=\"68\" r=\"11\" fill=\"#0f4c81\"/>\n      <circle cx=\"320\" cy=\"68\" r=\"11\" fill=\"#0f766e\"/>\n      <line x1=\"291\" y1=\"68\" x2=\"309\" y2=\"68\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">No Copy Machine</text>\n      <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Linearity entangles</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">|+⟩|0⟩ instead!</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Why quantum readout costs repeated runs rather than free fan-out</text>\n    </svg><div class=\"svg-caption\">How collapse, 1/√N shots, and No-Cloning shape quantum engineering</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Projectors P₀, P₁",
+    "subtitle": "Basic Algebra Warm-Up · Shadow Collapse & P² = P",
+    "audioSrc": "audio/l04_slide_02.mp3",
+    "narration": "Imagine shining a flashlight straight down onto a slanted arrow so it casts a shadow on the East floor—that is projector matrix P-zero! A quantum detector snaps your state onto that survivor shadow and stretches it back to length one, turning three-fifths, zero cleanly into ket zero! And because squaring P-zero returns P-zero, measuring the exact same basis twice always repeats the identical reading!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Outer-Product Projectors P₀, P₁</h3>\n              <p style=\"margin:0;\">Row×Col dot product <span class=\"math\">⟨φ|ψ⟩</span> gives one number; flipping order to Col×Row outer product gives a 2×2 shadow matrix: P₀ = |0⟩⟨0| = [1;0][1,0] = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>0</span></span>:</p>\n              <div class=\"math-block\">\n                Apply to |ψ⟩ = <span class=\"mat mat-1\"><span>3/5</span><span>4i/5</span></span>: P₀|ψ⟩ = <span class=\"mat mat-1\"><span>3/5</span><span>0</span></span> &nbsp;→&nbsp; ÷ √0.36 (= 3/5) &nbsp;→&nbsp; <span class=\"mat mat-1\"><span>1</span><span>0</span></span> = <strong>|0⟩</strong>!\n              </div>\n              <p style=\"margin:0;\">Since P₀² = P₀, repeating the same Z check immediately reads 0 with <strong>100%</strong> odds!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Shadow Wall Projector P0 Collapsing State [3/5; 4i/5] onto |0>\">\n      <rect x=\"8\" y=\"10\" width=\"170\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"93\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Step 1: Project Shadow</text>\n      <line x1=\"40\" y1=\"152\" x2=\"152\" y2=\"152\" stroke=\"#0f4c81\" stroke-width=\"2.4\"/>\n      <line x1=\"40\" y1=\"152\" x2=\"40\" y2=\"56\" stroke=\"#94a3b8\" stroke-width=\"1.4\"/>\n      <line x1=\"40\" y1=\"152\" x2=\"106\" y2=\"78\" stroke=\"#b45309\" stroke-width=\"2.6\"/>\n      <line x1=\"106\" y1=\"78\" x2=\"106\" y2=\"152\" stroke=\"#64748b\" stroke-dasharray=\"4 3\" stroke-width=\"1.4\"/>\n      <circle cx=\"106\" cy=\"152\" r=\"4\" fill=\"#0f766e\"/>\n      <text x=\"112\" y=\"72\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">|ψ⟩</text>\n      <text x=\"106\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">P₀|ψ⟩ = [3/5 ; 0]</text>\n      <text x=\"93\" y=\"193\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Shrunk to length 3/5</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"269\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Step 2: Renormalize ÷ 3/5</text>\n      <rect x=\"198\" y=\"48\" width=\"142\" height=\"44\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"269\" y=\"67\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">[3/5;0] ÷ (3/5) → [1;0]</text>\n      <text x=\"269\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Collapsed cleanly to |0⟩!</text>\n      <rect x=\"198\" y=\"104\" width=\"142\" height=\"46\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Repeatability Law: P₀² = P₀</text>\n      <text x=\"269\" y=\"141\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#e0f2fe\">Second Z reads 0 (100%)</text>\n      <text x=\"269\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">P₀ + P₁ = I (Sums to 100%)</text>\n    </svg><div class=\"svg-caption\">Projection drops the shadow, then renormalization restores unit length</div></div></div>"
+  },
+  {
+    "id": "slide-02b",
+    "kind": "slide",
+    "shortLabel": "3. Identities Check",
+    "subtitle": "Verify P₀ + P₁ = I & P₀P₁ = 0 Step by Step",
+    "audioSrc": "audio/l04_slide_02b.mp3",
+    "narration": "Quick projector check! Add P-zero and P-one slot by slot and you get the identity matrix, guaranteeing probabilities add to one hundred percent. Multiply them together and every slot vanishes to zero—meaning outcomes zero and one never happen together!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Projector Identities Check</h3>\n              <div class=\"math-block\">\n                P₀ + P₁ = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>0</span></span> + <span class=\"mat mat-2\"><span>0</span><span>0</span><span>0</span><span>1</span></span> = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I <em>(100% odds!)</em><br>\n                P₀ · P₁ = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>0</span></span><span class=\"mat mat-2\"><span>0</span><span>0</span><span>0</span><span>1</span></span> = <span class=\"mat mat-2\"><span>0</span><span>0</span><span>0</span><span>0</span></span> <em>(mutually exclusive!)</em>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Projector Identities P0 + P1 = I and P0 P1 = 0 Matrix Multiplication\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Completeness: P₀ + P₁ = I</text>\n      <rect x=\"20\" y=\"46\" width=\"142\" height=\"62\" rx=\"7\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">[[1,0],[0,0]] + [[0,0],[0,1]]</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">= [[1,0],[0,1]] = I</text>\n      <text x=\"91\" y=\"140\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Every bit outcome lands in</text>\n      <text x=\"91\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">0 OR 1 ⇒ P(0) + P(1) = 100%</text>\n      <text x=\"91\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Zero lost probability ✓</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Disjoint: P₀ · P₁ = 0</text>\n      <rect x=\"198\" y=\"46\" width=\"142\" height=\"62\" rx=\"7\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">[[1,0],[0,0]] × [[0,0],[0,1]]</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">= [[0,0],[0,0]] = 0</text>\n      <text x=\"269\" y=\"140\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Row 1 picks 0, Col 2 picks 0:</text>\n      <text x=\"269\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">outcomes 0 and 1 never mix</text>\n      <text x=\"269\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Strict orthogonality ✓</text>\n    </svg><div class=\"svg-caption\">Projectors partition Hilbert space cleanly without overlap</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "4. Passive vs Snap",
+    "subtitle": "Mechanical Bridge · Strain Gauges vs. Qubit Collapse",
+    "audioSrc": "audio/l04_slide_03.mp3",
+    "narration": "Mechanical engineers notice a huge contrast right here! On a steel bridge beam, mounting passive strain gauges lets you read multiple vibrations simultaneously without disturbing the structure. On a single qubit, however, every projective reading snaps the state onto one eigenstate and yields one classical bit, erasing amplitudes along every other outcome!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 1: Passive Gauges vs. Quantum Collapse</h3>\n              <ul>\n                <li><strong>Classical Steel Beam:</strong> Strain gauges read multi-DOF motion passively with negligible disturbance.</li>\n                <li><strong>Single-Qubit Detector:</strong> Outputs one binary bit and snaps |ψ⟩ to the measured eigenstate |a<sub>m</sub>⟩, erasing orthogonal amplitudes!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Passive Strain Gauge Array vs Destructive Single-Qubit Collapse\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical FEA / Strain Gauge</text>\n      <rect x=\"30\" y=\"54\" width=\"122\" height=\"36\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#0f4c81\" stroke-width=\"1.6\"/>\n      <text x=\"91\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Loaded Truss Beam</text>\n      <text x=\"91\" y=\"114\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Gauge 1 + Gauge 2</text>\n      <text x=\"91\" y=\"133\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">Read x₁(t) &amp; x₂(t) together</text>\n      <rect x=\"24\" y=\"156\" width=\"134\" height=\"34\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"177\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Passive: zero beam disturbance</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Quantum Detector</text>\n      <circle cx=\"269\" cy=\"72\" r=\"20\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n      <text x=\"269\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">|ψ⟩</text>\n      <text x=\"269\" y=\"114\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Outputs ONE classical bit:</text>\n      <text x=\"269\" y=\"133\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Snaps state to |aₘ⟩!</text>\n      <rect x=\"200\" y=\"156\" width=\"138\" height=\"34\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"177\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Must restart N times for |α|²</text>\n    </svg><div class=\"svg-caption\">A qubit yields one collapsed snapshot per run</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "5. Z→X→Z Shuffle",
+    "subtitle": "Worked Example 1 · Incompatible Check Disturbance",
+    "audioSrc": "audio/l04_slide_04.mp3",
+    "narration": "Watch what happens if you slip an incompatible X check between two Z measurements! Start cleanly in ket zero: Z followed by Z keeps P-of-one at zero percent forever. Insert X in the middle, and ket zero snaps randomly fifty-fifty to ket plus or ket minus—each of which gives a fifty percent chance of one on the final Z check, jumping error from zero to fifty percent!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Sequential Disturbance (Z → X → Z)</h3>\n              <div class=\"math-block\">\n                • <strong>Z → Z on |0⟩:</strong> reads 0 (100% |0⟩) → repeat Z gives P(1) = <strong>0%</strong><br>\n                • <strong>Z → X → Z on |0⟩:</strong> |0⟩ = (|+⟩+|−⟩)/√2 ⇒ X collapses 50% |+⟩, 50% |−⟩<br>\n                &nbsp; Since (1/√2)² = 50% per branch: P(1) = 0.5(0.5)+0.5(0.5) = <strong>50%</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Sequential Measurement Disturbance Z to Z vs Z to X to Z\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"90\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Route A: Z → Z (Compatible Repeat)</text>\n      <rect x=\"24\" y=\"42\" width=\"52\" height=\"36\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"50\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">|0⟩</text>\n      <text x=\"92\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">→ Z →</text>\n      <rect x=\"114\" y=\"42\" width=\"58\" height=\"36\" rx=\"6\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"143\" y=\"64\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">100% |0⟩</text>\n      <text x=\"190\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">→ Z →</text>\n      <rect x=\"216\" y=\"42\" width=\"122\" height=\"36\" rx=\"6\" fill=\"#047857\"/>\n      <text x=\"277\" y=\"64\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">P(1) = 0% (Locked!)</text>\n\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"98\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"131\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Route B: Z → X → Z (Incompatible Filter Scrambles!)</text>\n      <rect x=\"14\" y=\"144\" width=\"60\" height=\"36\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"44\" y=\"159\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#ffffff\">|0⟩ → Z</text>\n      <text x=\"44\" y=\"173\" text-anchor=\"middle\" font-size=\"9\" fill=\"#e0f2fe\">(100% |0⟩)</text>\n      <text x=\"92\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">→ X →</text>\n      <rect x=\"112\" y=\"144\" width=\"94\" height=\"36\" rx=\"6\" fill=\"#ffffff\" stroke=\"#b45309\"/>\n      <text x=\"159\" y=\"159\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">50% |+⟩</text>\n      <text x=\"159\" y=\"173\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">50% |−⟩</text>\n      <text x=\"223\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">→ Z →</text>\n      <rect x=\"242\" y=\"144\" width=\"98\" height=\"36\" rx=\"6\" fill=\"#b45309\"/>\n      <text x=\"291\" y=\"166\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">P(1) = 50%!</text>\n      <text x=\"180\" y=\"199\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Both |+⟩ &amp; |−⟩ split 50/50 along Z: 0.5×0.5 + 0.5×0.5 = 50%</text>\n    </svg><div class=\"svg-caption\">Inserting X turns a locked 0% outcome into a 50/50 coin toss</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "6. 🎬 Video: Collapse",
+    "subtitle": "Conceptual Video Checkpoint 1 · Repeatable Z vs. X Disturbance (8s)",
+    "takeaway": "Conceptual visualization: Compatible filters repeat 100%, while an incompatible 45° filter scrambles final outcomes 50/50.",
+    "narration": "Repeat the same filter twice, and every pulse stays locked! Slip a diagonal check in between, and measurement disturbance scrambles the final readout fifty-fifty!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "7. Shot Noise 1/√N",
+    "subtitle": "Worked Example 2 · Binomial Error & Shot Budgets",
+    "audioSrc": "audio/l04_slide_06.mp3",
+    "narration": "How many shots does an engineer need to pin down a probability p? Coin-flip statistics give standard error square root of p times one minus p divided by N! For p equals sixty-four percent, that simplifies neatly to zero point four eight divided by root N. One hundred shots give nearly five percent uncertainty; cutting error bars ten times smaller takes ten thousand shots!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 3: Shot Statistics (σ = √(p(1−p)/N))</h3>\n              <p style=\"margin:0;\">Every qubit shot acts like one coin flip of odds p; averaging N runs cuts scatter by 1/√N! For p = 0.64: √(0.64×0.36) = 0.48:</p>\n              <div class=\"math-block\">\n                • N = 100 ⇒ ±4.8% &nbsp;|&nbsp; N = 10,000 ⇒ ±0.48%<br>\n                • For ±0.10%: 0.48/√N = 0.0010 ⇒ √N = 480 ⇒ N = 480² = <strong>230,400</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Binomial Shot-Noise Scaling sigma = 0.48 / sqrt(N)\">\n      <rect x=\"8\" y=\"8\" width=\"344\" height=\"204\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Precision vs. Shot Budget (for p = 0.64 ⇒ √(0.64×0.36) = 0.48)</text>\n\n      <text x=\"24\" y=\"58\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">N = 100 shots</text>\n      <rect x=\"136\" y=\"44\" width=\"196\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"234\" y=\"59\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">±4.8% (σ = 0.048)</text>\n\n      <text x=\"24\" y=\"96\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">N = 10,000 shots</text>\n      <rect x=\"136\" y=\"82\" width=\"52\" height=\"22\" rx=\"4\" fill=\"#0f4c81\"/>\n      <text x=\"196\" y=\"97\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">±0.48% (100× more runs!)</text>\n\n      <text x=\"24\" y=\"134\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">Target ±0.10%</text>\n      <rect x=\"136\" y=\"120\" width=\"14\" height=\"22\" rx=\"3\" fill=\"#0f766e\"/>\n      <text x=\"158\" y=\"135\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">230,400 shots needed!</text>\n\n      <rect x=\"20\" y=\"156\" width=\"320\" height=\"44\" rx=\"8\" fill=\"#e0f2fe\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"175\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">1 / √N Law: Cutting error 10× costs 100× more shots</text>\n      <text x=\"180\" y=\"191\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Worst case p = 0.5 gives σ = 0.5 / √N</text>\n    </svg><div class=\"svg-caption\">10× sharper probability tolerance always requires 100× more runs</div></div></div>"
+  },
+  {
+    "id": "slide-06b",
+    "kind": "slide",
+    "shortLabel": "8. Readout Cal",
+    "subtitle": "Correcting Hardware Bit-Flips With Confusion Matrix M⁻¹",
+    "audioSrc": "audio/l04_slide_extra2.mp3",
+    "narration": "Real superconducting chips suffer small detector bit-flips! Measuring calibration matrix M and multiplying raw counts by M-inverse decouples detector confusion cleanly—just like inverting cross-talk on a mechanical multi-axis load cell!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Readout Error Mitigation (M⁻¹ p<sub>meas</sub>)</h3>\n              <p style=\"margin:0;\">Calibrate basis prep frequencies into confusion matrix <code>M = [[0.98, 0.05], [0.02, 0.95]]</code>. Inverting <code>M⁻¹ p<sub>meas</sub></code> cleans biased raw hardware counts <code>[0.391, 0.609]</code> back to <code>[0.3667, 0.6333]</code>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"2x2 Readout Confusion Matrix Calibration Inversion M^-1\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Readout Confusion Calibration: M p_true = p_meas</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">M = [[0.98, 0.05], [0.02, 0.95]] ,  det(M) = 0.9300</text>\n\n      <rect x=\"8\" y=\"80\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"106\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Raw Chip Readout</text>\n      <text x=\"91\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">[0.3910 ; 0.6090]</text>\n      <text x=\"91\" y=\"174\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">Biased by 2%/5% flips</text>\n\n      <rect x=\"186\" y=\"80\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#34d399\" stroke-width=\"1.4\"/>\n      <text x=\"269\" y=\"106\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Mitigated M⁻¹ p_meas</text>\n      <text x=\"269\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#047857\">[0.3667 ; 0.6333] ✓</text>\n      <text x=\"269\" y=\"174\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Like gauge cross-talk cal!</text>\n    </svg><div class=\"svg-caption\">Full textbook derivations &amp; 4 practice problems inside Study Notes</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "9. No-Cloning Proof",
+    "subtitle": "Worked Example 3 · 3 Lines of Basic Algebra",
+    "audioSrc": "audio/l04_slide_07.mp3",
+    "narration": "Wait—can't we just wire a fan-out buffer to clone one unknown qubit into ten thousand copies and measure them all at once? Watch this crisp three-line contradiction! Any linear unitary copier can copy basis bits zero and one cleanly. Feed in ket plus alongside blank zero, and linearity outputs an entangled Bell pair missing zero-one and one-zero completely—proving cloning unknown superpositions is mathematically impossible!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 4: Why You Cannot Clone a Qubit</h3>\n              <p style=\"margin:0;\">Pair two qubits side by side (|a⟩|b⟩ = |ab⟩). Suppose copier U<sub>clone</sub> copies basis bits (like CNOT): |0⟩|0⟩→|00⟩ and |1⟩|0⟩→|11⟩:</p>\n              <div class=\"math-block\">\n                • <strong>Linearity gives:</strong> U<sub>clone</sub>((|0⟩+|1⟩)|0⟩/√2) = <strong>(|00⟩ + |11⟩)/√2</strong> (Bell pair!)<br>\n                • <strong>FOIL target |+⟩|+⟩:</strong> ((|0⟩+|1⟩)/√2)((|0⟩+|1⟩)/√2) = <strong>(|00⟩+|01⟩+|10⟩+|11⟩)/2</strong><br>\n                Missing |01⟩ and |10⟩ cross-terms ⇒ <strong>Cloning impossible! ✓</strong>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"3-Line No-Cloning Contradiction on |+>|0>\">\n      <rect x=\"8\" y=\"8\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">1. Copies Basis Bits Cleanly: |00⟩→|00⟩, |10⟩→|11⟩</text>\n      <text x=\"180\" y=\"50\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Just ordinary reversible CNOT fan-out on classical 0 or 1</text>\n\n      <rect x=\"8\" y=\"76\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">2. Linearity Output on |+⟩|0⟩ (Entangled Bell Pair!)</text>\n      <text x=\"180\" y=\"118\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">U(|+⟩|0⟩) = (|00⟩ + |11⟩) / √2  ← zero |01⟩ or |10⟩!</text>\n\n      <rect x=\"8\" y=\"146\" width=\"344\" height=\"64\" rx=\"9\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"166\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">3. True Clone Target |+⟩|+⟩ Needs Four Terms (≠ Line 2!)</text>\n      <text x=\"180\" y=\"186\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">|+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩) / 2  ✗ Contradiction!</text>\n    </svg><div class=\"svg-caption\">Linearity entangles |+⟩|0⟩ into a Bell state instead of copying it</div></div></div>"
+  },
+  {
+    "id": "slide-07b",
+    "kind": "slide",
+    "shortLabel": "10. BB84 & WZ",
+    "subtitle": "BB84 25% Catch Rate & General Wootters–Zurek Proof",
+    "audioSrc": "audio/l04_slide_extra1.mp3",
+    "narration": "Look how measurement collapse protects quantum security! In B-B-eighty-four key distribution, an eavesdropper guessing the wrong basis creates fifty percent Z-X-Z errors half the time—yielding a twenty-five percent error rate per bit! And Wootters-Zurek proves any unitary copier only works when inner product equals zero or one!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>BB84 Eavesdropping &amp; General No-Cloning</h3>\n              <p style=\"margin:0;\">Wrong-basis interception injects <code>50% × 50% = 25%</code> errors (detected at <code>96.8%</code> in 12 bits!). Even more generally, inner-product preservation gives <code>⟨ψ|ϕ⟩ = (⟨ψ|ϕ⟩)²</code>, restricting exact copying strictly to orthogonal basis bits.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"BB84 Eavesdropper 25% Catch Rate and Wootters-Zurek No-Cloning\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">BB84 Security (Z vs X)</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">Eve guesses wrong: 50%</text>\n      <text x=\"91\" y=\"90\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#b91c1c\">Wrong check flips: 50%</text>\n      <rect x=\"20\" y=\"112\" width=\"142\" height=\"38\" rx=\"7\" fill=\"#b45309\"/>\n      <text x=\"91\" y=\"135\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Error/bit = 25%!</text>\n      <text x=\"91\" y=\"178\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">(0.75)¹² = 3.17% escape</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">General No-Cloning</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">U preserves dot product:</text>\n      <text x=\"269\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">⟨ψ|ϕ⟩ = (⟨ψ|ϕ⟩)²</text>\n      <rect x=\"198\" y=\"112\" width=\"142\" height=\"38\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"269\" y=\"135\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">⟨ψ|ϕ⟩ ∈ {0, 1} ONLY!</text>\n      <text x=\"269\" y=\"178\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Only orthogonal bits copy ✓</text>\n    </svg><div class=\"svg-caption\">Non-commuting collapse protects keys &amp; forbids unknown cloning</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "11. 🎬 Video: No-Cloning",
+    "subtitle": "Conceptual Video Checkpoint 2 · CNOT Copier Fails on Superpositions (9s)",
+    "takeaway": "Conceptual visualization: Linear gates copy classical basis bits 0 and 1 cleanly, yet entangle superpositions instead of creating two independent clones.",
+    "narration": "Quantum copiers nail ordinary zero and one bits cleanly! Feed in a blended superposition, and linearity welds both qubits into one linked pair instead of two clones!"
+  },
+  {
+    "id": "slide-08b",
+    "kind": "slide",
+    "shortLabel": "12. Qiskit Preview",
+    "subtitle": "Exact Qiskit 4,096-Shot Verification Preview",
+    "audioSrc": "audio/l04_slide_08b.mp3",
+    "narration": "In our Lab tab, Qiskit's StatevectorSampler runs both circuits for four thousand ninety-six shots—proving Z followed by Z stays locked at zero percent one, while inserting X flips the readout right near fifty-fifty!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Qiskit 4,096-Shot Disturbance Check</h3>\n              <ul>\n                <li><strong>Z → Z Circuit:</strong> Returns 100.0% |0⟩ across all 4,096 shots.</li>\n                <li><strong>Z → X → Z Circuit:</strong> Splits right near 50% |0⟩ / 50% |1⟩ inside the binomial ±2σ band!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 4 and Shot-Budget Simulator\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Practice Lab: Shot Budgets &amp; Disturbance</text>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">1. Compute σ = √(p(1−p)/N) in Quiz 4</text>\n      <text x=\"180\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">2. Compare Z→Z (0%) vs. Z→X→Z (50%) in Qiskit</text>\n      <text x=\"180\" y=\"134\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">3. Slide N_shots interactively to watch ±2σ shrink!</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Below in Exact Lab Tab ↓</text>\n    </svg><div class=\"svg-caption\">Verify binomial scaling and disturbance interactively below</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "slide",
+    "shortLabel": "13. FEA Bottleneck",
+    "subtitle": "Physics Integrity Check · Classical Fan-Out vs. Quantum Readout",
+    "audioSrc": "audio/l04_slide_09.mp3",
+    "narration": "Here is our engineering bottom line for Module 1! Because you cannot clone unknown quantum states and every shot yields only one bit, you cannot snapshot-copy an entire million-node finite element displacement vector in one shot. Classical FEA solvers win hands down for full-field vectors, while Module 4 shows why quantum algorithms aim at global scalar properties instead!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: No Free Fan-Out in QPUs</h3>\n              <ul>\n                <li><strong>No Copy Trick:</strong> You cannot duplicate |ψ⟩ in RAM—every shot re-runs full state preparation.</li>\n                <li><strong>Full-Vector Cost:</strong> Printing every displacement number in an N-node FEA mesh (u ∈ ℝᴺ) takes O(N / ε²) samples—wiping out speedup vs. fast classical sparse solvers (PCG / Cholesky)!</li>\n                <li><strong>Takeaway:</strong> Classical FEA wins for full-field arrays; Module 4 explores compact global scalar readouts instead.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Classical Fan-Out Copy vs Quantum Re-Run Readout Bottleneck\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical Array Copy</text>\n      <rect x=\"34\" y=\"48\" width=\"114\" height=\"32\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Vector u ∈ ℝᴺ</text>\n      <text x=\"91\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Free fan-out to</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">1,000 CPU threads</text>\n      <rect x=\"26\" y=\"148\" width=\"130\" height=\"42\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Full field read in 1 pass</text>\n      <text x=\"91\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">(CHOLMOD / PCG wins!)</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Quantum Circuit Runs</text>\n      <circle cx=\"269\" cy=\"66\" r=\"18\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n      <text x=\"269\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">|u⟩</text>\n      <text x=\"269\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Cannot clone unknown |u⟩</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Re-run circuit N times</text>\n      <rect x=\"202\" y=\"148\" width=\"134\" height=\"42\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Extract compact scalars,</text>\n      <text x=\"269\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#991b1b\">not all N nodal DOFs!</text>\n    </svg><div class=\"svg-caption\">Why No-Cloning and collapse favor scalar readouts over full arrays</div></div></div>"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "14. Module 1 Done!",
+    "subtitle": "Quiz 4 & Interactive Shot-Budget Calculator",
+    "audioSrc": "audio/l04_slide_10.mp3",
+    "narration": "Look how far you've come across Module 1: from vectors and Hermitian stress sandwiches to unitary Schrödinger evolution, projective collapse, and No-Cloning! Now finish strong with Quiz 4 right below, test our Shot-Budget calculator in the Lab tab, and get ready for Module 2's foundational quantum experiments, Stern-Gerlach spin, and Schrodinger waves!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Module 1 Complete — Test &amp; Simulate!</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>5-Question Quiz (quiz_04):</strong> Covers projectors, Z→X→Z disturbance, 0.48/√N shots, and No-Cloning.</li>\n                <li><strong>Exact Qiskit Lab:</strong> Inspect 4,096-shot disturbance plots &amp; slide N<sub>shots</sub> interactively!</li>\n              </ul>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 4 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Shot-Budget Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 1 Foundation Milestones Complete\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.6\"/>\n      <text x=\"180\" y=\"38\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Module 1 Complete — Ready for Module 2!</text>\n      <text x=\"180\" y=\"68\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">• States &amp; Bra-Ket (Kϕ = λMϕ)</text>\n      <text x=\"180\" y=\"94\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">• Hermitian Observables &amp; Pauli X, Y, Z</text>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">• Unitary Dynamics U(t) = e^(−iHt/ħ)</text>\n      <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">• Projective Collapse, Shots &amp; No-Cloning</text>\n      <rect x=\"64\" y=\"164\" width=\"232\" height=\"30\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"183\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Continue to Module 2: Lesson 2.1 →</text>\n    </svg><div class=\"svg-caption\">Module 1 complete — onward to Module 2!</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m01_l04_q01",
+    "type": "mathematical",
+    "hint": "Step 1: Project [3/5 ; 4i/5] onto |0⟩ → keep only top slot [3/5 ; 0]. Step 2: Divide by √P(0) = √(9/25) = 3/5 → [1 ; 0] = |0⟩. Since P₀² = P₀, measuring Z again immediately reads 0 at 100%!",
+    "question": "A qubit starts in |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, and a detector clicks outcome 0 (P(0) = 9/25 = 36%). Applying |ψ'⟩ = P₀|ψ⟩/√P(0), what is the post-measurement state and repeat Z probability?",
+    "options": [
+      "|ψ'⟩ = |0⟩, and an immediate repeat Z measurement returns outcome 0 with 100% probability (since P₀² = P₀).",
+      "|ψ'⟩ = (3/5)|0⟩, still leaving 36% chance of 0 and 64% chance of 1.",
+      "|ψ'⟩ = |1⟩, because the larger 64% component dominates.",
+      "|ψ'⟩ stays unchanged as (3/5)|0⟩ + (4i/5)|1⟩, just like reading a classical strain gauge."
+    ],
+    "correct_index": 0,
+    "explanation": "Projecting gives (3/5)|0⟩, and dividing by √0.36 = 3/5 normalizes cleanly to |0⟩. Because P₀² = P₀, a second Z measurement yields 0 with 100% certainty.",
+    "me_analogy": "Once a projective measurement forces the vector onto axis 0, zero component remains along axis 1."
+  },
+  {
+    "id": "m01_l04_q02",
+    "type": "mathematical",
+    "hint": "Trace Z → X → Z: |0⟩ = (|+⟩ + |−⟩)/√2, so X turns it into 50% |+⟩ or 50% |−⟩. Both |+⟩ and |−⟩ have 50% chance of |1⟩ when measured in Z! Total P(1) = 0.5×0.5 + 0.5×0.5 = 50%.",
+    "question": "You prepare |0⟩ cleanly in Z, then perform a diagonal X measurement in the middle (Z → X → Z). What is the probability P(1) on the final Z measurement?",
+    "options": [
+      "0%, because the qubit started in |0⟩.",
+      "100%, because measuring X deterministically flips |0⟩ into |1⟩.",
+      "25%, due to quarter-turn phase damping.",
+      "50%, because X collapses |0⟩ equally onto |+⟩ or |−⟩ (each giving 50% outcome 1 in Z)."
+    ],
+    "correct_index": 3,
+    "explanation": "Measuring X collapses |0⟩ 50/50 into |+⟩ or |−⟩; either eigenstate yields outcome 1 with 50% probability under Z.",
+    "me_analogy": "Unlike passive strain gauges on a bridge girder, measuring an incompatible observable rotates the state before the next check."
+  },
+  {
+    "id": "m01_l04_q03",
+    "type": "mathematical",
+    "hint": "Use σ = √(0.64 × 0.36 / N) = √(0.2304) / √N = 0.48 / √N. Set 0.48 / √N = 0.0048 ⇒ √N = 100 ⇒ N = 100² = 10,000 shots!",
+    "question": "For |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, P(1) = 0.64. Using binomial shot noise σ = √(p(1 − p)/N), how many shots N are required to reach σ = 0.0048 (± 0.48%)?",
+    "options": [
+      "100 shots",
+      "10,000 shots (since √(0.64 × 0.36) = 0.48, and 0.48 / √10,000 = 0.0048)",
+      "1,000 shots",
+      "48 shots"
+    ],
+    "correct_index": 1,
+    "explanation": "√(0.64 × 0.36) = 0.48, so 0.48/√10,000 = 0.48/100 = 0.0048.",
+    "me_analogy": "Just like Monte Carlo fatigue error shrinks as 1/√N, 10× higher precision requires 100× more runs."
+  },
+  {
+    "id": "m01_l04_q04",
+    "type": "conceptual",
+    "hint": "Apply linearity: U_clone((|0⟩+|1⟩)|0⟩/√2) = (|00⟩ + |11⟩)/√2. Now multiply out (|0⟩+|1⟩)/√2 × (|0⟩+|1⟩)/√2 = (|00⟩+|01⟩+|10⟩+|11⟩)/2—where did |01⟩ and |10⟩ go?!",
+    "question": "What does a linear unitary copier U_clone actually produce when fed |+⟩|0⟩ (after cloning |0⟩|0⟩ → |00⟩ and |1⟩|0⟩ → |11⟩), proving No-Cloning?",
+    "options": [
+      "It outputs |+⟩|+⟩, proving cloning works with two CNOT gates.",
+      "It outputs |00⟩, erasing |1⟩ automatically.",
+      "It outputs (|00⟩ + |11⟩)/√2, missing the cross-terms |01⟩ and |10⟩ required for two independent copies |+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2.",
+      "It outputs zero vector because |+⟩ violates normalization."
+    ],
+    "correct_index": 2,
+    "explanation": "Linearity forces (|00⟩ + |11⟩)/√2 (an entangled Bell pair), missing |01⟩ and |10⟩ required by |+⟩|+⟩.",
+    "me_analogy": "Digital CMOS fans out 0 or 1 freely, but quantum linearity entangles superpositions instead of copying them."
+  },
+  {
+    "id": "m01_l04_q05",
+    "type": "conceptual",
+    "hint": "Combine both limits: you cannot copy |u⟩ to read every nodal value simultaneously, and each shot collapses to one index, costing O(1/ε²) re-runs.",
+    "question": "Why do the No-Cloning Theorem and projective collapse impose an important bottleneck on quantum FEA solvers?",
+    "options": [
+      "You cannot clone an intermediate quantum displacement state |u⟩ to read out all N nodal entries at once—every shot yields only one collapsed sample, forcing O(1/ε²) circuit runs even before NISQ hardware noise.",
+      "Projective measurement prevents quantum algorithms from computing real numbers.",
+      "No-cloning makes QAOA gates non-unitary and non-reversible.",
+      "Classical FEA solvers suffer worse 1/√N coin-flip noise than qubits."
+    ],
+    "correct_index": 0,
+    "explanation": "Because unknown states cannot be cloned and measurement collapses |u⟩ to a single basis index, extracting an entire N-node FEA vector wipes out exponential speedups—motivating scalar observables.",
+    "me_analogy": "Even if a QPU prepares the displacement wave in its amplitudes, you cannot snapshot-copy the whole 3D mesh in one shot."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 9, 2: 10};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const c04 = document.getElementById("l04-canvas");
+        const ctx04 = c04.getContext("2d");
+        const pEl = document.getElementById("l04-p");
+        const nEl = document.getElementById("l04-n");
+        const outEl = document.getElementById("l04-metrics");
+        function updL04() {
+          const p = Number(pEl.value), N = Number(nEl.value);
+          document.getElementById("l04-p-val").textContent = p.toFixed(2);
+          document.getElementById("l04-n-val").textContent = String(N);
+          const sig = Math.sqrt(p * (1.0 - p) / N);
+          const need01 = Math.round((p * (1.0 - p)) / (0.001 * 0.001));
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>1σ Std Error</strong><br><span style="color:var(--accent); font-weight:700;">±${(sig*100).toFixed(2)}% (${sig.toFixed(4)})</span></div>
+            <div class="metric-tile"><strong>95% Band (±1.96σ)</strong><br>±${(1.96*sig*100).toFixed(2)}%</div>
+            <div class="metric-tile"><strong>Shots for ±0.10%</strong><br><span style="color:var(--teal); font-weight:700;">${need01.toLocaleString()}</span></div>
+            <div class="metric-tile"><strong>Can Clone to Skip?</strong><br><span style="color:var(--red); font-weight:700;">No (No-Cloning!)</span></div>`;
+          // Render Monte Carlo Shot Funnel (left) + Z->X->Z & BB84 Bars (right)
+          ctx04.fillStyle = "#0b1324"; ctx04.fillRect(0, 0, c04.width, c04.height);
+          const xL = 36, xR = 450, yT = 44, yB = 196, yMid = yT + (1.0 - p) * (yB - yT);
+          // 95% confidence funnel vs k shots (100..N)
+          ctx04.fillStyle = "rgba(56, 189, 248, 0.16)";
+          ctx04.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const frac = (i / 80);
+            const nCur = Math.max(25, Math.round(25 + frac * (N - 25)));
+            const band = 1.96 * Math.sqrt(p * (1 - p) / nCur);
+            const yTop = Math.max(yT, yT + (1 - Math.min(1, p + band)) * (yB - yT));
+            const x = xL + frac * (xR - xL);
+            if (i === 0) ctx04.moveTo(x, yTop); else ctx04.lineTo(x, yTop);
+          }
+          for (let i = 80; i >= 0; i--) {
+            const frac = (i / 80);
+            const nCur = Math.max(25, Math.round(25 + frac * (N - 25)));
+            const band = 1.96 * Math.sqrt(p * (1 - p) / nCur);
+            const yBot = Math.min(yB, yT + (1 - Math.max(0, p - band)) * (yB - yT));
+            const x = xL + frac * (xR - xL);
+            ctx04.lineTo(x, yBot);
+          }
+          ctx04.closePath(); ctx04.fill();
+          ctx04.strokeStyle = "#34d399"; ctx04.lineWidth = 1.6; ctx04.setLineDash([4, 3]);
+          ctx04.beginPath(); ctx04.moveTo(xL, yMid); ctx04.lineTo(xR, yMid); ctx04.stroke(); ctx04.setLineDash([]);
+          // Deterministic sample trajectory converging inside funnel
+          ctx04.strokeStyle = "#fbbf24"; ctx04.lineWidth = 2.0; ctx04.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const frac = (i / 80);
+            const nCur = Math.max(25, Math.round(25 + frac * (N - 25)));
+            const wobble = 1.25 * Math.sin(i * 1.9) * Math.sqrt(p * (1 - p) / nCur);
+            const pEst = Math.max(0.01, Math.min(0.99, p + wobble));
+            const x = xL + frac * (xR - xL), y = yT + (1 - pEst) * (yB - yT);
+            if (i === 0) ctx04.moveTo(x, y); else ctx04.lineTo(x, y);
+          }
+          ctx04.stroke();
+          ctx04.fillStyle = "#e2e8f0"; ctx04.font = "700 12px sans-serif";
+          ctx04.fillText(`Binomial ±1.96σ Funnel Around p=${p.toFixed(2)} (N=${N})`, 36, 26);
+          ctx04.fillStyle = "#94a3b8"; ctx04.font = "600 10px sans-serif";
+          ctx04.fillText("Small N (noisy)", xL, 214); ctx04.fillText(`N = ${N}`, xR - 55, 214);
+
+          // Right panel: Sequential Z->Z vs Z->X->Z & BB84 Eavesdropper Bar Chart
+          ctx04.strokeStyle = "#334155"; ctx04.beginPath(); ctx04.moveTo(475, 14); ctx04.lineTo(475, 216); ctx04.stroke();
+          ctx04.fillStyle = "#e2e8f0"; ctx04.font = "700 12px sans-serif";
+          ctx04.fillText("Disturbance & BB84 Error Rates", 502, 26);
+          const bars = [
+            { lbl: "Z → Z (Compatible)", val: 0.0, col: "#34d399", y: 68 },
+            { lbl: "BB84 Eavesdropper", val: 0.25, col: "#f59e0b", y: 118 },
+            { lbl: "Z → X → Z (Disrupt)", val: 0.50, col: "#f87171", y: 168 },
+          ];
+          for (const b of bars) {
+            ctx04.fillStyle = "#cbd5e1"; ctx04.font = "600 11px sans-serif"; ctx04.fillText(b.lbl, 502, b.y - 6);
+            ctx04.fillStyle = "#1e293b"; ctx04.fillRect(502, b.y, 220, 20);
+            ctx04.fillStyle = b.col; ctx04.fillRect(502, b.y, Math.max(4, 220 * b.val), 20);
+            ctx04.fillStyle = "#f8fafc"; ctx04.font = "700 11px sans-serif"; ctx04.fillText(`${(b.val*100).toFixed(0)}% P(1)`, 508 + Math.max(8, 220 * b.val), b.y + 14);
+          }
+        }
+        pEl.addEventListener("input", updL04); nEl.addEventListener("input", updL04); updL04();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

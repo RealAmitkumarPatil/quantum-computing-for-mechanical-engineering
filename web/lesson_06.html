@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 3, Lesson 2: Multi-Qubit Tensor Products & Entanglement</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_05.html">← Lesson 3.1</a> <a class="back-link" href="lesson_07.html">Next: Lesson 3.3 →</a>
+          <span class="course-badge">Module 3 · Lesson 2</span>
+          <strong style="font-size:0.93rem;">Multi-Qubit Tensor Products, CNOT & Bell Entanglement</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Additive FEA vs. Exponential 2^n Scaling</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_13_tensor_exponential_scaling.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Bell Correlations Without FTL Signaling</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_14_bell_entanglement_correlation.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit Verification &amp; Interactive RAM / Entanglement Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit StatevectorSampler)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Left chart runs 4,096 shots of <code>H₁ + CNOT</code> vs. separable <code>|+⟩|+⟩</code> via Qiskit <code>StatevectorSampler</code>; right chart compares classical <code>16N</code> arrays against quantum <code>16·2ⁿ</code> byte budgets.</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/lesson_06_bell_entanglement.png" alt="Qiskit 4096-shot Bell vs Separable and Hilbert 2^n RAM scaling">
+          <figcaption><strong>Left:</strong> Separable <span class="math">|+⟩|+⟩</span> splits evenly ~25% across all 4 states, while <span class="math">|Φ⁺⟩</span> locks ~49.4% / 50.6% solely on <span class="math">|00⟩</span> and <span class="math">|11⟩</span> (0.0% mismatch). <strong>Right:</strong> Classical <span class="math">O(N)</span> RAM stays tiny while <span class="math">n=30</span> qubits already consumes ~17.2 GB.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Vector [a; b; c; d]</th><th>ad − bc</th><th>Classification &amp; Local Marginals</th></tr></thead>
+          <tbody>
+            <tr><td>|+⟩|+⟩ = [1/2; 1/2; 1/2; 1/2]</td><td><code>0.000</code></td><td>Separable product state</td></tr>
+            <tr><td>|1⟩|+⟩ = (1/√2)[0; 0; 1; 1]</td><td><code>0.000</code></td><td>Separable product state</td></tr>
+            <tr><td>|Φ⁺⟩ = (1/√2)[1; 0; 0; 1]</td><td><code>+0.500 ≠ 0</code></td><td>Maximally entangled; local marginals 50/50</td></tr>
+            <tr><td>|Φ⁻⟩ = (1/√2)[1; 0; 0; −1]</td><td><code>−0.500 ≠ 0</code></td><td>Maximally entangled; local marginals 50/50</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 2ⁿ State RAM &amp; Bell Mixture Entanglement Explorer</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Qubits / Spring Nodes n: <span id="l06-n-val" style="color:var(--accent);">30</span>
+              <input id="l06-n" type="range" min="2" max="50" step="1" value="30" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Entangle Knob θ on q₁ (before CNOT): <span id="l06-th-val" style="color:var(--teal);">90°</span>
+              <input id="l06-th" type="range" min="0" max="180" step="5" value="90" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <canvas id="l06-canvas" width="760" height="255" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin:0.65rem 0;"></canvas>
+          <div class="explorer-metrics" id="l06-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-tensor-products-for-states-and-4-4-operators">0. Warm-Up: Tensor Products (<span class="math">⊗</span>) for States and <span class="math">4× 4</span> Operators</a><a href="#sec-1-engineering-scaling-additive-fea-n-vs-multiplicative-hilbert-space-2n">1. Engineering Scaling: Additive FEA (<span class="math">N</span>) vs. Multiplicative Hilbert Space (<span class="math">2<sup>n</sup></span>)</a><a href="#sec-2-two-qubit-entangling-gates-cnot-cz-swap-amp-all-four-bell-states">2. Two-Qubit Entangling Gates (<code>CNOT</code>, <code>CZ</code>, <code>SWAP</code>) &amp; All Four Bell States</a><a href="#sec-3-testing-entanglement-ad-bc-0-schmidt-rank-amp-no-ftl-signaling">3. Testing Entanglement (<span class="math">ad - bc ≠ 0</span>, Schmidt Rank) &amp; No-FTL Signaling</a><a href="#sec-4-chsh-bell-inequality-s-2-vs-2-2-amp-quantum-teleportation">4. CHSH Bell Inequality (<span class="math">| S| ≤ 2</span> vs. <span class="math">2√2</span>) &amp; Quantum Teleportation</a><a href="#sec-5-physics-integrity-check-entanglement-is-power-amp-hardware-fragility">5. Physics Integrity Check: Entanglement Is Power &amp; Hardware Fragility</a><a href="#sec-6-formula-amp-concept-quick-reference-cheat-sheet">6. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-7-common-misconceptions-amp-engineering-pitfalls">7. Common Misconceptions &amp; Engineering Pitfalls</a><a href="#sec-8-self-check-practice-problems-worked-step-by-step">8. Self-Check Practice Problems (Worked Step-by-Step)</a><a href="#sec-9-summary-amp-bridge-forward-to-lesson-3-3-noise-decoherence-amp-nisq-reality">9. Summary &amp; Bridge Forward to Lesson 3.3 (Noise, Decoherence &amp; NISQ Reality)</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 3 — Qubits, Gates &amp; Circuits (Bloch Geometry, Entanglement, Noise &amp; Quantum Walks) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>Paired Interactive Lab:</strong> <code>web/lesson_06.html</code> (<code>Interactive Bell &amp; CHSH Lab + Exact Qiskit Verification</code>)</p>
+<div class="callout callout-info"><p><strong>Pedagogy Anchor:</strong> Moves cleanly from single-qubit Bloch arrows into genuine multi-qubit Hilbert space <span class="math">ℂ<sup>2<sup>n</sup></sup></span>—constructing Kronecker tensor products for states and operators, proving the <span class="math">ad - bc ≠ 0</span> separability determinant and <strong>Schmidt Decomposition</strong>, deriving the exact <strong>CHSH Bell Inequality</strong> (<span class="math">| S| ≤ 2</span> classical vs. <span class="math">2√2</span> quantum), and walking algebraically line-by-line through <strong>Quantum Teleportation</strong> while preserving Einstein locality (zero faster-than-light signaling!).</p></div>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Compute Kronecker <strong>tensor products</strong> for both kets (<span class="math">| a⟩⊗| b⟩</span>) and <span class="math">4× 4</span> operators (<span class="math">A ⊗ B</span>), and explain why Hilbert space multiplies (<span class="math">2<sup>n</sup></span>) rather than adding (<span class="math">N</span>).</li><li>Build all four orthonormal <strong>Bell states</strong> (<span class="math">|Φ<sup>±</sup>⟩, |Ψ<sup>±</sup>⟩</span>) using <span class="math">(H ⊗ I)</span>, CNOT, <span class="math">X</span>, and <span class="math">Z</span>, and verify their joint measurement correlations (<span class="math">Z⊗ Z</span>, <span class="math">X⊗ X</span>, <span class="math">Y⊗ Y</span>).</li><li>Prove separability vs. entanglement using BOTH the elementary <strong><span class="math">ad - bc ≠ 0</span> determinant shortcut</strong> and the <strong>Schmidt Decomposition</strong> eigenvalues <span class="math">λ<sub>1</sub>, λ<sub>2</sub></span>.</li><li>Derive the <strong>CHSH inequality (<span class="math">| S| ≤ 2</span>)</strong> for classical local hidden variables and compute quantum violation <span class="math">S = 2√2 ≈ 2.828</span>.</li><li>Trace all 3 qubits of the <strong>Quantum Teleportation</strong> protocol algebraically and prove why classical 2-bit communication makes No-Cloning and relativity remain unbroken.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-tensor-products-for-states-and-4-4-operators" class="notes-h2">0. Warm-Up: Tensor Products (<span class="math">⊗</span>) for States and <span class="math">4× 4</span> Operators</h2>
+<p>Add a second mass–spring block to a 1-DOF mechanical system and your state vector grows linearly from <span class="math">1</span> coordinate to <span class="math">1 + 1 = 2</span> coordinates. Combine two 2-level qubits (<span class="math">A</span> and <span class="math">B</span>), however, and <strong>every basis state of <span class="math">A</span> pairs independently with every basis state of <span class="math">B</span></strong>, producing <span class="math">2 × 2 = 4</span> computational basis configurations:</p>
+<div class="math-block">| 00⟩ = <span class="mat mat-1"><span>1</span><span>0</span><span>0</span><span>0</span></span>,      | 01⟩ = <span class="mat mat-1"><span>0</span><span>1</span><span>0</span><span>0</span></span>,      | 10⟩ = <span class="mat mat-1"><span>0</span><span>0</span><span>1</span><span>0</span></span>,      | 11⟩ = <span class="mat mat-1"><span>0</span><span>0</span><span>0</span><span>1</span></span></div>
+<p><em>(Convention note: Throughout our mathematical derivations we read kets left-to-right as <span class="math">| q<sub>A</sub>⟩ ⊗ | q<sub>B</sub>⟩ = | q<sub>A</sub> q<sub>B</sub>⟩</span>, matching standard quantum textbooks; in Qiskit code, bitstrings print right-to-left <span class="math">q<sub>n-1</sub>… q<sub>0</sub></span>, which our project notebooks handle consistently.)</em></p>
+<p>Given any two single-qubit kets <span class="math">| a⟩ = [a<sub>0</sub>, a<sub>1</sub>]<sup>T</sup></span> and <span class="math">| b⟩ = [b<sub>0</sub>, b<sub>1</sub>]<sup>T</sup></span> AND any two <span class="math">2× 2</span> single-qubit operators <span class="math">A = <span class="mat mat-2"><span>A<sub>00</sub></span><span>A<sub>01</sub></span><span>A<sub>10</sub></span><span>A<sub>11</sub></span></span></span> and <span class="math">B</span>, their <strong>Kronecker tensor products</strong> expand block-by-block:</p>
+<div class="math-block">| a⟩ ⊗ | b⟩ = <span class="mat mat-1"><span>a<sub>0</sub> | b⟩</span><span>a<sub>1</sub> | b⟩</span></span> = <span class="mat mat-1"><span>a<sub>0</sub> b<sub>0</sub></span><span>a<sub>0</sub> b<sub>1</sub></span><span>a<sub>1</sub> b<sub>0</sub></span><span>a<sub>1</sub> b<sub>1</sub></span></span>,      A ⊗ B = <span class="mat mat-2"><span>A<sub>00</sub> B</span><span>A<sub>01</sub> B</span><span>A<sub>10</sub> B</span><span>A<sub>11</sub> B</span></span></div>
+<p>Notice the crucial <strong>bilinear distribution law</strong> <span class="math">(A ⊗ B)(| a⟩ ⊗ | b⟩) = (A| a⟩) ⊗ (B| b⟩)</span>: gates acting on separate wires multiply cleanly per wire!</p>
+<div class="example-box"><p><strong>Worked Example 0 — Tensor Multiplication of States &amp; <span class="math">(H ⊗ Z)</span> Operator Matrix:</strong></p>
+<ol><li><strong>Compute <span class="math">| 1⟩ ⊗ | +⟩</span> (<span class="math">| 1⟩ = [0, 1]<sup>T</sup></span>, <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>):</strong> <div class="math-block">| 1⟩ ⊗ | +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>0· 1</span><span>0· 1</span><span>1· 1</span><span>1· 1</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>0</span><span>0</span><span>1</span><span>1</span></span> = <strong><span class="frac"><span class="num">| 10⟩ + | 11⟩</span><span class="den">√2</span></span></strong></div></li><li><strong>Construct <span class="math">4× 4</span> parallel gate <span class="math">H ⊗ Z</span> and verify <span class="math">(H ⊗ Z)(| 0⟩⊗| 1⟩)</span>:</strong> <div class="math-block">H ⊗ Z = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1· Z</span><span>1· Z</span><span>1· Z</span><span>-1· Z</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>1</span><span>0</span><span>1</span><span>0</span><span>0</span><span>-1</span><span>0</span><span>-1</span><span>1</span><span>0</span><span>-1</span><span>0</span><span>0</span><span>-1</span><span>0</span><span>1</span></span></div>
+<p>Acting on <span class="math">| 01⟩ = [0, 1, 0, 0]<sup>T</sup></span> (column <span class="math">2</span>) gives <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>[0, -1, 0, -1]<sup>T</sup> = -<span class="frac"><span class="num">| 01⟩ + | 11⟩</span><span class="den">√2</span></span> = -(H| 0⟩)⊗(Z| 1⟩) = | +⟩ ⊗ (-| 1⟩) ✓</span>.</p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-1-engineering-scaling-additive-fea-n-vs-multiplicative-hilbert-space-2n" class="notes-h2">1. Engineering Scaling: Additive FEA (<span class="math">N</span>) vs. Multiplicative Hilbert Space (<span class="math">2<sup>n</sup></span>)</h2>
+<p>Compare classical continuum-mechanics storage against quantum state-vector memory as system size <span class="math">n</span> grows:</p>
+<ul><li><strong>Classical <span class="math">N</span>-DOF FEA Assembly:</strong> Adding 1 node adds <span class="math">2–6</span> displacement degrees of freedom: <span class="math">10</span> nodes <span class="math">= 20</span> floats; <span class="math">1,000</span> nodes <span class="math">= 2,000</span> floats (<span class="math">O(N)</span> <strong>linear additive</strong> scaling). Even a <span class="math">10M</span>-DOF automotive crash mesh fits comfortably in <span class="math">∼ 80 MB</span> of vector storage!</li><li><strong>Quantum <span class="math">n</span>-Qubit Register (<span class="math">ℂ<sup>2<sup>n</sup></sup></span>):</strong> Adding just <strong>one</strong> extra qubit <strong>doubles</strong> the amplitude array: <ul><li><span class="math">n = 10</span> qubits <span class="math">→ 2<sup>10</sup> = 1,024</span> complex amplitudes (<span class="math">∼ 16 KB</span>).</li><li><span class="math">n = 20</span> qubits <span class="math">→ 2<sup>20</sup> = 1,048,576</span> amplitudes (<span class="math">∼ 16 MB</span> — <span class="math">1,024×</span> jump for adding 10 qubits!).</li><li><span class="math">n = 30</span> qubits <span class="math">→ 2<sup>30</sup> ≈ 1.07 × 10<sup>9</sup></span> amplitudes (<span class="math">∼ 17.2 GB</span> RAM).</li><li><span class="math">n = 50</span> qubits <span class="math">→ 2<sup>50</sup> ≈ 1.13 × 10<sup>15</sup></span> amplitudes (<span class="math">∼ <strong>18 petabytes</strong></span> — beyond any single server!).</li></ul></li></ul>
+<div class="example-box"><p><strong>Worked Example 1 — Product States vs. General Entangled States in RAM:</strong> If <span class="math">50</span> qubits sit in a pure unentangled product state <span class="math">|ψ<sub>1</sub>⟩ ⊗ |ψ<sub>2</sub>⟩ ⊗ … ⊗ |ψ<sub>50</sub>⟩</span>, storing them requires only <strong><span class="math">50 × 2 = 100</span> complex numbers</strong> (<span class="math">∼ 1.6 KB</span>)! It is <strong>entanglement</strong>—arbitrary cross-correlations across all <span class="math">2<sup>50</sup></span> basis bitstrings—that prevents compressing a quantum state down into <span class="math">n</span> separate qubit vectors!</p></div>
+<hr class="notes-rule">
+<h2 id="sec-2-two-qubit-entangling-gates-cnot-cz-swap-amp-all-four-bell-states" class="notes-h2">2. Two-Qubit Entangling Gates (<code>CNOT</code>, <code>CZ</code>, <code>SWAP</code>) &amp; All Four Bell States</h2>
+<p>Single-qubit gates <span class="math">U<sub>A</sub> ⊗ U<sub>B</sub></span> always map product states cleanly into product states—they can <strong>never</strong> create entanglement! Entangling two wires requires a conditional interaction gate where one qubit steers the other:</p>
+<ul><li><strong>CNOT (<span class="math">CX<sub>A→ B</sub></span>):</strong> Flips target qubit <span class="math">B</span> (<span class="math">X</span>) if and only if control qubit <span class="math">A = 1</span>. Notice <span class="math">CNOT<sup>2</sup> = I</span>, making CNOT its own unitary inverse!</li><li><strong>Controlled-<span class="math">Z</span> (<span class="math">CZ = diag(1, 1, 1, -1)</span>):</strong> Flips phase of <span class="math">| 11⟩ → -| 11⟩</span> cleanly symmetric between control and target (<span class="math">CZ = (I⊗ H) CNOT (I⊗ H)</span>!).</li><li><strong>SWAP Gate:</strong> Exchanges two qubit wires completely (<span class="math">| a b⟩ → | b a⟩</span>), costing <strong>3 CNOTs</strong> on linear nearest-neighbor hardware topologies!</li></ul>
+<div class="math-block">CNOT = <span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span></span>,      CZ = <span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>-1</span></span>,      SWAP = <span class="mat mat-n" style="grid-template-columns: repeat(4, auto);"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span></div>
+<h3>2.1 Generating the Complete Orthonormal Bell Basis (<span class="math">|Φ<sup>±</sup>⟩, |Ψ<sup>±</sup>⟩</span>)</h3>
+<p>Feed all four computational inputs <span class="math">| 00⟩, | 10⟩, | 01⟩, | 11⟩</span> through the canonical <strong>Bell Entangler</strong> <span class="math">CNOT·(H ⊗ I)</span>:</p>
+<table class="eng-table"><thead><tr><th>Input Bitstring</th><th>After <span class="math">(H ⊗ I)</span></th><th>After <span class="math">CNOT<sub>1→ 2</sub></span> (<strong>Bell State</strong>)</th><th>Joint Stabilizer Signatures (<span class="math">Z⊗ Z</span>, <span class="math">X⊗ X</span>)</th></tr></thead><tbody><tr><td><span class="math">| 00⟩</span></td><td><span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 10⟩)</span></td><td><span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span></td><td><span class="math">(+1,  +1)</span> — same <span class="math">Z</span> &amp; same <span class="math">X</span>!</td></tr><tr><td><span class="math">| 10⟩</span></td><td><span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ - | 10⟩)</span></td><td><span class="math">|Φ<sup>-</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ - | 11⟩)</span></td><td><span class="math">(+1,  -1)</span> — same <span class="math">Z</span>, opposite <span class="math">X</span>!</td></tr><tr><td><span class="math">| 01⟩</span></td><td><span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 01⟩ + | 11⟩)</span></td><td><span class="math">|Ψ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 01⟩ + | 10⟩)</span></td><td><span class="math">(-1,  +1)</span> — opposite <span class="math">Z</span>, same <span class="math">X</span>!</td></tr><tr><td><span class="math">| 11⟩</span></td><td><span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 01⟩ - | 11⟩)</span></td><td><span class="math">|Ψ<sup>-</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 01⟩ - | 10⟩)</span></td><td><span class="math">(-1,  -1)</span> — <strong>singlet</strong>: anti-correlated on EVERY axis!</td></tr></tbody></table>
+<div class="example-box"><p><strong>Worked Example 2 — Proving <span class="math">|Φ<sup>+</sup>⟩</span> Matches in <em>Both</em> <span class="math">Z</span> and <span class="math">X</span> Bases (Zero Classical Twin!):</strong></p>
+<ol><li>In computational <span class="math">Z</span>-basis: measuring <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span> yields <code>00</code> (<span class="math">50%</span>) or <code>11</code> (<span class="math">50%</span>), so <span class="math">(Z⊗ Z)|Φ<sup>+</sup>⟩ = +|Φ<sup>+</sup>⟩</span> (<strong>100% matched!</strong>).</li><li>Rewrite <span class="math">| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| +⟩+| -⟩)</span> and <span class="math">| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| +⟩-| -⟩)</span> inside <span class="math">|Φ<sup>+</sup>⟩</span>: <div class="math-block">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">2√2</span></span>[(| +⟩+| -⟩)(| +⟩+| -⟩) + (| +⟩-| -⟩)(| +⟩-| -⟩)] = <strong><span class="frac"><span class="num">| ++⟩ + | --⟩</span><span class="den">√2</span></span></strong></div>
+<p>Measuring BOTH qubits along horizontal <span class="math">X</span> STILL gives <strong><code>++</code> (<span class="math">50%</span>) or <code>--</code> (<span class="math">50%</span>)—100% matched!</strong> And rewrite in <span class="math">Y</span> basis: <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| +i, -i⟩ + | -i, +i⟩)</span>, giving <strong>100% anti-correlated</strong> <span class="math">Y</span>-outcomes! Classical sealed envelopes cannot guarantee simultaneous correlations across incompatible <span class="math">X, Y, Z</span> bases simultaneously—let's prove this mathematically right after checking separability!</p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-3-testing-entanglement-ad-bc-0-schmidt-rank-amp-no-ftl-signaling" class="notes-h2">3. Testing Entanglement (<span class="math">ad - bc ≠ 0</span>, Schmidt Rank) &amp; No-FTL Signaling</h2>
+<p>Given ANY normalized 2-qubit state <span class="math">|ψ⟩ = a| 00⟩ + b| 01⟩ + c| 10⟩ + d| 11⟩</span>, reshape its <span class="math">4</span> amplitudes into a <span class="math">2× 2</span> <strong>coefficient matrix</strong> <span class="math">C<sub>ψ</sub> = <span class="mat mat-2"><span>a</span><span>b</span><span>c</span><span>d</span></span></span>:</p>
+<ul><li>If <span class="math">|ψ⟩</span> factors cleanly as <span class="math">|α⟩ ⊗ |β⟩</span>, then <span class="math">C<sub>ψ</sub> = <span class="mat mat-1"><span>α<sub>0</sub></span><span>α<sub>1</sub></span></span><span class="mat mat-2"><span>β<sub>0</sub></span><span>β<sub>1</sub></span></span></span> is a <strong>rank-1 outer product</strong> (just like a single rank-1 mode shape <span class="math"><strong>u</strong><strong>v</strong><sup>T</sup></span>!), whose <span class="math">2× 2</span> determinant vanishes identically: <div class="math-block">det(C<sub>ψ</sub>) = ad - bc = 0 ⇔ Separable (Unentangled Product State)</div>
+<div class="math-block">ad - bc ≠ 0 ⇔ Entangled!</div></li></ul>
+<h3>3.1 Deeper Metric: Schmidt Decomposition &amp; Concurrence</h3>
+<p>Take the <strong>Singular Value Decomposition (SVD)</strong>—the general <span class="math">2× 2</span> rectangular generalization of orthogonal principal axes—of that amplitude matrix <span class="math">C<sub>ψ</sub> = U diag(s<sub>1</sub>, s<sub>2</sub>) V†</span>, where <span class="math">U, V</span> are unitary basis changes and singular values <span class="math">s<sub>1</sub> ≥ s<sub>2</sub> ≥ 0</span> satisfy <span class="math">s<sub>1</sub><sup>2</sup> + s<sub>2</sub><sup>2</sup> = 1</span>. Re-expressing columns of <span class="math">U</span> as <span class="math">| u<sub>1</sub>⟩, | u<sub>2</sub>⟩</span> on <span class="math">A</span> and rows of <span class="math">V†</span> as <span class="math">| v<sub>1</sub>⟩, | v<sub>2</sub>⟩</span> on <span class="math">B</span> reduces ANY two-qubit state into at most two bi-orthogonal terms, called the <strong>Schmidt Decomposition</strong>:</p>
+<div class="math-block">|ψ⟩<sub>AB</sub> = √(λ<sub>1</sub>) | u<sub>1</sub>⟩<sub>A</sub>| v<sub>1</sub>⟩<sub>B</sub> + √(λ<sub>2</sub>) | u<sub>2</sub>⟩<sub>A</sub>| v<sub>2</sub>⟩<sub>B</sub>      (λ<sub>k</sub> = s<sub>k</sub><sup>2</sup> ≥ 0,  λ<sub>1</sub> + λ<sub>2</sub> = 1)</div>
+<p>Quick sanity check: on a separable product state like <span class="math">| 00⟩</span>, <span class="math">s<sub>1</sub> = 1, s<sub>2</sub> = 0</span> (<span class="math">λ<sub>1</sub> = 1, λ<sub>2</sub> = 0</span>), giving <span class="math">S = -1log<sub>2</sub> 1 - 0 = <strong>0 ebits</strong></span>; on Bell pair <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span>, <span class="math">C<sub>ψ</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>I</span> gives <span class="math">s<sub>1</sub> = s<sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span></span> (<span class="math">λ<sub>1</sub> = λ<sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>), hitting <span class="math">S = -<span class="frac"><span class="num">1</span><span class="den">2</span></span>log<sub>2</sub>(<span class="frac"><span class="num">1</span><span class="den">2</span></span>) - <span class="frac"><span class="num">1</span><span class="den">2</span></span>log<sub>2</sub>(<span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <strong>1.0 ebit</strong></span>!</p>
+<p>Look how cleanly <strong>2-qubit entanglement strength</strong> reads directly off <span class="math">λ<sub>1</sub>, λ<sub>2</sub></span>:</p>
+<ul><li><strong>Concurrence <span class="math">C = 2| ad - bc| = 2√(λ<sub>1</sub>λ<sub>2</sub>) ∈ [0, 1]</span>:</strong> Equals <span class="math">0</span> for product states (<span class="math">s<sub>2</sub> = 0</span>, Schmidt rank <span class="math">1</span>) and hits <strong><span class="math">1</span></strong> for maximally entangled Bell pairs (<span class="math">λ<sub>1</sub> = λ<sub>2</sub> = 1/2</span>, <span class="math">| ad - bc| = 1/2</span>)!</li><li><strong>Entanglement Entropy <span class="math">S = -λ<sub>1</sub>log<sub>2</sub>λ<sub>1</sub> - λ<sub>2</sub>log<sub>2</sub>λ<sub>2</sub></span>:</strong> Ranges from <span class="math">0 ebits</span> (product state) up to <strong><span class="math">1.0 ebit</span></strong> (maximally entangled Bell pair)!</li></ul>
+<div class="example-box"><p><strong>Worked Example 3 — Why <span class="math">|Φ<sup>+</sup>⟩</span> Fails Factoring &amp; Yet Prohibits Faster-Than-Light (FTL) Signaling:</strong></p>
+<ol><li><strong>Schmidt &amp; Determinant Check on <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 0, 0, 1]<sup>T</sup></span>:</strong> <p><span class="math">C = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> ⇒ ad - bc = <span class="frac"><span class="num">1</span><span class="den">2</span></span> ≠ 0</span>, Schmidt eigenvalues <span class="math">λ<sub>1</sub> = λ<sub>2</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>, concurrence <span class="math">C = 2(<span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <strong>1.0</strong></span> (<strong>maximally entangled!</strong>).</p></li><li><strong>Check Bob's local marginal probabilities (No-Signaling Theorem):</strong> <ul><li>Measure Alice (<span class="math">A</span>) alone: <span class="math">P<sub>A</sub>(0) = | a|<sup>2</sup> + | b|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>, <span class="math">P<sub>A</sub>(1) = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span>.</li><li>Measure Bob (<span class="math">B</span>) alone BEFORE Alice phones him: <div class="math-block">P<sub>B</sub>(0) = P(00) + P(10) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> + 0 = <strong>50%</strong>,      P<sub>B</sub>(1) = P(01) + P(11) = 0 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> = <strong>50%</strong></div></li><li>Even if Alice rotates her analyzer onto <span class="math">X</span>, <span class="math">Y</span>, or <span class="math">45<sup>∘</sup></span> before measuring, <strong>Bob's local statistics stay locked at <span class="math">50% / 50%</span> regardless</strong>! Because Alice cannot force her random outcome bit, zero information travels FTL—entanglement is instant joint correlation discovered <em>only</em> when logs meet subluminally!</li></ul></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-4-chsh-bell-inequality-s-2-vs-2-2-amp-quantum-teleportation" class="notes-h2">4. CHSH Bell Inequality (<span class="math">| S| ≤ 2</span> vs. <span class="math">2√2</span>) &amp; Quantum Teleportation</h2>
+<p>Could Einstein have been right that entangled particles carry hidden classical random instruction lists <span class="math">λ</span> agreed upon back at the source (<strong>Local Hidden Variable / LHV theory</strong>)? <strong>John Bell (1964)</strong> and <strong>Clauser–Horne–Shimony–Holt (1969, Nobel Prize 2022)</strong> turned philosophy into an ironclad experimental inequality!</p>
+<p>Alice picks randomly between two local <span class="math">± 1</span>-valued spin settings <span class="math">A<sub>0</sub></span> or <span class="math">A<sub>1</sub></span>, and Bob independently picks <span class="math">B<sub>0</sub></span> or <span class="math">B<sub>1</sub></span> far away:</p>
+<ul><li><strong>Any Classical LHV Model:</strong> On EVERY single particle pair emitted with hidden instructions, <span class="math">A<sub>0</sub>, A<sub>1</sub>, B<sub>0</sub>, B<sub>1</sub> ∈ {+1, -1}</span> are pre-existing fixed numbers! Factor this elementary integer combination cleanly: <div class="math-block">s ≡ A<sub>0</sub> B<sub>0</sub> + A<sub>0</sub> B<sub>1</sub> + A<sub>1</sub> B<sub>0</sub> - A<sub>1</sub> B<sub>1</sub> = A<sub>0</sub>(B<sub>0</sub> + B<sub>1</sub>) + A<sub>1</sub>(B<sub>0</sub> - B<sub>1</sub>)</div>
+<p>Since <span class="math">B<sub>0</sub>, B<sub>1</sub> ∈ {+1, -1}</span>, <strong>either <span class="math">B<sub>0</sub> = B<sub>1</sub></span></strong> (making <span class="math">B<sub>0</sub> - B<sub>1</sub> = 0</span> and <span class="math">| B<sub>0</sub> + B<sub>1</sub>| = 2</span>) <strong>or <span class="math">B<sub>0</sub> = -B<sub>1</sub></span></strong> (making <span class="math">B<sub>0</sub> + B<sub>1</sub> = 0</span> and <span class="math">| B<sub>0</sub> - B<sub>1</sub>| = 2</span>)! In EVERY possible universe with local hidden values, <span class="math">s ∈ {+2, -2}</span>! Averaging over any hidden distribution gives the famous <strong>CHSH Bound</strong>:</p>
+<div class="math-block">| S<sub>classical</sub>| = | ⟨ A<sub>0</sub> B<sub>0</sub>⟩ + ⟨ A<sub>0</sub> B<sub>1</sub>⟩ + ⟨ A<sub>1</sub> B<sub>0</sub>⟩ - ⟨ A<sub>1</sub> B<sub>1</sub>⟩ | ≤ <strong>2</strong></div></li><li><strong>Quantum Mechanics Violation on <span class="math">|Φ<sup>+</sup>⟩</span>:</strong> Compute correlation <span class="math">⟨Φ<sup>+</sup>| (â·σ⃗)⊗(b̂·σ⃗)|Φ<sup>+</sup>⟩ = cos(θ<sub>a</sub> - θ<sub>b</sub>)</span> in the <span class="math">XZ</span> plane (<span class="math">A<sub>0</sub> = Z</span>, <span class="math">A<sub>1</sub> = X</span>, while Bob tilts <span class="math">45<sup>∘</sup></span>: <span class="math">B<sub>0</sub> = <span class="frac"><span class="num">Z+X</span><span class="den">√2</span></span></span>, <span class="math">B<sub>1</sub> = <span class="frac"><span class="num">Z-X</span><span class="den">√2</span></span></span>)! <p>Check all four quantum expectation terms:</p>
+<div class="math-block">⟨ A<sub>0</sub> B<sub>0</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>⟨ Z⊗ Z + Z⊗ X⟩ = +<span class="frac"><span class="num">1</span><span class="den">√2</span></span>,      ⟨ A<sub>0</sub> B<sub>1</sub>⟩ = +<span class="frac"><span class="num">1</span><span class="den">√2</span></span>,      ⟨ A<sub>1</sub> B<sub>0</sub>⟩ = +<span class="frac"><span class="num">1</span><span class="den">√2</span></span>,      ⟨ A<sub>1</sub> B<sub>1</sub>⟩ = -<span class="frac"><span class="num">1</span><span class="den">√2</span></span></div>
+<p>Combine with the CHSH sign on <span class="math">A<sub>1</sub> B<sub>1</sub></span>:</p>
+<div class="math-block"><span class="boxed-math">S<sub>quantum</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> + <span class="frac"><span class="num">1</span><span class="den">√2</span></span> + <span class="frac"><span class="num">1</span><span class="den">√2</span></span> - (-<span class="frac"><span class="num">1</span><span class="den">√2</span></span>) = <strong>2√2 ≈ 2.8284 &gt; 2</strong></span></div>
+<p>Real photonic and trapped-ion loophole-free Bell experiments routinely measure <span class="math">S ≈ 2.7–2.82</span>, <strong>experimentally refuting local classical hidden variables</strong>!</p></li></ul>
+<h3>4.1 Quantum Teleportation: Shipping an Unknown Qubit via 1 Bell Pair + 2 Classical Bits</h3>
+<p>Can you transmit an unknown arbitrary state <span class="math">|ψ⟩<sub>A</sub> = α| 0⟩ + β| 1⟩</span> to Bob miles away without shipping the physical particle? Yes (<strong>Bennett et al., 1993</strong>), using <strong>one shared Bell pair</strong> <span class="math">|Φ<sup>+</sup>⟩<sub>BC</sub></span> and <strong>two ordinary classical bits</strong>—and watch how <strong>No-Cloning</strong> remains 100% respected!</p>
+<div class="example-box"><p><strong>Worked Example 4 — Line-by-Line 3-Qubit Algebra of Quantum Teleportation:</strong> Start with 3-qubit state <span class="math">|Ψ<sub>0</sub>⟩ = (α| 0⟩<sub>A</sub> + β| 1⟩<sub>A</sub>) ⊗ <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩<sub>BC</sub> + | 11⟩<sub>BC</sub>)</span>:</p>
+<ol><li><strong>Alice applies <span class="math">CNOT<sub>A→ B</sub></span>:</strong> Flips Bob-side entangler qubit <span class="math">B</span> whenever unknown qubit <span class="math">A = 1</span>: <div class="math-block">|Ψ<sub>1</sub>⟩ = <span class="frac"><span class="num">α</span><span class="den">√2</span></span>| 0⟩<sub>A</sub>(| 00⟩ + | 11⟩)<sub>BC</sub> + <span class="frac"><span class="num">β</span><span class="den">√2</span></span>| 1⟩<sub>A</sub>(| 10⟩ + | 01⟩)<sub>BC</sub></div></li><li><strong>Alice applies <span class="math">H<sub>A</sub> ⊗ I<sub>B</sub> ⊗ I<sub>C</sub></span>:</strong> Replace <span class="math">| 0⟩<sub>A</sub> → <span class="frac"><span class="num">| 0⟩+| 1⟩</span><span class="den">√2</span></span></span> and <span class="math">| 1⟩<sub>A</sub> → <span class="frac"><span class="num">| 0⟩-| 1⟩</span><span class="den">√2</span></span></span>, then group by Alice's 4 computational outcomes <span class="math">(m<sub>1</sub>, m<sub>2</sub>) ∈ {00, 01, 10, 11}</span> on qubits <span class="math">(A, B)</span>: <div class="math-block">|Ψ<sub>2</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[| 00⟩<sub>AB</sub>(α| 0⟩ + β| 1⟩)<sub>C</sub> + | 01⟩<sub>AB</sub>(α| 1⟩ + β| 0⟩)<sub>C</sub> + | 10⟩<sub>AB</sub>(α| 0⟩ - β| 1⟩)<sub>C</sub> + | 11⟩<sub>AB</sub>(α| 1⟩ - β| 0⟩)<sub>C</sub>]</div></li><li><strong>Alice measures <span class="math">(A, B)</span> in <span class="math">Z</span>-basis &amp; phones classical bits <span class="math">(m<sub>1</sub>, m<sub>2</sub>)</span> to Bob:</strong> <p>Notice Alice's measurement <strong>destroys</strong> <span class="math">|ψ⟩<sub>A</sub></span> (zero cloning!). Depending on which of the four <span class="math">25%</span> outcomes occurs, Bob's qubit <span class="math">C</span> already holds <span class="math">X<sup>m<sub>2</sub></sup> Z<sup>m<sub>1</sub></sup>|ψ⟩</span>:</p>
+<ul><li><code>00</code> <span class="math">→</span> Bob applies <span class="math">I ⇒ α| 0⟩ + β| 1⟩</span>!</li><li><code>01</code> <span class="math">→</span> Bob applies <span class="math">X ⇒ X(α| 1⟩+β| 0⟩) = α| 0⟩ + β| 1⟩</span>!</li><li><code>10</code> <span class="math">→</span> Bob applies <span class="math">Z ⇒ Z(α| 0⟩-β| 1⟩) = α| 0⟩ + β| 1⟩</span>!</li><li><code>11</code> <span class="math">→</span> Bob applies <span class="math">ZX ⇒ Z X(α| 1⟩-β| 0⟩) = α| 0⟩ + β| 1⟩</span>!</li></ul>
+<p>Without Alice's 2 classical phone bits <span class="math">(m<sub>1</sub>, m<sub>2</sub>)</span>, Bob's qubit is uniformly scrambled across all 4 Pauli masks (<span class="math">ρ<sub>C</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>I</span>!), guaranteeing exact causal speed-of-light safety!</p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-5-physics-integrity-check-entanglement-is-power-amp-hardware-fragility" class="notes-h2">5. Physics Integrity Check: Entanglement Is Power &amp; Hardware Fragility</h2>
+<table class="eng-table"><thead><tr><th>Property</th><th>Separable Product State (<span class="math">ad - bc = 0</span>)</th><th>Maximally Entangled Bell Pair (<span class="math">|Φ<sup>+</sup>⟩</span>)</th><th>Classical Correlated Coins</th></tr></thead><tbody><tr><td><strong>Local Bloch Vector</strong></td><td>Pure sphere point (<span class="math">r = 1</span>)</td><td>Dead center (<span class="math">r = <strong>0</strong></span> — maximally mixed!)</td><td>Classical probability lookup table</td></tr><tr><td><strong>Multi-Basis Correlation</strong></td><td>Factorizes cleanly: <span class="math">P(a,b) = P(a)P(b)</span></td><td>Violates classical CHSH limit (<span class="math">| S| = 2√2 &gt; 2</span>)</td><td>Bound strictly by <span class="math">| S| ≤ 2</span></td></tr><tr><td><strong>NISQ Error Sensitivity</strong></td><td>Only <span class="math">1</span>-qubit pulse / <span class="math">T<sub>1</sub>, T<sub>2</sub></span> errors</td><td>Two-qubit <strong>CNOT error</strong> (<span class="math">∼ 0.3–1%</span>) is typically <strong><span class="math">10×</span> higher</strong> than 1-qubit gates!</td><td>Zero phase decoherence</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">6. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept / Tool</th><th>Mathematical Expression</th><th>Physical Interpretation</th><th>Mechanical / Linear Algebra Twin</th></tr></thead><tbody><tr><td>Tensor product (<span class="math">4× 1</span>)</td><td><span class="math">| a⟩⊗| b⟩ = [a<sub>0</sub> b<sub>0</sub>,  a<sub>0</sub> b<sub>1</sub>,  a<sub>1</sub> b<sub>0</sub>,  a<sub>1</sub> b<sub>1</sub>]<sup>T</sup></span></td><td>Multiplies state dimension <span class="math">2 × 2 → 2<sup>n</sup></span></td><td>Rank-1 outer product array flattening</td></tr><tr><td>Tensor gate (<span class="math">4× 4</span>)</td><td><span class="math">(A⊗ B)<sub>ik,jl</sub> = A<sub>ij</sub> B<sub>kl</sub></span></td><td>Parallel gates acting independently on two wires</td><td>Kronecker stiffness / block assembly</td></tr><tr><td>CNOT &amp; Bell synthesizer</td><td><span class="math">CNOT(H⊗ I)| 00⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span></td><td>Generates maximal <span class="math">00/11</span> &amp; <span class="math">++/--</span> entanglement</td><td>Conditional actuator locking shaft 2 to shaft 1</td></tr><tr><td>Separability determinant</td><td><span class="math">ad - bc = 0</span> (separable) vs. <span class="math">≠ 0</span> (entangled)</td><td>Rank-1 test on reshaped <span class="math">2× 2</span> amplitude matrix</td><td>Testing single mode shape <span class="math"><strong>u</strong><strong>v</strong><sup>T</sup></span></td></tr><tr><td>Schmidt &amp; Concurrence</td><td><span class="math">C = 2| ad - bc| = 2√(λ<sub>1</sub>λ<sub>2</sub>) ∈ [0, 1]</span></td><td>Measures entanglement (<span class="math">0</span> separable, <span class="math">1</span> Bell pair)</td><td>Singular value spread of <span class="math">2× 2</span> tensor</td></tr><tr><td>CHSH Inequality</td><td><span class="math">| S| ≤ 2</span> (classical) vs. <span class="math">S<sub>QM</sub> = 2√2 ≈ 2.828</span></td><td>Refutes classical local hidden variables</td><td>Non-classical cross-basis correlation violation</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-common-misconceptions-amp-engineering-pitfalls" class="notes-h2">7. Common Misconceptions &amp; Engineering Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Why It Fails</th><th>Correct Quantum Principle</th></tr></thead><tbody><tr><td><em>"Adding 1 qubit adds <span class="math">+2</span> amplitudes cleanly like adding 1 FEA node."</em></td><td>State space multiplies cleanly per tensor factor (<span class="math">2<sup>n+1</sup> = 2 · 2<sup>n</sup></span>).</td><td>Growing <span class="math">10 → 20</span> qubits scales dimension <span class="math">1,024×</span> (<span class="math">1,024 → 1,048,576</span> amplitudes)!</td></tr><tr><td><em>"Alice measuring an entangled pair immediately changes Bob's local <span class="math">50/50</span> counts so she can text FTL."</em></td><td>Marginal probabilities sum over outcomes: <span class="math">P<sub>B</sub>(0) = P(00) + P(10) = 0.5</span> unconditionally!</td><td>Entanglement holds zero signaling power without subluminal classical communication of outcomes.</td></tr><tr><td><em>"Any 2-qubit superposition of basis terms like <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 00⟩+| 01⟩+| 10⟩+| 11⟩)</span> is entangled."</em></td><td>Here <span class="math">ad - bc = <span class="frac"><span class="num">1</span><span class="den">4</span></span> - <span class="frac"><span class="num">1</span><span class="den">4</span></span> = 0</span>! It factors cleanly as <span class="math">| +⟩ ⊗ | +⟩</span>.</td><td>Always compute <span class="math">ad - bc</span> (never assume <span class="math">4</span> terms implies entanglement!).</td></tr><tr><td><em>"Teleportation copies Alice's qubit at Bob's lab."</em></td><td>Bell measurement destroys Alice's original copy (<span class="math">|ψ⟩<sub>A</sub></span>) completely!</td><td>State transfers (1 remains at Bob, 0 at Alice)—respecting No-Cloning and relativity!</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-8-self-check-practice-problems-worked-step-by-step" class="notes-h2">8. Self-Check Practice Problems (Worked Step-by-Step)</h2>
+<h3>Problem 1 — Tensor Separability, Schmidt Concurrence &amp; Local Bloch Radius</h3>
+<p>Consider two normalized 2-qubit states:</p>
+<ul><li>State 1: <span class="math">|ψ<sub>1</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">5</span></span>(3| 00⟩ + 4i| 01⟩)</span></li><li>State 2: <span class="math">|ψ<sub>2</sub>⟩ = <span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 00⟩ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 11⟩</span></li></ul>
+<ol><li>Apply the <span class="math">ad - bc</span> test and compute Concurrence <span class="math">C = 2| ad - bc|</span> for both states.</li><li>For State 2, find Bob's marginal probabilities <span class="math">P<sub>B</sub>(0), P<sub>B</sub>(1)</span>, and Alice's entanglement entropy <span class="math">S = -λ<sub>1</sub>log<sub>2</sub>λ<sub>1</sub> - λ<sub>2</sub>log<sub>2</sub>λ<sub>2</sub></span>.</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Separability &amp; Concurrence:</strong> <ul><li><strong>State 1:</strong> <span class="math">[a, b, c, d] = [3/5,  4i/5,  0,  0]</span>. Compute <span class="math">ad - bc = (3/5)(0) - (4i/5)(0) = <strong>0</strong> ⇒ C = <strong>0</strong></span> (<strong>Separable!</strong> Notice it factors cleanly as <span class="math">| 0⟩ ⊗ (<span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4i</span><span class="den">5</span></span>| 1⟩)</span>!).</li><li><strong>State 2:</strong> <span class="math">[a, b, c, d] = [<span class="frac"><span class="num">√3</span><span class="den">2</span></span>,  0,  0,  <span class="frac"><span class="num">1</span><span class="den">2</span></span>]</span>. Compute <span class="math">ad - bc = <span class="frac"><span class="num">√3</span><span class="den">4</span></span> ≠ 0 ⇒ C = 2(<span class="frac"><span class="num">√3</span><span class="den">4</span></span>) = <strong><span class="frac"><span class="num">√3</span><span class="den">2</span></span> ≈ 0.866</strong></span> (<strong>Strongly entangled, though sub-maximal <span class="math">&lt; 1</span>!</strong>).</li></ul></li><li><strong>Bob's marginals &amp; Entanglement Entropy of State 2:</strong> <ul><li>Already in diagonal Schmidt form! <span class="math">λ<sub>1</sub> = (<span class="frac"><span class="num">√3</span><span class="den">2</span></span>)<sup>2</sup> = <strong>0.75</strong></span>, <span class="math">λ<sub>2</sub> = (<span class="frac"><span class="num">1</span><span class="den">2</span></span>)<sup>2</sup> = <strong>0.25</strong></span>.</li><li>Bob's Z marginals: <span class="math">P<sub>B</sub>(0) = P(00) + P(10) = 0.75 + 0 = <strong>75%</strong></span>, <span class="math">P<sub>B</sub>(1) = <strong>25%</strong></span> (unbalanced partial entanglement!).</li><li>Entanglement entropy: <div class="math-block">S = -0.75log<sub>2</sub>(0.75) - 0.25log<sub>2</sub>(0.25) ≈ 0.3113 + 0.5000 = <strong>0.811 ebits</strong> &lt; 1 ebit</div></li></ul></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 2 — Circuit Algebra: Converting Bell Pairs &amp; Proving <span class="math">CZ = (I⊗ H) CNOT (I⊗ H)</span></h3>
+<ol><li>Verify directly by matrix/basis-ket action on all four inputs <span class="math">| 00⟩, | 01⟩, | 10⟩, | 11⟩</span> that sandwiching target wire <span class="math">B</span> inside Hadamards transforms <span class="math">CNOT<sub>A→ B</sub></span> identically into symmetric Controlled-<span class="math">Z</span> (<span class="math">CZ</span>).</li><li>Using <strong>only single-qubit gates</strong> on Alice's wire <span class="math">A</span> starting from <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span>, show how <span class="math">(X⊗ I)</span>, <span class="math">(Z⊗ I)</span>, and <span class="math">(Z X⊗ I)</span> turn <span class="math">|Φ<sup>+</sup>⟩</span> into <span class="math">|Ψ<sup>+</sup>⟩</span>, <span class="math">|Φ<sup>-</sup>⟩</span>, and <span class="math">+|Ψ<sup>-</sup>⟩</span>—forming <strong>Superdense Coding</strong> (sending 2 classical bits inside 1 qubit!).</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Test <span class="math">(I ⊗ H) CNOT<sub>A→ B</sub> (I ⊗ H)</span> on all four basis kets using <span class="math">H X H = Z</span>:</strong> <ul><li>Notice when control <span class="math">A = 0</span>, CNOT applies <span class="math">I</span> on target <span class="math">B</span>, so overall target sees <span class="math">H I H = <strong>I</strong></span> (<span class="math">| 00⟩ → | 00⟩</span>, <span class="math">| 01⟩ → | 01⟩</span>).</li><li>When control <span class="math">A = 1</span>, CNOT applies <span class="math">X</span> on target <span class="math">B</span>, so target sees <span class="math">H X H = <strong>Z</strong></span> (<span class="math">| 10⟩ → | 10⟩</span>, <span class="math">| 11⟩ → -| 11⟩</span>)!</li></ul>
+<p>Therefore <span class="math">(I⊗ H) CNOT (I⊗ H) = diag(1, 1, 1, -1) = <strong>CZ</strong> ✓</span>! (Even cleaner: since <span class="math">CZ</span> is diagonal and symmetric, it equally equals <span class="math">CNOT<sub>B→ A</sub></span> conjugated on wire <span class="math">A</span>!)</p></li><li><strong>Superdense Coding transformations on <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span>:</strong> <ul><li>Apply <span class="math">(X ⊗ I)|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 10⟩ + | 01⟩) = <strong>|Ψ<sup>+</sup>⟩</strong></span>.</li><li>Apply <span class="math">(Z ⊗ I)|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ - | 11⟩) = <strong>|Φ<sup>-</sup>⟩</strong></span>.</li><li>Apply <span class="math">(Z X ⊗ I)|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(-| 10⟩ + | 01⟩) = <strong>+|Ψ<sup>-</sup>⟩</strong></span> (since <span class="math">ZX| 0⟩ = Z| 1⟩ = -| 1⟩</span> and <span class="math">ZX| 1⟩ = Z| 0⟩ = +| 0⟩</span>).</li></ul>
+<p>Sending that single transformed qubit <span class="math">A</span> physically to Bob lets him run un-Bell <span class="math">CNOT→(H⊗ I)</span> and read ALL <strong>2 bits</strong> (<code>00</code>, <code>01</code>, <code>10</code>, <code>11</code>) with <span class="math">100%</span> certainty!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 3 — Checking CHSH Violation at Suboptimal vs. Optimal Angles</h3>
+<p>Using the singlet Bell state <span class="math">|Ψ<sup>-</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 01⟩ - | 10⟩)</span>, any two linear analyzers in the <span class="math">XZ</span> plane separated by angle difference <span class="math">Δ = θ<sub>a</sub> - θ<sub>b</sub></span> satisfy exact negative quantum spin correlation <span class="math">E(θ<sub>a</sub>, θ<sub>b</sub>) = -cos(θ<sub>a</sub> - θ<sub>b</sub>)</span>.</p>
+<ol><li>Choose Alice's angles <span class="math">θ<sub>a0</sub> = 0<sup>∘</sup></span>, <span class="math">θ<sub>a1</sub> = 90<sup>∘</sup></span> and Bob's angles <span class="math">θ<sub>b0</sub> = 45<sup>∘</sup></span>, <span class="math">θ<sub>b1</sub> = -45<sup>∘</sup></span>. Compute <span class="math">S = E(a<sub>0</sub>, b<sub>0</sub>) + E(a<sub>0</sub>, b<sub>1</sub>) + E(a<sub>1</sub>, b<sub>0</sub>) - E(a<sub>1</sub>, b<sub>1</sub>)</span> explicitly and confirm Bell violation <span class="math">| S| &gt; 2</span>!</li><li>What happens to <span class="math">S</span> if noisy hardware cuts Bell entanglement visibility <span class="math">v</span> down from <span class="math">1.00</span> to <span class="math">0.65</span> (so <span class="math">E<sub>noisy</sub> = v E<sub>QM</sub></span>)? Can classical hidden variables mimic <span class="math">v = 0.65</span>?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Compute all four <span class="math">Δ = θ<sub>a</sub> - θ<sub>b</sub></span> pairs:</strong> <ul><li><span class="math">E(0<sup>∘</sup>, 45<sup>∘</sup>) = -cos(-45<sup>∘</sup>) = -<span class="frac"><span class="num">√2</span><span class="den">2</span></span></span></li><li><span class="math">E(0<sup>∘</sup>, -45<sup>∘</sup>) = -cos(+45<sup>∘</sup>) = -<span class="frac"><span class="num">√2</span><span class="den">2</span></span></span></li><li><span class="math">E(90<sup>∘</sup>, 45<sup>∘</sup>) = -cos(+45<sup>∘</sup>) = -<span class="frac"><span class="num">√2</span><span class="den">2</span></span></span></li><li><span class="math">E(90<sup>∘</sup>, -45<sup>∘</sup>) = -cos(135<sup>∘</sup>) = +<span class="frac"><span class="num">√2</span><span class="den">2</span></span></span></li></ul>
+<p>Plug into CHSH combination:</p>
+<div class="math-block">S = (-<span class="frac"><span class="num">√2</span><span class="den">2</span></span>) + (-<span class="frac"><span class="num">√2</span><span class="den">2</span></span>) + (-<span class="frac"><span class="num">√2</span><span class="den">2</span></span>) - (+<span class="frac"><span class="num">√2</span><span class="den">2</span></span>) = <strong>-2√2 ≈ -2.8284</strong> ⇒ | S| = 2√2 &gt; 2 ✓</div></li><li><strong>Noise visibility threshold (<span class="math">v = 0.65</span>):</strong> Scaling every correlation by <span class="math">v = 0.65</span> yields: <div class="math-block">| S<sub>noisy</sub>| = 0.65 × 2.8284 ≈ <strong>1.838 &lt; 2</strong></div>
+<p>Because <span class="math">1.838 ≤ 2</span>, hardware errors dropped visibility below <strong>Werner's threshold <span class="math">v<sub>crit</sub> = 1/√2 ≈ 70.71%</span></strong>! Once gate/readout errors drag Bell contrast below <span class="math">70.71%</span>, classical local hidden variable models CAN reproduce all measured correlations cleanly—showing why CHSH tests double as a strict hardware entanglement benchmark!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 4 — Teleportation Mid-Circuit Sanity Check on <span class="math">| +⟩</span></h3>
+<p>Suppose Alice wants to teleport <span class="math">|ψ⟩<sub>A</sub> = | +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span> (<span class="math">α = β = <span class="frac"><span class="num">1</span><span class="den">√2</span></span></span>) to Bob using <span class="math">|Φ<sup>+</sup>⟩<sub>BC</sub></span>.</p>
+<ol><li>Write out Bob's exact state BEFORE correction if Alice measures <code>(A, B) = (1, 0)</code> (classical bits <code>10</code>).</li><li>Verify Bob's corrected state after applying <span class="math">Z</span> and confirm <span class="math">P<sub>Bob</sub>(X=+) = 100%</span>.</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Look up row <code>10</code> in the Teleportation state expansion:</strong> When Alice projects onto <span class="math">| 10⟩<sub>AB</sub></span> (probability <span class="math">25%</span>), Bob's qubit <span class="math">C</span> collapses cleanly onto: <div class="math-block">|Bob<sub>raw</sub>⟩ = α| 0⟩ - β| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩) = <strong>| -⟩</strong></div>
+<p>Notice without Alice's message <code>10</code>, Bob would measure <span class="math">| -⟩</span> on that shot (<span class="math">180<sup>∘</sup></span> backwards along <span class="math">-X</span>)!</p></li><li><strong>Apply classical correction (<span class="math">m<sub>1</sub> = 1 ⇒ Z<sup>1</sup> = Z</span>, <span class="math">m<sub>2</sub> = 0 ⇒ X<sup>0</sup> = I</span>):</strong> <div class="math-block">Z| -⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - (-1)| 1⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩) = <strong>| +⟩</strong></div>
+<p>Now measuring Bob in <span class="math">X</span> returns <span class="math">+1</span> with <strong><span class="math"><strong>100%</strong></span> certainty</strong>!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-9-summary-amp-bridge-forward-to-lesson-3-3-noise-decoherence-amp-nisq-reality" class="notes-h2">9. Summary &amp; Bridge Forward to Lesson 3.3 (Noise, Decoherence &amp; NISQ Reality)</h2>
+<ul><li><strong>Multiplicative Hilbert Space &amp; Bell Pairs:</strong> Combining <span class="math">n</span> qubits scales amplitude arrays by <span class="math">2<sup>n</sup></span>; conditional gates (<span class="math">CNOT, CZ</span>) create entangled Bell states (<span class="math">| ad - bc| = 1/2</span>, <span class="math">C = 1</span>).</li><li><strong>Nonlocality &amp; Causal Communication:</strong> CHSH proves entangled correlations exceed classical hidden limits (<span class="math">2√2 &gt; 2</span>), yet local marginals (<span class="math">50% / 50%</span>) and teleportation's 2-classical-bit requirement enforce strict speed-of-light causality.</li><li><strong>Verify Live &amp; Next Lesson:</strong> Open <code>web/lesson_06.html</code> to sweep CHSH Bell correlations interactively, then enter <strong>Lesson 3.3 (<code>lesson_07.html</code>) — Density Matrices, <span class="math">T<sub>1</sub>/T<sub>2</sub></span> Decoherence &amp; Fault-Tolerant Overhead</strong>, where real open-system noise degrades ideal Bell states!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 3, Lesson 2 · Where Quantum State Space Explodes",
+    "audioSrc": "audio/l06_slide_01.mp3",
+    "narration": "Welcome to Lesson 2 of Module 3! Single qubits live on a simple three-D sphere, so where does quantum exponential power come from? Tensor products! Today we wire two qubits together with CNOT and test entanglement with high-school determinant algebra!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Multi-Qubit Tensor Products &amp; Entanglement</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">From 2-Entry Arrows to 2ⁿ-Entry Coupled Superpositions</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Tensor Product (⊗):</strong> Pairs every basis combo (<code>00, 01, 10, 11</code>), multiplying lengths 2 × 2 = 4.</li>\n                <li><strong>CNOT Gate:</strong> Flips Target qubit only when Control qubit = <code>1</code>.</li>\n                <li><strong>Entangled (ad − bc ≠ 0):</strong> A joint state impossible to write as separate qubits!</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 3.2 Three Pillars: Kronecker Growth 2^n, CNOT Bell State, Determinant Entanglement Test\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Kronecker ⊗</text>\n      <rect x=\"26\" y=\"48\" width=\"68\" height=\"16\" rx=\"3\" fill=\"#0f4c81\"/>\n      <rect x=\"26\" y=\"68\" width=\"68\" height=\"16\" rx=\"3\" fill=\"#3b82f6\"/>\n      <rect x=\"26\" y=\"88\" width=\"68\" height=\"16\" rx=\"3\" fill=\"#0f766e\"/>\n      <text x=\"60\" y=\"123\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">2 × 2 × ⋯ = 2ⁿ</text>\n      <text x=\"60\" y=\"142\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Doubles per qubit</text>\n      <text x=\"60\" y=\"157\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">vs linear FEA +N</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. CNOT + Bell</text>\n      <circle cx=\"180\" cy=\"60\" r=\"6\" fill=\"#0f766e\"/>\n      <line x1=\"180\" y1=\"60\" x2=\"180\" y2=\"102\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n      <circle cx=\"180\" cy=\"92\" r=\"10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"170\" y1=\"92\" x2=\"190\" y2=\"92\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n      <text x=\"180\" y=\"123\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">(|00⟩+|11⟩)/√2</text>\n      <text x=\"180\" y=\"142\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">0% chance of</text>\n      <text x=\"180\" y=\"157\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">mismatch 01/10!</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. No FTL</text>\n      <rect x=\"262\" y=\"54\" width=\"28\" height=\"34\" rx=\"5\" fill=\"#0f4c81\"/>\n      <text x=\"276\" y=\"75\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">50%</text>\n      <rect x=\"310\" y=\"54\" width=\"28\" height=\"34\" rx=\"5\" fill=\"#0f766e\"/>\n      <text x=\"324\" y=\"75\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">50%</text>\n      <text x=\"300\" y=\"123\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">ad − bc ≠ 0</text>\n      <text x=\"300\" y=\"142\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Random locally,</text>\n      <text x=\"300\" y=\"157\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">linked in C⁴</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#475569\">Why 2+ qubits unlock exponential state space and Bell entanglement</text>\n    </svg><div class=\"svg-caption\">Tensor multiplication drives exponential 2ⁿ Hilbert space and Bell correlations</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Tensor Rule ⊗",
+    "subtitle": "Worked Example 0 · Basic Algebra of |1⟩ ⊗ |+⟩",
+    "audioSrc": "audio/l06_slide_02.mp3",
+    "narration": "Meet the Kronecker tensor product! Multiply every entry of vector a by the entire vector b to form a four-slot list. Put ket one, zero-one, times ket plus: zero scales the top half to zeros, and one drops ket plus cleanly into the bottom two slots!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Kronecker Rule [a₀; a₁] ⊗ [b₀; b₁]</h3>\n              <div class=\"math-block\">\n                Basis vectors: |00⟩=[1;0;0;0], |01⟩=[0;1;0;0], |10⟩=[0;0;1;0], |11⟩=[0;0;0;1]<br>\n                |a⟩ ⊗ |b⟩ = [ a₀b₀ ; a₀b₁ ; a₁b₀ ; a₁b₁ ] &nbsp;⇒&nbsp; |1⟩ ⊗ |+⟩ = [0; 1] ⊗ (1/√2)[1; 1] = <strong>(1/√2)[0; 0; 1; 1] = (|10⟩ + |11⟩)/√2</strong>\n              </div>\n              <p style=\"margin:0;\">Every component of vector 1 multiplies a full copy of vector 2! Operator rule: (A ⊗ B)(|u⟩⊗|v⟩) = (A|u⟩)⊗(B|v⟩).</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Step-by-step Kronecker Product |1> tensor |+>\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"68\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Kronecker Pairing Rule: Multiply Every Slot Pairwise!</text>\n      <text x=\"180\" y=\"53\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">[a₀; a₁] ⊗ [b₀; b₁] = [ a₀·b₀ ; a₀·b₁ ; a₁·b₀ ; a₁·b₁ ] (4 amplitudes!)</text>\n\n      <rect x=\"8\" y=\"88\" width=\"344\" height=\"122\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"109\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Worked Example 0: |1⟩ ⊗ |+⟩</text>\n      <text x=\"180\" y=\"133\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|1⟩ = [0; 1] and |+⟩ = (1/√2)[1; 1]</text>\n      <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Top half scaled by 0 → [0; 0] · Bottom half scaled by 1 → (1/√2)[1; 1]</text>\n      <rect x=\"44\" y=\"168\" width=\"272\" height=\"30\" rx=\"6\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"187\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Result: (1/√2)[0; 0; 1; 1] = (|10⟩ + |11⟩)/√2 ✓</text>\n    </svg><div class=\"svg-caption\">Kronecker multiplication replaces additive vector stacking with pairwise scaling</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. 2ⁿ vs FEA +N",
+    "subtitle": "Why Classical Spring Chains Scale +N While Qubits Scale 2ⁿ",
+    "audioSrc": "audio/l06_slide_03.mp3",
+    "narration": "Now compare scaling against finite element meshes! Adding ten spring nodes adds ten variables. Adding qubits multiplies Hilbert space by two every single time: ten qubits need one thousand slots, thirty need one billion, and fifty overflow eighteen petabytes of classical RAM!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 1: Linear +N vs. Exponential 2ⁿ</h3>\n              <ul>\n                <li><strong>10 → 20 Spring Nodes:</strong> Vector length goes 10 → 20 (+10 numbers, trivial RAM).</li>\n                <li><strong>10 → 20 Qubits:</strong> Amplitude slots jump 2<sup>10</sup> = 1,024 → 2<sup>20</sup> = <strong>1,048,576</strong> (×1,024)!</li>\n                <li><strong>30 Qubits:</strong> Each double-precision complex amplitude needs <strong>16 bytes</strong> (8+8 bytes) ⇒ 1.07B × 16 B ≈ <strong>17.2 GB</strong> RAM! (50 qubits ≈ 18 PB!)</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Additive Classical FEA Scaling O(N) vs Exponential Quantum 2^n Scaling\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical Springs: +N</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">10 nodes → 10 scalars</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">20 nodes → 20 scalars</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">50 nodes → 50 scalars</text>\n      <rect x=\"24\" y=\"148\" width=\"134\" height=\"40\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"172\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">Negligible RAM (&lt; 1 KB)</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Qubits Multiply: 2ⁿ</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">10 qubits → 1,024 slots</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">20 qubits → 1,048,576!</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">30 qubits → 1.07 billion!</text>\n      <rect x=\"200\" y=\"148\" width=\"138\" height=\"40\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"166\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#991b1b\">50 qubits ≈ 18 PB RAM!</text>\n      <text x=\"269\" y=\"181\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#991b1b\">(Beats classical statevector)</text>\n    </svg><div class=\"svg-caption\">Statevector simulation hits classical workstation RAM walls around 30–35 qubits</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "4. 🎬 Video: 2^n Scaling",
+    "subtitle": "Conceptual Video Checkpoint 1 · Additive FEA vs. Multiplicative 2ⁿ (8s)",
+    "takeaway": "Conceptual visualization: Adding mechanical blocks appends one slot at a time, while every added qubit doubles the tensor memory grid by 2.",
+    "narration": "Adding mechanical blocks adds degrees of freedom one by one! Adding qubits multiplies dimensions by two every time—doubling straight into exponential memory space!"
+  },
+  {
+    "id": "slide-05",
+    "kind": "slide",
+    "shortLabel": "5. CNOT Gate",
+    "subtitle": "Conditional Bit Flip · Truth Table & 4×4 Permutation",
+    "audioSrc": "audio/l06_slide_05.mp3",
+    "narration": "Here is the simplest multi-qubit wiring gate: CNOT, Controlled-NOT! If the control qubit is zero, the target stays untouched. Only when control equals one does CNOT flip target zero to one or one to zero!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Meet the CNOT Gate</h3>\n              <p style=\"margin:0;\">CNOT checks Control qubit q₁: if q₁ = <code>0</code>, leave Target q₂ alone; if q₁ = <code>1</code>, flip q₂ (<code>0 ↔ 1</code>):</p>\n              <div class=\"math-block\">|00⟩ → |00⟩ · |01⟩ → |01⟩ · <strong>|10⟩ → |11⟩</strong> · <strong>|11⟩ → |10⟩</strong></div>\n              <p style=\"margin:0;\">It simply swaps rows 3 and 4 inside a 4×4 unitary permutation matrix!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CNOT Controlled Gate Truth Table and 4x4 Matrix\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">CNOT Control-Target Rule</text>\n      <text x=\"91\" y=\"62\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|00⟩ → |00⟩ (Ctrl 0: No flip)</text>\n      <text x=\"91\" y=\"90\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|01⟩ → |01⟩ (Ctrl 0: No flip)</text>\n      <text x=\"91\" y=\"118\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">|10⟩ → |11⟩ (Ctrl 1: Flip!)</text>\n      <text x=\"91\" y=\"146\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">|11⟩ → |10⟩ (Ctrl 1: Flip!)</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Conditional Bit Swap ✓</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">4×4 Permutation Matrix</text>\n      <rect x=\"206\" y=\"48\" width=\"126\" height=\"96\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"269\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">[ 1  0  0  0 ]</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">[ 0  1  0  0 ]</text>\n      <text x=\"269\" y=\"112\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">[ 0  0  0  1 ]</text>\n      <text x=\"269\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">[ 0  0  1  0 ]</text>\n      <text x=\"269\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Swaps |10⟩ ↔ |11⟩ slots</text>\n      <text x=\"269\" y=\"189\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Unitary &amp; self-inverse!</text>\n    </svg><div class=\"svg-caption\">CNOT leaves control-0 states intact and flips control-1 targets</div></div></div>"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. Bell State |Φ⁺⟩",
+    "subtitle": "Worked Example 1 · Wiring (H ⊗ I) + CNOT from |00⟩",
+    "audioSrc": "audio/l06_slide_06.mp3",
+    "narration": "Combine two gates to create the famous Bell pair! Start at ket zero-zero. Apply Hadamard H to the first qubit for an equal split of zero-zero and one-zero. Then fire CNOT, flipping one-zero to one-one—leaving pure entangled Phi-plus!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Building |Φ⁺⟩ = (|00⟩+|11⟩)/√2</h3>\n              <div class=\"math-block\">\n                1) Start: |00⟩ = [1; 0; 0; 0]<br>\n                2) Apply H on q₁, I on q₂ via (H⊗I)(|0⟩⊗|0⟩) = (H|0⟩)⊗|0⟩ = |+⟩|0⟩ = (|00⟩ + |10⟩)/√2<br>\n                3) Apply CNOT (flips |10⟩ → |11⟩): <strong>|Φ⁺⟩ = (1/√2)[1; 0; 0; 1]</strong>!\n              </div>\n              <p style=\"margin:0;\">Notice outcomes <code>01</code> and <code>10</code> drop to exact <strong>0.0%</strong>—both detectors always agree!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Bell Circuit H on q0 then CNOT creating |00>+|11>\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"106\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Two-Gate Bell Circuit: H₁ then CNOT₁→₂</text>\n      <text x=\"24\" y=\"60\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">q₁: |0⟩</text>\n      <line x1=\"68\" y1=\"56\" x2=\"334\" y2=\"56\" stroke=\"#334155\" stroke-width=\"2\"/>\n      <rect x=\"98\" y=\"42\" width=\"32\" height=\"28\" rx=\"5\" fill=\"#0f4c81\"/>\n      <text x=\"114\" y=\"61\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">H</text>\n      <circle cx=\"196\" cy=\"56\" r=\"6\" fill=\"#0f766e\"/>\n      <line x1=\"196\" y1=\"56\" x2=\"196\" y2=\"90\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n\n      <text x=\"24\" y=\"94\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">q₂: |0⟩</text>\n      <line x1=\"68\" y1=\"90\" x2=\"334\" y2=\"90\" stroke=\"#334155\" stroke-width=\"2\"/>\n      <circle cx=\"196\" cy=\"90\" r=\"11\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n      <line x1=\"185\" y1=\"90\" x2=\"207\" y2=\"90\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n      <line x1=\"196\" y1=\"79\" x2=\"196\" y2=\"101\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n\n      <rect x=\"24\" y=\"128\" width=\"146\" height=\"76\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"97\" y=\"150\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">After H ⊗ I:</text>\n      <text x=\"97\" y=\"172\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">(|00⟩ + |10⟩)/√2</text>\n      <text x=\"97\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Separable |+⟩|0⟩</text>\n\n      <rect x=\"190\" y=\"128\" width=\"146\" height=\"76\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"263\" y=\"150\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">After CNOT:</text>\n      <text x=\"263\" y=\"172\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">|Φ⁺⟩ = (|00⟩+|11⟩)/√2</text>\n      <text x=\"263\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">50% 00, 50% 11, 0% 01/10!</text>\n    </svg><div class=\"svg-caption\">Two elementary gates transform |00⟩ into maximal Bell entanglement</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Test ad − bc",
+    "subtitle": "Worked Example 2 · Spot Entanglement With High-School Algebra",
+    "audioSrc": "audio/l06_slide_07.mp3",
+    "narration": "How can you check instantly if a four-slot vector is separable or truly entangled? Check a times d minus b times c! Any product vector makes a-d minus b-c equal zero automatically. For Phi-minus, a-d minus b-c equals minus one-half, proving it can never factor!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 3: Determinant Test (ad − bc ≠ 0)</h3>\n              <p style=\"margin:0;\">If [a; b; c; d] = [a₀b₀; a₀b₁; a₁b₀; a₁b₁], cross-multiplying gives a₀b₀·a₁b₁ − a₀b₁·a₁b₀ = <strong>0</strong> always!</p>\n              <div class=\"math-block\">\n                • <strong>|+⟩|+⟩ = [1/2; 1/2; 1/2; 1/2]:</strong> (1/2)(1/2) − (1/2)(1/2) = <strong>0</strong> (Separable!)<br>\n                • <strong>|Φ⁻⟩ = [1/√2; 0; 0; −1/√2]:</strong> (1/√2)(−1/√2) − 0 = <strong>−1/2 ≠ 0</strong> (Entangled! ✓)\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Separable vs Entangled Determinant Test ad - bc\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Factorizability Test for Vector [a; b; c; d]</text>\n      <text x=\"180\" y=\"50\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">[a₀b₀; a₀b₁; a₁b₀; a₁b₁] ALWAYS satisfies ad − bc = 0!</text>\n\n      <rect x=\"8\" y=\"78\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"99\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Separable: |+⟩|+⟩</text>\n      <text x=\"91\" y=\"124\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">[1/2; 1/2; 1/2; 1/2]</text>\n      <text x=\"91\" y=\"150\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#047857\">ad − bc = 1/4 − 1/4 = 0</text>\n      <text x=\"91\" y=\"180\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#047857\">Factors cleanly ✓</text>\n\n      <rect x=\"186\" y=\"78\" width=\"166\" height=\"130\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"99\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Entangled: |Φ⁻⟩</text>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">[1/√2; 0; 0; −1/√2]</text>\n      <text x=\"269\" y=\"150\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">ad − bc = −1/2 ≠ 0</text>\n      <text x=\"269\" y=\"180\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#991b1b\">Cannot factor! ✓</text>\n    </svg><div class=\"svg-caption\">A single 2×2 determinant proves whether a 2-qubit state factors cleanly</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. Zero FTL Rule",
+    "subtitle": "No Faster-Than-Light Messaging Between Entangled Pairs",
+    "audioSrc": "audio/l06_slide_08.mp3",
+    "narration": "Wait—if Alice and Bob carry an entangled Bell pair light-years apart, can they text faster than light? Nope! Alice sees an uncontrollable fifty-fifty coin flip and Bob sees an identical fifty-fifty flip—they only discover their one-hundred-percent agreement after comparing notes!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Reality: Why Entanglement Never Sends FTL</h3>\n              <ul>\n                <li><strong>Alice's Local View:</strong> Gets <code>0</code> (50%) or <code>1</code> (50%) completely randomly—she cannot pick her bit!</li>\n                <li><strong>Bob's Local View:</strong> Marginal odds P(Bob=0) = P(00)+P(10) = <strong>50% + 0% = 50%</strong> regardless of Alice's angle choice!</li>\n                <li><strong>Comparison:</strong> Perfect 100% correlation only shows when they compare logs classically!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"No Faster-Than-Light Signaling from Entangled Bell Pairs\">\n      <rect x=\"8\" y=\"10\" width=\"104\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"60\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Alice (Earth)</text>\n      <text x=\"60\" y=\"70\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">50% → 0</text>\n      <text x=\"60\" y=\"94\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">50% → 1</text>\n      <text x=\"60\" y=\"138\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Random flip!</text>\n      <text x=\"60\" y=\"156\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Cannot steer bit</text>\n\n      <rect x=\"128\" y=\"10\" width=\"104\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Joint |Φ⁺⟩</text>\n      <text x=\"180\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">(|00⟩+|11⟩)/√2</text>\n      <text x=\"180\" y=\"128\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">Compare logs</text>\n      <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">via normal light</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">100% match!</text>\n\n      <rect x=\"248\" y=\"10\" width=\"104\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"300\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Bob (Mars)</text>\n      <text x=\"300\" y=\"70\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">50% → 0</text>\n      <text x=\"300\" y=\"94\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">50% → 1</text>\n      <text x=\"300\" y=\"138\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Indistinguishable</text>\n      <text x=\"300\" y=\"156\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">from 50/50 coin</text>\n    </svg><div class=\"svg-caption\">Local marginals stay 50/50 coin flips—compatibility with relativity stays intact</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: Bell Pair",
+    "subtitle": "Conceptual Video Checkpoint 2 · Bell Correlations Without FTL (9s)",
+    "takeaway": "Conceptual visualization: Entangled particles guarantee matching logs whenever compared, yet each individual detector stays a random 50/50 coin toss.",
+    "narration": "Each detector alone sees a completely uncontrollable fifty-fifty coin flip—zero faster-than-light messages! Yet compare their logs later, and both qubits match every single time!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. CNOT Noise Cost",
+    "subtitle": "NISQ Guardrail · Two-Qubit Error & Routing Overhead",
+    "audioSrc": "audio/l06_slide_10.mp3",
+    "narration": "Now for hardware honesty! On modern NISQ chips, two-qubit CNOT gates have roughly ten times higher error rates than single-qubit rotations, plus planar chips must insert SWAP relays for distant bars!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Engineering Caveat: CNOT Gates Are Expensive!</h3>\n              <ul>\n                <li>On current superconducting/ion chips, 2-qubit CNOT errors (~0.5–1.0%) are roughly <strong>10× higher</strong> than 1-qubit gates!</li>\n                <li>Distant couplings require chaining multiple <code>SWAP</code> gates across planar hardware—motivating Lesson 3.3's noise analysis!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"1-Qubit Gate vs 2-Qubit CNOT Error Ratio\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"38\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">NISQ Hardware Cost of Coupling Qubits</text>\n      <text x=\"26\" y=\"78\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">1-Qubit Gate (H, S):</text>\n      <rect x=\"172\" y=\"63\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#047857\"/>\n      <text x=\"206\" y=\"78\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">~0.03% – 0.1% error</text>\n\n      <text x=\"26\" y=\"122\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">2-Qubit CNOT / CZ:</text>\n      <rect x=\"172\" y=\"107\" width=\"132\" height=\"22\" rx=\"4\" fill=\"#b91c1c\"/>\n      <text x=\"172\" y=\"146\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">~0.5% – 1.0% error (10× worse!)</text>\n      <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Planar grids also pay SWAP gates between non-neighbor qubits!</text>\n    </svg><div class=\"svg-caption\">Entangling operations dominate NISQ circuit error budgets</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Summary",
+    "subtitle": "Lesson 3.2 Mastered · Tensor Products to Bell States",
+    "audioSrc": "audio/l06_slide_11.mp3",
+    "narration": "Quick recap: tensor products grow states as two-to-the-n, H plus CNOT locks Bell pairs into perfect zero-zero or one-one correlations, determinant ad minus bc detects entanglement cleanly, and zero faster-than-light signaling occurs!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Four Core Ideas Locked In!</h3>\n              <p style=\"margin:0;\">You can now compute 4-entry tensor products, build Bell circuits, test entanglement via <code>ad − bc</code>, and explain why entanglement preserves locality without faster-than-light messages.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 3.2 Checkpoints and Bell Lab\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"22\" y=\"36\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">✓  Tensor product ⊗ doubles Hilbert dimension (2ⁿ)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"22\" y=\"87\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">✓  H + CNOT turns |00⟩ into Bell pair (|00⟩+|11⟩)/√2</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"22\" y=\"138\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">✓  Determinant ad − bc ≠ 0 proves true entanglement</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"22\" y=\"189\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">✓  Local marginals stay 50/50 — zero FTL signaling</text>\n    </svg><div class=\"svg-caption\">All Lesson 3.2 learning objectives verified</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. CHSH S=2√2",
+    "subtitle": "Bell's Theorem: Classical Ceiling |S| ≤ 2 vs. Quantum 2√2",
+    "audioSrc": "audio/l06_slide_extra1.mp3",
+    "narration": "John Bell turned philosophy into an ironclad laboratory experiment! Any local hidden variable theory is capped strictly at magnitude two, whereas optimal forty-five-degree analyzer angles on a maximally entangled Bell state reach two root two—two point eight two eight—refuting classical local realism cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>CHSH Inequality Violation (<span class=\"math\">2.828 &gt; 2</span>)</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Classical LHV Ceiling:</strong> Pre-existing <span class=\"math\">±1</span> answers force <span class=\"math\">|S<sub>class</sub>| ≤ 2</span> everywhere.</li>\n                <li><strong>Quantum Violation:</strong> Measuring <span class=\"math\">|Φ⁺⟩</span> at <span class=\"math\">±45°</span> yields <span class=\"math\">S<sub>QM</sub> = 3/√2 − (−1/√2) = 2√2 ≈ 2.8284</span>!</li>\n                <li><strong>Werner Visibility Threshold:</strong> Proving entanglement demands contrast <span class=\"math\">v &gt; 1/√2 ≈ 70.71%</span>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CHSH Inequality Classical 2 vs Quantum 2 sqrt(2)\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"50\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">CHSH Bound: S = E(a₀,b₀) + E(a₀,b₁) + E(a₁,b₀) − E(a₁,b₁)</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#0f172a\">A₀(B₀+B₁) + A₁(B₀−B₁) ∈ {±2} for ANY local hidden variables!</text>\n      <rect x=\"12\" y=\"74\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"93\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#475569\">Classical Hidden Ceiling</text>\n      <text x=\"93\" y=\"132\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#b45309\">|S_class| ≤ 2.000</text>\n      <text x=\"93\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Werner noise floor:</text>\n      <text x=\"93\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">visibility v &lt; 70.71%</text>\n      <rect x=\"186\" y=\"74\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"267\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Quantum Bell Violation</text>\n      <text x=\"267\" y=\"132\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#065f46\">S_QM = 2√2 ≈ 2.828!</text>\n      <text x=\"267\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">Optimal ±45° XZ angles</text>\n      <text x=\"267\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">Refutes local realism</text>\n    </svg><div class=\"svg-caption\">2022 Nobel Bell tests routinely break classical bounds at 2.7–2.82</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. Teleportation",
+    "subtitle": "Shipping an Unknown State via 1 Bell Pair + 2 Classical Bits",
+    "audioSrc": "audio/l06_slide_extra2.mp3",
+    "narration": "How do you ship an unknown qubit state without moving the physical chip? Quantum Teleportation combines one shared Bell pair with Alice's CNOT and Hadamard measurement, sending just two ordinary classical phone bits so Bob applies the exact Z and X fix—honoring both relativity and No-Cloning!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quantum Teleportation Preserves Causality</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Entangle &amp; Disentangle:</strong> Alice runs <span class=\"math\">CNOT<sub>A→B</sub></span> and <span class=\"math\">H<sub>A</sub></span>, then measures bits <span class=\"math\">(m₁, m₂)</span>.</li>\n                <li><strong>Classical Phone Call:</strong> Without <span class=\"math\">(m₁, m₂)</span>, Bob's state stays mixed noise <span class=\"math\">ρ<sub>C</sub> = ½I</span>!</li>\n                <li><strong>Reconstruction:</strong> Applying <span class=\"math\">Z<sup>m₁</sup>X<sup>m₂</sup></span> restores exact <span class=\"math\">|ψ⟩<sub>C</sub></span> while destroying <span class=\"math\">|ψ⟩<sub>A</sub></span> (zero cloning!).</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Quantum Teleportation Shipping |psi> via 1 Bell Pair and 2 Classical Bits\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"50\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Quantum Teleportation: |ψ⟩_A ⊗ |Φ⁺⟩_BC → CNOT → H_A</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#0f172a\">Respects BOTH No-Cloning (destroys A) AND Speed of Light (2 classical bits)!</text>\n      <rect x=\"12\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"65\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">1. Alice Reads</text>\n      <text x=\"65\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Measure (A, B)</text>\n      <text x=\"65\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">→ bits (m₁, m₂)</text>\n      <text x=\"65\" y=\"176\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#475569\">25% each outcome</text>\n      <rect x=\"127\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">2. Classical Call</text>\n      <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Phone (m₁, m₂)</text>\n      <text x=\"180\" y=\"148\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">at v ≤ c!</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#475569\">Zero FTL cheat</text>\n      <rect x=\"242\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"295\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">3. Bob Fixes C</text>\n      <text x=\"295\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Apply Z^m₁ X^m₂</text>\n      <text x=\"295\" y=\"148\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#065f46\">Exact |ψ⟩_C ✓</text>\n      <text x=\"295\" y=\"176\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#047857\">Superdense dual!</text>\n    </svg><div class=\"svg-caption\">Superdense coding reverses this to pack 2 classical bits in 1 qubit</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Quiz & Lab",
+    "subtitle": "Quiz 6 & Interactive Hilbert RAM + Determinant Lab",
+    "audioSrc": "audio/l06_slide_12.mp3",
+    "narration": "Great job finishing Lesson 3.2! Take Quiz 6 right below and test our interactive Hilbert RAM calculator and determinant entanglement tester inside the Qiskit Lab tab!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Test Your Skills in Quiz 6 &amp; Lab!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 6 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Bell &amp; RAM Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 6 and Entanglement Detector Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"46\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Quiz 6 &amp; Exact Qiskit Bell Lab</text>\n      <text x=\"180\" y=\"80\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">1. Test Kronecker products &amp; ad − bc in Quiz 6</text>\n      <text x=\"180\" y=\"108\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">2. Compare 4,096-shot Bell vs separable distributions</text>\n      <text x=\"180\" y=\"136\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">3. Slide qubit count n to inspect 2ⁿ RAM scaling!</text>\n      <rect x=\"64\" y=\"160\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"180\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Below in Exact Lab Tab ↓</text>\n    </svg><div class=\"svg-caption\">Explore Qiskit 4,096-shot Bell histograms below</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m02_l02_q01",
+    "type": "mathematical",
+    "question": "What is the 4-component tensor product |1> tensor |+> (where |1> = [0 ; 1] and |+> = (1/sqrt(2))[1 ; 1])?",
+    "options": [
+      "(1/sqrt(2))[1 ; 1 ; 0 ; 0]",
+      "(1/sqrt(2))[1 ; 0 ; 1 ; 0]",
+      "(1/sqrt(2))[0 ; 0 ; 1 ; 1] = (|10> + |11>)/sqrt(2)",
+      "[0 ; 1 ; 1 ; 1]"
+    ],
+    "correct_index": 2,
+    "explanation": "By the Kronecker product rule, a_0 = 0 scales the top half [1; 1] to [0; 0], and a_1 = 1 scales the bottom half to (1/sqrt(2))[1; 1], yielding (1/sqrt(2))[0 ; 0 ; 1 ; 1].",
+    "me_analogy": "Instead of stacking two 2-element vectors end to end (4 independent sliders), tensor multiplication pairs every row of block 1 with every row of block 2.",
+    "hint": "Multiply each entry of |1⟩ = [0; 1] times |+⟩ = (1/√2)[1; 1]: 0 times [1;1] fills slots 00, 01 with [0; 0], and 1 times [1;1] fills slots 10, 11!"
+  },
+  {
+    "id": "m02_l02_q02",
+    "type": "conceptual",
+    "question": "If you double the number of nodes in a 1D spring-mass chain from 10 to 20, the state vector doubles (10 -> 20). What happens when you grow a quantum register from 10 to 20 qubits?",
+    "options": [
+      "The complex amplitude vector grows multiplicatively by 2^10 = 1,024x, exploding from 2^10 = 1,024 slots to 2^20 = 1,048,576 slots.",
+      "The amplitude vector merely doubles from 10 to 20 slots.",
+      "It shrinks by 1/sqrt(2) due to shot noise.",
+      "It stays fixed at 4 slots because CNOT uses 2x2 matrices."
+    ],
+    "correct_index": 0,
+    "explanation": "An n-qubit Hilbert space has dimension 2^n. Going from 10 to 20 qubits multiplies dimension by 2^10 = 1,024 (1,024 -> 1,048,576 amplitudes).",
+    "me_analogy": "Classical FEA scales linearly in nodal DOFs (O(N)); multi-qubit quantum states form an exponential lookup table across all 2^n bitstrings.",
+    "hint": "Every added qubit doubles the dimension! Growing from 10 qubits to 20 qubits adds 10 doublings: 2^10 = 1,024 times larger (1,024 -> 1,048,576)."
+  },
+  {
+    "id": "m02_l02_q03",
+    "type": "mathematical",
+    "question": "Starting from |00>, you apply (H tensor I) followed by CNOT (qubit 1 control, qubit 2 target). What final 2-qubit state is produced?",
+    "options": [
+      "(|00> + |01>)/sqrt(2) (separable)",
+      "(|00> + |11>)/sqrt(2) (maximally entangled Bell state |Phi_+>)",
+      "|11> (fully flipped)",
+      "(|00> + |01> + |10> + |11>)/2 (unentangled |+>|+>)"
+    ],
+    "correct_index": 1,
+    "explanation": "(H tensor I)|00> = (|00> + |10>)/sqrt(2). CNOT leaves |00> unchanged and flips the target of |10> to give |11>, yielding (|00> + |11>)/sqrt(2).",
+    "me_analogy": "First create a 50/50 split on master switch 1, then wire CNOT so switch 2 locks tightly to switch 1's state—producing shared correlation rather than independent states.",
+    "hint": "Step 1: H on qubit 1 turns |00⟩ into (|00⟩ + |10⟩)/√2. Step 2: CNOT flips target of |10⟩ into |11⟩, leaving (|00⟩ + |11⟩)/√2!"
+  },
+  {
+    "id": "m02_l02_q04",
+    "type": "mathematical",
+    "question": "Apply the determinant test (ad - bc) to check which of the following normalized 2-qubit vectors [a, b, c, d]^T is ENTANGLED:",
+    "options": [
+      "[1/2, 1/2, 1/2, 1/2]^T (here ad - bc = 1/4 - 1/4 = 0)",
+      "[3/5, 0, 4i/5, 0]^T (here ad - bc = 0 - 0 = 0)",
+      "[0, 1/sqrt(2), 0, -1/sqrt(2)]^T (here ad - bc = 0 - 0 = 0)",
+      "[1/sqrt(2), 0, 0, -1/sqrt(2)]^T (here ad - bc = -1/2 != 0)"
+    ],
+    "correct_index": 3,
+    "explanation": "A 2-qubit state factors cleanly into |a> tensor |b> if and only if ad - bc = 0. Only [1/sqrt(2), 0, 0, -1/sqrt(2)]^T (the Bell state |Phi_->) has ad - bc = -1/2 != 0, proving it cannot factor.",
+    "me_analogy": "Checking rank-1 outer-product factorizability via ad - bc = 0 is identical to testing whether a 2x2 mode matrix comes from a single outer product u v^T.",
+    "hint": "Compute a×d − b×c on all four options! For [1/√2, 0, 0, −1/√2], (1/√2)(−1/√2) − 0 = −1/2 ≠ 0, so it CANNOT factor!"
+  },
+  {
+    "id": "m02_l02_q05",
+    "type": "conceptual",
+    "question": "Alice and Bob share the Bell state |Phi_+> = (|00> + |11>)/sqrt(2) miles apart. Why can't Alice send a faster-than-light signal to Bob by measuring her qubit?",
+    "options": [
+      "Because measuring |Phi_+> always returns 00 with 100% probability.",
+      "Because quantum mechanics slows light down inside optical fibers.",
+      "Because Bob's local Z probabilities remain completely uncontrollable 50% |0> and 50% |1> regardless of Alice's choice—instant correlation only appears after Alice and Bob compare their classical logs.",
+      "Because CNOT reverses the entanglement automatically upon measurement."
+    ],
+    "correct_index": 2,
+    "explanation": "Summing Bob's Born marginal odds gives P(Bob=0) = P(00)+P(10) = 50% and P(Bob=1) = 50%, independent of Alice. Since Alice cannot choose her random collapsed bit, no superluminal message is transmitted.",
+    "me_analogy": "Like mailing two sealed matching colored cards—each recipient sees a random 50/50 draw until they compare notes via ordinary communication.",
+    "hint": "Alice gets an uncontrollable 50/50 bit; Bob's local Z distribution stays 50/50 regardless of what Alice does—no FTL information channel exists."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 13, 2: 14};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const nEl = document.getElementById("l06-n");
+        const thEl = document.getElementById("l06-th");
+        const outEl = document.getElementById("l06-metrics");
+        const cv6 = document.getElementById("l06-canvas");
+        const ctx6 = cv6.getContext("2d");
+        function fmtBytes(b) {
+          if (b < 1e3) return `${b.toFixed(0)} B`;
+          if (b < 1e6) return `${(b/1e3).toFixed(1)} KB`;
+          if (b < 1e9) return `${(b/1e6).toFixed(2)} MB`;
+          if (b < 1e12) return `${(b/1e9).toFixed(2)} GB`;
+          if (b < 1e15) return `${(b/1e12).toFixed(2)} TB`;
+          return `${(b/1e15).toFixed(2)} PB`;
+        }
+        function drawChsh6(conc) {
+          const w = cv6.width, h = cv6.height;
+          ctx6.clearRect(0, 0, w, h);
+          const padL = 62, padR = 28, padT = 36, padB = 38, pw = w - padL - padR, ph = h - padT - padB;
+          const mapY = s => padT + ph * (1 - (s / 3.2));
+          ctx6.fillStyle = "#e2e8f0"; ctx6.font = "bold 12.5px Inter,sans-serif"; ctx6.textAlign = "left";
+          ctx6.fillText(`CHSH Correlation Curve vs. Analyzer Tilt Δφ  (Concurrence C = ${conc.toFixed(3)})`, padL, 22);
+          ctx6.strokeStyle = "#f59e0b"; ctx6.lineWidth = 1.8; ctx6.setLineDash([6,4]);
+          const y2 = mapY(2.0); ctx6.beginPath(); ctx6.moveTo(padL, y2); ctx6.lineTo(padL+pw, y2); ctx6.stroke();
+          ctx6.setLineDash([]); ctx6.fillStyle = "#fbbf24"; ctx6.font = "11px Inter,sans-serif";
+          ctx6.fillText("Classical LHV Ceiling |S| = 2.00", padL + 8, y2 - 6);
+          ctx6.strokeStyle = "#334155"; ctx6.lineWidth = 1.2;
+          ctx6.beginPath(); ctx6.moveTo(padL, padT); ctx6.lineTo(padL, padT+ph); ctx6.lineTo(padL+pw, padT+ph); ctx6.stroke();
+          ctx6.strokeStyle = "#2dd4bf"; ctx6.lineWidth = 2.8; ctx6.beginPath();
+          let sMax = 0;
+          for (let i = 0; i <= 180; i++) {
+            const d = (i / 180) * (Math.PI / 2);
+            const sTrue = (1 - conc)*(2*Math.abs(Math.cos(d))) + conc*(2*Math.abs(Math.cos(d)) + 2*Math.abs(Math.sin(d)));
+            if (sTrue > sMax) sMax = sTrue;
+            const px = padL + (i / 180) * pw;
+            const py = mapY(Math.min(3.15, sTrue));
+            if (i === 0) ctx6.moveTo(px, py); else ctx6.lineTo(px, py);
+          }
+          ctx6.stroke();
+          ctx6.fillStyle = sMax > 2.01 ? "#34d399" : "#94a3b8"; ctx6.font = "bold 12px Inter,sans-serif";
+          ctx6.fillText(`Peak S_max = ${sMax.toFixed(3)} ${sMax > 2.01 ? "(Violates Bell! > 2)" : "(Classical ≤ 2)"}`, padL + pw - 245, padT + 18);
+          ctx6.fillStyle = "#94a3b8"; ctx6.font = "11px Inter,sans-serif";
+          ctx6.fillText("Δφ = 0°", padL, padT + ph + 20);
+          ctx6.fillText("Optimal Δφ = 45°", padL + pw*0.46, padT + ph + 20);
+          ctx6.fillText("90°", padL + pw - 18, padT + ph + 20);
+        }
+        function updL06() {
+          const n = Number(nEl.value), deg = Number(thEl.value);
+          document.getElementById("l06-n-val").textContent = String(n);
+          document.getElementById("l06-th-val").textContent = `${deg}°`;
+          const cBytes = 16.0 * n;
+          const qBytes = 16.0 * Math.pow(2.0, n);
+          const rad = deg * Math.PI / 180.0;
+          const a = Math.cos(rad / 2.0), d = Math.sin(rad / 2.0);
+          const det = Math.abs(a * d), conc = 2.0 * det;
+          drawChsh6(conc);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Classical 16·N RAM</strong><br><span style="color:var(--emerald); font-weight:700;">${fmtBytes(cBytes)}</span></div>
+            <div class="metric-tile"><strong>Quantum 16·2ⁿ RAM</strong><br><span style="color:var(--amber); font-weight:700;">${fmtBytes(qBytes)}</span></div>
+            <div class="metric-tile"><strong>State (R_y(θ)⊗I) then CNOT</strong><br>P(00)=${(a*a*100).toFixed(0)}%, P(11)=${(d*d*100).toFixed(0)}%</div>
+            <div class="metric-tile"><strong>|ad − bc| / Concurrence</strong><br><span style="color:${det>1e-3?'var(--teal)':'var(--muted)'}; font-weight:700;">${det.toFixed(3)} / C=${conc.toFixed(2)} ${det>1e-3?'(Entangled!)':'(Separable)'}</span></div>`;
+        }
+        nEl.addEventListener("input", updL06); thEl.addEventListener("input", updL06); updL06();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

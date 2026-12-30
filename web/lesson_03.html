@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1, Lesson 3: Unitary Evolution & the Schrödinger Equation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_02.html">← Lesson 1.2</a> <a class="back-link" href="lesson_04.html">Next: Lesson 1.4 →</a>
+          <span class="course-badge">Module 1 · Lesson 3</span>
+          <strong style="font-size:0.93rem;">Unitary Evolution, Euler Clocks & Schrödinger Dynamics</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Lossless Unitary Circle vs. Damping Spiral</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_07_unitary_length_preservation.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Stationary Eigenstate vs. Phase Beating</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_08_schrodinger_phase_beating.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit Verification &amp; Interactive Unitary / Rabi Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit Statevector &amp; Operator)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Curves below were verified against <code>qiskit.quantum_info.Statevector</code> and <code>Operator</code> unitarity checks (max residual <code>0.0</code>) for both <code>R<sub>x</sub>(Ωt)</code> and <code>R<sub>z</sub>(ωt)</code>.</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/lesson_03_unitary_rabi_phase.png" alt="Unitary Rabi oscillation and damping contraction verification plot">
+          <figcaption><strong>Left:</strong> Exact unitary Rabi <span class="math">P(1) = sin²(Ωt/2)</span> and <span class="math">|ψ(0)⟩ = |+⟩</span> beating <span class="math">P(+) = cos²(ωt/2)</span> match Qiskit <code>Statevector</code> checkpoints. <strong>Right:</strong> Unitary gates hold squared norm at 1.00 forever while damping contraction D = diag(1, 0.5) drains probability.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Verification Check</th><th>Observed Result</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Max | ||Rₓ(Ωt)|0⟩||² − 1 | across 17 Qiskit angles</td><td><code>0.0</code></td><td>Exact unitary probability conservation</td></tr>
+            <tr><td>Max |U†U − I| for H, S, Rₓ(π/2)</td><td><code>0.0</code></td><td>Lossless &amp; strictly reversible via U⁻¹ = U†</td></tr>
+            <tr><td>D = diag(1, 0.5) on |+⟩ squared norm</td><td><code>0.625</code></td><td>Non-unitary contraction mimics viscous damping</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps Unitary Clock vs. Viscous Damping Spiral &amp; Rabi Beat Animator</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Rabi / Beat Angle (Ωt or ωt): <span id="l03-th-val" style="color:var(--accent);">180°</span>
+              <input id="l03-th" type="range" min="0" max="360" step="1" value="180" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Amplitude Survival Factor d on |1⟩ (d = 1 − damping): <span id="l03-d-val" style="color:var(--red);">1.00</span>
+              <input id="l03-d" type="range" min="0.10" max="1.00" step="0.05" value="1.00" style="width:100%; accent-color:var(--red);">
+            </label>
+          </div>
+          <canvas id="l03-canvas" width="760" height="230" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0b1324; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-metrics" id="l03-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-rotating-arrows-without-stretching">0. Basic Algebra Warm-Up: Rotating Arrows Without Stretching</a><a href="#sec-1-unitary-operators-u-u-i-the-complex-twin-of-orthogonal-rotations">1. Unitary Operators (<span class="math">U† U = I</span>): The Complex Twin of Orthogonal Rotations</a><a href="#sec-2-euler-clock-exponentials-amp-step-by-step-pauli-rotations">2. Euler Clock Exponentials &amp; Step-by-Step Pauli Rotations</a><a href="#sec-3-the-schr-dinger-equation-quantum-twin-of-mu-ku-0">3. The Schrödinger Equation: Quantum Twin of <span class="math"><strong>M</strong><strong>u</strong>̈ + <strong>K</strong><strong>u</strong> = <strong>0</strong></span></a><a href="#sec-4-physics-integrity-check-reversible-gates-vs-damped-reality">4. Physics Integrity Check: Reversible Gates vs. Damped Reality</a><a href="#sec-5-formula-amp-concept-quick-reference-cheat-sheet">5. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-6-common-engineering-misconceptions-amp-pitfalls">6. Common Engineering Misconceptions &amp; Pitfalls</a><a href="#sec-7-self-check-practice-problems">7. Self-Check Practice Problems</a><a href="#sec-8-summary-amp-next-steps">8. Summary &amp; Next Steps</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 1 — Foundations (Linear Algebra, Modal Analysis Bridge, State Vectors &amp; Unitary Evolution) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>Paired Interactive Lab:</strong> <code>web/lesson_03.html</code> (<code>Exact Qiskit Verification &amp; Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Contrast <strong>observables</strong> (<span class="math">Â = Â†</span>, measurement instruments with real eigenvalues) with <strong>unitary operators</strong> (<span class="math">U† U = U U† = I</span>, reversible, probability-preserving motions in Hilbert space), anchored to orthogonal coordinate rotations <span class="math">R<sup>T</sup> R = I</span>.</li><li>Prove step by step why unitary evolution preserves vector norms, pairwise inner products <span class="math">⟨ φ&#x27;|ψ&#x27;⟩ = ⟨φ|ψ⟩</span>, and <span class="math">90<sup>∘</sup></span> orthogonality, and distinguish lossless gates (<span class="math">H, S, T, R<sub>x</sub>, R<sub>y</sub>, R<sub>z</sub></span>) from non-unitary contraction matrices (<span class="math">D = diag(1, 0.5)</span>).</li><li>Derive from the infinite Taylor series why <span class="math">e<sup>-iθ<strong>n</strong>̂·σ⃗</sup> = (cosθ) I - i(sinθ)(<strong>n</strong>̂·σ⃗)</span> holds for any Pauli unit axis <span class="math"><strong>n</strong>̂</span>, and evaluate composed <span class="math">R<sub>z</sub>(β)R<sub>x</sub>(γ)</span> gate chains cleanly.</li><li>Connect 2-DOF undamped coupled spring-mass modal propagation (<span class="math">M<strong>u</strong>̈ + K<strong>u</strong> = 0</span>) to the quantum <strong>time-dependent Schrödinger equation</strong> <span class="math">iħ <span class="frac"><span class="num">d</span><span class="den">dt</span></span>|ψ(t)⟩ = Ĥ|ψ(t)⟩</span>, linking Project 1's Rabi oscillation <span class="math">P<sub>1</sub>(t) = sin<sup>2</sup>(Ω t/2)</span> directly to <span class="math">e<sup>-i(Ω t/2)X</sup></span>.</li><li>Explain cleanly why global phase <span class="math">e<sup>-iE<sub>0</sub> t/ħ</sup></span> leaves stationary eigenstates invariant in time, while multi-mode superpositions oscillate at difference beat frequencies <span class="math">ω<sub>21</sub> = (E<sub>2</sub> - E<sub>1</sub>)/ħ</span>, and explain why real NISQ <span class="math">T<sub>1</sub>/T<sub>2</sub></span> damping departs from ideal unitarity.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-rotating-arrows-without-stretching" class="notes-h2">0. Basic Algebra Warm-Up: Rotating Arrows Without Stretching</h2>
+<p>In Lesson 1.1, we introduced normalized state arrows whose squared component lengths sum to <span class="math">100%</span>. In Lesson 1.2, we saw Hermitian matrices (<span class="math">Â = Â†</span>) that describe physical measurements. Now we answer the next core engineering question: <strong>what makes a legal time-evolution step?</strong></p>
+<p>Every valid quantum logic gate or closed physical time step moves an input arrow <span class="math">|ψ(0)⟩</span> to an output arrow <span class="math">|ψ(t)⟩ = U|ψ(0)⟩</span>. Because probabilities before and after the step must both sum to exactly <span class="math">1.0000</span>, a closed quantum evolution operator can <strong>rotate or twist</strong> an arrow in Hilbert space, <strong>never shrink or stretch it</strong>!</p>
+<h3>0.1 Engineering Bridge: 2D Rigid-Body Rotation (<span class="math">R<sup>T</sup> R = I</span>)</h3>
+<p>Consider rotating a 2D planar bracket or stress rosette counterclockwise by angle <span class="math">θ</span> using ordinary <span class="math">2× 2</span> trigonometry from engineering statics:</p>
+<div class="math-block">R(θ) = <span class="mat mat-2"><span>cosθ</span><span>-sinθ</span><span>sinθ</span><span>cosθ</span></span></div>
+<p>Plug in our favorite Pythagorean <span class="math">3–4–5</span> right triangle (<span class="math">cosθ = 3/5</span>, <span class="math">sinθ = 4/5</span>, <span class="math">θ ≈ 53.13<sup>∘</sup></span>):</p>
+<div class="math-block">R = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-2"><span>3</span><span>-4</span><span>4</span><span>3</span></span> = <span class="mat mat-2"><span>3/5</span><span>-4/5</span><span>4/5</span><span>3/5</span></span></div>
+<p>Let us test what <span class="math">R</span> does to the East unit vector <span class="math"><strong>e</strong><sub>1</sub> = [1,  0]<sup>T</sup></span> and North unit vector <span class="math"><strong>e</strong><sub>2</sub> = [0,  1]<sup>T</sup></span>:</p>
+<div class="math-block">R<strong>e</strong><sub>1</sub> = <span class="mat mat-1"><span>3/5</span><span>4/5</span></span>,      R<strong>e</strong><sub>2</sub> = <span class="mat mat-1"><span>-4/5</span><span>3/5</span></span></div>
+<p>Check <strong>two geometric invariants</strong> directly with basic arithmetic:</p>
+<ol><li><strong>Unit lengths are unchanged:</strong> <div class="math-block">‖ R<strong>e</strong><sub>1</sub> ‖<sup>2</sup> = (<span class="frac"><span class="num">3</span><span class="den">5</span></span>)<sup>2</sup> + (<span class="frac"><span class="num">4</span><span class="den">5</span></span>)<sup>2</sup> = <span class="frac"><span class="num">9 + 16</span><span class="den">25</span></span> = <strong>1</strong>,      ‖ R<strong>e</strong><sub>2</sub> ‖<sup>2</sup> = (-<span class="frac"><span class="num">4</span><span class="den">5</span></span>)<sup>2</sup> + (<span class="frac"><span class="num">3</span><span class="den">5</span></span>)<sup>2</sup> = <span class="frac"><span class="num">16 + 9</span><span class="den">25</span></span> = <strong>1</strong></div></li><li><strong>The <span class="math">90<sup>∘</sup></span> angle between East and North stays <span class="math">90<sup>∘</sup></span>:</strong> <div class="math-block">(R<strong>e</strong><sub>1</sub>)<sup>T</sup> (R<strong>e</strong><sub>2</sub>) = (<span class="frac"><span class="num">3</span><span class="den">5</span></span>)(-<span class="frac"><span class="num">4</span><span class="den">5</span></span>) + (<span class="frac"><span class="num">4</span><span class="den">5</span></span>)(<span class="frac"><span class="num">3</span><span class="den">5</span></span>) = -<span class="frac"><span class="num">12</span><span class="den">25</span></span> + <span class="frac"><span class="num">12</span><span class="den">25</span></span> = <strong>0</strong></div></li></ol>
+<p>Now check how you <strong>undo</strong> (invert) this rotation. Transpose <span class="math">R</span> by swapping rows and columns:</p>
+<div class="math-block">R<sup>T</sup> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-2"><span>3</span><span>4</span><span>-4</span><span>3</span></span></div>
+<p>Multiply <span class="math">R<sup>T</sup> R</span> entry by entry:</p>
+<div class="math-block">R<sup>T</sup> R = <span class="frac"><span class="num">1</span><span class="den">25</span></span><span class="mat mat-2"><span>3</span><span>4</span><span>-4</span><span>3</span></span><span class="mat mat-2"><span>3</span><span>-4</span><span>4</span><span>3</span></span> = <span class="frac"><span class="num">1</span><span class="den">25</span></span><span class="mat mat-2"><span>9 + 16</span><span>-12 + 12</span><span>-12 + 12</span><span>16 + 9</span></span> = <span class="frac"><span class="num">1</span><span class="den">25</span></span><span class="mat mat-2"><span>25</span><span>0</span><span>0</span><span>25</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I</div>
+<p>Look at the mechanical engineering payoff: solving <span class="math">A<sup>-1</sup></span> for a general FEA stiffness matrix can cost <span class="math">O(N<sup>3</sup>)</span> arithmetic operations, yet inverting an <strong>orthogonal coordinate transformation</strong> <span class="math">R</span> costs <strong>zero division or elimination</strong>—its exact inverse is literally its transpose (<span class="math">R<sup>-1</sup> = R<sup>T</sup></span>)! Notice also that <span class="math">det(R) = (3/5)<sup>2</sup> - (-4/5)(4/5) = +1</span>, preserving oriented area without crushing or expanding material volume.</p>
+<h3>0.2 Worked Example 1: Verifying Orthogonality on Any Rigid Vector Pair</h3>
+<p>Let two arbitrary displaced truss vectors be <span class="math"><strong>a</strong> = [2,  -1]<sup>T</sup></span> (<span class="math">‖<strong>a</strong>‖<sup>2</sup> = 5</span>) and <span class="math"><strong>b</strong> = [1,  2]<sup>T</sup></span> (<span class="math"><strong>a</strong><sup>T</sup><strong>b</strong> = 2 - 2 = 0</span>). Apply <span class="math">R = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-2"><span>3</span><span>-4</span><span>4</span><span>3</span></span></span> to both:</p>
+<ul><li><span class="math"><strong>a</strong>&#x27; = R<strong>a</strong> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>6 + 4</span><span>8 - 3</span></span> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>10</span><span>5</span></span> = <span class="mat mat-1"><span>2</span><span>1</span></span> ⇒ ‖<strong>a</strong>&#x27;‖<sup>2</sup> = 2<sup>2</sup> + 1<sup>2</sup> = <strong>5</strong></span> (unchanged!).</li><li><span class="math"><strong>b</strong>&#x27; = R<strong>b</strong> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>3 - 8</span><span>4 + 6</span></span> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="mat mat-1"><span>-5</span><span>10</span></span> = <span class="mat mat-1"><span>-1</span><span>2</span></span> ⇒ ‖<strong>b</strong>&#x27;‖<sup>2</sup> = 1 + 4 = <strong>5</strong></span> (unchanged!).</li><li>Dot product after rotation: <span class="math">(<strong>a</strong>&#x27;)<sup>T</sup><strong>b</strong>&#x27; = (2)(-1) + (1)(2) = -2 + 2 = <strong>0</strong></span> (perpendicularity preserved!).</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-1-unitary-operators-u-u-i-the-complex-twin-of-orthogonal-rotations" class="notes-h2">1. Unitary Operators (<span class="math">U† U = I</span>): The Complex Twin of Orthogonal Rotations</h2>
+<p>When vector components hold complex phases (amplitude sizes plus clock-hand angles), ordinary real matrix transpose <span class="math">(·)<sup>T</sup></span> upgrades to the <strong>Hermitian adjoint</strong> <span class="math">(·)†</span>: <strong>mirror entries across the main diagonal AND flip <span class="math">+i ↔ -i</span></strong>.</p>
+<div class="callout callout-info"><p><strong>Definition — Unitary Matrix:</strong> A square complex matrix <span class="math">U ∈ ℂ<sup>d× d</sup></span> is <strong>unitary</strong> if and only if its Hermitian adjoint is its exact two-sided inverse:</p>
+<div class="math-block">U† U = U U† = I ⇔ U<sup>-1</sup> = U†</div></div>
+<h3>1.1 Algebraic Proof: Norm Preservation, Inner Products &amp; Eigenvalues</h3>
+<p>Suppose any two normalized quantum states <span class="math">|ψ⟩</span> and <span class="math">|φ⟩</span> evolve through the <strong>same</strong> unitary gate <span class="math">U</span>:</p>
+<div class="math-block">|ψ&#x27;⟩ = U|ψ⟩,      |φ&#x27;⟩ = U|φ⟩</div>
+<ol><li><strong>Inner-Product Conservation (Line-by-Line):</strong> <p>Remember the adjoint "socks-and-shoes" reversal rule: <span class="math">⟨φ&#x27;| = (U|φ⟩)† = ⟨φ| U†</span>. Therefore:</p>
+<div class="math-block">⟨φ&#x27;|ψ&#x27;⟩ = ⟨φ| U† U |ψ⟩ = ⟨φ| I |ψ⟩ = ⟨φ|ψ⟩</div>
+<p>Setting <span class="math">|φ⟩ = |ψ⟩</span> immediately locks probability normalization:</p>
+<div class="math-block">⟨ψ&#x27;|ψ&#x27;⟩ = ⟨ψ|ψ⟩ = 1    (100%  stays  100%!)</div>
+<p>Setting <span class="math">⟨φ|ψ⟩ = 0</span> shows orthogonal states (<span class="math">| 0⟩</span> and <span class="math">| 1⟩</span>, or <span class="math">| +⟩</span> and <span class="math">| -⟩</span>) ALWAYS stay strictly orthogonal under unitary gates.</p></li><li><strong>Column &amp; Row Orthonormality Test:</strong> <p>Because <span class="math">U† U = I</span>, every column vector <span class="math"><strong>u</strong><sub>j</sub></span> of <span class="math">U</span> must have unit norm (<span class="math">∑<sub>k</sub> | U<sub>kj</sub>|<sup>2</sup> = 1</span>), and distinct columns <span class="math"><strong>u</strong><sub>j</sub>, <strong>u</strong><sub>m</sub></span> satisfy <span class="math"><strong>u</strong><sub>j</sub>† <strong>u</strong><sub>m</sub> = 0</span>. The same holds for rows because <span class="math">U U† = I</span>.</p></li><li><strong>Unitary Eigenvalues Sit on the Unit Circle (<span class="math">|λ| = 1</span>):</strong> <p>If <span class="math">U| v⟩ = λ| v⟩</span> (<span class="math">| v⟩ ≠ 0</span>), take the squared norm of both sides:</p>
+<div class="math-block">⟨ v| U† U | v⟩ = |λ|<sup>2</sup> ⟨ v| v⟩ ⇒ ⟨ v| v⟩ = |λ|<sup>2</sup> ⟨ v| v⟩ ⇒ |λ| = 1 ⇒ λ = e<sup>iθ</sup></div>
+<p>Contrast this cleanly with Lesson 1.2! A <strong>Hermitian</strong> observable (<span class="math">Â† = Â</span>) has <strong>real</strong> eigenvalues (<span class="math">λ ∈ ℝ</span>) representing instrument meter readings; a <strong>unitary</strong> evolution matrix (<span class="math">U† U = I</span>) has <strong>unit-modulus</strong> eigenvalues (<span class="math">λ = e<sup>iθ</sup></span>) representing pure clock-hand phase shifts!</p></li><li><strong>Closure Under Multiplication:</strong> <p>Stacking two lossless gates <span class="math">U<sub>total</sub> = U<sub>2</sub> U<sub>1</sub></span> produces another lossless unitary gate because:</p>
+<div class="math-block">U<sub>total</sub>† U<sub>total</sub> = (U<sub>2</sub> U<sub>1</sub>)† (U<sub>2</sub> U<sub>1</sub>) = U<sub>1</sub>† (U<sub>2</sub>† U<sub>2</sub>) U<sub>1</sub> = U<sub>1</sub>† I U<sub>1</sub> = I</div></li></ol>
+<h3>1.2 Worked Example 2: Testing Standard Gates (<span class="math">H, S, T</span>) Against Viscous Damping (<span class="math">D</span>)</h3>
+<p>Let us test four concrete <span class="math">2× 2</span> operators carefully:</p>
+<ol><li><strong>Hadamard gate <span class="math">H = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>-1</span></span></span>:</strong> <p>All entries are real and <span class="math">H</span> is symmetric, so <span class="math">H† = H</span>. Multiply:</p>
+<div class="math-block">H† H = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>-1</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>-1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1+1</span><span>1-1</span><span>1-1</span><span>1+1</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I    (Unitary! ✓)</div>
+<p>Notice <span class="math">H</span> is <strong>simultaneously Hermitian and unitary</strong>, with eigenvalues <span class="math">+1</span> and <span class="math">-1 = e<sup>iπ</sup></span>. It maps <span class="math">| 0⟩ ↔ | +⟩</span> and <span class="math">| 1⟩ ↔ | -⟩</span> without losing probability.</p></li><li><strong>Quarter-Turn Phase Gate <span class="math">S = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>i</span></span></span> and <span class="math">T = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>e<sup>iπ/4</sup></span></span></span>:</strong> <p>Compute <span class="math">S†</span> by mirroring and flipping <span class="math">+i → -i</span>: <span class="math">S† = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-i</span></span></span>. Multiply:</p>
+<div class="math-block">S† S = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-i</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>i</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>-i<sup>2</sup></span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I    (Unitary! ✓)</div>
+<p>Similarly <span class="math">T† T = diag(1, e<sup>-iπ/4</sup>e<sup>+iπ/4</sup>) = I</span> (<span class="math">✓</span>). Notice <span class="math">S ≠ S†</span> and <span class="math">T ≠ T†</span>—so <span class="math">S</span> and <span class="math">T</span> are valid <strong>unitary clock-twist gates</strong>, <strong>NOT</strong> Hermitian observables!</p></li><li><strong>Counterexample — Viscous / Amplitude Contraction <span class="math">D = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0.5</span></span></span>:</strong> <p>Compute <span class="math">D† D</span>:</p>
+<div class="math-block">D† D = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0.5</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0.5</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0.25</span></span> ≠ I    (NOT Unitary! ×)</div>
+<p>Test <span class="math">D</span> on normalized state <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1,  1]<sup>T</sup></span>: output is <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1,  0.5]<sup>T</sup></span>, whose squared length collapses from <span class="math">1.00</span> to <span class="math"><span class="frac"><span class="num">1<sup>2</sup> + 0.5<sup>2</sup></span><span class="den">2</span></span> = <span class="frac"><span class="num">1.25</span><span class="den">2</span></span> = <strong>0.625</strong></span> (<span class="math">62.5% ≠ 100%</span>)! In mechanical vibrations, losing amplitude corresponds to <strong>viscous damping dissipation</strong> (<span class="math"><strong>C</strong><strong>u</strong>̇</span>) turning coherent mechanical energy into heat inside a dashpot.</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-2-euler-clock-exponentials-amp-step-by-step-pauli-rotations" class="notes-h2">2. Euler Clock Exponentials &amp; Step-by-Step Pauli Rotations</h2>
+<p>Discrete logic gates like <span class="math">X</span>, <span class="math">H</span>, and <span class="math">S</span> jump instantaneously from input to output. Real quantum hardware (microwave pulses on transmon chips or magnetic torques in Stern–Gerlach chambers) generates continuous motion over time <span class="math">t</span> via a <strong>matrix exponential</strong> <span class="math">U(θ) = e<sup>-iθ Ĝ</sup></span> driven by a Hermitian generator <span class="math">Ĝ = Ĝ†</span>.</p>
+<h3>2.1 Why <span class="math">e<sup>-iθ Ĝ</sup></span> Is Guaranteed Unitary Whenever <span class="math">Ĝ = Ĝ†</span></h3>
+<p>Every matrix exponential is defined by its ordinary calculus Taylor power series:</p>
+<div class="math-block">e<sup>M</sup> ≡ I + M + <span class="frac"><span class="num">1</span><span class="den">2!</span></span>M<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">3!</span></span>M<sup>3</sup> + <span class="frac"><span class="num">1</span><span class="den">4!</span></span>M<sup>4</sup> + …</div>
+<p>Substitute <span class="math">M = -iθ Ĝ</span> with real angle <span class="math">θ ∈ ℝ</span> and Hermitian <span class="math">Ĝ† = Ĝ</span>. Taking <span class="math">(·)†</span> term by term reverses signs on <span class="math">i</span>:</p>
+<div class="math-block">(e<sup>-iθ Ĝ</sup>)† = I + (+iθ Ĝ†) + <span class="frac"><span class="num">1</span><span class="den">2!</span></span>(+iθ Ĝ†)<sup>2</sup> + … = e<sup>+iθ Ĝ</sup></div>
+<p>Because <span class="math">-iθĜ</span> and <span class="math">+iθĜ</span> are scalar multiples of the same matrix <span class="math">Ĝ</span>, they <strong>commute</strong>, so exponents add cleanly just like ordinary numbers:</p>
+<div class="math-block">U† U = e<sup>+iθ Ĝ</sup> e<sup>-iθ Ĝ</sup> = e<sup>(+iθ - iθ)Ĝ</sup> = e<sup>0</sup> = I    ✓</div>
+<p>That single check explains the deep physical bridge: <strong>every Hermitian energy operator <span class="math">Ĥ</span> automatically generates a continuous, lossless unitary family <span class="math">U(t) = e<sup>-iĤt/ħ</sup></span>!</strong></p>
+<h3>2.2 Complete Taylor-Series Proof of <span class="math">e<sup>-iθ<strong>n</strong>̂·σ⃗</sup> = (cosθ)I - i(sinθ)(<strong>n</strong>̂·σ⃗)</span></h3>
+<p>Let <span class="math"><strong>n</strong>̂ = (n<sub>x</sub>, n<sub>y</sub>, n<sub>z</sub>)</span> be any real 3D unit vector (<span class="math">n<sub>x</sub><sup>2</sup> + n<sub>y</sub><sup>2</sup> + n<sub>z</sub><sup>2</sup> = 1</span>), let <span class="math">σ⃗ ≡ (X, Y, Z)</span> denote the 3-vector of Pauli matrices, and form the directional Pauli matrix <span class="math">A = <strong>n</strong>̂·σ⃗ = n<sub>x</sub> X + n<sub>y</sub> Y + n<sub>z</sub> Z</span>. First compute <span class="math">A<sup>2</sup></span>: because <span class="math">{X, Y} = XY + YX = 0</span>, <span class="math">{Y, Z} = 0</span>, <span class="math">{Z, X} = 0</span>, and <span class="math">X<sup>2</sup> = Y<sup>2</sup> = Z<sup>2</sup> = I</span>:</p>
+<div class="math-block">A<sup>2</sup> = (n<sub>x</sub><sup>2</sup> + n<sub>y</sub><sup>2</sup> + n<sub>z</sub><sup>2</sup>) I + n<sub>x</sub> n<sub>y</sub>(XY+YX) + n<sub>y</sub> n<sub>z</sub>(YZ+ZY) + n<sub>z</sub> n<sub>x</sub>(ZX+XZ) = I</div>
+<p>Because <span class="math">A<sup>2</sup> = I</span>, ALL higher powers collapse into two alternating buckets:</p>
+<ul><li><strong>Even powers:</strong> <span class="math">A<sup>0</sup> = I,  A<sup>2</sup> = I,  A<sup>4</sup> = I,  A<sup>2k</sup> = I</span></li><li><strong>Odd powers:</strong> <span class="math">A<sup>1</sup> = A,  A<sup>3</sup> = A,  A<sup>5</sup> = A,  A<sup>2k+1</sup> = A</span></li></ul>
+<p>Now plug <span class="math">M = -iθ A</span> directly into the Taylor series and separate even vs. odd terms (remembering <span class="math">i<sup>2</sup> = -1</span>, <span class="math">(-i)<sup>3</sup> = +i</span>, <span class="math">(-i)<sup>4</sup> = +1</span>):</p>
+<div class="math-block">e<sup>-iθ A</sup> = ((1 - <span class="frac"><span class="num">θ<sup>2</sup></span><span class="den">2!</span></span> + <span class="frac"><span class="num">θ<sup>4</sup></span><span class="den">4!</span></span> - …))<sub>cosθ</sub> I - i((θ - <span class="frac"><span class="num">θ<sup>3</sup></span><span class="den">3!</span></span> + <span class="frac"><span class="num">θ<sup>5</sup></span><span class="den">5!</span></span> - …))<sub>sinθ</sub> A</div>
+<div class="math-block"><span class="boxed-math">e<sup>-iθ(<strong>n</strong>̂·σ⃗)</sup> = (cosθ) I - i(sinθ)(<strong>n</strong>̂·σ⃗)</span></div>
+<p>Setting half-angle <span class="math">θ = φ/2</span> yields the three canonical single-qubit <strong>Euler axis rotation gates</strong> used throughout Qiskit and Module 3:</p>
+<div class="math-block">R<sub>x</sub>(φ) = e<sup>-i(φ/2)X</sup> = <span class="mat mat-2"><span>cos(φ/2)</span><span>-isin(φ/2)</span><span>-isin(φ/2)</span><span>cos(φ/2)</span></span></div>
+<div class="math-block">R<sub>y</sub>(φ) = e<sup>-i(φ/2)Y</sup> = <span class="mat mat-2"><span>cos(φ/2)</span><span>-sin(φ/2)</span><span>sin(φ/2)</span><span>cos(φ/2)</span></span></div>
+<div class="math-block">R<sub>z</sub>(φ) = e<sup>-i(φ/2)Z</sup> = <span class="mat mat-2"><span>e<sup>-iφ/2</sup></span><span>0</span><span>0</span><span>e<sup>+iφ/2</sup></span></span></div>
+<h3>2.3 Worked Example 3: Rabi Rotation <span class="math">R<sub>x</sub>(Ω t)</span> &amp; Project 1's Benchmark Checkpoints</h3>
+<p>In <strong>Project 1</strong>, a symmetric 2-DOF coupled spring-mass oscillator swaps vibrational energy smoothly between mass 1 and mass 2 at beat envelope <span class="math">sin<sup>2</sup>(Ω<sub>beat</sub> t)</span>, while a driven qubit evolves from <span class="math">|ψ(0)⟩ = | 0⟩ = [1,  0]<sup>T</sup></span> under <span class="math">U(t) = R<sub>x</sub>(Ω t) = e<sup>-i(Ω t/2)X</sup></span>. Pick off the first column directly:</p>
+<div class="math-block">|ψ(t)⟩ = R<sub>x</sub>(Ω t)<span class="mat mat-1"><span>1</span><span>0</span></span> = <span class="mat mat-1"><span>cos(Ω t/2)</span><span>-isin(Ω t/2)</span></span> = cos(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>)| 0⟩ - isin(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>)| 1⟩</div>
+<p>Check total probability conservation at EVERY time <span class="math">t</span>:</p>
+<div class="math-block">P<sub>0</sub>(t) + P<sub>1</sub>(t) = cos<sup>2</sup>(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>) + | -isin(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>)|<sup>2</sup> = cos<sup>2</sup>(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>) + sin<sup>2</sup>(<span class="frac"><span class="num">Ω t</span><span class="den">2</span></span>) = <strong>1.0000</strong></div>
+<p>Now compute four exact numerical checkpoints used in <code>projects/project_01_coupled_oscillator_vs_qubit/test_simulation.py</code>:</p>
+<ol><li><strong><span class="math">t = 0</span> (<span class="math">Ω t = 0</span>):</strong> <span class="math">|ψ(0)⟩ = | 0⟩ ⇒ P<sub>0</sub> = 100%,  P<sub>1</sub> = 0%</span>.</li><li><strong>Quarter cycle (<span class="math">Ω t = π/2</span>, <span class="math">90<sup>∘</sup></span> pulse):</strong> <span class="math">cos(π/4) = sin(π/4) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ⇒ |ψ⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| 0⟩ - <span class="frac"><span class="num">i</span><span class="den">√2</span></span>| 1⟩ = | -i⟩ ⇒ P<sub>0</sub> = 50%,  P<sub>1</sub> = <strong>50%</strong></span>.</li><li><strong>Full bit-flip <span class="math">π</span>-pulse (<span class="math">Ω t = π</span>, <span class="math">180<sup>∘</sup></span> pulse):</strong> <span class="math">cos(π/2) = 0,  sin(π/2) = 1 ⇒ |ψ⟩ = -i| 1⟩ ⇒ P<sub>0</sub> = 0%,  P<sub>1</sub> = <strong>100%</strong></span>. Complete energy transfer to <span class="math">| 1⟩</span>—identical to mass 2 absorbing <span class="math">100%</span> of the energy in our symmetric coupled oscillator!</li><li><strong>Full <span class="math">2π</span>-pulse (<span class="math">Ω t = 2π</span>, <span class="math">360<sup>∘</sup></span> state spin):</strong> <span class="math">cos(π) = -1,  sin(π) = 0 ⇒ |ψ⟩ = -| 0⟩ ⇒ P<sub>0</sub> = <strong>100%</strong></span>. Notice the famous <strong>spinor <span class="math">-1</span> sign</strong>: rotating <span class="math">2π</span> flips state sign (<span class="math">| 0⟩ → -| 0⟩</span>), requiring a full <span class="math">4π</span> rotation to restore <span class="math">+1</span>—unobservable globally, yet directly measurable via two-path interference!</li></ol>
+<h3>2.4 Worked Example 4: Sequential Gate Composition <span class="math">U<sub>seq</sub> = R<sub>z</sub>(π/2)R<sub>x</sub>(π/2)| 0⟩</span></h3>
+<p>In real quantum circuits, gates act right-to-left (just like FEA rotation chains). Let us evolve <span class="math">| 0⟩</span> first by <span class="math">R<sub>x</sub>(π/2)</span>, then by <span class="math">R<sub>z</sub>(π/2)</span>, verifying all amplitudes and Bloch expectations step by step:</p>
+<ol><li><strong>First step (<span class="math">φ = π/2 ⇒ φ/2 = π/4</span>):</strong> <div class="math-block">|ψ<sub>1</sub>⟩ = R<sub>x</sub>(π/2)| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>-i</span></span></div>
+<p>Compute <span class="math">⟨ X⟩ = 0</span>, <span class="math">⟨ Y⟩ = -1</span>, <span class="math">⟨ Z⟩ = 0</span> (points cleanly along <span class="math">-Y</span>!).</p></li><li><strong>Second step (<span class="math">R<sub>z</sub>(π/2) = <span class="mat mat-2"><span>e<sup>-iπ/4</sup></span><span>0</span><span>0</span><span>e<sup>+iπ/4</sup></span></span></span>):</strong> <div class="math-block">|ψ<sub>2</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>e<sup>-iπ/4</sup>(1)</span><span>e<sup>+iπ/4</sup>(-i)</span></span> = <span class="frac"><span class="num">e<sup>-iπ/4</sup></span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>(-i) e<sup>+iπ/2</sup></span></span> = <span class="frac"><span class="num">e<sup>-iπ/4</sup></span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>(-i)(+i)</span></span> = e<sup>-iπ/4</sup><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> = e<sup>-iπ/4</sup>| +⟩</div></li><li><strong>Physical interpretation:</strong> Applying a <span class="math">+90<sup>∘</sup></span> rotation about <span class="math">Z</span> swung the spin vector from <span class="math">-Y</span> counterclockwise by <span class="math">90<sup>∘</sup></span> straight onto <strong><span class="math">+X</span></strong> (<span class="math">⟨ X⟩ = +1,  ⟨ Y⟩ = 0,  ⟨ Z⟩ = 0</span>), up to an unobservable global phase <span class="math">e<sup>-iπ/4</sup></span>!</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-3-the-schr-dinger-equation-quantum-twin-of-mu-ku-0" class="notes-h2">3. The Schrödinger Equation: Quantum Twin of <span class="math"><strong>M</strong><strong>u</strong>̈ + <strong>K</strong><strong>u</strong> = <strong>0</strong></span></h2>
+<p>In mechanical vibrations, an undamped <span class="math">N</span>-DOF structure obeys Newton's second-order matrix ODE:</p>
+<div class="math-block"><strong>M</strong><strong>u</strong>̈ + <strong>K</strong><strong>u</strong> = <strong>0</strong></div>
+<p>You solve it by finding the normal-mode eigenfrequencies <span class="math">ω<sub>n</sub> = √(λ<sub>n</sub>)</span> from <span class="math"><strong>K</strong><strong>φ</strong><sub>n</sub> = λ<sub>n</sub> <strong>M</strong><strong>φ</strong><sub>n</sub></span>. Each pure normal mode oscillates harmonically at its own single frequency <span class="math">ω<sub>n</sub></span>, and total mechanical energy <span class="math">E = <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong>̇<sup>T</sup><strong>M</strong><strong>u</strong>̇ + <span class="frac"><span class="num">1</span><span class="den">2</span></span><strong>u</strong><sup>T</sup><strong>K</strong><strong>u</strong></span> stays strictly conserved forever.</p>
+<p>Its first-order complex quantum counterpart for any isolated system is the <strong>time-dependent Schrödinger equation</strong>:</p>
+<div class="math-block">iħ <span class="frac"><span class="num">d</span><span class="den">dt</span></span>|ψ(t)⟩ = Ĥ|ψ(t)⟩</div>
+<p>where every symbol has a concrete physical job:</p>
+<ul><li><span class="math">Ĥ = Ĥ†</span> is the Hermitian <strong>Hamiltonian</strong> (total-energy operator, units of Joules <span class="math">J</span> or <span class="math">eV</span>, with real energy eigenvalues <span class="math">E<sub>n</sub></span> solving <span class="math">Ĥ| E<sub>n</sub>⟩ = E<sub>n</sub>| E<sub>n</sub>⟩</span>),</li><li><span class="math">ħ = h/(2π) ≈ 1.0546 × 10<sup>-34</sup> J·s</span> is the reduced Planck constant, converting energy into angular clock frequency via <span class="math">ω<sub>n</sub> = E<sub>n</sub> / ħ</span> (<span class="math">rad/s</span>),</li><li>The factor <span class="math">i</span> on the left is essential: dividing by <span class="math">iħ</span> puts <span class="math">-i/ħ</span> in the exponent, guaranteeing <strong>unitary</strong> probability-conserving rotation rather than exponential blowup or decay!</li></ul>
+<h3>3.1 Exact Propagator Expansion <span class="math">U(t) = ∑<sub>n</sub> e<sup>-iE<sub>n</sub> t/ħ</sup>| E<sub>n</sub>⟩⟨ E<sub>n</sub>|</span></h3>
+<p>Whenever <span class="math">Ĥ</span> does not depend on time <span class="math">t</span>, integrating <span class="math">d|ψ⟩/dt = -(i/ħ)Ĥ|ψ⟩</span> gives the exact unitary propagator:</p>
+<div class="math-block">|ψ(t)⟩ = U(t)|ψ(0)⟩,      U(t) = e<sup>-iĤt/ħ</sup></div>
+<p>Use Lesson 1.2's spectral decomposition <span class="math">Ĥ = ∑<sub>n</sub> E<sub>n</sub> | E<sub>n</sub>⟩⟨ E<sub>n</sub>|</span> with orthogonal energy projectors (<span class="math">P<sub>n</sub> P<sub>m</sub> = δ<sub>nm</sub> P<sub>n</sub></span>). Raising <span class="math">Ĥ</span> to any power simply raises each eigenvalue <span class="math">E<sub>n</sub></span>:</p>
+<div class="math-block">U(t) = ∑<sub>n</sub> e<sup>-i E<sub>n</sub> t / ħ</sup>| E<sub>n</sub>⟩⟨ E<sub>n</sub>| ⇒ |ψ(t)⟩ = ∑<sub>n</sub> c<sub>n</sub> e<sup>-i E<sub>n</sub> t / ħ</sup>| E<sub>n</sub>⟩</div>
+<p>Look at the clean <strong>3-step recipe</strong> that solves ANY constant-Hamiltonian quantum dynamics problem cleanly without numerical ODE stepping:</p>
+<ol><li>Diagonalize <span class="math">Ĥ</span> to find energy eigenvalues <span class="math">E<sub>n</sub></span> and eigenstates <span class="math">| E<sub>n</sub>⟩</span> (just like solving <span class="math"><strong>K</strong><strong>φ</strong><sub>n</sub> = ω<sub>n</sub><sup>2</sup> <strong>M</strong><strong>φ</strong><sub>n</sub></span> once!).</li><li>Expand the initial state into energy coefficients <span class="math">c<sub>n</sub> = ⟨ E<sub>n</sub>|ψ(0)⟩</span>.</li><li>Spin each coefficient by its own unit clock <span class="math">e<sup>-i E<sub>n</sub> t / ħ</sup></span>.</li></ol>
+<h3>3.2 Mechanical Twin: Undamped Modal Oscillator vs. Rayleigh Damping</h3>
+<p>Why does a symmetric 2-DOF mechanical system mirror a qubit? Take two identical masses <span class="math">m</span> joined by two ground springs <span class="math">k</span> and a <strong>weak coupling spring <span class="math">k<sub>c</sub> ≪ k</span></strong> (<code>project_01_coupled_oscillator_vs_qubit/simulation.py</code>):</p>
+<ul><li>Even mode (symmetric in-phase): <span class="math">ω<sub>-</sub> = √(k/m)</span>.</li><li>Odd mode (antisymmetric out-of-phase): <span class="math">ω<sub>+</sub> = √((k + 2k<sub>c</sub>)/m) ≈ ω<sub>-</sub> + Ω<sub>coupling</sub></span>.</li></ul>
+<p>Exciting mass 1 at <span class="math">t=0</span> creates a 50/50 superposition of both normal modes with average carrier frequency <span class="math">ω<sub>avg</sub> = (ω<sub>+</sub> + ω<sub>-</sub>)/2</span> and slow beat-envelope frequency <span class="math">Ω<sub>beat</sub> = (ω<sub>+</sub> - ω<sub>-</sub>)/2</span>:</p>
+<div class="math-block">u<sub>1</sub>(t) = cos(ω<sub>avg</sub> t)cos(Ω<sub>beat</sub> t),      u<sub>2</sub>(t) = sin(ω<sub>avg</sub> t)sin(Ω<sub>beat</sub> t)</div>
+<p>Notice the slow envelope <span class="math">|env<sub>2</sub>(t)|<sup>2</sup> = sin<sup>2</sup>(Ω<sub>beat</sub> t)</span> matches our qubit probability <span class="math">P<sub>1</sub>(t) = sin<sup>2</sup>(Ω t/2)</span> identically! By contrast, turning on structural viscous damping <span class="math"><strong>C</strong> = α <strong>M</strong> + β <strong>K</strong></span> adds modal damping ratios <span class="math">ζ<sub>n</sub> ≥ 0</span> producing decaying factors <span class="math">e<sup>-ζ<sub>n</sub>ω<sub>n</sub> t</sup></span> that shrink total norm cleanly—matching non-unitary contraction <span class="math">D</span> rather than closed Schrödinger dynamics.</p>
+<h3>3.3 Worked Example 5: Energy Eigenstate (<span class="math">| 0⟩</span>) vs. Multi-Mode Beating (<span class="math">| +⟩</span>)</h3>
+<p>Take the standard qubit Zeeman/detuning Hamiltonian <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span> Z = <span class="mat mat-2"><span>+ħω/2</span><span>0</span><span>0</span><span>-ħω/2</span></span></span> (<span class="math">Δ E = E<sub>0</sub> - E<sub>1</sub> = ħω</span>). Its exact propagator is:</p>
+<div class="math-block">U(t) = e<sup>-i(ω t/2)Z</sup> = <span class="mat mat-2"><span>e<sup>-iω t/2</sup></span><span>0</span><span>0</span><span>e<sup>+iω t/2</sup></span></span></div>
+<p>Compare two initial preparations side by side:</p>
+<ol><li><strong>Case A — Start in a pure energy eigenstate <span class="math">|ψ(0)⟩ = | 0⟩</span> (<span class="math">E<sub>0</sub> = +<span class="frac"><span class="num">ħω</span><span class="den">2</span></span></span>):</strong> <div class="math-block">|ψ(t)⟩ = e<sup>-iω t/2</sup>| 0⟩</div>
+<p>Check ANY measurement outcome probability, say in the Hadamard basis <span class="math">| +⟩</span>:</p>
+<div class="math-block">P(+; t) = |⟨ +|ψ(t)⟩|<sup>2</sup> = | e<sup>-iω t/2</sup> <span class="frac"><span class="num">1</span><span class="den">√2</span></span>|<sup>2</sup> = 1<sup>2</sup> · <span class="frac"><span class="num">1</span><span class="den">2</span></span> = <strong>50%</strong>    (strictly constant for all  t!)</div>
+<p>And <span class="math">P(0; t) = 100%</span> forever. Because <span class="math">e<sup>-iω t/2</sup></span> multiplies the entire vector by a single common scalar, it is purely a <strong>global phase</strong>: <strong>single energy eigenstates are stationary states</strong> whose measurable statistics are completely frozen in time!</p></li><li><strong>Case B — Start in an equal superposition <span class="math">|ψ(0)⟩ = | +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>:</strong> <div class="math-block">|ψ(t)⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(e<sup>-iω t/2</sup>| 0⟩ + e<sup>+iω t/2</sup>| 1⟩) = e<sup>-iω t/2</sup>·<span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + e<sup>+iω t</sup>| 1⟩)</div>
+<p>Now <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span> run at <strong>different</strong> clock speeds (<span class="math">-ω/2</span> vs. <span class="math">+ω/2</span>), creating an observable <strong>relative phase</strong> <span class="math">Δφ(t) = (E<sub>0</sub> - E<sub>1</sub>)t/ħ = ω t</span>! Evaluate all three expectation values and Hadamard probabilities:</p>
+<ul><li><span class="math">⟨ Z(t)⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 - 1) = <strong>0</strong></span> (probabilities in <span class="math">Z</span> stay <span class="math">50%/50%</span>!).</li><li><span class="math">⟨ +|ψ(t)⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(e<sup>-iω t/2</sup> + e<sup>+iω t/2</sup>) = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) ⇒ P(+; t) = cos<sup>2</sup>(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>),  P(-; t) = sin<sup>2</sup>(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>)</span>.</li><li><span class="math">⟨ X(t)⟩ = P(+; t) - P(-; t) = cos(ω t)</span>, and <span class="math">⟨ Y(t)⟩ = sin(ω t)</span>.</li></ul>
+<p>Pick <span class="math">ω = 2 rad/s</span> at <span class="math">t = π/2 s</span> (<span class="math">ω t = π</span>): <span class="math">P(+; π/2) = cos<sup>2</sup>(π/2) = <strong>0%</strong></span>, <span class="math">P(-; π/2) = <strong>100%</strong></span>, and <span class="math">⟨ X⟩ = -1</span>! Two stationary energy levels interfere purely via relative phase speed <span class="math">Δ E/ħ</span> to oscillate smoothly from <span class="math">| +⟩ → | +i⟩ → | -⟩ → | -i⟩ → | +⟩</span>!</p></li></ol>
+<hr class="notes-rule">
+<h2 id="sec-4-physics-integrity-check-reversible-gates-vs-damped-reality" class="notes-h2">4. Physics Integrity Check: Reversible Gates vs. Damped Reality</h2>
+<table class="eng-table"><thead><tr><th>Feature</th><th>Closed Quantum Evolution (<span class="math">U(t) = e<sup>-iĤt/ħ</sup></span>)</th><th>Undamped FEA (<span class="math">Mü + Ku = 0</span>)</th><th>Real NISQ Hardware / Damped Structure (<span class="math">Mü + Cu̇ + Ku = 0</span>)</th></tr></thead><tbody><tr><td><strong>Governing Rule</strong></td><td>First-order unitary <span class="math">U† U = I</span></td><td>Second-order lossless energy ODE</td><td>Open non-unitary channels (<span class="math">T<sub>1</sub>, T<sub>2</sub></span>) / structural damping <span class="math">ζ</span></td></tr><tr><td><strong>Time Reversibility</strong></td><td>Strictly reversible (<span class="math">U<sup>-1</sup> = U†</span>); <span class="math">det| U| = 1</span></td><td>Time-reversible conservative modes</td><td><strong>Irreversible</strong> thermal dissipation &amp; phase scrambling</td></tr><tr><td><strong>Carrier vs. Beat</strong></td><td>Global phase <span class="math">e<sup>-iE<sub>0</sub> t/ħ</sup></span> invisible; only <span class="math">Δ E/ħ</span> relative beat visible</td><td>Fast carrier <span class="math">ω<sub>avg</sub></span> inside slow beat envelope <span class="math">Δω</span></td><td>Decoherence kills relative phase coherence before deep circuits finish</td></tr><tr><td><strong>Classical Speed Check</strong></td><td>Simulating <span class="math">1</span>–<span class="math">5</span> qubits takes microseconds on any laptop</td><td>Classical modal/FEA solvers handle millions of DOFs cleanly</td><td>Real advantage demands large fault-tolerant depth, never small toys</td></tr></tbody></table>
+<p><strong>Bottom Line:</strong> Ideal quantum logic gates are <strong>always</strong> reversible (<span class="math">U† U = I</span>)—which is why even irreversible classical operations like <code>AND</code> or <code>ADD</code> must be implemented inside reversible ancilla circuits (e.g., Toffoli gates) before uncomputing scratch qubits—whereas real cryogenic hardware leaks energy (<span class="math">T<sub>1</sub></span>) and scrambles relative phase (<span class="math">T<sub>2</sub></span>) continuously into its environment.</p>
+<hr class="notes-rule">
+<h2 id="sec-5-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">5. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning &amp; Units</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Unitary Gate Condition</strong></td><td><span class="math">U† U = U U† = I</span> (<span class="math">U<sup>-1</sup> = U†</span>)</td><td>Norm- and inner-product-preserving lossless rotation (dimensionless)</td><td>Orthogonal rotation matrix <span class="math">R<sup>T</sup> R = I</span></td></tr><tr><td><strong>Pauli Rotation Identity</strong></td><td><span class="math">e<sup>-iθ(<strong>n</strong>̂·σ⃗)</sup> = (cosθ)I - i(sinθ)(<strong>n</strong>̂·σ⃗)</span></td><td>Exact closed form for continuous rotation about 3D axis <span class="math"><strong>n</strong>̂</span></td><td>Rodrigues 3D finite rotation formula</td></tr><tr><td><strong>Rabi Oscillation Probability</strong></td><td><span class="math">U(t) = R<sub>x</sub>(Ω t) ⇒ P<sub>1</sub>(t) = sin<sup>2</sup>(Ω t / 2)</span></td><td>Continuous bit-flip probability driven at Rabi rate <span class="math">Ω</span> (<span class="math">rad/s</span>)</td><td>Coupled-pendulum beat energy transfer <span class="math">sin<sup>2</sup>(Ω<sub>beat</sub> t)</span></td></tr><tr><td><strong>Schrödinger Equation</strong></td><td><span class="math">iħ<span class="frac"><span class="num">d</span><span class="den">dt</span></span>|ψ(t)⟩ = Ĥ|ψ(t)⟩</span></td><td>First-order unitary time-evolution PDE/ODE (<span class="math">ħ ≈ 1.055× 10<sup>-34</sup> J·s</span>)</td><td>Undamped modal dynamics <span class="math">Mü + Ku = 0</span></td></tr><tr><td><strong>Stationary Propagator</strong></td><td><span class="math">|ψ(t)⟩ = ∑<sub>n</sub> c<sub>n</sub> e<sup>-iE<sub>n</sub> t/ħ</sup>| E<sub>n</sub>⟩</span></td><td>Each energy eigenmode rotates its own complex clock at <span class="math">E<sub>n</sub>/ħ</span></td><td>Normal-mode harmonic expansion <span class="math">∑<sub>n</sub> c<sub>n</sub> e<sup>iω<sub>n</sub> t</sup><strong>φ</strong><sub>n</sub></span></td></tr><tr><td><strong>Relative Beat Frequency</strong></td><td><span class="math">ω<sub>mn</sub> = (E<sub>m</sub> - E<sub>n</sub>)/ħ</span></td><td>Only energy differences generate observable time oscillation (<span class="math">rad/s</span>)</td><td>Beat frequency <span class="math">Δω = ω<sub>2</sub> - ω<sub>1</sub></span> between close modes</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-common-engineering-misconceptions-amp-pitfalls" class="notes-h2">6. Common Engineering Misconceptions &amp; Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Pitfall / Mistake</th><th>Why It Breaks Math or Physics</th><th>Safe Engineering Habit</th></tr></thead><tbody><tr><td>Assuming every unitary gate is Hermitian (<span class="math">U = U†</span>)</td><td>False! Phase gate <span class="math">S = diag(1, i)</span> and <span class="math">R<sub>x</sub>(π/2)</span> are unitary yet <span class="math">S† ≠ S</span>.</td><td>Remember: Hermitian = real measurement dial; Unitary = reversible motion (<span class="math">U<sup>-1</sup>=U†</span>).</td></tr><tr><td>Dropping the factor of <span class="math">1/2</span> inside <span class="math">R<sub>x</sub>(φ) = e<sup>-i(φ/2)X</sup></span></td><td>Causes off-by-<span class="math">2×</span> error in Rabi <span class="math">π</span>-pulse times (<span class="math">t<sub>π</sub> = π/Ω</span>, NOT <span class="math">2π/Ω</span>!).</td><td>Always check spinor half-angles: <span class="math">2π</span> gate angle gives <span class="math">-| 0⟩</span>, <span class="math">4π</span> restores <span class="math">+| 0⟩</span>.</td></tr><tr><td>Multiplying gates left-to-right instead of right-to-left</td><td>Reverses non-commuting order (<span class="math">R<sub>z</sub> R<sub>x</sub> ≠ R<sub>x</sub> R<sub>z</sub></span>) and yields the wrong final state!</td><td>Write the leftmost matrix as the <strong>last</strong> gate applied to ket <span class="math">|ψ⟩</span> on the right.</td></tr><tr><td>Thinking a stationary state <span class="math">| E<sub>0</sub>⟩</span> violates <span class="math">iħψ̇ = Hψ</span></td><td><span class="math">| E<sub>0</sub>⟩</span> DOES evolve in phase (<span class="math">e<sup>-iE<sub>0</sub> t/ħ</sup>| E<sub>0</sub>⟩</span>); only <span class="math">|ψ(t)|<sup>2</sup></span> is constant!</td><td>Check whether two or more distinct <span class="math">E<sub>n</sub></span> values have non-zero <span class="math">c<sub>n</sub></span> before expecting motion.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-self-check-practice-problems" class="notes-h2">7. Self-Check Practice Problems</h2>
+<h3>Problem 1 — Unitary Verification &amp; Inverse Reconstruction</h3>
+<p>Test whether <span class="math">U = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>-i</span><span>-i</span><span>1</span></span></span> is unitary. Then find <span class="math">U<sup>-1</sup></span> without Gaussian elimination and compute <span class="math">U| 0⟩</span> and <span class="math">⟨ Z⟩</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Compute Hermitian adjoint <span class="math">U†</span>:</strong> Mirror across diagonal (symmetric) and flip <span class="math">-i → +i</span>: <div class="math-block">U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>+i</span><span>+i</span><span>1</span></span></div></li><li><strong>Verify <span class="math">U† U = I</span>:</strong> <div class="math-block">U† U = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span><span class="mat mat-2"><span>1</span><span>-i</span><span>-i</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1 + 1</span><span>-i + i</span><span>i - i</span><span>1 + 1</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I    (Unitary! ✓)</div></li><li><strong>Inverse:</strong> <span class="math">U<sup>-1</sup> = U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span></span> (literally <span class="math">R<sub>x</sub>(π/2)</span>!).</li><li><strong>Action on <span class="math">| 0⟩</span>:</strong> <span class="math">U| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - i| 1⟩) ⇒ P(0) = 50%,  P(1) = 50%,  ⟨ Z⟩ = <strong>0</strong></span>.</li></ol></div></details>
+<h3>Problem 2 — Rabi Pulse Timing on a Coupled Qubit</h3>
+<p>A microwave drive implements <span class="math">U(t) = R<sub>x</sub>(Ω t)</span> with <span class="math">Ω = 4.0 × 10<sup>7</sup> rad/s</span> starting from <span class="math">|ψ(0)⟩ = | 0⟩</span>. Compute the exact minimum times <span class="math">t<sub>π/2</sub></span> (equal <span class="math">50/50</span> split) and <span class="math">t<sub>π</sub></span> (<span class="math">100%</span> inversion to <span class="math">| 1⟩</span>), plus <span class="math">P<sub>1</sub></span> at <span class="math">t = 26.18 ns</span> (<span class="math">Ω t ≈ π/3</span>).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Equal <span class="math">50/50</span> split (<span class="math">Ω t<sub>π/2</sub> = π/2</span>):</strong> <div class="math-block">t<sub>π/2</sub> = <span class="frac"><span class="num">π</span><span class="den">2 × 4.0× 10<sup>7</sup></span></span> = <strong>39.27 ns</strong></div></li><li><strong>Full bit-flip <span class="math">π</span>-pulse (<span class="math">Ω t<sub>π</sub> = π</span>):</strong> <div class="math-block">t<sub>π</sub> = <span class="frac"><span class="num">π</span><span class="den">4.0× 10<sup>7</sup></span></span> = <strong>78.54 ns</strong></div></li><li><strong>Checkpoint at <span class="math">Ω t = π/3</span> (<span class="math">t ≈ 26.18 ns</span>):</strong> Half-angle <span class="math">Ω t/2 = π/6 = 30<sup>∘</sup></span>: <div class="math-block">P<sub>1</sub>(t) = sin<sup>2</sup>(30<sup>∘</sup>) = (0.5)<sup>2</sup> = <strong>0.2500   (25.0%)</strong></div></li></ol></div></details>
+<h3>Problem 3 — Schrödinger Propagator With Diagonal Energies</h3>
+<p>A two-level system has Hamiltonian <span class="math">Ĥ = <span class="mat mat-2"><span>E<sub>a</sub></span><span>0</span><span>0</span><span>E<sub>b</sub></span></span></span> with <span class="math">E<sub>a</sub> = 1.0ħ s<sup>-1</sup></span> and <span class="math">E<sub>b</sub> = 5.0ħ s<sup>-1</sup></span>. Starting at <span class="math">|ψ(0)⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4</span><span class="den">5</span></span>| 1⟩</span>, write <span class="math">|ψ(t)⟩</span>, determine the relative phase speed <span class="math">ω<sub>ba</sub></span>, and evaluate <span class="math">P<sub>+</sub>(t) = |⟨ +|ψ(t)⟩|<sup>2</sup></span> at <span class="math">t = <span class="frac"><span class="num">π</span><span class="den">4</span></span> s</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Time-evolved state:</strong> <div class="math-block">|ψ(t)⟩ = <span class="frac"><span class="num">3</span><span class="den">5</span></span>e<sup>-i(1.0)t</sup>| 0⟩ + <span class="frac"><span class="num">4</span><span class="den">5</span></span>e<sup>-i(5.0)t</sup>| 1⟩ = e<sup>-it</sup>(<span class="frac"><span class="num">3</span><span class="den">5</span></span>| 0⟩ + <span class="frac"><span class="num">4</span><span class="den">5</span></span>e<sup>-i 4 t</sup>| 1⟩)</div></li><li><strong>Relative beat frequency:</strong> <span class="math">ω<sub>ba</sub> = (E<sub>b</sub> - E<sub>a</sub>)/ħ = 5.0 - 1.0 = <strong>4.0 rad/s</strong></span>.</li><li><strong>Evaluate at <span class="math">t = π/4 s</span>:</strong> Relative phase angle <span class="math">4t = π</span>, so <span class="math">e<sup>-iπ</sup> = -1</span>: <div class="math-block">⟨ +|ψ(π/4)⟩ = <span class="frac"><span class="num">e<sup>-iπ/4</sup></span><span class="den">√2</span></span>(<span class="frac"><span class="num">3</span><span class="den">5</span></span> - <span class="frac"><span class="num">4</span><span class="den">5</span></span>) = <span class="frac"><span class="num">-e<sup>-iπ/4</sup></span><span class="den">5√2</span></span> ⇒ P<sub>+</sub>(π/4) = <span class="frac"><span class="num">1</span><span class="den">50</span></span> = <strong>0.020   (2.0%)</strong></div>
+<p>Compare <span class="math">t=0</span> where <span class="math">P<sub>+</sub>(0) = (<span class="frac"><span class="num">7</span><span class="den">5√2</span></span>)<sup>2</sup> = 49/50 = 98.0%</span>—relative phase swung constructive interference (<span class="math">98%</span>) straight into destructive interference (<span class="math">2%</span>) in <span class="math">π/4</span> seconds!</p></li></ol></div></details>
+<h3>Problem 4 — Non-Unitary Viscous Damping Loss Check</h3>
+<p>Compare applying ideal <span class="math">R<sub>y</sub>(π/2)</span> vs. non-unitary contraction <span class="math">D = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0.6</span></span></span> onto <span class="math">|ψ<sub>0</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>. Compute output norm <span class="math">⟨ψ&#x27;|ψ&#x27;⟩</span> in both cases.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Ideal unitary <span class="math">R<sub>y</sub>(π/2) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>-1</span><span>1</span><span>1</span></span></span>:</strong> <div class="math-block">R<sub>y</sub>(π/2)|ψ<sub>0</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1 - 1</span><span>1 + 1</span></span> = <span class="mat mat-1"><span>0</span><span>1</span></span> = | 1⟩ ⇒ Norm<sup>2</sup> = 0<sup>2</sup> + 1<sup>2</sup> = <strong>1.000</strong> ✓</div></li><li><strong>Damped contraction <span class="math">D</span>:</strong> <div class="math-block">D|ψ<sub>0</sub>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>0.6</span></span> ⇒ Norm<sup>2</sup> = <span class="frac"><span class="num">1<sup>2</sup> + 0.6<sup>2</sup></span><span class="den">2</span></span> = <span class="frac"><span class="num">1.36</span><span class="den">2</span></span> = <strong>0.680 ≠ 1.000</strong> ×</div>
+<p><span class="math">32%</span> of probability norm vanished because <span class="math">D† D ≠ I</span> models open-system relaxation rather than unitary evolution!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-8-summary-amp-next-steps" class="notes-h2">8. Summary &amp; Next Steps</h2>
+<ul><li><strong>Core Takeaways:</strong> Closed quantum systems evolve purely via <strong>unitary</strong> operators (<span class="math">U† U = I</span>, <span class="math">|λ| = 1</span>), generated continuously from Hermitian energy operators via <span class="math">U(t) = e<sup>-iĤt/ħ</sup></span>. Energy eigenstates spin only an unobservable global phase, whereas energy superpositions interfere at beat frequencies <span class="math">Δ E/ħ</span>.</li><li><strong>Check Your Understanding:</strong> Complete Quiz 3 (<code>curriculum/module_01_foundations/quiz_03.json</code>) and test the interactive Unitary Clock vs. Viscous Damping + Rabi Explorer inside <code>web/lesson_03.html</code>.</li><li><strong>Up Next (<code>Lesson 1.4</code>):</strong> Projective measurement collapse, shot-noise error scaling (<span class="math">∝ 1/√N</span>), and the three-line algebraic proof of the <strong>No-Cloning Theorem</strong>!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Basic Algebra First · From Rotations to Schrödinger's Equation",
+    "audioSrc": "audio/l03_slide_01.mp3",
+    "narration": "Welcome to Lesson 3! So far we learned how state vectors store amplitudes and how Hermitian operators measure them. Today we make states move cleanly through time! Starting from ordinary two-by-two rotations, you'll unlock unitarity, Euler's clock formula, Project 1's Rabi oscillation gate, and the Schrödinger equation—all with pure basic algebra!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Unitary Evolution &amp; the Schrödinger Equation</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">Module 1, Lesson 3 — How Quantum States Evolve Losslessly</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Unitary (U†U = I):</strong> Lossless rotation + clock twist keeping probabilities at 100%.</li>\n                <li><strong>Euler Clock (e<sup>iθ</sup>):</strong> cos θ + i sin θ traces a radius-1 clock circle.</li>\n                <li><strong>Hamiltonian H:</strong> Energy dial whose eigenvalues set clock speeds ω<sub>n</sub> = E<sub>n</sub>/ħ.</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 1.3 Three Pillars: Lossless Rotation, Euler Clock, Schrodinger Beats\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Unitary U</text>\n      <circle cx=\"60\" cy=\"72\" r=\"24\" fill=\"#ffffff\" stroke=\"#0f4c81\" stroke-width=\"1.6\"/>\n      <line x1=\"60\" y1=\"72\" x2=\"77\" y2=\"55\" stroke=\"#0f4c81\" stroke-width=\"2.4\"/>\n      <circle cx=\"77\" cy=\"55\" r=\"3\" fill=\"#0f4c81\"/>\n      <text x=\"60\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">U†U = I</text>\n      <text x=\"60\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Keeps 100% norm</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Reversible (U⁻¹=U†)</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Euler Clock</text>\n      <circle cx=\"180\" cy=\"72\" r=\"24\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"1.6\"/>\n      <line x1=\"180\" y1=\"72\" x2=\"180\" y2=\"48\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#0f172a\">e^(iθ)=cosθ+isinθ</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Continuous Rabi</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">U(t) = Rₓ(Ωt)</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Schrödinger</text>\n      <rect x=\"266\" y=\"54\" width=\"18\" height=\"36\" rx=\"3\" fill=\"#0f4c81\"/>\n      <rect x=\"292\" y=\"68\" width=\"18\" height=\"22\" rx=\"3\" fill=\"#0f766e\"/>\n      <rect x=\"318\" y=\"48\" width=\"18\" height=\"42\" rx=\"3\" fill=\"#b45309\"/>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">iħ d|ψ⟩/dt = H|ψ⟩</text>\n      <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Global vs. relative</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">phase beating</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Connecting lossless rigid rotations to Project 1 qubit oscillations</text>\n    </svg><div class=\"svg-caption\">Three pillars connecting rigid rotations to Schrödinger time evolution</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Rotation RᵀR=I",
+    "subtitle": "Mechanical Bridge · Rotating Without Stretching",
+    "audioSrc": "audio/l03_slide_02.mp3",
+    "narration": "Let's start with a familiar engineering move: rotating axes cleanly without stretching! Take our three-four-five rotation matrix R. Multiply column one and column two: both new arrows still have length one, and their dot product equals zero—so ninety-degree corners stay exact ninety degrees! Best of all, R transpose times R equals the identity matrix, meaning rewinding takes zero work!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: 2D Rigid Rotation (RᵀR = I)</h3>\n              <p style=\"margin:0;\">Apply our 3–4–5 rotation R = <span class=\"mat mat-2\"><span>3/5</span><span>−4/5</span><span>4/5</span><span>3/5</span></span> (transpose Rᵀ = <span class=\"mat mat-2\"><span>3/5</span><span>4/5</span><span>−4/5</span><span>3/5</span></span> flips rows &amp; columns):</p>\n              <div class=\"math-block\">\n                R<span class=\"mat mat-1\"><span>1</span><span>0</span></span> = <span class=\"mat mat-1\"><span>3/5</span><span>4/5</span></span>, &nbsp; R<span class=\"mat mat-1\"><span>0</span><span>1</span></span> = <span class=\"mat mat-1\"><span>−4/5</span><span>3/5</span></span> &nbsp;⇒&nbsp; RᵀR = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I<br>\n                Lengths = √(9/25 + 16/25) = <strong>1</strong> · Dot = −12/25 + 12/25 = <strong>0</strong> (90°!)\n              </div>\n              <div class=\"callout callout-info\" style=\"margin:0;\"><strong>Instant Rewind:</strong> RᵀR = I means R⁻¹ = Rᵀ—mirroring across the diagonal undoes the rotation cleanly!</div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"2D Rigid Rotation Preserving Unit Length 1 and 90-degree Angle\">\n      <rect x=\"8\" y=\"10\" width=\"172\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"94\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Orthogonal Rotation R</text>\n      <circle cx=\"94\" cy=\"112\" r=\"52\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-dasharray=\"4 3\" stroke-width=\"1.4\"/>\n      <line x1=\"34\" y1=\"112\" x2=\"154\" y2=\"112\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n      <line x1=\"94\" y1=\"52\" x2=\"94\" y2=\"172\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n      <line x1=\"94\" y1=\"112\" x2=\"125\" y2=\"70\" stroke=\"#0f4c81\" stroke-width=\"2.8\"/>\n      <polygon points=\"128,67 120,71 125,76\" fill=\"#0f4c81\"/>\n      <text x=\"136\" y=\"68\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">[3/5; 4/5]</text>\n      <line x1=\"94\" y1=\"112\" x2=\"52\" y2=\"81\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n      <polygon points=\"49,79 54,86 58,80\" fill=\"#0f766e\"/>\n      <text x=\"48\" y=\"71\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">[−4/5; 3/5]</text>\n      <text x=\"94\" y=\"194\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">90° stays 90°, Len stays 1.00</text>\n\n      <rect x=\"188\" y=\"10\" width=\"164\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"270\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Rewind Rule: RᵀR = I</text>\n      <rect x=\"198\" y=\"48\" width=\"144\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n      <text x=\"270\" y=\"69\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">(3/5)² + (4/5)² = 25/25 = 1</text>\n      <text x=\"270\" y=\"91\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Dot = −12/25 + 12/25 = 0</text>\n      <rect x=\"198\" y=\"118\" width=\"144\" height=\"74\" rx=\"8\" fill=\"#0f4c81\"/>\n      <text x=\"270\" y=\"144\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">Inverse = Transpose</text>\n      <text x=\"270\" y=\"164\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#e0f2fe\">R⁻¹ = Rᵀ (zero struggle!)</text>\n      <text x=\"270\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" fill=\"#bae6fd\">Complex twin: U⁻¹ = U†</text>\n    </svg><div class=\"svg-caption\">Orthogonal rotations preserve all lengths, angles, and mechanical energy</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. Unitary U†U=I",
+    "subtitle": "Complex Gates vs. Damping · H, S, and D",
+    "audioSrc": "audio/l03_slide_03.mp3",
+    "narration": "Now add complex numbers! Replace plain transpose with Lesson 2's mirror-and-flip dagger: any gate obeying U-dagger times U equals identity is called unitary, locking squared probabilities at one hundred percent forever! Hadamard H and Phase S both pass cleanly—notice S flips i without being Hermitian! Meanwhile, a damping contraction shrinks length to zero point six two five, mimicking viscous dashpot energy loss!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Unitary Operators (U†U = I)</h3>\n              <p style=\"margin:0;\">Unitary U†U = I locks squared length ||v||² = 100% forever (where <code>diag(a, b)</code> = <span class=\"mat mat-2\"><span>a</span><span>0</span><span>0</span><span>b</span></span>):</p>\n              <div class=\"math-block\">\n                • <strong>Hadamard H:</strong> H†H = I (valid Unitary ✓ &amp; Hermitian)<br>\n                • <strong>Phase S = diag(1, i):</strong> S† = diag(1, −i) ⇒ S†S = diag(1, (−i)(i)) = I (valid Unitary ✓!)<br>\n                • <strong>Damping D = diag(1, 0.5):</strong> D|+⟩ = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>0.5</span></span> ⇒ ||D|+⟩||² = (1 + 0.25)/2 = <strong>0.625</strong> ✗\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Comparing Unitary Gates H and S Against Non-Unitary Damping D\">\n      <rect x=\"8\" y=\"8\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"20\" y=\"29\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Hadamard H = (1/√2)[[1, 1], [1, −1]]</text>\n      <text x=\"20\" y=\"49\" font-size=\"10\" fill=\"#475569\">H†H = I · Unitary ✓ &amp; Hermitian</text>\n      <rect x=\"266\" y=\"20\" width=\"76\" height=\"36\" rx=\"6\" fill=\"#047857\"/>\n      <text x=\"304\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">100% Kept</text>\n\n      <rect x=\"8\" y=\"79\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"20\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Phase Gate S = diag(1, i) = [[1,0],[0,i]]</text>\n      <text x=\"20\" y=\"120\" font-size=\"10\" fill=\"#475569\">S†S = diag(1, (−i)(i)) = I · Valid Unitary ✓</text>\n      <rect x=\"266\" y=\"91\" width=\"76\" height=\"36\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"304\" y=\"113\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">100% Kept</text>\n\n      <rect x=\"8\" y=\"150\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n      <text x=\"20\" y=\"171\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Damping D = diag(1, 0.5)</text>\n      <text x=\"20\" y=\"191\" font-size=\"10\" fill=\"#7f1d1d\">D†D = diag(1, 0.25) ≠ I ✗ · Norm drops!</text>\n      <rect x=\"266\" y=\"162\" width=\"76\" height=\"36\" rx=\"6\" fill=\"#b91c1c\"/>\n      <text x=\"304\" y=\"184\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">62.5% Left</text>\n    </svg><div class=\"svg-caption\">H and S preserve 100% probability; damping D drains norm like a dashpot</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "4. 🎬 Video: Unitary",
+    "subtitle": "Conceptual Video Checkpoint 1 · Unitary Circle vs. Damping Spiral (8s)",
+    "takeaway": "Conceptual visualization: Lossless unitary evolution keeps length locked at 1.00 (100% probability), whereas non-unitary damping spirals inward.",
+    "narration": "Unitary gates only spin—never shrink! Like lossless steel springs, squared probability stays locked at one hundred percent, whereas damping drains both energy and norm!"
+  },
+  {
+    "id": "slide-05",
+    "kind": "slide",
+    "shortLabel": "5. Euler Clock",
+    "subtitle": "Continuous Time Steps · e^(iθ) = cos θ + i sin θ",
+    "audioSrc": "audio/l03_slide_05.mp3",
+    "narration": "Time for Euler's crown-jewel clock formula: e to the i theta equals cosine theta plus i sine theta! Check its squared size: cosine squared plus sine squared always equals one, so it traces a clean radius-one circle. At zero it points to one; at ninety degrees, plus i; at one hundred eighty degrees, minus one; and minus ninety degrees points straight down to minus i!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 3: Euler's Clock-Hand Formula</h3>\n              <div class=\"math-block\">e<sup>iθ</sup> = cos θ + i sin θ, &nbsp;&nbsp; |e<sup>iθ</sup>|² = cos²θ + sin²θ = <strong>1</strong></div>\n              <ul>\n                <li>θ = 0° → <strong>+1</strong> (3 o'clock) &nbsp;|&nbsp; θ = 90° (π/2) → <strong>+i</strong> (12 o'clock)</li>\n                <li>θ = 180° (π) → <strong>−1</strong> (9 o'clock) &nbsp;|&nbsp; θ = −90° (−π/2) → <strong>−i</strong> (6 o'clock)</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Euler Clock e^{i theta} = cos theta + i sin theta Landmark Angles\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Unit Clock Face</text>\n      <circle cx=\"91\" cy=\"116\" r=\"46\" fill=\"#ffffff\" stroke=\"#0f4c81\" stroke-width=\"2\"/>\n      <line x1=\"39\" y1=\"116\" x2=\"143\" y2=\"116\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n      <line x1=\"91\" y1=\"64\" x2=\"91\" y2=\"168\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n      <line x1=\"91\" y1=\"116\" x2=\"124\" y2=\"83\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n      <circle cx=\"124\" cy=\"83\" r=\"4\" fill=\"#0f766e\"/>\n      <text x=\"150\" y=\"119\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">+1</text>\n      <text x=\"91\" y=\"59\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">+i</text>\n      <text x=\"31\" y=\"119\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">−1</text>\n      <text x=\"91\" y=\"184\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">−i</text>\n\n      <rect x=\"182\" y=\"10\" width=\"170\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"267\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Four Quarter Turns</text>\n      <text x=\"267\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">e^(i·0) = +1 (0°)</text>\n      <text x=\"267\" y=\"84\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">e^(i·π/2) = +i (90°)</text>\n      <text x=\"267\" y=\"112\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">e^(i·π) = −1 (180°)</text>\n      <text x=\"267\" y=\"140\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">e^(−i·π/2) = −i (−90°)</text>\n      <rect x=\"196\" y=\"156\" width=\"142\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"267\" y=\"174\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">|e^(iθ)|² = cos²θ + sin²θ</text>\n      <text x=\"267\" y=\"190\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">= 1.00 (Always Unit!)</text>\n    </svg><div class=\"svg-caption\">Every unit clock hand obeys Pythagoras: cos²θ + sin²θ = 1</div></div></div>"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. Rabi Rₓ(Ωt)",
+    "subtitle": "Bridge to Project 1 · Continuous Oscillation Gate",
+    "audioSrc": "audio/l03_slide_06.mp3",
+    "narration": "Watch how Euler's formula builds Project 1's Rabi oscillator gate R-x of omega t! Because Pauli X squared equals identity, the matrix exponential simplifies cleanly into cosine times identity minus i sine times X. Start at ket zero: at ninety degrees you hit a fifty-fifty split, and at one hundred eighty degrees—a pi pulse—you land at minus i ket one with one hundred percent flip probability!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 1: Project 1's Rabi Unitary R<sub>x</sub>(Ωt)</h3>\n              <p style=\"margin:0;\">Drive speed Ω times time t turns the state by angle Ωt (spin factor /2). Using X² = I collapses matrix exponential e<sup>−i(Ωt/2)X</sup> cleanly into basic 2×2 trigonometry:</p>\n              <div class=\"math-block\">\n                R<sub>x</sub>(Ωt) = cos(Ωt/2)I − i sin(Ωt/2)X = <span class=\"mat mat-2\"><span>cos(Ωt/2)</span><span>−i sin(Ωt/2)</span><span>−i sin(Ωt/2)</span><span>cos(Ωt/2)</span></span><br>\n                Multiply <span class=\"mat mat-1\"><span>1</span><span>0</span></span>: <strong>cos(Ωt/2)|0⟩ − i sin(Ωt/2)|1⟩</strong> ⇒ Ωt = π flips to <strong>−i|1⟩ (100%!)</strong>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Project 1 Rabi Unitary U(t) = Rx(Omega t) Population Checkpoints\">\n      <rect x=\"8\" y=\"8\" width=\"344\" height=\"114\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Rabi Propagator: Rₓ(Ωt)|0⟩ = cos(Ωt/2)|0⟩ − i sin(Ωt/2)|1⟩</text>\n      <rect x=\"20\" y=\"40\" width=\"96\" height=\"68\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"68\" y=\"58\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Ωt = 0</text>\n      <text x=\"68\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|0⟩</text>\n      <text x=\"68\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">P(1) = 0%</text>\n\n      <rect x=\"132\" y=\"40\" width=\"96\" height=\"68\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"180\" y=\"58\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Ωt = π/2</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">(|0⟩−i|1⟩)/√2</text>\n      <text x=\"180\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">P(1) = 50%</text>\n\n      <rect x=\"244\" y=\"40\" width=\"96\" height=\"68\" rx=\"8\" fill=\"#ffffff\" stroke=\"#b45309\"/>\n      <text x=\"292\" y=\"58\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Ωt = π (π-pulse)</text>\n      <text x=\"292\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">−i|1⟩</text>\n      <text x=\"292\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">P(1) = 100%</text>\n\n      <rect x=\"8\" y=\"132\" width=\"344\" height=\"76\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"153\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Bridge to Project 1 Spring-Mass Beat Envelope</text>\n      <text x=\"180\" y=\"173\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">cos²(Ωt/2) + sin²(Ωt/2) = 1 matches weak-spring energy exchange!</text>\n      <text x=\"180\" y=\"193\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Notice: Ωt = 2π returns −|0⟩ (global minus sign, P(0) = 100%)</text>\n    </svg><div class=\"svg-caption\">Rabi Rₓ(Ωt) tracks Project 1's spring-mass energy transfer envelope</div></div></div>"
+  },
+  {
+    "id": "slide-06b",
+    "kind": "slide",
+    "shortLabel": "7. Gate Chain",
+    "subtitle": "Taylor-Series Proof & Sequential Gate Composition Rz(90°) Rx(90°)",
+    "audioSrc": "audio/l03_slide_extra1.mp3",
+    "narration": "Check how Pauli gates chain cleanly! Because any directional Pauli operator squared equals identity, Taylor series fold automatically into cosine identity minus i sine A. Applying R-x ninety degrees then R-z ninety degrees swings ket zero from minus Y cleanly onto plus X!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Taylor Proof &amp; Composed Chain R<sub>z</sub>(90°) R<sub>x</sub>(90°)</h3>\n              <p style=\"margin:0;\">Since <code>(n·σ)² = I</code>, every matrix exponential splits cleanly into even cosine terms and odd sine terms! Composing right-to-left rotates <code>|0⟩</code> onto <code>|−i⟩ (−Y)</code>, then twists counter-clockwise onto <code>|+⟩ (+X)</code>.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Taylor Series Fold for Pauli Rotations and Gate Composition Rz Rx\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Taylor Proof (A² = I)</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Even powers → cos(θ) I</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Odd powers → −i sin(θ) A</text>\n      <rect x=\"20\" y=\"114\" width=\"142\" height=\"44\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"133\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">e^(−iθ n·σ) = cosθ I</text>\n      <text x=\"91\" y=\"149\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#bae6fd\">− i sinθ (n·σ)</text>\n      <text x=\"91\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Exact for Rₓ, Rᵧ, R_z ✓</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Chain R_z(90°) Rₓ(90°)|0⟩</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">1) Rₓ(90°)|0⟩ = |−i⟩ (−Y)</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">2) R_z(90°)|−i⟩ = e^(−iπ/4)|+⟩</text>\n      <rect x=\"198\" y=\"114\" width=\"142\" height=\"44\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"269\" y=\"133\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">Swings −Y → +X (⟨X⟩=+1)</text>\n      <text x=\"269\" y=\"149\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#ccfbf1\">Right-to-left gate order!</text>\n      <text x=\"269\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">100% Unitary closure ✓</text>\n    </svg><div class=\"svg-caption\">Unitary gates multiply cleanly into lossless composite rotations</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "8. Schrödinger",
+    "subtitle": "Quantum Dynamics · Twin of M ü + K u = 0",
+    "audioSrc": "audio/l03_slide_07.mp3",
+    "narration": "Here is the quantum twin of Newton's undamped spring equation M u-double-dot plus K u equals zero: Schrödinger's equation i h-bar d-psi-dt equals H psi! Its exact solution simply multiplies each energy eigenstate by a clock hand spinning at speed energy divided by h-bar. Once you decompose your starting state into energy modes, predicting any future time is just spinning those clocks!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 4: The Time-Dependent Schrödinger Equation</h3>\n              <p style=\"margin:0;\">Plain-English twin of Newton's undamped spring equation <em>Mass × acceleration + Stiffness × deflection = 0</em> (M ü + K u = 0):</p>\n              <div class=\"math-block\">iħ (rate d|ψ⟩/dt) = H|ψ⟩ &nbsp;⇒&nbsp; |ψ(t)⟩ = ∑<sub>modes n</sub> c<sub>n</sub> e<sup>−i(E<sub>n</sub>/ħ)t</sup> |E<sub>n</sub>⟩</div>\n              <p style=\"margin:0;\">Constant ħ simply converts energy E<sub>n</sub> into angular clock speed ω<sub>n</sub> = E<sub>n</sub>/ħ (rad/s) for each pure mode |E<sub>n</sub>⟩!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Schrodinger Propagator Connecting Energy Hamiltonian H to Angular Speed\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"86\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"31\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">Schrödinger Law → Unitary Clock Machine</text>\n      <text x=\"180\" y=\"54\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">iħ d|ψ⟩/dt = H|ψ⟩  ⇒  |ψ(t)⟩ = e^(−iHt/ħ) |ψ(0)⟩</text>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Each energy state |Eₙ⟩ spins at frequency ωₙ = Eₙ / ħ</text>\n\n      <rect x=\"8\" y=\"108\" width=\"166\" height=\"100\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"91\" y=\"129\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">FEA Counterpart</text>\n      <text x=\"91\" y=\"151\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">M ü + K u = 0</text>\n      <text x=\"91\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">2nd-order real ODE</text>\n      <text x=\"91\" y=\"191\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Continuous modal oscillation</text>\n\n      <rect x=\"186\" y=\"108\" width=\"166\" height=\"100\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"129\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Quantum Circuit View</text>\n      <text x=\"269\" y=\"151\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">U(t) = Σ e^(−iEₙt/ħ)|Eₙ⟩⟨Eₙ|</text>\n      <text x=\"269\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">1st-order complex unitary</text>\n      <text x=\"269\" y=\"191\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Probabilities shift via ΔE</text>\n    </svg><div class=\"svg-caption\">2nd-order FEA vibrations vs. 1st-order complex Schrödinger evolution</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "9. Stationary vs Beat",
+    "subtitle": "Worked Example 3 · |0⟩ vs. |+⟩ Under H = (ħω/2)Z",
+    "audioSrc": "audio/l03_slide_08.mp3",
+    "narration": "Look at the dramatic difference between starting in one pure energy mode versus a fifty-fifty blend! Under Hamiltonian omega-over-two Z, state zero picks up only an invisible global phase—like exciting a bridge in a single pure mode, odds stay one hundred percent forever! Start in ket plus instead, and zero and one spin in opposite directions, creating cosine-squared beats that flip completely to ket minus at pi!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 2: Stationary |0⟩ vs. Beating |+⟩</h3>\n              <p style=\"margin:0;\">Since Z = diag(+1, −1), H = (ħω/2)Z gives energies ±ħω/2 and propagator U(t) = <span class=\"mat mat-2\"><span>e<sup>−iωt/2</sup></span><span>0</span><span>0</span><span>e<sup>+iωt/2</sup></span></span>:</p>\n              <div class=\"math-block\">\n                • <strong>In |0⟩:</strong> e<sup>−iωt/2</sup>|0⟩ (global phase only) ⇒ P(0) = <strong>100% forever!</strong><br>\n                • <strong>In |+⟩:</strong> ⟨+|ψ(t)⟩ = (e<sup>−iωt/2</sup> + e<sup>+iωt/2</sup>)/2 = cos(ωt/2) ⇒ <strong>P(+) = cos²(ωt/2)</strong><br>\n                <em>(Notice the ±i sin(ωt/2) terms cancel cleanly!)</em> At ωt = π: P(+) = <strong>0% → |−⟩</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Stationary |0> Mode vs Superposition |+> Beating Under H = (hbar omega / 2) Z\">\n      <rect x=\"8\" y=\"10\" width=\"168\" height=\"198\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"92\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Eigenstate |0⟩ (Stationary)</text>\n      <text x=\"92\" y=\"54\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|ψ(t)⟩ = e^(−iωt/2) |0⟩</text>\n      <rect x=\"30\" y=\"70\" width=\"124\" height=\"32\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"92\" y=\"90\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">P(0) = 100% Always!</text>\n      <text x=\"92\" y=\"125\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Pure global phase e^(−iωt/2)</text>\n      <text x=\"92\" y=\"143\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Just like exciting a bridge</text>\n      <text x=\"92\" y=\"159\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">in a single pure mode ϕ₁!</text>\n      <text x=\"92\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Zero observable change</text>\n\n      <rect x=\"184\" y=\"10\" width=\"168\" height=\"198\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"268\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Superposition |+⟩ Beats!</text>\n      <text x=\"268\" y=\"54\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">(|0⟩ + e^(+iωt)|1⟩) / √2</text>\n      <rect x=\"206\" y=\"70\" width=\"124\" height=\"32\" rx=\"6\" fill=\"#0f766e\"/>\n      <text x=\"268\" y=\"90\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">P(+) = cos²(ωt/2)</text>\n      <text x=\"268\" y=\"125\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">ωt = 0  ⇒ P(+) = 100%</text>\n      <text x=\"268\" y=\"143\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">ωt = π/2 ⇒ 50% / 50%</text>\n      <text x=\"268\" y=\"161\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">ωt = π  ⇒ 100% |−⟩!</text>\n      <text x=\"268\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Driven by relative phase ωt</text>\n    </svg><div class=\"svg-caption\">Global phase spins invisibly; energy gaps ΔE drive relative beats</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "10. 🎬 Video: Beating",
+    "subtitle": "Conceptual Video Checkpoint 2 · Stationary Mode vs. Coherent Beating (9s)",
+    "takeaway": "Conceptual visualization: One eigenstate spins a global clock with zero probability change, while a two-mode superposition accumulates relative phase to beat smoothly.",
+    "narration": "A single energy mode spins in place, changing zero odds! Combine two energies with different clock speeds, and watch relative phase drive pure smooth beats!"
+  },
+  {
+    "id": "slide-10-extra",
+    "kind": "slide",
+    "shortLabel": "11. Rewind S†S=I",
+    "subtitle": "Worked Unitary Check · Rewinding With U⁻¹ = U†",
+    "audioSrc": "audio/l03_slide_10b.mp3",
+    "narration": "Quick rewind check! Apply S to ket plus to reach ket plus-i. Now apply S-dagger, turning plus-i to minus-i, and you snap right back to ket plus—proving every unitary gate rewinds cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Rewind Check: S†(S|+⟩) = |+⟩</h3>\n              <p style=\"margin:0;\">Test reversibility using Phase gate S = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>i</span></span> and S† = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>−i</span></span>:</p>\n              <div class=\"math-block\">\n                1) Forward: S|+⟩ = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>i</span></span> = <strong>|+i⟩</strong><br>\n                2) Rewind: S†|+i⟩ = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>(−i)(i)</span></span> = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>1</span></span> = <strong>|+⟩</strong> ✓\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rewinding Phase Gate S on |+> with Adjoint Inverse S-dagger\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Step 1: Forward Phase Gate S</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|+⟩ = (1/√2)[1; 1]  →  S|+⟩ = (1/√2)[1; i] = |+i⟩</text>\n\n      <rect x=\"8\" y=\"80\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"99\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Step 2: Unitary Rewind S† = diag(1, −i)</text>\n      <text x=\"180\" y=\"121\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">S†|+i⟩ = (1/√2)[1; (−i)(i)] = (1/√2)[1; +1] = |+⟩!</text>\n\n      <rect x=\"8\" y=\"150\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#34d399\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"172\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">Inverse = Conjugate Transpose (U⁻¹ = U†)</text>\n      <text x=\"180\" y=\"193\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">Since (−i)(i) = −(−1) = +1, every unitary gate reverses 100%!</text>\n    </svg><div class=\"svg-caption\">Unitary reversibility in action: S† undoes S exactly</div></div></div>"
+  },
+  {
+    "id": "slide-10c",
+    "kind": "slide",
+    "shortLabel": "12. Cheat Sheet",
+    "subtitle": "Lesson 1.3 Quick-Reference Formulas & Pitfalls",
+    "audioSrc": "audio/l03_slide_extra2.mp3",
+    "narration": "Keep these four Lesson 3 formulas handy: unitary operators satisfy U-dagger U equals identity, Rabi drive follows sine squared omega t over two, Schrödinger rotates every eigenstate clock at E over h-bar, and only energy differences create observable beats!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quick-Reference Formula Cheat Sheet</h3>\n              <p style=\"margin:0;\">Remember the common pitfall: unitary does NOT imply Hermitian (e.g., Phase gate <code>S ≠ S†</code>), and <code>R<sub>x</sub>(Ωt)</code> carries a spinor half-angle <code>Ωt/2</code>! Scroll to Full Study Notes for 4 worked practice problems.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 1.3 Formula Cheat Sheet Summary\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"20\" y=\"36\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">✓  Unitary: U†U = I ⇔ ⟨ϕ'|ψ'⟩ = ⟨ϕ|ψ⟩  (|λ| = 1)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"20\" y=\"87\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">✓  Rabi Drive: Rₓ(Ωt)|0⟩ → P₁(t) = sin²(Ωt/2)</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"20\" y=\"138\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">✓  Propagator: |ψ(t)⟩ = ∑ cₙ e^(−iEₙt/ħ)|Eₙ⟩</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"20\" y=\"189\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">✓  Observable Beats: ω_mn = (Eₘ − Eₙ)/ħ (ΔE drives beats)</text>\n    </svg><div class=\"svg-caption\">Full textbook derivations &amp; 4 collapsible practice problems inside Study Notes</div></div></div>"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "13. Reversible vs NISQ",
+    "subtitle": "Physics Integrity Check · Ideal Gates vs. Damped Reality",
+    "audioSrc": "audio/l03_slide_10.mp3",
+    "narration": "Before finishing, let's check engineering reality! Closed quantum gates obey unitarity, meaning zero heat leak and exact time reversibility—you can undo any ideal gate via U-dagger. Real NISQ hardware, however, behaves like a damped steel structure: thermal relaxation T1 and phase scrambling T2 drain coherence irreversibly, so circuits must finish fast!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: Reversibility vs. Damping</h3>\n              <ol style=\"margin:0;\">\n                <li><strong>Closed Gates (U†U = I):</strong> Strictly reversible via U⁻¹ = U† with zero energy dissipation.</li>\n                <li><strong>Open NISQ Hardware (T₁, T₂):</strong> Thermal decay &amp; dephasing mimic structural viscous damping ζ—breaking unitarity irreversibly!</li>\n                <li><strong>Engineering Limit:</strong> Quantum circuits must finish before T₂ scrambles the relative phase ωt.</li>\n              </ol>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Reversible Closed Gates vs Irreversible Structural Damping and NISQ Noise\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"22\" y=\"30\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Ideal Quantum Logic Gates (Closed U†U = I)</text>\n      <text x=\"22\" y=\"50\" font-size=\"10.5\" fill=\"#475569\">Zero heat leak ⇒ strictly reversible via U⁻¹ = U†</text>\n\n      <rect x=\"8\" y=\"78\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"22\" y=\"98\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Undamped FEA Modal Dynamics (M ü + K u = 0)</text>\n      <text x=\"22\" y=\"118\" font-size=\"10.5\" fill=\"#475569\">Total kinetic + elastic energy stays constant forever</text>\n\n      <rect x=\"8\" y=\"146\" width=\"344\" height=\"64\" rx=\"9\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"22\" y=\"166\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Real NISQ Chips (T₁, T₂) vs. Viscous Dashpots (ζ)</text>\n      <text x=\"22\" y=\"185\" font-size=\"10.5\" fill=\"#78350f\">Environment scrubs clock phase before deep circuits finish!</text>\n      <text x=\"22\" y=\"201\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Must complete gates well within coherence time T₂.</text>\n    </svg><div class=\"svg-caption\">Ideal quantum logic is reversible; real NISQ chips damp like dashpots</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "14. Summary & Lab",
+    "subtitle": "Quiz 3 & Interactive Unitary Rabi Explorer",
+    "audioSrc": "audio/l03_slide_11.mp3",
+    "narration": "Awesome job finishing Lesson 3! You've connected orthogonal coordinate rotations directly to unitary gates, Euler's formula, Rabi pulses, and Schrödinger beating. Jump into the five-question quiz right below, and test the live unitary versus damping sliders inside the Qiskit Lab tab!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Ready to Verify &amp; Explore Lesson 1.3?</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>5-Question Quiz (quiz_03):</strong> Covers RᵀR=I, damping contraction D, Rabi π-pulses, and stationary vs. beating states.</li>\n                <li><strong>Exact Qiskit Lab:</strong> Sweep Ωt and amplitude survival factor d = 1 − damping interactively!</li>\n              </ul>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 3 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Unitary Explorer →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 1.3 Mastery Summary Checklist\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"24\" y=\"36\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">✓  U†U = I preserves 100% probability &amp; rewinds (U⁻¹ = U†)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"24\" y=\"87\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">✓  Euler e^(iθ) builds Project 1 Rabi unitary Rₓ(Ωt)</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"24\" y=\"138\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">✓  H = (ħω/2)Z leaves |0⟩ stationary, beats |+⟩ ↔ |−⟩</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"24\" y=\"189\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">✓  Non-unitary contraction models T₁/T₂ damping loss</text>\n    </svg><div class=\"svg-caption\">Lesson 1.3 unitary &amp; Schrödinger toolkit complete</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m01_l03_q01",
+    "type": "conceptual",
+    "hint": "Every valid quantum state has squared components summing to 1 (100%). Check <Uψ|Uψ> = <ψ|(U†U)|ψ>: when U†U = I, the norm stays 1 and inverse = U†, just like rigid-body rotations RᵀR = I.",
+    "question": "Why must time evolution of an isolated quantum computer follow a unitary matrix (U†U = I), and what is its classical mechanical counterpart?",
+    "options": [
+      "Unitarity forces every state amplitude to stay strictly real and non-negative.",
+      "Unitarity guarantees total probability remains 100% (⟨ψ'|ψ'⟩ = ⟨ψ|U†U|ψ⟩ = 1), keeps basis states orthogonal, and allows exact reversibility U⁻¹ = U†—just like energy-conserving orthogonal coordinate rotations RᵀR = I.",
+      "Unitarity measures an eigenvalue dial directly onto the laboratory screen.",
+      "Unitarity dissipates energy exponentially like viscous structural damping C u̇."
+    ],
+    "correct_index": 1,
+    "explanation": "Because ⟨Uψ|Uψ⟩ = ⟨ψ|U†U|ψ⟩, U†U = I ensures normalized states remain normalized (total probability = 1) and every gate is reversible via U⁻¹ = U†—just like orthogonal coordinate rotations RᵀR = I.",
+    "me_analogy": "An orthogonal rotation R = (1/5)[[3, −4], [4, 3]] turns a displacement vector without stretching it and rewinds via simple transpose Rᵀ."
+  },
+  {
+    "id": "m01_l03_q02",
+    "type": "mathematical",
+    "hint": "Multiply D†D: [[1, 0], [0, 0.5]] × [[1, 0], [0, 0.5]] = [[1, 0], [0, 0.25]] ≠ I. Then multiply D|+⟩ = (1/√2)[1 ; 0.5] and sum squared entries: (1² + 0.5²) / 2 = 1.25 / 2 = 0.625!",
+    "question": "Suppose an engineer tests a damped contraction matrix D = [[1, 0], [0, 0.5]] on the normalized state |+⟩ = (1/√2)[1 ; 1]. What is D†D, and what happens to the vector's squared length?",
+    "options": [
+      "D†D = I, so the squared length remains 1.000.",
+      "D†D = [[1, 0], [0, 0.5]], reducing the squared length to 0.750.",
+      "D†D = [[1, 0], [0, 0.25]] ≠ I (non-unitary), shrinking the squared length from 1.000 to (1 + 0.25)/2 = 0.625.",
+      "D†D = [[0, 1], [1, 0]], rotating |+⟩ cleanly into |−⟩."
+    ],
+    "correct_index": 2,
+    "explanation": "D†D = diag(1², 0.5²) = diag(1, 0.25) ≠ I. Applying D to |+⟩ gives (1/√2)[1 ; 0.5], whose squared norm shrinks from 1.000 to (1 + 0.25)/2 = 0.625.",
+    "me_analogy": "Just as viscous damping C u̇ drains vibrational energy exponentially, non-unitary contractions lose norm and cannot represent closed unitary gates."
+  },
+  {
+    "id": "m01_l03_q03",
+    "type": "mathematical",
+    "hint": "Remember I|0⟩ = |0⟩ and X|0⟩ = |1⟩! Plug Ωt = π into cos(Ωt/2)|0⟩ − i sin(Ωt/2)|1⟩: half-angle is π/2 (90°). Since cos(90°) = 0 and sin(90°) = 1, you get −i|1⟩! Squared size |−i|² = (+i)(−i) = +1 (100%).",
+    "question": "Recall Project 1's Rabi propagator U(t) = Rₓ(Ωt) = cos(Ωt/2)I − i sin(Ωt/2)X acting on |0⟩. At the π-pulse time Ωt = π, what state and measurement probability P(1) result?",
+    "options": [
+      "−i|1⟩, giving P(1) = 1.00 (100% probability in |1⟩).",
+      "(1/√2)(|0⟩ − i|1⟩), giving P(1) = 0.50 (50%).",
+      "+|0⟩, giving P(1) = 0.00 (0%).",
+      "(|0⟩ + |1⟩)/√2, giving P(1) = 0.50."
+    ],
+    "correct_index": 0,
+    "explanation": "At Ωt = π, Ωt/2 = π/2, giving cos(π/2)|0⟩ − i sin(π/2)|1⟩ = −i|1⟩, so P(1) = |−i|² = 1.00.",
+    "me_analogy": "A quantum π-pulse mirrors the peak of Project 1's weak-coupling spring beat where 100% vibrational energy shifts from Block 1 to Block 2."
+  },
+  {
+    "id": "m01_l03_q04",
+    "type": "mathematical",
+    "hint": "Look at P(+; t) = cos²(ωt/2). At ωt = π, half-angle ωt/2 = π/2 = 90°, and cos(90°) = 0! Relative phase e^(iπ) = −1 flipped (|0⟩ + |1⟩)/√2 cleanly into (|0⟩ − |1⟩)/√2 = |−⟩.",
+    "question": "A qubit evolves under energy Hamiltonian H = (ħω/2)Z via U(t) = diag(e^(−iωt/2), e^(+iωt/2)). Starting in superposition |ψ(0)⟩ = |+⟩, what is P(+) at ωt = π?",
+    "options": [
+      "1.00 (100%), because Z is diagonal so nothing can change.",
+      "0.50 (50%), regardless of time t.",
+      "0.25 (25%), decaying exponentially.",
+      "0.00 (0%), because relative phase e^(iπ) = −1 flips the state cleanly into |−⟩."
+    ],
+    "correct_index": 3,
+    "explanation": "Projecting onto ⟨+| gives P(+) = cos²(ωt/2). At ωt = π, cos(π/2) = 0, so P(+) = 0.00 and P(−) = 1.00.",
+    "me_analogy": "Two modes running at different frequencies drift 180° out of phase after half a beat period, inverting + into −."
+  },
+  {
+    "id": "m01_l03_q05",
+    "type": "conceptual",
+    "hint": "Compare lossless closed physics (U⁻¹ = U†) against open systems interacting with heat/noise baths (T₁/T₂ decoherence and viscous shock absorbers).",
+    "question": "Why are ideal quantum logic gates strictly reversible, whereas both real NISQ chips and damped mechanical structures behave irreversibly?",
+    "options": [
+      "Ideal quantum gates use projective measurement at every step, making them reversible.",
+      "Ideal closed gates follow unitary dynamics (U⁻¹ = U†) with no external information leak, whereas real NISQ devices interact with thermal environments (T₁/T₂ decoherence) and damped structures lose mechanical energy as heat.",
+      "Only Hermitian gates can be reversed, while unitary gates are one-way.",
+      "Reversibility is purely a classical FEA property and fails in quantum mechanics."
+    ],
+    "correct_index": 1,
+    "explanation": "Closed circuits follow Schrödinger's unitary propagator (invertible via U†). Real NISQ chips couple to ambient noise (T₁ relaxation and T₂ dephasing), mirroring irreversible viscous damping.",
+    "me_analogy": "A frictionless pendulum can play backward identically; a shock absorber dissipates organized motion into heat."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 7, 2: 8};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const c03 = document.getElementById("l03-canvas");
+        const ctx03 = c03.getContext("2d");
+        const thEl = document.getElementById("l03-th");
+        const dEl = document.getElementById("l03-d");
+        const outEl = document.getElementById("l03-metrics");
+        let phaseAnim03 = 0;
+        function updL03() {
+          const deg = Number(thEl.value), d = Number(dEl.value);
+          document.getElementById("l03-th-val").textContent = `${deg}°`;
+          document.getElementById("l03-d-val").textContent = d.toFixed(2);
+          const rad = deg * Math.PI / 180.0;
+          const p0 = Math.pow(Math.cos(rad / 2.0), 2);
+          const p1 = Math.pow(Math.sin(rad / 2.0), 2) * d * d;
+          const pPlus = Math.pow(Math.cos(rad / 2.0), 2);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>P₀ (after d)</strong><br><span style="color:var(--accent); font-weight:700;">${(p0*100).toFixed(1)}%</span></div>
+            <div class="metric-tile"><strong>P₁ (after d)</strong><br><span style="color:var(--teal); font-weight:700;">${(p1*100).toFixed(1)}%</span></div>
+            <div class="metric-tile"><strong>Total Squared Norm</strong><br><span style="color:${Math.abs(p0+p1-1)<1e-6?'var(--emerald)':'var(--red)'}; font-weight:700;">${(p0+p1).toFixed(3)} (${((p0+p1)*100).toFixed(1)}%)</span></div>
+            <div class="metric-tile"><strong>|+⟩ Beating P(+)</strong><br>${(pPlus*100).toFixed(1)}% (ωt=${deg}°)</div>`;
+        }
+        function drawL03Canvas() {
+          const deg = Number(thEl.value), d = Number(dEl.value);
+          const rad = deg * Math.PI / 180.0;
+          phaseAnim03 += 0.03;
+          ctx03.fillStyle = "#0b1324"; ctx03.fillRect(0, 0, c03.width, c03.height);
+          // Left: Unit Circle vs Damped Elliptic Norm (cx=145, cy=122, R=76)
+          const cx = 145, cy = 122, R = 76;
+          ctx03.strokeStyle = "#334155"; ctx03.lineWidth = 1.6;
+          ctx03.beginPath(); ctx03.arc(cx, cy, R, 0, Math.PI * 2); ctx03.stroke();
+          ctx03.strokeStyle = d < 0.99 ? "#f87171" : "#34d399"; ctx03.lineWidth = 2.0;
+          ctx03.beginPath();
+          for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.08) {
+            const x = cx + R * Math.cos(a), y = cy - R * d * Math.sin(a);
+            if (a === 0) ctx03.moveTo(x, y); else ctx03.lineTo(x, y);
+          }
+          ctx03.stroke();
+          const curA = rad / 2.0;
+          const vx = cx + R * Math.cos(curA), vy = cy - R * d * Math.sin(curA);
+          ctx03.strokeStyle = "#38bdf8"; ctx03.lineWidth = 3.2;
+          ctx03.beginPath(); ctx03.moveTo(cx, cy); ctx03.lineTo(vx, vy); ctx03.stroke();
+          ctx03.fillStyle = "#fbbf24"; ctx03.beginPath(); ctx03.arc(vx, vy, 5.5, 0, Math.PI * 2); ctx03.fill();
+          ctx03.fillStyle = "#e2e8f0"; ctx03.font = "700 12px sans-serif";
+          ctx03.fillText(d < 0.99 ? "Damped Contraction (Norm < 1)" : "Unitary Circle (Norm = 1.000)", 28, 26);
+
+          // Right: Live Rabi P1(t) vs Z-beat P+(t) Curves (x=310..735)
+          ctx03.strokeStyle = "#334155"; ctx03.beginPath(); ctx03.moveTo(290, 14); ctx03.lineTo(290, 216); ctx03.stroke();
+          const xL = 315, xR = 735, yB = 195, h = 135;
+          ctx03.strokeStyle = "#475569"; ctx03.lineWidth = 1.2;
+          ctx03.beginPath(); ctx03.moveTo(xL, yB); ctx03.lineTo(xR, yB); ctx03.stroke();
+          // Rabi P1(u) = d^2 sin^2(u/2)
+          ctx03.strokeStyle = "#38bdf8"; ctx03.lineWidth = 2.6; ctx03.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const u = (i / 120) * Math.PI * 2;
+            const y = yB - h * d * d * Math.pow(Math.sin(u / 2), 2);
+            const x = xL + (i / 120) * (xR - xL);
+            if (i === 0) ctx03.moveTo(x, y); else ctx03.lineTo(x, y);
+          }
+          ctx03.stroke();
+          // Beating P+(u) = cos^2(u/2)
+          ctx03.strokeStyle = "#2dd4bf"; ctx03.lineWidth = 2.2; ctx03.setLineDash([5, 4]); ctx03.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const u = (i / 120) * Math.PI * 2;
+            const y = yB - h * Math.pow(Math.cos(u / 2), 2);
+            const x = xL + (i / 120) * (xR - xL);
+            if (i === 0) ctx03.moveTo(x, y); else ctx03.lineTo(x, y);
+          }
+          ctx03.stroke(); ctx03.setLineDash([]);
+          const markerX = xL + (deg / 360.0) * (xR - xL);
+          const markerY1 = yB - h * d * d * Math.pow(Math.sin(rad / 2), 2);
+          ctx03.strokeStyle = "#fbbf24"; ctx03.lineWidth = 1.5;
+          ctx03.beginPath(); ctx03.moveTo(markerX, yB); ctx03.lineTo(markerX, yB - h - 8); ctx03.stroke();
+          ctx03.fillStyle = "#fbbf24"; ctx03.beginPath(); ctx03.arc(markerX, markerY1, 5.5, 0, Math.PI * 2); ctx03.fill();
+          ctx03.fillStyle = "#e2e8f0"; ctx03.font = "700 12px sans-serif";
+          ctx03.fillText("Rabi P₁(Ωt) [cyan] vs. |+⟩ Beat P₊(ωt) [dashed teal]", 320, 26);
+          ctx03.fillStyle = "#94a3b8"; ctx03.font = "600 11px sans-serif";
+          ctx03.fillText("0°", xL - 4, 212); ctx03.fillText("180° (π)", (xL + xR) / 2 - 22, 212); ctx03.fillText("360° (2π)", xR - 46, 212);
+          requestAnimationFrame(drawL03Canvas);
+        }
+        thEl.addEventListener("input", updL03); dEl.addEventListener("input", updL03); updL03();
+        requestAnimationFrame(drawL03Canvas);
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

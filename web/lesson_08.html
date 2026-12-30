@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 3, Lesson 4: Quantum Random Walks & Diffusive Transport</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_07.html">← Lesson 3.3</a> <a class="back-link" href="lesson_algo_01.html">Next: Module 4 (Lesson 4.1 Grover) →</a>
+          <span class="course-badge">Module 3 · Lesson 4 + Project 2</span>
+          <strong style="font-size:0.93rem;">Quantum Random Walks vs. 1D Heat Diffusion (Project 2)</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — Diffusive vs Ballistic Spreading</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_17_heat_diffusion_vs_qwalk.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Phase Decoherence Impact on Quantum Walks</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_18_decoherence_collapses_walk.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Project 2 Verification &amp; Interactive Spreading Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Project 2 NumPy + Qiskit 4-Qubit)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Plots below come directly from <code>projects/project_02_quantum_walk_heat_diffusion/simulation.py</code>, cross-checked against a 4-qubit Qiskit shift-coin circuit (39/39 pytest checks passing).</div>
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/project_02_heat_vs_qwalk_profiles.png" alt="Spatial profile at t=40 of 1D Heat Diffusion vs Hadamard Quantum Walk">
+          <figcaption><strong>Profile at t = 40:</strong> Classical FTCS heat (<span class="math">r=0.25, σ=4.47</span>) forms a centered Gaussian while the Hadamard walk shoots twin interference peaks to <span class="math">±t/√2 ≈ ±28.3</span> (<span class="math">σ=21.66</span>).</figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/project_02_spreading_scaling.png" alt="Log-log spreading scaling of quantum walk vs diffusive heat conduction">
+          <figcaption><strong>Log-Log Scaling (t = 4..60):</strong> Exact power-law fits verify <span class="math">σ_heat = 0.707 t⁰·⁵⁰⁰</span> vs. ballistic <span class="math">σ_QW ≈ 0.561 t⁰·⁹⁹⁰</span> (matching asymptote <span class="math">√(1−1/√2)t ≈ 0.541 t</span>).</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Solver Check (Project 2)</th><th>Exact Output</th><th>Scaling / Physics Verification</th></tr></thead>
+          <tbody>
+            <tr><td>1D Heat FTCS (r = 0.25, t = 40)</td><td><code>σ = 4.472, mass = 1.000</code></td><td>Matches analytical √(2rt) = √20 = 4.472 ✓</td></tr>
+            <tr><td>Hadamard Walk (t = 40)</td><td><code>σ = 21.66, norm = 1.000</code></td><td>4.8× wider than heat at t = 40; twin ±28.3 peaks</td></tr>
+            <tr><td>Power-Law Fit t ∈ [4, 60]</td><td><code>Slope 0.990 vs. 0.500</code></td><td>Quadratic step advantage; collapses if T₂ noise added</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive Heat Stencil CFL &amp; Quantum Walk Spreading Lab</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Fourier Number r = αΔt/Δx²: <span id="l08-r-val" style="color:var(--accent);">0.25</span>
+              <input id="l08-r" type="range" min="0.05" max="0.60" step="0.05" value="0.25" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Time Steps t: <span id="l08-t-val" style="color:var(--teal);">40</span>
+              <input id="l08-t" type="range" min="4" max="60" step="2" value="40" style="width:100%; accent-color:var(--teal);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">T₂ Decoherence p_dec: <span id="l08-dec-val" style="color:var(--amber);">0.00</span>
+              <input id="l08-dec" type="range" min="0.00" max="1.00" step="0.05" value="0.00" style="width:100%; accent-color:var(--amber);">
+            </label>
+          </div>
+          <canvas id="l08-canvas" width="760" height="255" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin:0.65rem 0;"></canvas>
+          <div class="explorer-metrics" id="l08-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-pascal-s-fair-coin-walk-vs-1d-finite-difference-heat-diffusion">0. Warm-Up: Pascal's Fair Coin Walk vs. 1D Finite-Difference Heat Diffusion</a><a href="#sec-1-discrete-time-hadamard-quantum-walk-ustep-sshift-i-h">1. Discrete-Time Hadamard Quantum Walk (<span class="math">U<sub>step</sub> = S<sub>shift</sub>(I ⊗ H)</span>)</a><a href="#sec-2-continuous-time-quantum-walks-e-ilt-amp-how-decoherence-collapses-caustics">2. Continuous-Time Quantum Walks (<span class="math">e<sup>-iLt</sup></span>) &amp; How Decoherence Collapses Caustics</a><a href="#sec-3-physics-integrity-check-quantum-walks-target-search-o-n-not-heat-pdes">3. Physics Integrity Check: Quantum Walks Target Search (<span class="math">O(√N)</span>), NOT Heat PDEs!</a><a href="#sec-4-formula-amp-concept-quick-reference-cheat-sheet">4. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-5-common-misconceptions-amp-engineering-pitfalls">5. Common Misconceptions &amp; Engineering Pitfalls</a><a href="#sec-6-self-check-practice-problems-worked-step-by-step">6. Self-Check Practice Problems (Worked Step-by-Step)</a><a href="#sec-7-summary-amp-bridge-forward-to-module-4-me-quantum-algorithms-hhl-vqe-qaoa-amp-qlbm">7. Summary &amp; Bridge Forward to Module 4 (ME Quantum Algorithms: HHL, VQE, QAOA &amp; QLBM)</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 3 — Qubits, Gates &amp; Circuits (Bloch Geometry, Entanglement, Noise &amp; Quantum Walks) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>Paired Interactive Lab &amp; Project:</strong> <code>web/lesson_08.html</code> &amp; <code>projects/project_02_quantum_walk_heat_diffusion/</code></p>
+<div class="callout callout-info"><p><strong>Pedagogy Anchor:</strong> Connects classic 1D explicit finite-difference thermal diffusion (<span class="math">r = αΔ t / Δ x<sup>2</sup> ≤ 0.5</span>) side-by-side with <strong>Discrete-Time Hadamard Quantum Walks</strong> and <strong>Continuous-Time Graph Quantum Walks (<span class="math">e<sup>-iLt</sup></span>)</strong>—proving algebraically and in Fourier space why coherent walks blast outward ballistically (<span class="math">σ<sub>QW</sub> ∝ t</span>) instead of diffusively (<span class="math">σ<sub>heat</sub> ∝ √t</span>), why <span class="math">T<sub>2</sub></span> decoherence collapses ballistic horns back to Gaussian bells, and why quantum walks speed up search (<span class="math">O(√N)</span>) rather than solving parabolic cooling PDEs!</p></div>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Derive the 1D explicit finite-difference heat conduction stencil <span class="math">T<sub>j</sub><sup>k+1</sup> = T<sub>j</sub><sup>k</sup> + r(T<sub>j+1</sub><sup>k</sup> - 2T<sub>j</sub><sup>k</sup> + T<sub>j-1</sub><sup>k</sup>)</span>, verify the <strong>CFL stability limit</strong> (<span class="math">r ≤ 0.5</span>), and explain diffusive scaling <span class="math">σ<sub>heat</sub> = √(2rt) ∝ √t</span>.</li><li>Trace a 1D discrete-time <strong>Hadamard quantum walk</strong> step by step through <span class="math">t = 1, 2, 3, 4</span> steps using symmetric initial coin <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span> and verify constructive vs. destructive interference amplitudes.</li><li>Derive Fourier-space dispersion <span class="math">sinω<sub>±</sub>(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>sin k</span> of the Hadamard walk, proving exact ballistic group-velocity caustics at <span class="math">± <span class="frac"><span class="num">1</span><span class="den">√2</span></span></span> (<span class="math">0.707 c</span>)!</li><li>Contrast <strong>Continuous-Time Quantum Walks (<span class="math">e<sup>-iLt</sup></span>)</strong> vs. <strong>Graph Heat Diffusion (<span class="math">e<sup>-α L t</sup></span>)</strong> and prove why <span class="math">T<sub>2</sub></span> dephasing restores classical <span class="math">√t</span> Gaussian spreading.</li><li>State honestly why unitary quantum walks target <strong><span class="math">O(√N)</span> spatial search / Grover amplification</strong> and do <strong>NOT</strong> replace classical parabolic heat-conduction solvers.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-pascal-s-fair-coin-walk-vs-1d-finite-difference-heat-diffusion" class="notes-h2">0. Warm-Up: Pascal's Fair Coin Walk vs. 1D Finite-Difference Heat Diffusion</h2>
+<p>Flip an ordinary fair coin <span class="math">t</span> times along a 1D track: Heads steps <span class="math">+1</span> grid cell right, Tails steps <span class="math">-1</span> grid cell left.</p>
+<ul><li><span class="math">t = 1</span>: <span class="math">50%</span> at <span class="math">x = -1</span>, <span class="math">50%</span> at <span class="math">x = +1</span> (<span class="math">σ = 1.0</span>).</li><li><span class="math">t = 2</span>: <span class="math">25%</span> at <span class="math">x = -2</span>, <strong><span class="math">50%</span> back at center <span class="math">x = 0</span></strong> (two paths <span class="math">+1-1</span> and <span class="math">-1+1</span> add positively: <span class="math">0.25 + 0.25 = 0.50</span>!), <span class="math">25%</span> at <span class="math">x = +2</span>.</li><li><span class="math">t = 4</span>: Binomial distribution <span class="math">(<span class="frac"><span class="num" style="border-bottom:none;">4</span><span class="den">k</span></span>)/16 = {6.25%, 25.0%, <strong>37.5%</strong>, 25.0%, 6.25%}</span>—always peaking at the origin with variance <span class="math">σ<sup>2</sup> = t ⇒ σ = <strong>√t</strong></span>!</li></ul>
+<h3>0.1 Engineering Bridge: 1D Explicit Finite-Difference Heat Conduction (<span class="math">∂<sub>t</sub> T = α ∂<sub>xx</sub> T</span>)</h3>
+<p>Mechanical engineers run into this exact same Pascal coin walk when discretizing transient 1D heat diffusion <span class="math"><span class="frac"><span class="num">∂ T</span><span class="den">∂ t</span></span> = α <span class="frac"><span class="num">∂<sup>2</sup> T</span><span class="den">∂ x<sup>2</sup></span></span></span> (thermal diffusivity <span class="math">α = k/(ρ c<sub>p</sub>)</span>) on uniform spacing <span class="math">Δ x</span> and time step <span class="math">Δ t</span>, defining dimensionless <strong>cell Fourier / CFL number</strong> <span class="math">r ≡ <span class="frac"><span class="num">αΔ t</span><span class="den">Δ x<sup>2</sup></span></span></span>:</p>
+<div class="math-block">T<sub>j</sub><sup>k+1</sup> = T<sub>j</sub><sup>k</sup> + r(T<sub>j+1</sub><sup>k</sup> - 2 T<sub>j</sub><sup>k</sup> + T<sub>j-1</sub><sup>k</sup>) = r T<sub>j-1</sub><sup>k</sup> + (1 - 2r) T<sub>j</sub><sup>k</sup> + r T<sub>j+1</sub><sup>k</sup></div>
+<p>Check two classic numerical laws straight from the coefficients <span class="math">(r,  1-2r,  r)</span>:</p>
+<ol><li><strong>CFL Stability Constraint (<span class="math">r ≤ 0.5</span>):</strong> All three neighbor weights represent physical energy fractions moving left, staying put, or moving right (<span class="math">r + (1-2r) + r = 1</span>). Once <span class="math">r &gt; 0.5</span>, center weight <span class="math">(1 - 2r)</span> turns <strong>negative</strong>, triggering unphysical checkerboard overshoot that explodes exponentially!</li><li><strong>Exact Fair-Coin Limit (<span class="math">r = 0.5</span>):</strong> Notice <span class="math">(1 - 2r) = 0</span>, simplifying heat transfer directly to <span class="math">T<sub>j</sub><sup>k+1</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>T<sub>j-1</sub><sup>k</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>T<sub>j+1</sub><sup>k</sup></span> — <strong>literally a classical fair random walk!</strong> For any stable <span class="math">r ∈ (0, 0.5]</span>, each step adds variance <span class="math">2r</span> to total heat spread:</li></ol>
+<div class="math-block">σ<sub>heat</sub>(t) = √(2 r t) ∝ t<sup>0.5</sup></div>
+<p>For <span class="math">r = 0.25</span> over <span class="math">t = 100</span> explicit timesteps, a localized thermal pulse widens only <span class="math">σ<sub>heat</sub> = √(2(0.25)(100)) = √(50) ≈ <strong>7.07</strong></span> grid cells!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-discrete-time-hadamard-quantum-walk-ustep-sshift-i-h" class="notes-h2">1. Discrete-Time Hadamard Quantum Walk (<span class="math">U<sub>step</sub> = S<sub>shift</sub>(I ⊗ H)</span>)</h2>
+<p>Replace the noisy coin with a coherent 2-state quantum coin (<span class="math">| 0⟩ =</span> right-mover, <span class="math">| 1⟩ =</span> left-mover) riding along discrete integer lattice sites <span class="math">| x⟩ ∈ ℤ</span>. Each unitary step executes <strong>two sequential stages</strong> without ever measuring the coin mid-flight:</p>
+<ol><li><strong>Unitary Coin Toss (<span class="math">I<sub>pos</sub> ⊗ H</span>):</strong> Applies Hadamard <span class="math">H = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>1</span><span>1</span><span>-1</span></span></span> locally to the coin qubit at every occupied site <span class="math">x</span>.</li><li><strong>Conditional Spatial Shift (<span class="math">S<sub>shift</sub></span>):</strong> Slides right-mover amplitudes <span class="math">+1</span> and left-mover amplitudes <span class="math">-1</span>: <div class="math-block">S<sub>shift</sub>| x, 0⟩ = | x + 1, 0⟩,      S<sub>shift</sub>| x, 1⟩ = | x - 1, 1⟩</div></li></ol>
+<p>Notice total state norm stays strictly <span class="math">∑<sub>x</sub> (|ψ<sub>0</sub>(x)|<sup>2</sup> + |ψ<sub>1</sub>(x)|<sup>2</sup>) = 1</span> at every step because both <span class="math">H</span> and <span class="math">S<sub>shift</sub></span> are unitary (<span class="math">U<sub>step</sub>† U<sub>step</sub> = I</span>)!</p>
+<h3>1.1 Worked Example 1 — First 4 Steps with Symmetric Coin <span class="math">|ψ<sub>0</sub>⟩ = | 0⟩ ⊗ <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span></h3>
+<p>Why start with complex phase <span class="math">+i</span> on <span class="math">| 1⟩</span>? Because <span class="math">H</span> has real entries (<span class="math">H| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>, <span class="math">H| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩)</span>): starting in pure real <span class="math">| 0⟩</span> creates asymmetric constructive boost on <span class="math">+x</span> vs. destructive cancellation on <span class="math">-x</span>! Using orthogonal <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span> keeps left/right probabilities <strong><span class="math">100%</span> mirror-symmetric</strong> <span class="math">P(-x) = P(+x)</span>! Trace <span class="math">t = 1 → 4</span>:</p>
+<ol><li><strong>Step <span class="math">t = 1</span>:</strong> <span class="math">H<span class="frac"><span class="num">| 0⟩ + i| 1⟩</span><span class="den">√2</span></span> = <span class="frac"><span class="num">1+i</span><span class="den">2</span></span>| 0⟩ + <span class="frac"><span class="num">1-i</span><span class="den">2</span></span>| 1⟩  —[S<sub>shift</sub>]→  <span class="frac"><span class="num">1+i</span><span class="den">2</span></span>| +1, 0⟩ + <span class="frac"><span class="num">1-i</span><span class="den">2</span></span>| -1, 1⟩</span>. <ul><li>Probabilities: <span class="math">P(+1) = |<span class="frac"><span class="num">1+i</span><span class="den">2</span></span>|<sup>2</sup> = <strong>50%</strong></span>, <span class="math">P(-1) = <strong>50%</strong></span> (<span class="math">σ<sub>1</sub> = 1.00</span>).</li></ul></li><li><strong>Step <span class="math">t = 2</span>:</strong> Apply <span class="math">H</span> at <span class="math">x=± 1</span>, then shift: <ul><li>At <span class="math">x = +2</span>: <span class="math"><span class="frac"><span class="num">1+i</span><span class="den">2√2</span></span>| +2, 0⟩ ⇒ P(+2) = <strong>25%</strong></span>.</li><li>At <span class="math">x = -2</span>: <span class="math">-<span class="frac"><span class="num">1-i</span><span class="den">2√2</span></span>| -2, 1⟩ ⇒ P(-2) = <strong>25%</strong></span>.</li><li>At center <span class="math">x = 0</span>: right-comer <span class="math"><span class="frac"><span class="num">1-i</span><span class="den">2√2</span></span>| 0, 0⟩</span> + left-comer <span class="math"><span class="frac"><span class="num">1+i</span><span class="den">2√2</span></span>| 0, 1⟩</span> sit on <strong>orthogonal</strong> coin indices <span class="math">| 0⟩, | 1⟩</span>, so probabilities add: <span class="math">P(0) = <span class="frac"><span class="num">1</span><span class="den">4</span></span> + <span class="frac"><span class="num">1</span><span class="den">4</span></span> = <strong>50%</strong></span> (still matching classical binomial at <span class="math">t=2</span>!).</li></ul></li><li><strong>Step <span class="math">t = 3</span> (First Quantum Interference Divergence!):</strong> Now <span class="math">x = +1</span> receives contributions from BOTH <span class="math">x = +2</span> moving left (<span class="math"><span class="frac"><span class="num">1+i</span><span class="den">4</span></span>| +1, 1⟩</span>) AND <span class="math">x = 0</span> moving right (<span class="math"><span class="frac"><span class="num">(1-i)+(1+i)</span><span class="den">4</span></span>| +1, 0⟩ = <span class="frac"><span class="num">2</span><span class="den">4</span></span>| +1, 0⟩</span>)! <p>Look carefully at <span class="math">| +1⟩</span>'s total coin state before squaring:</p>
+<ul><li>Wait—compute <span class="math">H(<span class="frac"><span class="num">1-i</span><span class="den">2√2</span></span>| 0⟩ + <span class="frac"><span class="num">1+i</span><span class="den">2√2</span></span>| 1⟩)</span> at <span class="math">x = 0</span>: <ul><li>Top component (<span class="math">→ +1, | 0⟩</span>): <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="frac"><span class="num">(1-i)+(1+i)</span><span class="den">2√2</span></span> = <span class="frac"><span class="num">2</span><span class="den">4</span></span> = <strong><span class="frac"><span class="num">1</span><span class="den">2</span></span></strong></span>!</li><li>Bottom component (<span class="math">→ -1, | 1⟩</span>): <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="frac"><span class="num">(1-i)-(1+i)</span><span class="den">2√2</span></span> = <span class="frac"><span class="num">-2i</span><span class="den">4</span></span> = <strong>-<span class="frac"><span class="num">i</span><span class="den">2</span></span></strong></span>!</li></ul></li><li>Thus probabilities at <span class="math">t = 3</span>: <span class="math">P(+3) = <strong>12.5%</strong></span>, <span class="math">P(+1) = |<span class="frac"><span class="num">1</span><span class="den">2</span></span>|<sup>2</sup> + |<span class="frac"><span class="num">1+i</span><span class="den">4</span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">4</span></span> + <span class="frac"><span class="num">2</span><span class="den">16</span></span> = <strong>37.5%</strong></span>!</li></ul></li><li><strong>Step <span class="math">t = 4</span> (Center Peak Craters Below Classical <span class="math">37.5%</span>!):</strong> Multiply <span class="math">H</span> on <span class="math">t = 3</span> states at <span class="math">+1</span> (<span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0⟩ + <span class="frac"><span class="num">1+i</span><span class="den">4</span></span>| 1⟩</span>) and <span class="math">-1</span> (<span class="math"><span class="frac"><span class="num">-1+i</span><span class="den">4</span></span>| 0⟩ - <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 1⟩</span>), then shift: <ul><li>At <span class="math">x = 0</span>: <span class="math">+1</span> sends left-step (<span class="math">| 1⟩</span>) amplitude <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(<span class="frac"><span class="num">1</span><span class="den">2</span></span> - <span class="frac"><span class="num">1+i</span><span class="den">4</span></span>) = <span class="frac"><span class="num">1-i</span><span class="den">4√2</span></span></span>, while <span class="math">-1</span> sends right-step (<span class="math">| 0⟩</span>) amplitude <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(<span class="frac"><span class="num">-1+i</span><span class="den">4</span></span> - <span class="frac"><span class="num">i</span><span class="den">2</span></span>) = <span class="frac"><span class="num">-1-i</span><span class="den">4√2</span></span></span>, dropping center probability to <span class="math">P(0) = <span class="frac"><span class="num">2</span><span class="den">32</span></span> + <span class="frac"><span class="num">2</span><span class="den">32</span></span> = <strong>12.5%</strong></span> (just <strong><span class="math"><span class="frac"><span class="num">1</span><span class="den">3</span></span></span></strong> of classical <span class="math">37.5%</span>!).</li><li>At <span class="math">x = ± 2</span>: constructive path alignment spikes peaks to <strong><span class="math">P(± 2) = <strong>37.5%</strong></span></strong> (<span class="math"><span class="frac"><span class="num">3+i</span><span class="den">4√2</span></span></span> and <span class="math"><span class="frac"><span class="num">1+i</span><span class="den">4√2</span></span> ⇒ <span class="frac"><span class="num">10+2</span><span class="den">32</span></span> = <span class="frac"><span class="num">3</span><span class="den">8</span></span></span>), with outer tails <span class="math">P(± 4) = <strong>6.25%</strong></span>! Over <span class="math">t = 6–50</span>, destructive center interference punches <span class="math">P(0)</span> toward zero while shooting <strong>twin outer ballistic horns outward</strong>!</li></ul></li></ol>
+<h3>1.2 Fourier Dispersion &amp; Why Peaks Shoot Out at Exact Group Speed <span class="math">± <span class="frac"><span class="num">1</span><span class="den">√2</span></span></span>!</h3>
+<p><em>(Optional Wave-Mechanics / Calculus Bridge)</em> Why do the outer horns travel cleanly at <span class="math">≈ ± 0.707</span> lattice sites per step (<span class="math">σ<sub>QW</sub>(t) ≈ 0.54 t ∝ <strong>t<sup>1.0</sup></strong></span>)? Transform the lattice step operator <span class="math">U<sub>step</sub></span> into Fourier wavenumber space <span class="math">k ∈ [-π, π]</span> (diagonalizing translation <span class="math">x ± 1 ↔ e<sup>∓ i k</sup></span>):</p>
+<div class="math-block">U(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>e<sup>-ik</sup></span><span>e<sup>-ik</sup></span><span>e<sup>+ik</sup></span><span>-e<sup>+ik</sup></span></span></div>
+<p>Find its unit-circle eigenvalues <span class="math">λ = e<sup>-iω<sub>±</sub>(k)</sup></span> from the characteristic polynomial <span class="math">λ<sup>2</sup> - (Tr U)λ + det U = 0</span> with <span class="math">Tr U(k) = -√2 i sin k</span> and <span class="math">det U(k) = -1</span>:</p>
+<div class="math-block">λ<sup>2</sup> + √2 isin(k) λ - 1 = 0 ⇒ λ - λ<sup>-1</sup> = -2isinω<sub>±</sub>(k) = -√2 isin k</div>
+<p>Therefore, dividing by <span class="math">-2i</span> produces the exact Hadamard lattice dispersion and implicit derivative (group velocity <span class="math">v<sub>g</sub> = dω/dk</span>):</p>
+<div class="math-block">sinω<sub>±</sub>(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>sin k ⇒ Group Velocity  v<sub>g</sub>(k) = <span class="frac"><span class="num">dω</span><span class="den">dk</span></span> = ±<span class="frac"><span class="num">cos k</span><span class="den">√(2 - sin<sup>2</sup> k)</span></span></div>
+<p>Maximize <span class="math">| v<sub>g</sub>(k)|</span> cleanly with calculus (<span class="math">k = 0</span> and <span class="math">k = ±π</span>, where <span class="math">cos k = ± 1, sin k = 0</span>, while <span class="math">v<sub>g</sub>(±π/2) = 0</span>):</p>
+<div class="math-block"><span class="boxed-math">| v<sub>g</sub>|<sub>max</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ <strong>0.7071 sites/step</strong></span></div>
+<p>Look at that inflection point (<span class="math"><span class="frac"><span class="num">d<sup>2</sup>ω</span><span class="den">dk<sup>2</sup></span></span> = <span class="frac"><span class="num">d v<sub>g</sub></span><span class="den">dk</span></span> = 0</span> at <span class="math">k = 0</span> and <span class="math">±π</span>): long-wavelength / alternating-<span class="math">k</span> bands heap up together traveling steadily at <span class="math">± c/√2</span>—forming the exact <strong>twin ballistic Airy caustics</strong> observed in <strong>Project 2</strong> (<code>sigma_QW ~ t^1.0</code> reaching <span class="math">σ ≈ 54</span> cells at <span class="math">t = 100</span> steps, nearly <strong><span class="math">8×</span> wider</strong> than classical thermal diffusion <span class="math">σ<sub>heat</sub> ≈ 7.07</span>)!</p>
+<hr class="notes-rule">
+<h2 id="sec-2-continuous-time-quantum-walks-e-ilt-amp-how-decoherence-collapses-caustics" class="notes-h2">2. Continuous-Time Quantum Walks (<span class="math">e<sup>-iLt</sup></span>) &amp; How Decoherence Collapses Caustics</h2>
+<p>On an arbitrary engineering network graph <span class="math">G</span> (e.g., thermal node conductance matrix / <strong>graph Laplacian</strong> <span class="math">L = D - A</span>, where diagonal matrix <span class="math">D<sub>ii</sub></span> counts each node's degree/total connected edges and off-diagonal <span class="math">A<sub>ij</sub> ∈ {0, 1}</span> marks edges between nodes <span class="math">i</span> and <span class="math">j</span>), contrast the <strong>two</strong> continuous-time matrix exponential PDEs side by side:</p>
+<ul><li><strong>Classical Graph Heat Conduction (Parabolic / Dissipative):</strong> <span class="math"><span class="frac"><span class="num">d<strong>T</strong></span><span class="den">dt</span></span> = -α L <strong>T</strong> ⇒ <strong>T</strong>(t) = e<sup>-α L t</sup><strong>T</strong>(0)</span>. Real negative eigenvalues collapse high-<span class="math">k</span> spikes exponentially into flat uniform equilibrium (<span class="math">∑<sub>j</sub> T<sub>j</sub></span> conserved, entropy climbs!).</li><li><strong>Continuous-Time Quantum Walk (Unitary / Reversible):</strong> <span class="math">i<span class="frac"><span class="num">d<strong>ψ</strong></span><span class="den">dt</span></span> = L<strong>ψ</strong> ⇒ <strong>ψ</strong>(t) = e<sup>-i L t</sup><strong>ψ</strong>(0)</span>! Exactly like Lesson 2.3's Schrödinger equation on discrete nodes, probability flows back and forth perpetually without ever equilibrating!</li></ul>
+<h3>What Happens When <span class="math">T<sub>2</sub></span> Dephasing Noise Hits a Quantum Walk?</h3>
+<p>Now turn on phase-scrambling environment noise (<span class="math">T<sub>2</sub></span> dephasing with per-step coin flip/measurement probability <span class="math">p<sub>dec</sub> ∈ [0, 1]</span>):</p>
+<ul><li><strong>Coherent limit (<span class="math">p<sub>dec</sub> = 0</span>):</strong> Relative phases survive across 50+ steps, sustaining constructive outer horns (<span class="math">σ ∝ t<sup>1.0</sup></span>).</li><li><strong>Noisy limit (<span class="math">p<sub>dec</sub> → 1</span>):</strong> Measuring or randomizing coin phase after every step turns off wave interference completely—collapsing each step back into an ordinary <span class="math">50/50</span> classical random coin! The twin outer ballistic spikes <strong>sink smoothly down into a central Gaussian bell curve</strong>, and spreading exponent drops cleanly from <span class="math">t<sup>1.0</sup></span> straight back to diffusive <strong><span class="math">t<sup>0.5</sup></span></strong>!</li></ul>
+<div class="example-box"><p><strong>Worked Example 2 — Ballistic vs. Diffusive Spread Comparison at <span class="math">t = 40</span> and <span class="math">t = 400</span> Steps:</strong></p>
+<ol><li><strong>After <span class="math">t = 40</span> steps:</strong> <ul><li>Classical heat solver (<span class="math">r = 0.25</span>): <span class="math">σ<sub>heat</sub> = √(2(0.25)(40)) = √(20) ≈ <strong>4.47</strong></span> cells.</li><li>Coherent Hadamard walk (<span class="math">σ<sub>QW</sub> ≈ 0.54 t</span>): <span class="math">σ<sub>QW</sub> ≈ 0.54(40) = <strong>21.6</strong></span> cells (<span class="math">∼ 4.8×</span> wider!).</li></ul></li><li><strong>After <span class="math">t = 400</span> steps (<span class="math">10×</span> more time):</strong> <ul><li>Classical diffusion grows only <span class="math">√(10)×</span> to <span class="math">√(200) ≈ <strong>14.14</strong></span> cells.</li><li>Coherent walk grows full <span class="math">10×</span> to <span class="math">0.54(400) = <strong>216</strong></span> cells (<span class="math">&gt; <strong>15×</strong></span> wider)—unless <span class="math">T<sub>2</sub></span> coherence runs out before 400 gates!</li></ul></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-3-physics-integrity-check-quantum-walks-target-search-o-n-not-heat-pdes" class="notes-h2">3. Physics Integrity Check: Quantum Walks Target Search (<span class="math">O(√N)</span>), NOT Heat PDEs!</h2>
+<ul><li><strong>Never Confuse Parabolic Dissipation with Unitary Waves:</strong> Classical heat conduction (<span class="math">∂<sub>t</sub> T = α∇<sup>2</sup> T</span>) is irreversible, non-unitary (<span class="math">e<sup>-α L t</sup></span> shrinks high-frequency modes to zero!), and approaches steady state. Any unitary circuit (<span class="math">U† U = I</span>) preserves <span class="math">∑ |ψ<sub>j</sub>|<sup>2</sup> = 1</span> forever and <strong>cannot</strong> naturally dissipate toward thermal equilibrium without coupling ancilla bath sinks!</li><li><strong>Real Algorithmic Role (Grover &amp; Spatial Search):</strong> Quantum walks achieve genuine quadratic <strong><span class="math">O(√N)</span> speedup</strong> over classical <span class="math">O(N)</span> search on marked spatial graphs, glued trees, and triangle/element-distinctness queries (mirroring Grover amplitude amplification)—while standard industrial heat-conduction finite-difference/FEM meshes remain overwhelmingly faster and simpler on classical CPUs/GPUs!</li></ul>
+<div class="example-box"><p><strong>Worked Example 3 — Spatial Search Step Count (<span class="math">N = 1,000,000</span> Marked Node Query vs. Heat Solver):</strong> Finding one faulty finite-element node inside an unstructured <span class="math">N = 10<sup>6</sup></span>-node graph classically averages <span class="math">N/2 = 500,000</span> queries. A unitary marked-node quantum walk (or Grover diffusion operator <span class="math">≈ <span class="frac"><span class="num">π</span><span class="den">4</span></span>√N</span>) isolates the marked node in <span class="math"><span class="frac"><span class="num">π</span><span class="den">4</span></span>√(10<sup>6</sup>) ≈ <strong>785</strong></span> coherent oracle queries—provided every step preserves coherence across <span class="math">1000×</span> gate layers (<span class="math">T<sub>2</sub></span> + low <span class="math">ε<sub>2</sub></span>!), whereas solving steady-state conduction across all <span class="math">10<sup>6</sup></span> temperatures still requires outputting <span class="math">10<sup>6</sup></span> floats (blocked by Module 1's <span class="math">O(1/ε<sup>2</sup>)</span> No-Cloning sampling ceiling!).</p></div>
+<hr class="notes-rule">
+<h2 id="sec-4-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">4. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Concept / Law</th><th>Mathematical Formula</th><th>Scaling / Limit</th><th>Engineering Comparison</th></tr></thead><tbody><tr><td>1D Explicit Heat Stencil</td><td><span class="math">T<sub>j</sub><sup>k+1</sup> = r T<sub>j-1</sub><sup>k</sup> + (1-2r) T<sub>j</sub><sup>k</sup> + r T<sub>j+1</sub><sup>k</sup></span></td><td>Stable iff <span class="math">r = <span class="frac"><span class="num">αΔ t</span><span class="den">Δ x<sup>2</sup></span></span> ≤ 0.5</span></td><td>Reduces to fair coin walk at <span class="math">r = 0.5</span></td></tr><tr><td>Classical Diffusive Spread</td><td><span class="math">σ<sub>heat</sub>(t) = √(2 r t)</span></td><td><span class="math">∝ <strong>t<sup>0.5</sup></strong></span> (central Gaussian bell)</td><td>Random Brownian / thermal ink spread</td></tr><tr><td>Discrete Hadamard Walk</td><td><span class="math">U<sub>step</sub> = S<sub>shift</sub>(I⊗ H)</span>, symmetric coin <span class="math"><span class="frac"><span class="num">| 0⟩ + i| 1⟩</span><span class="den">√2</span></span></span></td><td><span class="math">σ<sub>QW</sub>(t) ≈ 0.54 t ∝ <strong>t<sup>1.0</sup></strong></span></td><td>Unitary interference clears center, builds horns</td></tr><tr><td>Walk Fourier Caustic Speed</td><td><span class="math">sinω<sub>±</sub>(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>sin k</span>, <span class="math">v<sub>max</sub> = |<span class="frac"><span class="num">dω</span><span class="den">dk</span></span>|<sub>max</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span></span></td><td>Outer peaks travel at <span class="math">± 0.707 cells/step</span></td><td>Coherent wave-group caustic (stationary inflection)</td></tr><tr><td>Continuous-Time Walk vs. Heat</td><td><span class="math">e<sup>-i L t</sup><strong>ψ</strong><sub>0</sub></span> vs. <span class="math">e<sup>-α L t</sup><strong>T</strong><sub>0</sub></span></td><td>Reversibly oscillates vs. equilibrates</td><td>Schrödinger graph wave vs. thermal RC network</td></tr><tr><td>Decoherence Crossover</td><td>Phase randomization probability <span class="math">p<sub>dec</sub> ∈ (0, 1]</span></td><td>Horns vanish <span class="math">→ σ ∝ √t</span></td><td>Random scattering turns laser into glow</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-common-misconceptions-amp-engineering-pitfalls" class="notes-h2">5. Common Misconceptions &amp; Engineering Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Why It Fails</th><th>Correct Quantum Principle</th></tr></thead><tbody><tr><td><em>"Because quantum walks spread linearly (<span class="math">σ ∝ t</span>), they solve heat conduction exponentially faster than FEA."</em></td><td>Heat diffusion is dissipative (<span class="math">e<sup>-α Lt</sup></span>), whereas quantum walks are strictly unitary (<span class="math">e<sup>-iLt</sup></span>) and also give quadratic (<span class="math">t</span> vs <span class="math">√t</span>), not exponential, spreading!</td><td>Quantum walks provide <span class="math">O(√N)</span> speedups for <strong>marked-node graph search</strong>, not replacing dissipative Fourier cooling PDEs.</td></tr><tr><td><em>"Starting a Hadamard walk in <span class="math">| 0⟩</span> always spreads symmetrically Left and Right."</em></td><td><span class="math">H| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>, <span class="math">H| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩)</span> assigns <span class="math">+1</span> right vs <span class="math">-1</span> left signs, skewing constructive interference rightward!</td><td>Mirror symmetry <span class="math">P(-x) = P(+x)</span> requires complex symmetric coin <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span> (or balanced <span class="math">Y</span>-coin).</td></tr><tr><td><em>"You can inspect which direction the quantum walker moved at step 10 and still get ballistic <span class="math">σ ∝ t</span>."</em></td><td>Measuring coin position collapses path interference, destroying <span class="math">ψ<sub>left</sub> ↔ ψ<sub>right</sub></span> cancellation!</td><td>Repeated coin measurement reduces the quantum walk literally to a classical diffusive <span class="math">√t</span> walk.</td></tr><tr><td><em>"Explicit heat FD works identically cleanly at CFL <span class="math">r = 0.75</span>."</em></td><td>Negative center weight <span class="math">1 - 2(0.75) = -0.5</span> explodes alternating positive/negative spikes!</td><td>Explicit 1D FD stability strictly requires <span class="math">r = <span class="frac"><span class="num">αΔ t</span><span class="den">Δ x<sup>2</sup></span></span> ≤ 0.5</span>.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-self-check-practice-problems-worked-step-by-step" class="notes-h2">6. Self-Check Practice Problems (Worked Step-by-Step)</h2>
+<h3>Problem 1 — Explicit Heat Conduction CFL Check &amp; Thermal Flash Diffusion</h3>
+<p>An aluminum rod (<span class="math">α<sub>Al</sub> = 9.7 × 10<sup>-5</sup> m<sup>2</sup>/s</span>) is meshed on <span class="math">Δ x = 2.0 mm = 2.0 × 10<sup>-3</sup> m</span> for an explicit 1D transient heat simulation.</p>
+<ol><li>Compute the maximum stable time step <span class="math">Δ t<sub>max</sub></span> allowed by the CFL stability bound <span class="math">r = <span class="frac"><span class="num">αΔ t</span><span class="den">Δ x<sup>2</sup></span></span> ≤ 0.5</span>.</li><li>Choose <span class="math">Δ t = 10 ms = 0.010 s</span>. Compute exact <span class="math">r</span>, verify stability, and calculate the thermal RMS pulse half-width <span class="math">σ<sub>heat</sub></span> in <strong>millimeters</strong> after <span class="math">t<sub>steps</sub> = 200</span> timesteps (<span class="math">2.0 s</span> total real time)!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Maximum stable CFL timestep (<span class="math">Δ x<sup>2</sup> = 4.0 × 10<sup>-6</sup> m<sup>2</sup></span>):</strong> <div class="math-block">Δ t<sub>max</sub> = <span class="frac"><span class="num">0.5 Δ x<sup>2</sup></span><span class="den">α<sub>Al</sub></span></span> = <span class="frac"><span class="num">0.5(4.0 × 10<sup>-6</sup> m<sup>2</sup>)</span><span class="den">9.7 × 10<sup>-5</sup> m<sup>2</sup>/s</span></span> ≈ <strong>0.0206 s = 20.6 ms</strong></div></li><li><strong>At <span class="math">Δ t = 10 ms</span> (<span class="math">200</span> steps):</strong> <div class="math-block">r = <span class="frac"><span class="num">(9.7 × 10<sup>-5</sup>)(0.010)</span><span class="den">4.0 × 10<sup>-6</sup></span></span> = <strong>0.2425 ≤ 0.5</strong>   (strictly stable!)</div>
+<p>Dimensionless RMS spread in grid cells:</p>
+<div class="math-block">σ<sub>cells</sub> = √(2 r N<sub>steps</sub>) = √(2(0.2425)(200)) = √(97.0) ≈ 9.849 cells</div>
+<p>Multiply by <span class="math">Δ x = 2.0 mm</span> (matching continuous continuum formula <span class="math">√(2α t<sub>phys</sub>) = √(2(9.7× 10<sup>-5</sup>)(2.0)) = <strong>19.70 mm</strong></span> cleanly!):</p>
+<div class="math-block">σ<sub>phys</sub> = 9.849 × 2.0 mm ≈ <strong>19.70 mm</strong> ✓</div></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 2 — Detecting Asymmetric Drift When Starting a Hadamard Walk in Real <span class="math">| 0⟩</span></h3>
+<p>Instead of the complex coin <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + i| 1⟩)</span>, initialize a walker at <span class="math">x = 0</span> purely in real coin state <span class="math">|ψ<sub>0</sub>⟩ = | 0⟩ ⊗ | 0⟩</span>.</p>
+<ol><li>Compute the exact position probabilities <span class="math">P(x)</span> at step <span class="math">t = 1</span>, <span class="math">t = 2</span>, and <span class="math">t = 3</span>.</li><li>Verify <span class="math">P(-3)</span> vs. <span class="math">P(+3)</span> and <span class="math">P(-1)</span> vs. <span class="math">P(+1)</span> at <span class="math">t = 3</span>: why does probability bias heavily toward the <strong>right</strong> (<span class="math">x &gt; 0</span>)? <em>(Track signs carefully on <span class="math">H| 1⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - | 1⟩)</span>!)</em></li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Trace real-coin walk <span class="math">t = 1 → 3</span>:</strong> <ul><li><strong><span class="math">t = 1</span>:</strong> <span class="math">H| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)  —[shift]→  <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| +1, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| -1, 1⟩</span>. (Probabilities <span class="math">50%, 50%</span> still look balanced!)</li><li><strong><span class="math">t = 2</span>:</strong> <ul><li>From <span class="math">+1</span> (<span class="math">H| 0⟩ = <span class="frac"><span class="num">| 0⟩ + | 1⟩</span><span class="den">√2</span></span></span>): sends <span class="math">+<span class="frac"><span class="num">1</span><span class="den">2</span></span>| +2, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0, 1⟩</span>.</li><li>From <span class="math">-1</span> (<span class="math">H| 1⟩ = <span class="frac"><span class="num">| 0⟩ - | 1⟩</span><span class="den">√2</span></span></span>): sends <span class="math">+<span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0, 0⟩ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>| -2, 1⟩</span>.</li><li>Total at <span class="math">t = 2</span>: <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>| +2, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0, 1⟩ - <span class="frac"><span class="num">1</span><span class="den">2</span></span>| -2, 1⟩ ⇒ P(± 2)=25%, P(0)=50%</span>.</li></ul></li><li><strong><span class="math">t = 3</span> (Signs interfere asymmetrically!):</strong> <ul><li>From <span class="math">+2</span>: <span class="math">+<span class="frac"><span class="num">1</span><span class="den">2√2</span></span>| +3, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2√2</span></span>| +1, 1⟩</span>.</li><li>From <span class="math">0</span> (<span class="math">H(<span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 1⟩) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>| 0⟩ + 0| 1⟩</span> — <strong>Notice <span class="math">| 1⟩</span> CANCELED TO ZERO at center!</strong>): sends <span class="math">+<span class="frac"><span class="num">1</span><span class="den">√2</span></span>| +1, 0⟩ + <strong>0</strong>| -1, 1⟩</span>!</li><li>From <span class="math">-2</span>: <span class="math">-<span class="frac"><span class="num">1</span><span class="den">2√2</span></span>| -1, 0⟩ + <span class="frac"><span class="num">1</span><span class="den">2√2</span></span>| -3, 1⟩</span>.</li></ul></li></ul></li><li><strong>Collect final probabilities at <span class="math">t = 3</span>:</strong> <ul><li><span class="math">P(+3) = <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <strong>12.5%</strong></span></li><li><span class="math">P(+1) = |<span class="frac"><span class="num">1</span><span class="den">√2</span></span>|<sup>2</sup> + |<span class="frac"><span class="num">1</span><span class="den">2√2</span></span>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> + <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <strong>62.5%</strong></span>!</li><li><span class="math">P(-1) = | -<span class="frac"><span class="num">1</span><span class="den">2√2</span></span>|<sup>2</sup> + 0 = <strong>12.5%</strong></span>!</li><li><span class="math">P(-3) = <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <strong>12.5%</strong></span></li></ul>
+<p>Check normalization: <span class="math">12.5% + 62.5% + 12.5% + 12.5% = <strong>100.0%</strong> ✓</span>! Notice real <span class="math">| 0⟩</span> cancelled the <span class="math">-1</span> left-moving path at <span class="math">x=0</span>, throwing <strong><span class="math"><strong>75%</strong></span> of the entire wavepacket onto positive <span class="math">x &gt; 0</span></strong>!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 3 — Deriving Peak Quantum Walk Horn Speed From <span class="math">U(k)</span> Eigenvalues</h3>
+<p>Using the exact Hadamard walk dispersion <span class="math">sinω(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>sin k</span>:</p>
+<ol><li>Differentiate implicitly with respect to <span class="math">k</span> to derive <span class="math">v<sub>g</sub>(k) = <span class="frac"><span class="num">dω</span><span class="den">dk</span></span> = ± <span class="frac"><span class="num">cos k</span><span class="den">√(2 - sin<sup>2</sup> k)</span></span></span>.</li><li>Evaluate <span class="math">| v<sub>g</sub>|</span> at <span class="math">k = 0</span>, <span class="math">k = π/4</span>, and <span class="math">k = π/2</span>, explaining physically why wave packets pile up at <span class="math">k = 0</span> and <span class="math">k = ±π</span>!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Implicit differentiation:</strong> Start from <span class="math">sinω(k) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>sin k</span>: <div class="math-block">cosω <span class="frac"><span class="num">dω</span><span class="den">dk</span></span> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>cos k ⇒ <span class="frac"><span class="num">dω</span><span class="den">dk</span></span> = <span class="frac"><span class="num">cos k</span><span class="den">√2cosω</span></span></div>
+<p>Use Pythagorean identity <span class="math">cosω = ±√(1 - sin<sup>2</sup>ω) = ±√(1 - <span class="frac"><span class="num">1</span><span class="den">2</span></span>sin<sup>2</sup> k) = ±<span class="frac"><span class="num">1</span><span class="den">√2</span></span>√(2 - sin<sup>2</sup> k)</span>:</p>
+<div class="math-block">v<sub>g</sub>(k) = ±<span class="frac"><span class="num">cos k</span><span class="den">√2(<span class="frac"><span class="num">1</span><span class="den">√2</span></span>√(2 - sin<sup>2</sup> k))</span></span> = <strong>±<span class="frac"><span class="num">cos k</span><span class="den">√(2 - sin<sup>2</sup> k)</span></span></strong> ✓</div></li><li><strong>Check numerical velocities:</strong> <ul><li>At <span class="math">k = 0</span> (<span class="math">cos 0 = 1, sin 0 = 0</span>): <span class="math">| v<sub>g</sub>(0)| = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ <strong>0.7071</strong></span>! Because <span class="math"><span class="frac"><span class="num">d v<sub>g</sub></span><span class="den">dk</span></span> = 0</span> (dispersion inflection!) right at <span class="math">k = 0</span> (and <span class="math">±π</span>), a broad band of adjacent wavenumbers travels at the <strong>identical extreme speed <span class="math">± c/√2</span></strong>, piling up into Project 2's sharp twin outer ballistic horns!</li><li>At <span class="math">k = π/4</span> (<span class="math">sin = cos = <span class="frac"><span class="num">√2</span><span class="den">2</span></span></span>): <span class="math">| v<sub>g</sub>| = <span class="frac"><span class="num">1/√2</span><span class="den">√(2 - 0.5)</span></span> = <span class="frac"><span class="num">1</span><span class="den">√3</span></span> ≈ <strong>0.577</strong></span>.</li><li>At <span class="math">k = π/2</span> (<span class="math">cos = 0, sin = 1</span>): <span class="math">v<sub>g</sub>(π/2) = <strong>0</strong></span> (standing mode!).</li></ul></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 4 — Continuous-Time Graph Heat vs. Continuous-Time Quantum Walk on 2 Nodes</h3>
+<p>Take the simplest 2-node connected thermal bar (<span class="math">L = <span class="mat mat-2"><span>+1</span><span>-1</span><span>-1</span><span>+1</span></span></span>, eigenvalues <span class="math">λ<sub>0</sub> = 0</span> symmetric <span class="math">[1, 1]<sup>T</sup>/√2</span> and <span class="math">λ<sub>1</sub> = 2</span> antisymmetric <span class="math">[1, -1]<sup>T</sup>/√2</span>). Start with all heat/probability at Node 1 (<span class="math"><strong>v</strong>(0) = [1, 0]<sup>T</sup> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>e</strong><sub>0</sub> + <span class="frac"><span class="num">1</span><span class="den">√2</span></span><strong>e</strong><sub>1</sub></span>).</p>
+<ol><li>Compute the classical heat temperatures <span class="math"><strong>T</strong>(t) = e<sup>-α L t</sup><strong>v</strong>(0)</span> (<span class="math">α = 1</span>) at <span class="math">t → ∞</span>.</li><li>Compute the continuous-time quantum walk probabilities <span class="math">P<sub>1</sub>(t), P<sub>2</sub>(t)</span> under <span class="math"><strong>ψ</strong>(t) = e<sup>-i L t</sup><strong>v</strong>(0)</span>: does it ever reach steady state?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Classical dissipative heat (<span class="math">e<sup>-L t</sup></span>):</strong> <div class="math-block"><strong>T</strong>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> e<sup>0</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1</span><span>-1</span></span> e<sup>-2 t</sup> = <span class="mat mat-1"><span><span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 + e<sup>-2t</sup>)</span><span><span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 - e<sup>-2t</sup>)</span></span></div>
+<p>As <span class="math">t → ∞</span>, <span class="math">e<sup>-2t</sup> → 0</span>, settling irreversibly into flat thermal equilibrium <strong><span class="math">[0.50,  0.50]<sup>T</sup></span></strong>!</p></li><li><strong>Continuous-time unitary quantum walk (<span class="math">e<sup>-i L t</sup></span>):</strong> Swap <span class="math">e<sup>-2t</sup> → e<sup>-2it</sup></span>: <div class="math-block"><strong>ψ</strong>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-1"><span>1 + e<sup>-2it</sup></span><span>1 - e<sup>-2it</sup></span></span> ⇒ P<sub>1</sub>(t) = cos<sup>2</sup>(t),    P<sub>2</sub>(t) = sin<sup>2</sup>(t)</div>
+<p>Instead of settling at <span class="math">[0.5, 0.5]<sup>T</sup></span>, the quantum probability <strong>sloshes forever</strong> between Node 1 (<span class="math">P<sub>1</sub>=1</span> at <span class="math">t=0, π</span>) and Node 2 (<span class="math">P<sub>2</sub>=1</span> at <span class="math">t=π/2, 3π/2</span>)—illustrating unmistakably why unitary walks cannot mimic entropy-increasing heat dissipation!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-7-summary-amp-bridge-forward-to-module-4-me-quantum-algorithms-hhl-vqe-qaoa-amp-qlbm" class="notes-h2">7. Summary &amp; Bridge Forward to Module 4 (ME Quantum Algorithms: HHL, VQE, QAOA &amp; QLBM)</h2>
+<ul><li><strong>Diffusive vs. Ballistic Spreading:</strong> Classical random walks &amp; explicit heat FD (<span class="math">r ≤ 0.5</span>) grow diffusively (<span class="math">σ ∝ √t</span>); unitary Hadamard walks interfere constructively along <span class="math">± 0.707</span> Fourier caustics (<span class="math">σ ∝ t</span>) until <span class="math">T<sub>2</sub></span> dephasing restores diffusion.</li><li><strong>Physics Guardrail:</strong> Coherent quantum walks drive quadratic search speedups (<span class="math">O(√N)</span>), not free parabolic heat PDE acceleration.</li><li><strong>Verify Live &amp; Module 4 Ahead:</strong> Explore the live Hadamard vs. Heat Diffusion <code>&lt;canvas&gt;</code> in <code>web/lesson_08.html</code> and run <code>projects/project_02_quantum_walk_heat_diffusion/</code>, then advance to <strong>Module 4 (<code>lesson_09.html</code>) — Mechanical Engineering Quantum Algorithms: HHL (<span class="math">Ku = f</span>), VQE, QAOA Truss Optimization &amp; Quantum LBM CFD</strong>!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 3, Lesson 4 · Paired with Project 2",
+    "audioSrc": "audio/l08_slide_01.mp3",
+    "narration": "Welcome to Lesson 4, our finale for Module 3—paired directly with Project 2! Today we pit a classic one-D finite-difference heat pulse against a coherent quantum Galton walk, watching root-t diffusion race linear-t wave interference!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quantum Random Walks &amp; Diffusive Transport</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">1D Thermal Conduction (σ ∝ √t) vs. Coherent Hadamard Walk (σ ∝ t)</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Explicit Heat FTCS:</strong> Averages neighbor temperatures positively ⇒ spreads slowly as √(2rt).</li>\n                <li><strong>Hadamard Quantum Walk:</strong> Flips a quantum coin unitarily ⇒ path phases interfere into twin outer peaks (~t)!</li>\n                <li><strong>Project 2 Check:</strong> Both NumPy &amp; 4-qubit Qiskit confirm σ<sub>heat</sub> ∝ t⁰·⁵⁰⁰ vs. σ<sub>QW</sub> ∝ t⁰·⁹⁹⁰!</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 3.4 Three Pillars: 1D Heat Diffusion, Quantum Galton Walk, Decoherence Transition\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Heat (√t)</text>\n      <path d=\"M 18 96 Q 60 36 102 96\" fill=\"#dbeafe\" stroke=\"#0f4c81\" stroke-width=\"2.2\"/>\n      <text x=\"60\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">σ = √(2rt)</text>\n      <text x=\"60\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Bell curve peak</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">CFL limit r ≤ 0.5</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Walk (t)</text>\n      <polyline points=\"136,96 150,48 164,88 196,88 210,48 224,96\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">σ ≈ 0.541 t</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Twin outer peaks</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Wave interference</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Noise Wall</text>\n      <path d=\"M 262 88 Q 300 50 338 88\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">T₂ kills horns!</text>\n      <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Drops back to</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">diffusive √t</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#475569\">Project 2: Comparing diffusive heat transfer against ballistic quantum walks</text>\n    </svg><div class=\"svg-caption\">Wave interference turns √t diffusion into linear-time ballistic propagation</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Heat CFL r≤0.5",
+    "subtitle": "Worked Example 0 · 1D Finite-Difference Stencil & Stability",
+    "audioSrc": "audio/l08_slide_02.mp3",
+    "narration": "First check our classical Forward-Time Central-Space heat stencil, where Fourier number r equals alpha delta-t over delta-x squared. Stability demands non-negative weights—locking r at or below zero point five! At r equals zero point two five, one hundred steps spread heat merely seven cells wide!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Classical 1D Heat Stencil (FTCS)</h3>\n              <p style=\"margin:0;\">Dimensionless Fourier step number <strong>r = α Δt / Δx²</strong> (diffusivity α, time step Δt, grid spacing Δx):</p>\n              <div class=\"math-block\">\n                T<sub>j</sub><sup>(k+1)</sup> = r·T<sub>j−1</sub><sup>k</sup> + (1 − 2r)·T<sub>j</sub><sup>k</sup> + r·T<sub>j+1</sub><sup>k</sup><br>\n                CFL stability: 1 − 2r ≥ 0 ⇒ <strong>r ≤ 0.5</strong> &nbsp;|&nbsp; RMS width: <strong>σ<sub>heat</sub> = √(2rt)</strong>\n              </div>\n              <p style=\"margin:0;\">At r = 0.25 and t = 100 steps: σ<sub>heat</sub> = √(2 × 0.25 × 100) = √50 ≈ <strong>7.07 cells</strong>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"1D Explicit Finite-Difference Heat Stencil and CFL Condition\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"84\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Heat Stencil (FTCS): T_j^(k+1) = r T_(j−1) + (1−2r)T_j + r T_(j+1)</text>\n      <rect x=\"52\" y=\"46\" width=\"66\" height=\"32\" rx=\"5\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"85\" y=\"66\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">r (left)</text>\n      <rect x=\"147\" y=\"46\" width=\"66\" height=\"32\" rx=\"5\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"66\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">1 − 2r (mid)</text>\n      <rect x=\"242\" y=\"46\" width=\"66\" height=\"32\" rx=\"5\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"275\" y=\"66\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">r (right)</text>\n\n      <rect x=\"8\" y=\"104\" width=\"166\" height=\"106\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"124\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">CFL Limit: 1 − 2r ≥ 0</text>\n      <text x=\"91\" y=\"150\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">Stable ⇔ r ≤ 0.5!</text>\n      <text x=\"91\" y=\"176\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Weights stay non-negative</text>\n      <text x=\"91\" y=\"194\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">&amp; conserve heat = 1.00</text>\n\n      <rect x=\"186\" y=\"104\" width=\"166\" height=\"106\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">r = 0.25 at t = 100</text>\n      <text x=\"269\" y=\"150\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">σ_heat = √(2 · 0.25 · 100)</text>\n      <text x=\"269\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">= √50 ≈ 7.07 cells</text>\n      <text x=\"269\" y=\"195\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">(Slow diffusive √t law)</text>\n    </svg><div class=\"svg-caption\">Positive stencil weights force heat conduction onto slow √t spreading</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. √t vs t Physics",
+    "subtitle": "Why Complex Path Amplitudes Outrun Classical Coin Tosses",
+    "audioSrc": "audio/l08_slide_03.mp3",
+    "narration": "Why does classical diffusion crawl like square root of t while a quantum walk sprints linearly with t? Classical probabilities are all positive, piling up near the center! Complex quantum amplitudes cancel cleanly in the middle and reinforce along twin outer peaks!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Why Amplitudes Spread Quadratically Faster</h3>\n              <ul>\n                <li><strong>Classical Diffusion:</strong> Positive probability weights always add—meandering paths crowd near x = 0.</li>\n                <li><strong>Quantum Walk:</strong> Amplitudes carry signs (+, −, ±i) that cancel near the middle and construct twin wave caustics moving outward at <strong>±t/√2</strong>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Classical Coin Flip Addition vs Quantum Amplitude Cancellation\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical Walk: Adds +</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">All probabilities ≥ 0</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Left &amp; right steps fight</text>\n      <text x=\"91\" y=\"114\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">back toward x = 0</text>\n      <rect x=\"26\" y=\"150\" width=\"130\" height=\"38\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"173\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">Center Gaussian √t</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Quantum Walk: Cancels!</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Amplitudes (+, −, ±i)</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Cancel out near middle</text>\n      <text x=\"269\" y=\"114\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Reinforce at outer ±t/√2!</text>\n      <rect x=\"204\" y=\"150\" width=\"130\" height=\"38\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"269\" y=\"173\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#ffffff\">Twin Horns ~ t¹·⁰</text>\n    </svg><div class=\"svg-caption\">Destructive cancellation near origin vs. constructive interference at ballistic edges</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. Coin Algebra",
+    "subtitle": "Worked Example 1 · Symmetric Walk with (|0⟩ + i|1⟩)/√2",
+    "audioSrc": "audio/l08_slide_04.mp3",
+    "narration": "Let's trace step one with pure basic algebra! Start at x equals zero with symmetric coin zero plus i one over root two. Apply Hadamard H to the coin, then conditional shift S—moving coin zero right to plus one and coin one left to minus one—splitting probability cleanly fifty-fifty right and left!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Symmetric Step 1 (Coin H + Shift S)</h3>\n              <p style=\"margin:0;\">Start at x = 0 with (|0⟩+i|1⟩)/√2, apply coin H, then conditional shift <strong>S|x,0⟩ = |x+1,0⟩</strong> and <strong>S|x,1⟩ = |x−1,1⟩</strong>:</p>\n              <div class=\"math-block\">\n                H(|0⟩ + i|1⟩)/√2 = ((1+i)/2)|0⟩ + ((1−i)/2)|1⟩<br>\n                Shift S gives <strong>50% at x = +1</strong> (|(1+i)/2|²=0.5) &amp; <strong>50% at x = −1</strong> (|(1−i)/2|²=0.5)!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Symmetric Quadrature Coin (|0> + i|1>)/sqrt(2) Balancing Quantum Walk\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"62\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Step 1: Apply Coin H to Symmetric Seed (|0⟩ + i|1⟩)/√2</text>\n      <text x=\"180\" y=\"53\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">H · (|0⟩ + i|1⟩)/√2 = ((1 + i)/2)|0⟩ + ((1 − i)/2)|1⟩</text>\n\n      <rect x=\"8\" y=\"82\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Right Shift x = +1 (|0⟩)</text>\n      <text x=\"91\" y=\"132\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|(1 + i)/2|² = (1 + 1)/4</text>\n      <text x=\"91\" y=\"162\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">P(+1) = 50.0% ✓</text>\n\n      <rect x=\"186\" y=\"82\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Left Shift x = −1 (|1⟩)</text>\n      <text x=\"269\" y=\"132\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|(1 − i)/2|² = (1 + 1)/4</text>\n      <text x=\"269\" y=\"162\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">P(−1) = 50.0% ✓</text>\n    </svg><div class=\"svg-caption\">The +i coin factor keeps left and right shifts mirror-symmetric forever</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Video: Walk Race",
+    "subtitle": "Conceptual Video Checkpoint 1 · Classical Bell vs. Quantum Horns (8s)",
+    "takeaway": "Conceptual visualization: Heat pulses relax into a central Gaussian (~sqrt(t)), while coherent quantum walks split into twin outward ballistic horns (~t).",
+    "narration": "Heat pulses spread lazily into a center bell curve like root-t! Coherent quantum walks cancel the middle and race twin interference peaks outward linearly with time!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. Analytic Steps 3 & 4",
+    "subtitle": "Worked Example 2 · Exact Qiskit t = 3 & First Origin Dip at t = 4",
+    "audioSrc": "audio/l08_slide_06.mp3",
+    "narration": "Step forward to t equals three and t equals four in Project 2! At t equals three, probabilities sit at twelve point five, thirty-seven point five, thirty-seven point five, and twelve point five percent, matching Qiskit to machine precision. Then at step four, destructive interference carves out a sharp origin dip of twelve point five percent while twin peaks shoot to thirty-seven point five percent each!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Project 2 Benchmark: t = 3 &amp; t = 4 Divergence</h3>\n              <div class=\"math-block\">\n                • <strong>Step t = 3 (Exact Qiskit Check):</strong> P(±3) = <strong>12.5%</strong>, P(±1) = <strong>37.5%</strong>!<br>\n                • <strong>Step t = 4 (Cancellation!):</strong> Middle amplitudes cancel to <strong>P(0) = 12.5%</strong> (Classical = 37.5%) while twin horns surge to <strong>P(±2) = 37.5%</strong>!\n              </div>\n              <p style=\"margin:0;\">Verified cleanly against Qiskit's 4-qubit Statevector walk circuit in Project 2!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Exact Project 2 Step t=3 and Step t=4 Profiles Showing Origin Dip\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Project 2 Exact Step t = 3 vs. Interference Dip at t = 4</text>\n\n      <rect x=\"20\" y=\"44\" width=\"154\" height=\"122\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"97\" y=\"63\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Exact Step t = 3</text>\n      <text x=\"97\" y=\"88\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">x = −3 : 12.5% (1/8)</text>\n      <text x=\"97\" y=\"108\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">x = −1 : 37.5% (3/8)</text>\n      <text x=\"97\" y=\"128\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">x = +1 : 37.5% (3/8)</text>\n      <text x=\"97\" y=\"148\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">x = +3 : 12.5% (1/8)</text>\n\n      <rect x=\"186\" y=\"44\" width=\"154\" height=\"122\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"263\" y=\"63\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Step t = 4 Divergence!</text>\n      <text x=\"263\" y=\"88\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">±4 : 6.25% each</text>\n      <text x=\"263\" y=\"108\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">±2 : 37.5% Twin Horns!</text>\n      <text x=\"263\" y=\"128\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">x = 0 : 12.5% Center Dip</text>\n      <text x=\"263\" y=\"148\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">(vs Classical 37.5% Peak!)</text>\n\n      <text x=\"180\" y=\"191\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Exact mirror symmetry P(−x) = P(+x) verified against Qiskit 4-qubit circuit ✓</text>\n    </svg><div class=\"svg-caption\">Verified step t=3 probabilities &amp; step t=4 center cancellation dip</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. t=40 & t=1000",
+    "subtitle": "How Linear t¹ Outruns Diffusive t⁰·⁵ by Orders of Magnitude",
+    "audioSrc": "audio/l08_slide_07.mp3",
+    "narration": "Look at how fast those exponents diverge! By step one thousand, classical heat only spreads twenty-two cells wide, while the ballistic quantum walk rockets past five hundred forty-one cells—a quadratic step-count advantage!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quadratic Scaling Spread: t = 40 vs. t = 1,000</h3>\n              <ul>\n                <li><strong>At t = 40:</strong> Heat width σ = 4.47 cells vs. Quantum walk σ = <strong>21.66 cells</strong>!</li>\n                <li><strong>At t = 1,000:</strong> Heat σ = 22.4 cells vs. Quantum walk σ ≈ <strong>541 cells</strong> (24× wider)!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Quadratic Width Advantage Across Time t\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11.2\" font-weight=\"700\" fill=\"#0f4c81\">Why Exponent 1.0 vs. 0.5 Diverges Rapidly</text>\n\n      <rect x=\"24\" y=\"54\" width=\"146\" height=\"62\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"97\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">At t = 40 steps:</text>\n      <text x=\"97\" y=\"98\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Heat σ = 4.47 vs Walk σ = 21.66</text>\n\n      <rect x=\"190\" y=\"54\" width=\"146\" height=\"62\" rx=\"7\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <text x=\"263\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">At t = 1,000 steps:</text>\n      <text x=\"263\" y=\"98\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Heat σ = 22.4 vs Walk σ = 541!</text>\n\n      <rect x=\"24\" y=\"132\" width=\"312\" height=\"58\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"180\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">To travel distance L = 100 cells:</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">Classical walk needs O(L²) = 10,000 steps · Quantum walk needs O(L) ≈ 185 steps!</text>\n    </svg><div class=\"svg-caption\">Log-log Project 2 slopes confirm t^0.500 vs t^0.990 scaling cleanly</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. Noise Collapse",
+    "subtitle": "Bridge to Lesson 3.3 · How Decoherence Kills Twin Horns",
+    "audioSrc": "audio/l08_slide_08.mp3",
+    "narration": "Now test decoherence! If phase noise T-two scrambles the coin's clock angle along the lattice—or if you peek by measuring the coin at every step—destructive cancellation vanishes, collapsing those crisp twin horns straight back into a classical root-t Gaussian!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 2: T₂ Noise Restores Diffusion</h3>\n              <p style=\"margin:0;\">Measure or phase-scramble the coin every step, and interference dies completely—collapsing twin outer horns right back into a slow classical Gaussian bell curve (σ ∝ √t)!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Why T2 Phase Decoherence Collapses Ballistic Walk Back to Classical Diffusion\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Coherent (0% Noise)</text>\n      <polyline points=\"24,132 46,66 72,118 110,118 136,66 158,132\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n      <text x=\"91\" y=\"160\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Twin horns σ ∝ t¹·⁰</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Clean relative phases</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">With T₂ Phase Noise</text>\n      <path d=\"M 204 132 Q 269 62 334 132\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2.6\"/>\n      <text x=\"269\" y=\"160\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">Collapses to σ ∝ t⁰·⁵!</text>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Measuring coin resets walk!</text>\n    </svg><div class=\"svg-caption\">Quantum walk speed depends critically on preserving coherence across steps</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: Collapse",
+    "subtitle": "Conceptual Video Checkpoint 2 · Decoherence Erasing Twin Horns (9s)",
+    "takeaway": "Conceptual visualization: Phase noise breaks path cancellation along the lattice, collapsing the twin ballistic horns smoothly back into classical diffusion.",
+    "narration": "Add phase noise along the lattice, and watch those crisp interference horns vanish! Without coherence, a quantum walk collapses right back into ordinary classical diffusion!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. PDE Guardrail",
+    "subtitle": "Physics Integrity Check · Diffusion vs. Unitary Graph Search",
+    "audioSrc": "audio/l08_slide_10.mp3",
+    "narration": "Crucial physics guardrail! Heat diffusion increases entropy and must scale as square root of t—so unitary quantum walks do not replace Fourier heat solvers faster! Instead, ballistic walks power quadratic search speedups on graphs!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: Don't Confuse Transport Laws!</h3>\n              <ul>\n                <li><strong>Parabolic Heat Transfer:</strong> Inherently dissipative and non-unitary—unitary walks do NOT speed up standard transient conduction PDEs!</li>\n                <li><strong>Real Quantum Walk Use:</strong> Quadratic spatial graph search and hitting-time speedups on lossless networks.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Physics Distinction: Unitary Walk Cannot Falsely Replace Parabolic Heat PDE\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"90\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Physics Guardrail: Diffusion ≠ Ballistic Wave!</text>\n      <text x=\"180\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Fourier heat conduction increases entropy and MUST scale as √t.</text>\n      <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">A unitary quantum walk does NOT accelerate parabolic thermal PDE solvers!</text>\n\n      <rect x=\"8\" y=\"114\" width=\"344\" height=\"94\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Where Quantum Walks Actually Shine:</text>\n      <text x=\"180\" y=\"162\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">• Spatial graph search &amp; element distinctness (O(√N) speedups)</text>\n      <text x=\"180\" y=\"182\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">• Gateway into Module 4's linear unitary FEA algorithms (HHL/VQE)!</text>\n    </svg><div class=\"svg-caption\">Honest engineering distinguishes dissipative PDEs from unitary graph search</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Module 3 Done!",
+    "subtitle": "Full Module 3 Mastery · Bloch, Bell, NISQ & Quantum Walks",
+    "audioSrc": "audio/l08_slide_11.mp3",
+    "narration": "Congratulations on completing all of Module 3! From single-qubit Bloch spheres and CNOT entanglement to NISQ noise budgets and ballistic quantum walks, your quantum engineering intuition is solid!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Module 3 Complete — Onward to ME Algorithms!</h3>\n              <p style=\"margin:0;\">You now command single-qubit Bloch geometry, 2ⁿ entanglement, hardware decoherence limits, and quantum walk interference. Next in Module 4: <strong>HHL, VQE, QAOA &amp; Quantum CFD!</strong></p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 3 Complete Summary Bridge to Module 4\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"22\" y=\"36\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">✓  L3.1: Bloch sphere (x,y,z) &amp; single-qubit gates H, S, T</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"22\" y=\"87\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">✓  L3.2: 2ⁿ tensor products, CNOT &amp; Bell entanglement</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"22\" y=\"138\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">✓  L3.3: Density matrix purity, T₁/T₂ &amp; QEC depth limits</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"22\" y=\"189\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">✓  L3.4 &amp; Project 2: Diffusive √t vs Ballistic t⁰·⁹⁹ walks!</text>\n    </svg><div class=\"svg-caption\">Every Module 3 pillar completed and verified numerically</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Fourier ±1/√2",
+    "subtitle": "Fourier Dispersion sin ω = (sin k)/√2 & Asymmetric Coin Drift",
+    "audioSrc": "audio/l08_slide_extra1.mp3",
+    "narration": "Where do those dramatic twin outer quantum walk horns come from mathematically? Transforming lattice shifts into Fourier space gives sine omega equals one over root two times sine k! Its derivative group speed peaks flat at k equals zero and plus or minus pi with magnitude zero point seven zero seven—piling waves into sharp Airy caustics!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Why Twin Ballistic Horns Sprint at ±0.707</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Lattice Dispersion:</strong> Diagonalizing shift gives <span class=\"math\">sin ω(k) = (1/√2) sin k</span>.</li>\n                <li><strong>Stationary Inflection:</strong> Peak group speed <span class=\"math\">dω/dk = ±cos k/√(2−sin²k)</span> hits <span class=\"math\">±1/√2 ≈ ±0.707</span> at <span class=\"math\">k = 0, ±π</span>!</li>\n                <li><strong>Symmetric Seed Check:</strong> Complex <span class=\"math\">(|0⟩+i|1⟩)/√2</span> stays symmetric; real <span class=\"math\">|0⟩</span> dumps <span class=\"math\">75%</span> to <span class=\"math\">+x</span> at step 3!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Fourier Group Velocity Caustic at v_g = plus or minus 1/sqrt(2)\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"52\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Hadamard Walk Fourier Caustic: sin ω(k) = (1/√2) sin k</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.3\" fill=\"#0f172a\">Group speed v_g(k) = dω/dk = ± cos k / √(2 − sin² k)</text>\n      <rect x=\"12\" y=\"76\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"93\" y=\"98\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Inflection Peaks k = 0, ±π</text>\n      <text x=\"93\" y=\"128\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f766e\">|v_g|_max = ±1/√2 ≈ 0.707</text>\n      <text x=\"93\" y=\"156\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Modes heap at edges,</text>\n      <text x=\"93\" y=\"174\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">giving σ_QW ≈ 0.541 t</text>\n      <rect x=\"186\" y=\"76\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"267\" y=\"98\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">Symmetry Coin Check</text>\n      <text x=\"267\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Symmetric: (|0⟩ + i|1⟩)/√2</text>\n      <text x=\"267\" y=\"144\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">P(−x) = P(+x) exact ✓</text>\n      <text x=\"267\" y=\"170\" text-anchor=\"middle\" font-size=\"9.3\" font-weight=\"700\" fill=\"#b91c1c\">Real |0⟩ → 75% bias +x!</text>\n    </svg><div class=\"svg-caption\">Wave-group caustics drive quadratic √t → t⁰·⁹⁹ spreading</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. CTQW & Search",
+    "subtitle": "Continuous Graph Walk e^(−iLt) vs. Heat & O(√N) Search",
+    "audioSrc": "audio/l08_slide_extra2.mp3",
+    "narration": "Compare continuous-time walks on a two-node thermal bar! Classical graph heat dissipation e to the minus alpha L t settles smoothly to fifty-fifty equilibrium, whereas unitary e to the minus i L t sloshes probability back and forth forever—useful for square-root-N graph search, not Fourier cooling!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Unitary Graph Waves vs. Parabolic Dissipation</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>2-Node Heat (<span class=\"math\">e<sup>−αLt</sup></span>):</strong> Equilibrates irreversibly to flat <span class=\"math\">[0.50, 0.50]</span>.</li>\n                <li><strong>2-Node CTQW (<span class=\"math\">e<sup>−iLt</sup></span>):</strong> Sloshes forever as <span class=\"math\">(cos²t, sin²t)</span> without ever cooling!</li>\n                <li><strong>True Quantum Walk Advantage:</strong> Drives <span class=\"math\">O(√N)</span> marked-node graph search (~785 queries for <span class=\"math\">N=10⁶</span>).</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Continuous-Time Quantum Walk e^-iLt vs Classical Heat e^-alphaLt and O(sqrt(N)) Search\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Graph Heat vs. CTQW</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Heat: T(t) = e^(−αLt) T₀</text>\n      <text x=\"91\" y=\"88\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#475569\">Damps cleanly to [0.5, 0.5]</text>\n      <text x=\"91\" y=\"122\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0f766e\">Walk: ψ(t) = e^(−iLt) ψ₀</text>\n      <text x=\"91\" y=\"146\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f766e\">P₁ = cos²t, P₂ = sin²t</text>\n      <text x=\"91\" y=\"174\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">Sloshes reversibly forever</text>\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">Real Walk Target: Search</text>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">N = 10⁶ graph nodes</text>\n      <text x=\"269\" y=\"96\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#b91c1c\">Classical avg: 500,000</text>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">Grover / QW: ~785 steps</text>\n      <text x=\"269\" y=\"158\" text-anchor=\"middle\" font-size=\"9.1\" fill=\"#475569\">O(√N) graph search, NOT</text>\n      <text x=\"269\" y=\"176\" text-anchor=\"middle\" font-size=\"9.1\" fill=\"#475569\">parabolic Fourier cooling!</text>\n    </svg><div class=\"svg-caption\">Unitary speedups solve search graphs, not cooling PDEs</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Project 2 Lab",
+    "subtitle": "Quiz 8 & Project 2 Diffusive vs. Ballistic Verification Lab",
+    "audioSrc": "audio/l08_slide_12.mp3",
+    "narration": "Take Quiz 8 right below, inspect Project 2's live NumPy and Qiskit verification plots inside the Lab tab, and then launch into Module 4 for HHL, VQE, QAOA, and CFD!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Inspect Project 2 Plots &amp; Take Quiz 8!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 8 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Project 2 Plots →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Project 2 Results and Next Module 4 Preview\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Project 2 Verified + Ready for Module 4!</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Project 2 fits: Heat σ ∝ t⁰·⁵⁰⁰ vs Walk σ ∝ t⁰·⁹⁹⁰</text>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Qiskit 4-qubit walk matches exact NumPy 100%!</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">• Next Up (Module 4): HHL, VQE, QAOA &amp; QLBM CFD</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Project 2 Plots Below ↓</text>\n    </svg><div class=\"svg-caption\">Project 2 verified cleanly via pytest (39 passed) and Qiskit 4-qubit checks</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m02_l04_q01",
+    "type": "mathematical",
+    "question": "In the 1D explicit finite-difference heat solver T_j^(k+1) = r*T_(j-1)^k + (1 - 2r)*T_j^k + r*T_(j+1)^k, what is the CFL stability limit on r = alpha*dt/dx^2, and what does r = 0.25 give for RMS width sigma_heat = sqrt(2*r*t) after t = 100 steps?",
+    "options": [
+      "Stability requires r <= 0.5, and at r = 0.25, t = 100 steps gives sigma_heat = sqrt(50) ~= 7.07 cells.",
+      "Stability requires r >= 2.0, giving sigma_heat = 50 cells.",
+      "Any r > 0 is stable, giving ballistic sigma_heat = 100 cells.",
+      "r = 0.5 violates energy conservation."
+    ],
+    "correct_index": 0,
+    "explanation": "Non-negative stencil weights require 1 - 2r >= 0 => r <= 0.5 (CFL limit). With r = 0.25 and t = 100, sigma_heat = sqrt(2 * 0.25 * 100) = sqrt(50) ~= 7.07 cells.",
+    "me_analogy": "At r = 0.5, thermal finite differences reduce literally to a fair coin flip, locking heat conduction onto slow diffusive sqrt(t) scaling.",
+    "hint": "Stability requires non-negative middle weight 1 − 2r >= 0 => r <= 0.5! Then plug r=0.25 and t=100 into sigma_heat = sqrt(2*r*t) = sqrt(50) ~= 7.07."
+  },
+  {
+    "id": "m02_l04_q02",
+    "type": "conceptual",
+    "question": "Why does a discrete-time Hadamard quantum walk spread quadratically faster in width (sigma_QW ~ t) than a classical 1D random walk or heat pulse (sigma_heat ~ sqrt(t))?",
+    "options": [
+      "Because the quantum walker breaks the speed of light.",
+      "Because unitary shifts heat the lattice exponentially.",
+      "Because complex path amplitudes interfere destructively near the center and constructively along twin outer ballistic wave fronts.",
+      "Because Hadamard gates double the lattice spacing at every step."
+    ],
+    "correct_index": 2,
+    "explanation": "Classical probabilities only add positively, piling up near the center at sqrt(t). Unitary complex amplitudes cancel in the middle and reinforce at the outer peaks, spreading linearly as t.",
+    "me_analogy": "Compare diffusive ink spreading passively through still water (~sqrt(t)) against a coherent acoustic wave packet propagating ballistically outward (~t).",
+    "hint": "Positive probabilities cannot cancel each other! Complex path amplitudes cancel destructively near x=0 and add constructively at the outer ballistic horns (~t)."
+  },
+  {
+    "id": "m02_l04_q03",
+    "type": "mathematical",
+    "question": "With symmetric initial coin state (|0> + i|1>)/sqrt(2) at x = 0, why does the Hadamard quantum walk produce a symmetric probability profile P(-x) = P(+x) at every step?",
+    "options": [
+      "Only if you measure the coin after every step.",
+      "Because Hadamard has real entries while relative factor +i keeps left- and right-moving amplitudes orthogonal during step 1, yielding |1+i|^2 = |1-i|^2 = 2 and symmetric constructive peaks.",
+      "Because Hadamard outputs 0 amplitude on |1>.",
+      "Because probabilities vanish at all even sites."
+    ],
+    "correct_index": 1,
+    "explanation": "Initializing (|0> + i|1>)/sqrt(2) gives H|coin> = ((1+i)/2)|0> + ((1-i)/2)|1>, whose squared magnitudes both equal 0.50 and keep interference mirror-symmetric between +x and -x.",
+    "me_analogy": "Launching a symmetric pair of 90-degree quadrature oscillators keeps left-traveling and right-traveling wave energy perfectly balanced.",
+    "hint": "Compute H(|0> + i|1>)/sqrt(2) = ((1+i)/2)|0> + ((1-i)/2)|1>: both |1+i|^2/4 and |1-i|^2/4 equal 0.50 (50% left, 50% right)!"
+  },
+  {
+    "id": "m02_l04_q04",
+    "type": "conceptual",
+    "question": "What happens to a 1D quantum walk's spatial profile and spreading exponent if heavy T2 dephasing scrambles the coin phase at every step?",
+    "options": [
+      "It spreads even faster as t^2.",
+      "Probabilities become negative.",
+      "Twin ballistic horns become taller and sharper.",
+      "Path interference disappears, the twin outer horns collapse, and spreading reverts back to classical diffusion (sigma ~ sqrt(t))."
+    ],
+    "correct_index": 3,
+    "explanation": "Decoherence destroys the relative complex phases responsible for interference; without coherence, each step acts like a classical coin toss with diffusive sqrt(t) scaling.",
+    "me_analogy": "Just as random scatterers turn coherent laser light into an ordinary diffusive glow, dephasing turns a ballistic quantum walk back into classical diffusion.",
+    "hint": "Measuring or scrambling phase at each step destroys path interference—reducing the quantum walk straight back to an ordinary coin toss (sigma ~ sqrt(t))!"
+  },
+  {
+    "id": "m02_l04_q05",
+    "type": "conceptual",
+    "question": "Can a coherent unitary Hadamard quantum walk directly replace classical explicit/implicit solvers to solve dissipative 1D heat transfer equations faster?",
+    "options": [
+      "Yes—heat transfer is unitary, so quantum walks solve parabolic PDEs identically.",
+      "No—heat diffusion is dissipative and entropy-increasing (sigma ~ sqrt(t)), whereas quantum walks are strictly unitary/reversible (sigma ~ t); quantum walks target graph search rather than parabolic heat conduction.",
+      "Yes, whenever r > 0.5.",
+      "Only if Project 2 turns off Born's rule."
+    ],
+    "correct_index": 1,
+    "explanation": "Unitary evolution preserves probability norm and produces ballistic waves, whereas parabolic heat conduction is dissipative. Quantum walks give quadratic speedups on search problems, not free parabolic PDE acceleration.",
+    "me_analogy": "You wouldn't use an undamped wave equation solver pretending to be transient cooling—different physics laws govern ballistic waves vs. diffusive dissipation.",
+    "hint": "Transient heat transfer is dissipative and entropy-increasing (sqrt(t)), whereas quantum walks are unitary and lossless (~t); they accelerate graph search rather than Fourier PDEs."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 17, 2: 18};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const rEl = document.getElementById("l08-r");
+        const tEl = document.getElementById("l08-t");
+        const decEl = document.getElementById("l08-dec");
+        const outEl = document.getElementById("l08-metrics");
+        const cv8 = document.getElementById("l08-canvas");
+        const ctx8 = cv8.getContext("2d");
+        function drawWalk8(r, T, pDec) {
+          const w = cv8.width, h = cv8.height;
+          ctx8.clearRect(0, 0, w, h);
+          const N = 2*T + 3, off = T + 1;
+          const rSafe = Math.min(0.5, r);
+          let heat = new Float64Array(N); heat[off] = 1.0;
+          for (let s = 0; s < T; s++) {
+            const nxt = new Float64Array(N);
+            for (let i = 1; i < N - 1; i++) nxt[i] = rSafe*heat[i-1] + (1 - 2*rSafe)*heat[i] + rSafe*heat[i+1];
+            heat = nxt;
+          }
+          let re0 = new Float64Array(N), im0 = new Float64Array(N), re1 = new Float64Array(N), im1 = new Float64Array(N);
+          re0[off] = Math.SQRT1_2; im1[off] = Math.SQRT1_2;
+          const inv2 = Math.SQRT1_2;
+          for (let s = 0; s < T; s++) {
+            const nr0 = new Float64Array(N), ni0 = new Float64Array(N), nr1 = new Float64Array(N), ni1 = new Float64Array(N);
+            for (let i = 1; i < N - 1; i++) {
+              const hr0 = inv2*(re0[i] + re1[i]), hi0 = inv2*(im0[i] + im1[i]);
+              const hr1 = inv2*(re0[i] - re1[i]), hi1 = inv2*(im0[i] - im1[i]);
+              nr0[i + 1] += hr0; ni0[i + 1] += hi0;
+              nr1[i - 1] += hr1; ni1[i - 1] += hi1;
+            }
+            re0 = nr0; im0 = ni0; re1 = nr1; im1 = ni1;
+          }
+          let clsCoin = new Float64Array(N); clsCoin[off] = 1.0;
+          for (let s = 0; s < T; s++) {
+            const nc = new Float64Array(N);
+            for (let i = 1; i < N - 1; i++) nc[i] = 0.5*clsCoin[i-1] + 0.5*clsCoin[i+1];
+            clsCoin = nc;
+          }
+          const qProb = new Float64Array(N);
+          let maxP = 0.02, qVar = 0.0;
+          for (let i = 1; i < N - 1; i++) {
+            const pPure = re0[i]*re0[i] + im0[i]*im0[i] + re1[i]*re1[i] + im1[i]*im1[i];
+            const pBlend = (1 - pDec)*pPure + pDec*clsCoin[i];
+            qProb[i] = pBlend;
+            const pos = i - off; qVar += pos*pos*pBlend;
+            if (pBlend > maxP) maxP = pBlend;
+            if (heat[i] > maxP) maxP = heat[i];
+          }
+          const padL = 46, padR = 24, padT = 36, padB = 34, pw = w - padL - padR, ph = h - padT - padB;
+          const span = Math.max(1, 2 * T);
+          ctx8.fillStyle = "#e2e8f0"; ctx8.font = "bold 12px Inter,sans-serif"; ctx8.textAlign = "left";
+          ctx8.fillText(`Live Spatial Profile at t = ${T} steps: Classical Heat (Amber) vs Hadamard Quantum Walk (Cyan)`, padL, 22);
+          ctx8.strokeStyle = "#475569"; ctx8.beginPath(); ctx8.moveTo(padL, padT+ph); ctx8.lineTo(padL+pw, padT+ph); ctx8.stroke();
+          ctx8.strokeStyle = "#f59e0b"; ctx8.lineWidth = 2.4; ctx8.beginPath();
+          for (let i = 1; i < N - 1; i++) {
+            const px = padL + ((i - 1) / span)*pw, py = padT + ph - (heat[i]/maxP)*ph;
+            if (i===1) ctx8.moveTo(px, py); else ctx8.lineTo(px, py);
+          }
+          ctx8.stroke();
+          ctx8.strokeStyle = "#38bdf8"; ctx8.lineWidth = 2.4; ctx8.beginPath();
+          let started = false;
+          for (let i = 1; i < N - 1; i++) {
+            if ((Math.abs(i - off) % 2) !== (T % 2)) continue;
+            const px = padL + ((i - 1) / span)*pw, py = padT + ph - (qProb[i]/maxP)*ph;
+            if (!started) { ctx8.moveTo(px, py); started = true; } else ctx8.lineTo(px, py);
+          }
+          ctx8.stroke();
+          ctx8.fillStyle = "#94a3b8"; ctx8.font = "11px Inter,sans-serif";
+          ctx8.fillText(`x = −${T}`, padL, padT + ph + 19);
+          ctx8.fillText("x = 0", padL + pw*0.48, padT + ph + 19);
+          ctx8.fillText(`x = +${T}`, padL + pw - 38, padT + ph + 19);
+          return Math.sqrt(qVar);
+        }
+        function updL08() {
+          const r = Number(rEl.value), t = Number(tEl.value), pDec = Number(decEl.value);
+          document.getElementById("l08-r-val").textContent = r.toFixed(2);
+          document.getElementById("l08-t-val").textContent = String(t);
+          document.getElementById("l08-dec-val").textContent = pDec.toFixed(2);
+          const stable = r <= 0.5001;
+          const sigHeat = Math.sqrt(2.0 * Math.min(0.5, r) * t);
+          const sigQw = drawWalk8(r, t, pDec);
+          const caustic = t / Math.SQRT2;
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>FTCS Stability (r ≤ 0.5)</strong><br><span style="color:${stable?'var(--emerald)':'var(--red)'}; font-weight:700;">${stable?'Stable ✓ (1−2r ≥ 0)':'Unstable ✗ (Violates CFL)'}</span></div>
+            <div class="metric-tile"><strong>Heat Width σ_heat</strong><br><span style="color:var(--accent); font-weight:700;">${sigHeat.toFixed(2)} cells</span></div>
+            <div class="metric-tile"><strong>Walk Width σ_QW (p_dec=${pDec.toFixed(2)})</strong><br><span style="color:var(--teal); font-weight:700;">${sigQw.toFixed(2)} cells</span></div>
+            <div class="metric-tile"><strong>Peak Horizon ±t/√2</strong><br>±${caustic.toFixed(1)} cells (${(sigQw/Math.max(0.1,sigHeat)).toFixed(1)}× wider)</div>`;
+        }
+        rEl.addEventListener("input", updL08); tEl.addEventListener("input", updL08); decEl.addEventListener("input", updL08); updL08();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

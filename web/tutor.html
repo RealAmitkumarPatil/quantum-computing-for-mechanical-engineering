@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course RAG Tutor — Quantum Physics &amp; Computing for Mechanical Engineers</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --border: #dbe3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0b3358 0%, #0f4c81 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.25rem;
+    }
+    .header-inner { max-width: 1020px; margin: 0 auto; }
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.55rem; }
+    .back-link {
+      display: inline-block; color: #e2e8f0; text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+    }
+    .back-link:hover { background: rgba(255,255,255,0.2); }
+    .badge {
+      display: inline-block; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;
+      background: rgba(255,255,255,0.18); border-radius: 999px; padding: 0.2rem 0.65rem; font-weight: 700;
+    }
+    header h1 { margin: 0.25rem 0; font-size: 1.55rem; }
+    header p { margin: 0; color: #e2e8f0; font-size: 0.93rem; }
+    main { max-width: 1020px; margin: 1.25rem auto 2.5rem auto; padding: 0 1rem; display: grid; gap: 1rem; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.1rem 1.2rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .status-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    .guardrail-pill {
+      display: inline-block; background: #f0fdfa; border: 1px solid #5eead4; color: #0f766e;
+      font-weight: 700; font-size: 0.78rem; padding: 0.22rem 0.6rem; border-radius: 999px;
+    }
+    .query-form { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+    .query-input {
+      flex: 1 1 320px; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; font-family: inherit;
+    }
+    .query-input:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+    .btn {
+      padding: 0.65rem 1.1rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; background: var(--accent); color: #ffffff;
+    }
+    .btn:hover { background: #0b3358; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+    .chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 0.3rem 0.7rem;
+      font-size: 0.8rem; color: var(--ink); cursor: pointer; font-weight: 600;
+    }
+    .chip:hover { background: #e0f2fe; border-color: #93c5fd; color: var(--accent); }
+    .chip-off { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .answer-card { display: grid; gap: 0.85rem; }
+    .refusal-box {
+      background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 1rem; color: #78350f;
+    }
+    .chunk-hit {
+      border: 1px solid var(--border); border-left: 4px solid var(--teal);
+      border-radius: 10px; padding: 0.9rem 1rem; background: #fcfdff;
+    }
+    .chunk-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .chunk-source { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+    .chunk-score { font-size: 0.78rem; font-weight: 700; color: var(--teal); background: #f0fdfa; padding: 0.15rem 0.5rem; border-radius: 999px; }
+    .chunk-title { font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; font-size: 0.96rem; }
+    .chunk-body {
+      margin: 0; white-space: pre-wrap; font-size: 0.88rem; color: #1e293b; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem 0.75rem; max-height: 220px; overflow-y: auto;
+    }
+    .socratic-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.85rem 1rem;
+      font-size: 0.91rem; color: #1e3a8a;
+    }
+    .lesson-pill {
+      display: inline-block; margin-top: 0.45rem; font-size: 0.82rem; font-weight: 700;
+      color: #ffffff; background: var(--teal); text-decoration: none; padding: 0.25rem 0.65rem; border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-bar">
+        <a class="back-link" href="index.html">← Course Home</a>
+        <span class="badge">Static Client-Side RAG · Zero External Calls</span>
+      </div>
+      <h1>Socratic Course Tutor &amp; Knowledge Search</h1>
+      <p>Answers strictly from indexed <code>curriculum/</code> and <code>projects/</code> files using local TF-IDF retrieval—and refuses off-topic requests.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="status-row">
+        <span class="guardrail-pill">Guardrail Active · Refuses Off-Topic Queries (cos &lt; 0.11)</span>
+        <span id="index-status">Loading course_index.json...</span>
+      </div>
+      <form class="query-form" id="tutor-form">
+        <input class="query-input" id="tutor-input" type="text" placeholder="Ask about stress modes, Stern-Gerlach, Grover, QPE/Shor, Trotter-Suzuki, HHL, QSVT, VQE, or QAOA..." autocomplete="off">
+        <button class="btn" type="submit">Ask Course Tutor</button>
+      </form>
+      <div class="chips" aria-label="Sample questions">
+        <button type="button" class="chip" data-q="Planck ultraviolet catastrophe Rayleigh Jeans Solvay Bell CHSH Aspect history">History Documentary (1900–Today)</button>
+        <button type="button" class="chip" data-q="Cauchy stress eigenvectors principal stresses bra-ket">Cauchy stress &amp; bra-ket</button>
+        <button type="button" class="chip" data-q="Stern-Gerlach sequential spin Larmor Schrodinger tunneling transmon">Stern–Gerlach &amp; Tunneling</button>
+        <button type="button" class="chip" data-q="Bloch sphere Robertson Heisenberg uncertainty hydrogen Pauli">Bloch, Heisenberg &amp; Hydrogen</button>
+        <button type="button" class="chip" data-q="Grover amplitude amplification QPE Dirichlet leakage Shor period BB84 QBER">Grover, QPE, Shor &amp; BB84</button>
+        <button type="button" class="chip" data-q="Trotter Suzuki Strang splitting LCU block encoding QSVT Chebyshev">Trotter–Suzuki &amp; QSVT</button>
+        <button type="button" class="chip" data-q="Why does HHL straw readout and kappa condition number limit FEA speedup?">HHL straw &amp; kappa caveats</button>
+        <button type="button" class="chip chip-off" data-q="What is the weather forecast tomorrow in Tokyo?">Off-topic guardrail test</button>
+      </div>
+    </section>
+
+    <section class="panel" id="results-panel">
+      <div class="answer-card" id="answer-area">
+        <p style="margin:0; color:var(--muted);">Ask a course question above or click any starter pill to search the verified curriculum and Python/Qiskit simulation index.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STOP_WORDS = new Set([
+        "a","an","and","are","as","at","be","been","by","can","do","does","for","from","had","has","have",
+        "how","in","into","is","it","its","may","not","of","on","or","our","should","such","than","that",
+        "the","their","them","then","there","these","they","this","those","to","was","we","were","what",
+        "when","where","which","while","who","why","will","with","you","your"
+      ]);
+      const LATEX_NOISE = new Set([
+        "approx","begin","big","bigr","bigl","bmatrix","boldsymbol","cases","cdot","cdots","ddot","dot","dots",
+        "end","equiv","frac","ge","geq","hat","iff","implies","in","langle","le","left","leftrightarrow","leq",
+        "longleftrightarrow","longrightarrow","lvert","mathbb","mathbf","mathcal","mathrm","mid","neq",
+        "operatorname","pm","propto","qquad","quad","rangle","rightarrow","right","rvert","sqrt","succ","succeq",
+        "text","tfrac","tilde","times","to","sum"
+      ]);
+      const LESSON_MAP = {
+        "history_of_quantum_mechanics": { href: "history_podcast.html", label: "Open 10-Act History Documentary (1900–Today)" },
+        "module_01b_quantum_mechanics/lesson_01": { href: "lesson_qm_01.html", label: "Open Lesson 2.1 (Double-Slit)" },
+        "module_01b_quantum_mechanics/slides_qm_01": { href: "lesson_qm_01.html", label: "Open Lesson 2.1 (Double-Slit)" },
+        "module_01b_quantum_mechanics/lesson_02": { href: "lesson_qm_02.html", label: "Open Lesson 2.2 (Stern–Gerlach)" },
+        "module_01b_quantum_mechanics/slides_qm_02": { href: "lesson_qm_02.html", label: "Open Lesson 2.2 (Stern–Gerlach)" },
+        "module_01b_quantum_mechanics/lesson_03": { href: "lesson_qm_03.html", label: "Open Lesson 2.3 (Schrödinger)" },
+        "module_01b_quantum_mechanics/slides_qm_03": { href: "lesson_qm_03.html", label: "Open Lesson 2.3 (Schrödinger)" },
+        "module_01b_quantum_mechanics/lesson_04": { href: "lesson_qm_04.html", label: "Open Lesson 2.4 (Tunneling & QHO)" },
+        "module_01b_quantum_mechanics/slides_qm_04": { href: "lesson_qm_04.html", label: "Open Lesson 2.4 (Tunneling & QHO)" },
+        "module_01b_quantum_mechanics/lesson_05": { href: "lesson_qm_05.html", label: "Open Lesson 2.5 (Hydrogen & Pauli)" },
+        "module_01b_quantum_mechanics/slides_qm_05": { href: "lesson_qm_05.html", label: "Open Lesson 2.5 (Hydrogen & Pauli)" },
+        "module_01b_quantum_mechanics/lesson_06": { href: "lesson_qm_06.html", label: "Open Lesson 2.6 (Perturbation & Bands)" },
+        "module_01b_quantum_mechanics/slides_qm_06": { href: "lesson_qm_06.html", label: "Open Lesson 2.6 (Perturbation & Bands)" },
+        "module_01_foundations/lesson_01": { href: "lesson_01.html", label: "Open Lesson 1.1" },
+        "module_01_foundations/slides_01": { href: "lesson_01.html", label: "Open Lesson 1.1" },
+        "module_01_foundations/lesson_02": { href: "lesson_02.html", label: "Open Lesson 1.2" },
+        "module_01_foundations/slides_02": { href: "lesson_02.html", label: "Open Lesson 1.2" },
+        "module_01_foundations/lesson_03": { href: "lesson_03.html", label: "Open Lesson 1.3" },
+        "module_01_foundations/slides_03": { href: "lesson_03.html", label: "Open Lesson 1.3" },
+        "module_01_foundations/lesson_04": { href: "lesson_04.html", label: "Open Lesson 1.4" },
+        "module_01_foundations/slides_04": { href: "lesson_04.html", label: "Open Lesson 1.4" },
+        "module_01_foundations/lesson_05": { href: "lesson_01e.html", label: "Open Lesson 1.5 (Uncertainty & POVMs)" },
+        "module_01_foundations/slides_01e": { href: "lesson_01e.html", label: "Open Lesson 1.5 (Uncertainty & POVMs)" },
+        "module_02b_core_algorithms/lesson_01": { href: "lesson_algo_01.html", label: "Open Lesson 4.1 (Grover & Kickback)" },
+        "module_02b_core_algorithms/slides_algo_01": { href: "lesson_algo_01.html", label: "Open Lesson 4.1 (Grover & Kickback)" },
+        "module_02b_core_algorithms/lesson_02": { href: "lesson_algo_02.html", label: "Open Lesson 4.2 (QFT, QPE & Shor)" },
+        "module_02b_core_algorithms/slides_algo_02": { href: "lesson_algo_02.html", label: "Open Lesson 4.2 (QFT, QPE & Shor)" },
+        "module_02b_core_algorithms/lesson_03": { href: "lesson_algo_03.html", label: "Open Lesson 4.3 (BB84 & Cryo Hardware)" },
+        "module_02b_core_algorithms/slides_algo_03": { href: "lesson_algo_03.html", label: "Open Lesson 4.3 (BB84 & Cryo Hardware)" },
+        "module_02_qubits_and_circuits/lesson_01": { href: "lesson_05.html", label: "Open Lesson 3.1 (Bloch)" },
+        "module_02_qubits_and_circuits/slides_05": { href: "lesson_05.html", label: "Open Lesson 3.1 (Bloch)" },
+        "module_02_qubits_and_circuits/lesson_02": { href: "lesson_06.html", label: "Open Lesson 3.2 (Entanglement)" },
+        "module_02_qubits_and_circuits/slides_06": { href: "lesson_06.html", label: "Open Lesson 3.2 (Entanglement)" },
+        "module_02_qubits_and_circuits/lesson_03": { href: "lesson_07.html", label: "Open Lesson 3.3 (NISQ Noise)" },
+        "module_02_qubits_and_circuits/slides_07": { href: "lesson_07.html", label: "Open Lesson 3.3 (NISQ Noise)" },
+        "module_02_qubits_and_circuits/lesson_04": { href: "lesson_08.html", label: "Open Lesson 3.4 (Quantum Walk)" },
+        "module_02_qubits_and_circuits/slides_08": { href: "lesson_08.html", label: "Open Lesson 3.4 (Quantum Walk)" },
+        "module_03_me_algorithms/lesson_00": { href: "lesson_sci_01.html", label: "Open Lesson 5.1 (Trotter–Suzuki)" },
+        "module_03_me_algorithms/slides_sci_01": { href: "lesson_sci_01.html", label: "Open Lesson 5.1 (Trotter–Suzuki)" },
+        "module_03_me_algorithms/lesson_01": { href: "lesson_09.html", label: "Open Lesson 5.2 (HHL)" },
+        "module_03_me_algorithms/slides_09": { href: "lesson_09.html", label: "Open Lesson 5.2 (HHL)" },
+        "module_03_me_algorithms/lesson_05": { href: "lesson_sci_02.html", label: "Open Lesson 5.3 (LCU & QSVT)" },
+        "module_03_me_algorithms/slides_sci_02": { href: "lesson_sci_02.html", label: "Open Lesson 5.3 (LCU & QSVT)" },
+        "module_03_me_algorithms/lesson_02": { href: "lesson_10.html", label: "Open Lesson 5.4 (VQE)" },
+        "module_03_me_algorithms/slides_10": { href: "lesson_10.html", label: "Open Lesson 5.4 (VQE)" },
+        "module_03_me_algorithms/lesson_03": { href: "lesson_11.html", label: "Open Lesson 5.5 (QAOA)" },
+        "module_03_me_algorithms/slides_11": { href: "lesson_11.html", label: "Open Lesson 5.5 (QAOA)" },
+        "module_03_me_algorithms/lesson_04": { href: "lesson_12.html", label: "Open Lesson 5.6 (QLBM)" },
+        "module_03_me_algorithms/slides_12": { href: "lesson_12.html", label: "Open Lesson 5.6 (QLBM)" },
+        "project_01b": { href: "lesson_qm_06.html", label: "Explore Project 1B in Module 2" },
+        "project_01_": { href: "lesson_04.html", label: "Explore Project 1 in Lesson 1.4" },
+        "project_02b": { href: "lesson_algo_02.html", label: "Explore Project 2B in Module 4" },
+        "project_02_": { href: "lesson_08.html", label: "Explore Project 2 in Lesson 3.4" },
+        "project_03b": { href: "lesson_sci_02.html", label: "Explore Project 3B in Module 5" },
+        "project_03_": { href: "lesson_09.html", label: "Explore Project 3 in Module 5" }
+      };
+
+      function normalizeToken(tok) {
+        if (tok.length <= 3) return tok;
+        if (tok.endsWith("ies") && tok.length > 4) return tok.slice(0, -3) + "y";
+        if (tok.endsWith("sses") && tok.length > 5) return tok.slice(0, -2);
+        if ((tok.endsWith("shes") || tok.endsWith("ches") || tok.endsWith("xes")) && tok.length > 4) return tok.slice(0, -2);
+        if (tok.endsWith("ics") || tok.endsWith("ss") || tok.endsWith("us") || tok.endsWith("is")) return tok;
+        if (tok.endsWith("s") && !tok.endsWith("as") && !tok.endsWith("os")) return tok.slice(0, -1);
+        return tok;
+      }
+
+      function tokenize(text) {
+        const cleaned = text
+          .replace(/\\([A-Za-z]+)/g, (_, cmd) => (LATEX_NOISE.has(cmd) || LATEX_NOISE.has(cmd.toLowerCase()) ? " " : " " + cmd + " "))
+          .toLowerCase()
+          .replace(/([a-z])_([0-9]+)\b/g, "$1$2");
+        const rawTokens = cleaned.match(/[a-z][a-z0-9_]{1,}/g) || [];
+        const out = [];
+        for (const raw of rawTokens) {
+          const tok = raw.replace(/^_+|_+$/g, "");
+          if (tok.length < 2 || /^\d+$/.test(tok)) continue;
+          if (STOP_WORDS.has(tok) || LATEX_NOISE.has(tok)) continue;
+          const norm = normalizeToken(tok);
+          if (norm.length >= 2 && !STOP_WORDS.has(norm) && !LATEX_NOISE.has(norm)) out.push(norm);
+        }
+        return out;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function queryIndex(indexData, query, topK = 3, minScore = 0.11) {
+        const vocab = indexData.vocabulary || {};
+        const chunks = indexData.chunks || [];
+        const qTokens = tokenize(query);
+        if (!query.trim() || qTokens.length === 0 || chunks.length === 0) return [];
+        const counts = new Map();
+        for (const t of qTokens) counts.set(t, (counts.get(t) || 0) + 1);
+        const oovIdf = Number(indexData.oov_idf || (Math.log(1 + chunks.length) + 1));
+        const qAll = new Map();
+        let normSq = 0;
+        for (const [term, c] of counts.entries()) {
+          const w = (1 + Math.log(c)) * (vocab[term] !== undefined ? vocab[term] : oovIdf);
+          qAll.set(term, w);
+          normSq += w * w;
+        }
+        const qNorm = Math.sqrt(normSq);
+        if (qNorm === 0) return [];
+        const qVec = [];
+        for (const [term, w] of qAll.entries()) {
+          if (vocab[term] !== undefined) qVec.push([term, w / qNorm]);
+        }
+        if (qVec.length === 0) return [];
+        const scored = [];
+        for (const ch of chunks) {
+          const cVec = ch.tfidf || {};
+          let score = 0;
+          for (const [term, qw] of qVec) {
+            if (cVec[term] !== undefined) score += qw * cVec[term];
+          }
+          if (score >= minScore) scored.push({ ch, score });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, topK);
+      }
+
+      function findLessonLink(sourceFile) {
+        for (const [prefix, linkObj] of Object.entries(LESSON_MAP)) {
+          if (sourceFile.includes(prefix)) return linkObj;
+        }
+        return null;
+      }
+
+      function socraticFollowUp(topHit) {
+        const src = topHit.ch.source_file;
+        if (src.includes("module_01")) return "Socratic Check: Verify the normalization sum |α|² + |β|² = 1 on a concrete 2-entry column vector from that section, or translate the operator to its ME modal/stress twin.";
+        if (src.includes("module_02b") || src.includes("project_02b")) return "Socratic Check: Verify the oracle/QPE scaling assumption (O(√N) BBBV optimality, Dirichlet spectral leakage, or 11% BB84 abort line) and check whether classical sorting, FFT readout walls, or PQC lattice cryptography already apply.";
+        if (src.includes("module_02")) return "Socratic Check: Trace how entanglement (ad − bc ≠ 0) or T₂ phase noise changes interference visibility before adding circuit depth.";
+        return "Socratic Check: Always compare the quantum scaling assumption against the classical baseline (Strang Verlet, AMG-PCG, MILP branch-and-bound, or GPU LBM) and check the bottleneck (α, κ, shot error 1/√N, or barren plateaus)!";
+      }
+
+      let COURSE_INDEX = null;
+      const statusEl = document.getElementById("index-status");
+      const inputEl = document.getElementById("tutor-input");
+      const answerEl = document.getElementById("answer-area");
+
+      async function loadCourseIndex() {
+        for (const url of ["./course_index.json", "../../web/course_index.json", "../course_index.json"]) {
+          try {
+            const resp = await fetch(url);
+            if (!resp.ok) continue;
+            COURSE_INDEX = await resp.json();
+            const st = COURSE_INDEX.stats || {};
+            statusEl.textContent = `Indexed ${st.file_count || 0} course files (${st.chunk_count || 0} chunks · vocab ${st.vocab_size || 0})`;
+            return;
+          } catch (_) { /* try next */ }
+        }
+        statusEl.textContent = "Could not load course_index.json (serve via local/static HTTP server).";
+      }
+
+      function runQuery(q) {
+        const trimmed = q.trim();
+        if (!trimmed) return;
+        if (!COURSE_INDEX) {
+          answerEl.innerHTML = `<div class="refusal-box"><strong>Index loading:</strong> Please serve <code>web/</code> over HTTP(S) so <code>course_index.json</code> can load.</div>`;
+          return;
+        }
+        const hits = queryIndex(COURSE_INDEX, trimmed, 3, 0.11);
+        if (hits.length === 0) {
+          answerEl.innerHTML = `
+            <div class="refusal-box">
+              <strong>Out of Course Scope (Guardrail Refusal):</strong>
+              <p style="margin:0.4rem 0 0 0;">I can only help with topics covered in the indexed <em>Quantum Physics &amp; Computing for Mechanical Engineers</em> course materials. That question is outside the current course context.</p>
+              <p style="margin:0.45rem 0 0 0;">Would you like to explore an indexed topic instead—such as <a href="lesson_01.html">FEA modal states</a>, <a href="lesson_qm_02.html">Stern–Gerlach spin</a>, <a href="lesson_05.html">Bloch sphere gates</a>, <a href="lesson_algo_01.html">Grover search</a>, <a href="lesson_sci_01.html">Trotter–Suzuki</a>, or <a href="lesson_sci_02.html">HHL &amp; QSVT for truss mechanics</a>?</p>
+            </div>`;
+          return;
+        }
+        const cards = hits.map(({ ch, score }) => {
+          const link = findLessonLink(ch.source_file);
+          const linkHtml = link ? `<a class="lesson-pill" href="${link.href}">${link.label} →</a>` : "";
+          return `
+            <article class="chunk-hit">
+              <div class="chunk-head">
+                <span class="chunk-source">${escapeHtml(ch.source_file)}</span>
+                <span class="chunk-score">Cosine Match: ${score.toFixed(3)}</span>
+              </div>
+              <div class="chunk-title">${escapeHtml(ch.heading_path)}</div>
+              <pre class="chunk-body">${escapeHtml(ch.text)}</pre>
+              ${linkHtml}
+            </article>`;
+        }).join("");
+        answerEl.innerHTML = `
+          <div class="socratic-box"><strong>Socratic Guidance (Strictly Grounded in Retrieved Course Files):</strong><br>${escapeHtml(socraticFollowUp(hits[0]))}</div>
+          ${cards}`;
+      }
+
+      document.getElementById("tutor-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        runQuery(inputEl.value);
+      });
+      document.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          inputEl.value = btn.getAttribute("data-q") || "";
+          runQuery(inputEl.value);
+        });
+      });
+
+      loadCourseIndex();
+    })();
+  </script>
+</body>
+</html>

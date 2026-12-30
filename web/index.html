@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Physics &amp; Computing for Mechanical Engineers — Open Course Portal</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #0b2d4d 0%, #0f4c81 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 2.2rem 1.25rem 2rem 1.25rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
+    }
+    .hero-inner, main, footer {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.25rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0 0 0.45rem 0;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+    }
+    .hero p.lead {
+      margin: 0 0 1.2rem 0;
+      color: #e2e8f0;
+      max-width: 850px;
+      font-size: 1.03rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 1.25rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.62rem 1.15rem;
+      border-radius: 9px;
+      font-size: 0.94rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-light { background: #ffffff; color: var(--accent); }
+    .btn-teal { background: #14b8a6; color: #042f2e; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+    .stat-num {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    main {
+      padding: 1.5rem 1.25rem 2.5rem 1.25rem;
+      display: grid;
+      gap: 1.4rem;
+    }
+    .banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .banner strong { color: var(--accent); }
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .mod-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.95rem;
+    }
+    .mod-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    .mod-head h2 {
+      margin: 0.2rem 0 0 0;
+      font-size: 1.28rem;
+      color: var(--accent);
+    }
+    .mod-desc {
+      margin: 0 0 0.95rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 0.85rem;
+    }
+    a.lesson-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      transition: border-color 0.14s ease, transform 0.12s ease, background 0.14s ease;
+    }
+    a.lesson-card:hover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      transform: translateY(-2px);
+    }
+    a.lesson-card.is-new {
+      border-left-color: var(--teal);
+    }
+    .l-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    a.lesson-card.is-new .l-num { color: var(--teal); }
+    .l-title {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+    .l-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .projects-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.9rem;
+    }
+    .proj-tile {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .proj-tile h3 {
+      margin: 0 0 0.3rem 0;
+      font-size: 1.02rem;
+      color: var(--accent);
+    }
+    .proj-tile p {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .proj-tile a {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-decoration: none;
+    }
+    footer {
+      padding: 1.4rem 1.25rem 2.2rem 1.25rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="top-badges">
+        <span class="pill">100% Free &amp; Open Educational Course</span>
+        <span class="pill">University-Aligned (MIT · Stanford · UC Berkeley · Caltech · Yale · TU Delft)</span>
+        <span class="pill">Static Zero-Tracker Architecture</span>
+      </div>
+      <h1>Quantum Physics &amp; Computing for Mechanical Engineers</h1>
+      <p class="lead">
+        A rigorous, math-first, intuition-rich self-paced course connecting continuum mechanics, modal vibration analysis,
+        conjugate-gradient FEA, and CFD directly to Stern–Gerlach spin experiments, Schrödinger wave mechanics,
+        quantum circuits, Shor/Grover algorithms, Trotter–Suzuki time stepping, and QSVT matrix inversion.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="lesson_01.html">Start Module 1: Lesson 1.1 →</a>
+        <a class="btn btn-teal" href="history_podcast.html">🎬 Watch 10-Act History Documentary (1900–Today) →</a>
+        <a class="btn btn-outline" href="tutor.html">Open Socratic AI Course Tutor</a>
+        <a class="btn btn-outline" href="lesson_qm_01.html">Jump to Module 2 (Quantum Mechanics)</a>
+        <a class="btn btn-outline" href="lesson_algo_01.html">Jump to Module 4 (Algorithms)</a>
+        <a class="btn btn-outline" href="lesson_sci_01.html">Jump to Module 5 (FEA &amp; SciComp)</a>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-num">5 Modules + Doc</span><span class="stat-lbl">24 Lessons + 10-Act History Series</span></div>
+        <div class="stat-card"><span class="stat-num">105,450+ Words</span><span class="stat-lbl">Verified Study Notes &amp; Solutions</span></div>
+        <div class="stat-card"><span class="stat-num">304 Audio Tracks</span><span class="stat-lbl">Kokoro-82M Friendly Narration MP3s</span></div>
+        <div class="stat-card"><span class="stat-num">23 Live Labs</span><span class="stat-lbl">60fps HTML5 Canvas Simulators</span></div>
+        <div class="stat-card"><span class="stat-num">48 Video Clips</span><span class="stat-lbl">38 Lesson + 10 History 720p MP4s</span></div>
+        <div class="stat-card"><span class="stat-num">25 Quizzes (123 Qs)</span><span class="stat-lbl">6 Executable Qiskit Projects</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner">
+      <div>
+        <strong>University Syllabus Benchmark:</strong> Content cross-checked against <strong>MIT 8.04 / 8.05 / 8.370</strong>,
+        <strong>Stanford EE 222 / CS 269Q</strong>, <strong>UC Berkeley CS 191 / Math 275 (Lin Lin)</strong>,
+        <strong>Caltech Ph 219</strong>, <strong>Yale PHYS 201 (Shankar)</strong>, and <strong>TU Delft QuTech</strong> —
+        verified by automated pytest conservation checks and independent Adversarial Physics &amp; Student Reviewers.
+      </div>
+      <a class="btn btn-light" style="border:1px solid #bfdbfe;" href="tutor.html">Search Any Topic →</a>
+    </div>
+
+    <!-- FEATURED DOCUMENTARY COMPANION -->
+    <section class="module-card" id="history-documentary" style="border-left: 5px solid var(--teal);">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Featured Documentary Video Podcast · 10 Chronological Acts (9 Min Narrated)</span>
+          <h2>History of Quantum Mechanics (1900–Today): Why Classical Mechanics Broke</h2>
+        </div>
+        <a class="btn btn-teal" href="history_podcast.html">Launch 10-Act Cinema Player →</a>
+      </div>
+      <p class="mod-desc">
+        Follow the sequential experimental crises that forced physicists to invent quantum theory one law at a time — from
+        <strong>1900 Planck blackbody furnaces</strong>, <strong>1905 Einstein photoelectric quanta</strong>, <strong>1913 Bohr hydrogen orbits</strong>,
+        and <strong>1922 Stern–Gerlach silver spin splitting</strong> to <strong>de Broglie ring resonance</strong>, <strong>Schrödinger wave PDEs</strong>,
+        <strong>Solvay Fourier uncertainty</strong>, <strong>Dirac antimatter cloud chambers</strong>, <strong>1964–1982 Bell–Aspect entanglement closure</strong>,
+        and <strong>modern 15 mK dilution cryostats</strong>. Includes 10 Veo 3.1 720p documentary clips, Kokoro-82M voiceover, an interactive Planck &amp; Bell-CHSH
+        60fps HTML5 Canvas lab, and a 6-question self-grading quiz.
+      </p>
+    </section>
+
+    <!-- MODULE 1 -->
+    <section class="module-card" id="module-1">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Module 1 · 5 Lessons + Project 1</span>
+          <h2>Linear Algebra &amp; Quantum Foundations via Structural Modal Analysis</h2>
+        </div>
+      </div>
+      <p class="mod-desc">
+        Bridge stiffness/mass generalized eigenvectors ($K\phi = \lambda M\phi$), Mohr's principal stress circle,
+        orthogonal transformations, and coupled oscillators cleanly to Dirac bra-ket notation, unitary dynamics,
+        uncertainty relations, and POVMs.
+      </p>
+      <div class="lesson-grid">
+        <a class="lesson-card" href="lesson_01.html">
+          <span class="l-num">Lesson 1.1</span>
+          <span class="l-title">Quantum States &amp; Hilbert Space</span>
+          <span class="l-meta">Cauchy stress, modal superposition, Born rule |α|² + |β|² = 1 + Flow clips</span>
+        </a>
+        <a class="lesson-card" href="lesson_02.html">
+          <span class="l-num">Lesson 1.2</span>
+          <span class="l-title">Hermitian Operators &amp; Measurement</span>
+          <span class="l-meta">Principal stress eigenvectors, spectral theorem &amp; projective collapse</span>
+        </a>
+        <a class="lesson-card" href="lesson_03.html">
+          <span class="l-num">Lesson 1.3</span>
+          <span class="l-title">Unitary Evolution &amp; Energy Conservation</span>
+          <span class="l-meta">Orthogonal rotation kinematics, Stone's theorem U(t) = exp(−iHt/ℏ)</span>
+        </a>
+        <a class="lesson-card" href="lesson_04.html">
+          <span class="l-num">Lesson 1.4</span>
+          <span class="l-title">Dirac Bra-Ket Notation &amp; Coupled Oscillators</span>
+          <span class="l-meta">2-DOF spring-mass normal modes vs. Qiskit qubit beats (Project 1)</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_01e.html">
+          <span class="l-num">Lesson 1.5 · University Track</span>
+          <span class="l-title">Robertson–Heisenberg Uncertainty, CSCO &amp; POVMs</span>
+          <span class="l-meta">Commutator floor ΔAΔB ≥ ½|⟨[A,B]⟩|, Neimark dilation, Tr(ρ²) purity lab</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- MODULE 2 -->
+    <section class="module-card" id="module-2">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Module 2 · 6 Lessons + Project 1B</span>
+          <h2>Core Quantum Mechanics: Wave-Particle Duality, Spin, Schrödinger PDEs &amp; Bands</h2>
+        </div>
+      </div>
+      <p class="mod-desc">
+        Dedicated mathematical and experimental physics bridge inspired by Shankar (Yale PHYS 201), Susskind, and MIT 8.04/8.05 —
+        covering Stern–Gerlach analyzers, standing-wave Sturm–Liouville PDEs, WKB tunneling, Hydrogen orbitals, Pauli exchange,
+        perturbation theory, and Bloch Brillouin zones.
+      </p>
+      <div class="lesson-grid">
+        <a class="lesson-card" href="lesson_qm_01.html">
+          <span class="l-num">Lesson 2.1</span>
+          <span class="l-title">Wave-Particle Duality &amp; Double-Slit Interference</span>
+          <span class="l-meta">Photoelectric threshold, de Broglie wavelength &amp; which-way erasure</span>
+        </a>
+        <a class="lesson-card" href="lesson_qm_02.html">
+          <span class="l-num">Lesson 2.2</span>
+          <span class="l-title">Stern–Gerlach Experiments &amp; Two-State Spin Algebra</span>
+          <span class="l-meta">Sequential SG analyzers, Pauli spinors &amp; Larmor precession</span>
+        </a>
+        <a class="lesson-card" href="lesson_qm_03.html">
+          <span class="l-num">Lesson 2.3</span>
+          <span class="l-title">Schrödinger's Equation, Standing Waves &amp; Quantized Levels</span>
+          <span class="l-meta">Sturm–Liouville Euler beam buckling modes vs. particle in a box</span>
+        </a>
+        <a class="lesson-card" href="lesson_qm_04.html">
+          <span class="l-num">Lesson 2.4</span>
+          <span class="l-title">Quantum Tunneling &amp; the Harmonic Oscillator</span>
+          <span class="l-meta">Evanescent barrier decay, ladder operators â/â†, STM &amp; transmon anharmonicity</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_qm_05.html">
+          <span class="l-num">Lesson 2.5 · University Track</span>
+          <span class="l-title">3D Angular Momentum, Hydrogen Orbitals &amp; Pauli Exclusion</span>
+          <span class="l-meta">Spherical harmonics Y_l^m, Bohr shells, triplet/singlet Hund's degeneracy</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_qm_06.html">
+          <span class="l-num">Lesson 2.6 · University Track</span>
+          <span class="l-title">Perturbation Theory, Coherent States &amp; Bloch Crystal Bands</span>
+          <span class="l-meta">Rayleigh–Schrödinger shifts, Fermi's Golden Rule &amp; Kronig–Penney metal vs. Si gaps</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- MODULE 3 -->
+    <section class="module-card" id="module-3">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Module 3 · 4 Lessons + Project 2</span>
+          <h2>Qubits, Quantum Circuits, Entanglement, NISQ Noise &amp; Quantum Walks</h2>
+        </div>
+      </div>
+      <p class="mod-desc">
+        Master physical Bloch sphere rotations, Bell state non-factorizability (ad − bc ≠ 0), T₁/T₂ Lindblad dephasing kinetics,
+        and continuous/discrete-time ballistic quantum walks vs. parabolic Fourier heat diffusion.
+      </p>
+      <div class="lesson-grid">
+        <a class="lesson-card" href="lesson_05.html">
+          <span class="l-num">Lesson 3.1</span>
+          <span class="l-title">The Bloch Sphere &amp; Single-Qubit Gates</span>
+          <span class="l-meta">SU(2) Euler angles, H, S, T &amp; R_x/R_y/R_z quaternion rotations</span>
+        </a>
+        <a class="lesson-card" href="lesson_06.html">
+          <span class="l-num">Lesson 3.2</span>
+          <span class="l-title">Multi-Qubit Entanglement &amp; Tensor Products</span>
+          <span class="l-meta">CNOT Bell states, Kronecker product 2ⁿ scaling &amp; ad − bc test</span>
+        </a>
+        <a class="lesson-card" href="lesson_07.html">
+          <span class="l-num">Lesson 3.3</span>
+          <span class="l-title">Quantum Noise, Dephasing &amp; NISQ Limits</span>
+          <span class="l-meta">Density matrices ρ, T₁ relaxation vs. T₂ dephasing &amp; depth survival (1−p)^D</span>
+        </a>
+        <a class="lesson-card" href="lesson_08.html">
+          <span class="l-num">Lesson 3.4</span>
+          <span class="l-title">Discrete Quantum Walks vs. 1D Heat Diffusion</span>
+          <span class="l-meta">Fourier conduction σ ~ √t vs. ballistic Coin-Shift σ ~ t (Project 2)</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- MODULE 4 -->
+    <section class="module-card" id="module-4">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Module 4 · 3 Lessons + Project 2B</span>
+          <h2>Core Quantum Algorithms, QKD Cryptography &amp; Physical Qubit Hardware</h2>
+        </div>
+      </div>
+      <p class="mod-desc">
+        Canonical CS 191 / Ph 219 / QuTech curriculum: reversible Landauer logic, phase kickback, Deutsch–Jozsa, Bernstein–Vazirani,
+        Grover O(√N) search &amp; BBBV limits, QFT, QPE spectral leakage, Shor order-finding, BB84 QBER security, and 15 mK dilution fridge engineering.
+      </p>
+      <div class="lesson-grid">
+        <a class="lesson-card is-new" href="lesson_algo_01.html">
+          <span class="l-num">Lesson 4.1 · University Track</span>
+          <span class="l-title">Phase Kickback, Deutsch–Jozsa &amp; Grover O(√N) Search</span>
+          <span class="l-meta">Bennett uncomputation, 2D subspace reflection &amp; over-rotation at k* = ⌊(π/4)√N⌋</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_algo_02.html">
+          <span class="l-num">Lesson 4.2 · University Track</span>
+          <span class="l-title">Quantum Fourier Transform (QFT), QPE &amp; Shor's Algorithm</span>
+          <span class="l-meta">O(n²) circuit vs. FFT readout wall, Dirichlet leakage, gcd(a^(r/2) ± 1, N)</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_algo_03.html">
+          <span class="l-num">Lesson 4.3 · University Track</span>
+          <span class="l-title">BB84 Quantum Cryptography &amp; Physical Qubit Hardware</span>
+          <span class="l-meta">11% Shor–Preskill abort line, 15 mK Boltzmann budget, pulse-tube damping &amp; T₂/t₂Q</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- MODULE 5 -->
+    <section class="module-card" id="module-5">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Module 5 · 6 Lessons + Projects 3 &amp; 3B</span>
+          <h2>Scientific Computing &amp; Mechanical Engineering Quantum Algorithms</h2>
+        </div>
+      </div>
+      <p class="mod-desc">
+        Graduate scientific computing aligned with UC Berkeley Math 275 (Lin Lin) and MIT 8.370 — pairing Hamiltonian splitting,
+        HHL truss FEA, LCU/QSVT exponential precision filtering, VQE minimum potential energy, QAOA topology optimization,
+        and Carleman-linearized CFD Lattice Boltzmann caveats.
+      </p>
+      <div class="lesson-grid">
+        <a class="lesson-card is-new" href="lesson_sci_01.html">
+          <span class="l-num">Lesson 5.1 · University Track</span>
+          <span class="l-title">Hamiltonian Simulation &amp; Trotter–Suzuki Splitting</span>
+          <span class="l-meta">BCH commutator error, 2nd-order Verlet/Strang O(t³/r²) &amp; CNOT staircases</span>
+        </a>
+        <a class="lesson-card" href="lesson_09.html">
+          <span class="l-num">Lesson 5.2</span>
+          <span class="l-title">Solving Ku = f with HHL: Stiffness Matrices &amp; Speedups</span>
+          <span class="l-meta">2-bar truss FEA, κ²/ε bottleneck, QRAM &amp; the microscopic readout straw</span>
+        </a>
+        <a class="lesson-card is-new" href="lesson_sci_02.html">
+          <span class="l-num">Lesson 5.3 · University Track</span>
+          <span class="l-title">LCU, Block Encoding &amp; Quantum Singular Value Transformation</span>
+          <span class="l-meta">PREPARE/SELECT truss K/4 block, QSP/QSVT Chebyshev O(κ log(1/ε)) matrix inverse</span>
+        </a>
+        <a class="lesson-card" href="lesson_10.html">
+          <span class="l-num">Lesson 5.4</span>
+          <span class="l-title">Variational Quantum Eigensolver (VQE) &amp; Minimum Potential Energy</span>
+          <span class="l-meta">Rayleigh–Ritz principle min Π(u), hardware-efficient ansatz &amp; barren plateaus</span>
+        </a>
+        <a class="lesson-card" href="lesson_11.html">
+          <span class="l-num">Lesson 5.5</span>
+          <span class="l-title">QAOA &amp; Combinatorial Structural Optimization</span>
+          <span class="l-meta">Ising QUBO truss cross-section sizing vs. classical MILP branch-and-bound</span>
+        </a>
+        <a class="lesson-card" href="lesson_12.html">
+          <span class="l-num">Lesson 5.6</span>
+          <span class="l-title">Quantum CFD &amp; Lattice Boltzmann (QLBM) Case Studies</span>
+          <span class="l-meta">Carleman linearization cutoff at Re = 1 vs. 2.5 &amp; GPU LBM reality checks</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="module-card" id="projects">
+      <div class="mod-head">
+        <div>
+          <span class="mod-tag">Hands-On Verification · All 6 Simulation Suites</span>
+          <h2>Python, NumPy, SciPy &amp; Qiskit Capstone Projects (Pytest Verified)</h2>
+        </div>
+      </div>
+      <div class="projects-strip">
+        <div class="proj-tile">
+          <h3>Project 1: Coupled Oscillator vs. Qubit</h3>
+          <p>Exact ODE integration of 2-DOF normal modes matched against Qiskit Bell/superposition interference &amp; energy conservation.</p>
+          <a href="lesson_04.html">Explore inside Lesson 1.4 →</a>
+        </div>
+        <div class="proj-tile">
+          <h3>Project 1B: Wave Mechanics, Spin &amp; Hydrogen Extensions</h3>
+          <p>Sequential Stern–Gerlach, Numerov particle-in-box eigenvalues, WKB tunneling, Robertson–Heisenberg, 3D Hydrogen/Pauli, &amp; 1D Bloch bands.</p>
+          <a href="lesson_qm_06.html">Explore in Module 2 Lessons →</a>
+        </div>
+        <div class="proj-tile">
+          <h3>Project 2: Quantum Walk vs. 1D Heat Diffusion</h3>
+          <p>Hadamard coin-shift unitary step showing ballistic σ ~ t variance scaling vs. diffusive Fourier heat σ ~ √t.</p>
+          <a href="lesson_08.html">Explore inside Lesson 3.4 →</a>
+        </div>
+        <div class="proj-tile">
+          <h3>Project 2B: Core Quantum Algorithms Suite</h3>
+          <p>Exact Qiskit Statevector &amp; Sampler checks for N=8/16 Grover rotation, O(n²) QFT vs. np.fft.ifft, Dirichlet QPE leakage, Shor r=4, &amp; BB84 QBER.</p>
+          <a href="lesson_algo_02.html">Explore in Module 4 Lessons →</a>
+        </div>
+        <div class="proj-tile">
+          <h3>Project 3: Truss FEA — HHL, VQE, QAOA &amp; Carleman</h3>
+          <p>Exact linear truss solve K⁻¹f = [0.375, 0.125], VQE Rayleigh–Ritz energy convergence, QAOA QUBO bitstrings, &amp; Carleman nonlinearity divergence.</p>
+          <a href="lesson_09.html">Explore in Module 5 Lessons →</a>
+        </div>
+        <div class="proj-tile">
+          <h3>Project 3B: Trotter–Suzuki, LCU &amp; QSVT Scientific Computing</h3>
+          <p>Log-log Lie (1.0068) vs. Strang (2.0076) slopes, 4-gate Qiskit K/4 LCU block encoding (1.11×10⁻¹⁶), and Chebyshev QSVT inversion (0.0529 at d=15).</p>
+          <a href="lesson_sci_02.html">Explore in Lessons 5.1 &amp; 5.3 →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Quantum Physics &amp; Computing for Mechanical Engineers</strong> — 100% Free, Static, Non-Commercial Open Courseware
+    (zero ads, zero paywalls, zero external tracking scripts).
+    Explore: <a href="history_podcast.html">10-Act History Documentary</a> · <a href="tutor.html">Course AI Tutor</a>.
+  </footer>
+</body>
+</html>

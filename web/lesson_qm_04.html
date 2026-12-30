@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 2, Lesson 4: Tunneling, QHO & Bridge to Qubits</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_qm_03.html">← Lesson 2.3 (Schrödinger)</a> <a class="back-link" href="lesson_qm_05.html">Next: Lesson 2.5 (3D Hydrogen &amp; Pauli) →</a>
+          <span class="course-badge">Module 2 · Quantum Mechanics · Lesson 4 (Module Finale)</span>
+          <strong style="font-size:0.93rem;">Quantum Tunneling, Harmonic Oscillator & Transmon Qubits</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 15 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Exact Physics Animation (Conceptual Visualization) — Quantum Wavepacket Barrier Tunneling</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_33_quantum_tunneling_barrier.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Exact Physics Animation (Conceptual Visualization) — STM Exponential Atomic Sensitivity</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_38_stm_tunneling_microscope.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-3">
+              <span class="video-overlay-top">Exact Physics Animation (Conceptual Visualization) — Linear QHO vs Anharmonic Transmon Qubit</span>
+              <video id="video-el-3" controls playsinline preload="metadata">
+                <source src="media/clip_34_qho_to_transmon_qubit.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Crank–Nicolson TDSE Tunneling, QHO &amp; Transmon Lab</h2>
+        <span class="exact-badge">Exact PDE Solver (Crank–Nicolson + FD QHO + Analytical T)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Simulation vs. Videos:</strong> Sweep barrier height <code>V₀/E</code> &amp; thickness <code>κa</code> interactively below and inspect Project 1B Crank–Nicolson wavepacket scattering (norm error &lt; 1e-10) &amp; FD QHO eigenstates.</div>
+      <div class="plots-grid">
+        <figure class="plot-card">
+          <img src="assets/lesson_qm_04_tunneling_qho_transmon.png" alt="Barrier transmission T vs kappa*a and linear QHO vs anharmonic transmon rungs">
+          <figcaption><strong>Left:</strong> Exact barrier <span class="math">T(κa)</span> highlighting <span class="math">κa=2 → 7.07%</span> and <span class="math">4 → 0.134%</span>. <strong>Right:</strong> Linear QHO equal gaps vs. anharmonic Josephson transmon <span class="math">ω₁₂ &lt; ω₀₁</span>.</figcaption>
+        </figure>
+        <figure class="plot-card">
+          <img src="assets/project_01b_tdse_tunneling_wavepacket.png" alt="Unitary Crank-Nicolson 1D TDSE wavepacket tunneling across rectangular barrier">
+          <figcaption><strong>Project 1B Unitary TDSE:</strong> Exact Gaussian wavepacket scattering across a rectangular potential barrier conserving total norm and verifying <span class="math">R + T = 1.000</span>.</figcaption>
+        </figure>
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/project_01b_qho_and_sg_verification.png" alt="Finite-difference QHO eigenstates n=0,1,2 and Qiskit Stern-Gerlach Larmor verification">
+          <figcaption><strong>Project 1B QHO &amp; Spin Verification:</strong> Numerical FD Harmonic Oscillator eigenstates (<span class="math">ΔxΔp = 0.500 ħ</span>) paired with Qiskit Larmor precession &amp; Stern–Gerlach verification.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Checkpoint</th><th>Exact Formula</th><th>Project 1B / Qiskit Result</th></tr></thead>
+          <tbody>
+            <tr><td>Barrier <code>V₀=2E, κa=2.0 vs 4.0</code></td><td><code>sech²(κa)</code></td><td><strong>7.07%</strong> vs <strong>0.134%</strong> (&gt;52× drop ✓)</td></tr>
+            <tr><td>TDSE Crank–Nicolson Scattering</td><td>Unitary norm = 1.000</td><td>Norm drift &lt; 1e-10; <code>R + T = 1.000</code> ✓</td></tr>
+            <tr><td>QHO vs. Transmon Rungs</td><td><code>(n+½)ħω</code> vs <code>−E_J cos φ</code></td><td>Equal <code>ΔxΔp = 0.500ħ</code> vs unequal <code>ω₁₂ &lt; ω₀₁</code> ✓</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive 60fps Barrier Tunneling Wave &amp; Transmon Anharmonicity Explorer</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Barrier Height V₀ / E: <span id="qm4-v-val" style="color:var(--accent);">2.00</span>
+              <input id="qm4-v" type="range" min="1.20" max="4.00" step="0.10" value="2.00" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Barrier Strength κa: <span id="qm4-ka-val" style="color:var(--teal);">2.00</span>
+              <input id="qm4-ka" type="range" min="0.50" max="4.50" step="0.10" value="2.00" style="width:100%; accent-color:var(--teal);">
+            </label>
+          </div>
+          <div style="margin:0.4rem 0 0.7rem 0;">
+            <button type="button" class="btn btn-primary btn-sm" id="qm4-pot-btn">Well Type: Josephson Transmon −E_J cos(φ) (Isolates {|0⟩,|1⟩})</button>
+          </div>
+          <canvas id="qm4-canvas" width="760" height="240" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0b1324;"></canvas>
+          <div class="explorer-metrics" id="qm4-metrics" style="margin-top:0.65rem;"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-0-warm-up-classical-turnaround-vs-wave-evanescence-across-thin-barriers">0. Warm-Up: Classical Turnaround vs. Wave Evanescence Across Thin Barriers</a><a href="#sec-1-rectangular-barrier-tunneling-r-t-1-amp-wkb-approximation">1. Rectangular Barrier Tunneling (<span class="math">R + T = 1</span>) &amp; WKB Approximation</a><a href="#sec-2-the-quantum-harmonic-oscillator-mass-spring-twin-amp-algebraic-ladder-operators">2. The Quantum Harmonic Oscillator (Mass–Spring Twin &amp; Algebraic Ladder Operators)</a><a href="#sec-3-grand-bridge-to-module-3-nonlinear-josephson-junctions-superconducting-transmon-qubits">3. Grand Bridge to Module 3: Nonlinear Josephson Junctions <span class="math">→</span> Superconducting Transmon Qubits</a><a href="#sec-4-physics-integrity-amp-simulation-boundaries">4. Physics Integrity &amp; Simulation Boundaries</a><a href="#sec-5-formula-amp-concept-quick-reference-cheat-sheet">5. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-6-common-misconceptions-amp-engineering-pitfalls">6. Common Misconceptions &amp; Engineering Pitfalls</a><a href="#sec-7-self-check-practice-problems-worked-step-by-step">7. Self-Check Practice Problems (Worked Step-by-Step)</a><a href="#sec-8-summary-amp-bridge-forward-to-module-3-qubits-gates-entanglement-amp-noise">8. Summary &amp; Bridge Forward to Module 3 (Qubits, Gates, Entanglement &amp; Noise)</a></nav>
+<div class="callout callout-info"><p><strong>Pedagogy Anchor:</strong> Combines <strong>Ramamurti Shankar's</strong> <em>Yale PHYS 201 (Lecture 23)</em> rectangular-barrier scattering and tunneling analysis with <strong>Leonard Susskind's</strong> <em>Theoretical Minimum</em> algebraic ladder solution of the Quantum Harmonic Oscillator—culminating in a first-principles perturbation derivation showing how replacing a linear <span class="math">L–C</span> inductor with a nonlinear Josephson tunnel junction creates superconducting <strong>transmon qubits</strong>.</p></div>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-classical-turnaround-vs-wave-evanescence-across-thin-barriers" class="notes-h2">0. Warm-Up: Classical Turnaround vs. Wave Evanescence Across Thin Barriers</h2>
+<p>Roll a steel ball bearing of kinetic energy <span class="math">E = 1.0 eV</span> up a smooth frictionless hill peaking at <span class="math">V<sub>0</sub> = 2.0 eV</span>. At the classical turning height where potential equals <span class="math">1.0 eV</span>, kinetic energy hits zero, velocity reverses cleanly, and the bearing rolls right back—reflection probability <strong><span class="math">R = 100%</span></strong>, transmission <strong><span class="math">T = 0%</span></strong>, <strong>even if the ridge is paper-thin</strong>!</p>
+<p>Yet in Lesson 2.3, solving the Time-Independent Schrödinger Equation inside a finite potential step <span class="math">V<sub>0</sub> &gt; E</span> proved that quantum probability density never stops abruptly at a wall: it forms a decaying <strong>evanescent tail</strong> <span class="math">φ(x) ∝ e<sup>-κ| x|</sup></span> with decay rate <span class="math">κ = <span class="frac"><span class="num">√(2m(V<sub>0</sub> - E))</span><span class="den">ħ</span></span></span>. Notice the immediate continuum engineering question: what if the forbidden barrier has <strong>finite thickness <span class="math">a</span></strong> (<span class="math">0 ≤ x ≤ a</span>) instead of extending to <span class="math">+∞</span>? Before the evanescent tail finishes decaying completely to zero, it reaches the far face <span class="math">x = a</span> and restarts oscillating as a real sinusoidal wave—allowing a particle to <strong>tunnel straight through</strong> an energy barrier it classically lacks the kinetic energy to climb!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-rectangular-barrier-tunneling-r-t-1-amp-wkb-approximation" class="notes-h2">1. Rectangular Barrier Tunneling (<span class="math">R + T = 1</span>) &amp; WKB Approximation</h2>
+<p>Consider a particle of energy <span class="math">0 &lt; E &lt; V<sub>0</sub></span> propagating rightward from <span class="math">x &lt; 0</span> toward a rectangular barrier of height <span class="math">V<sub>0</sub></span> and width <span class="math">a</span> along <span class="math">0 ≤ x ≤ a</span>:</p>
+<ol><li><strong>Region I (<span class="math">x &lt; 0</span>, free propagation <span class="math">V = 0</span>):</strong> With free wavenumber <span class="math">k = <span class="frac"><span class="num">√(2mE)</span><span class="den">ħ</span></span></span>, combine unit incident wave <span class="math">e<sup>+ikx</sup></span> and reflected wave <span class="math">r e<sup>-ikx</sup></span>: <div class="math-block">ψ<sub>I</sub>(x) = e<sup>ikx</sup> + r e<sup>-ikx</sup></div></li><li><strong>Region II (<span class="math">0 ≤ x ≤ a</span>, classically forbidden <span class="math">V = V<sub>0</sub> &gt; E</span>):</strong> Inside the finite wall segment, keep <em>both</em> decaying and growing real exponentials with <span class="math">κ = <span class="frac"><span class="num">√(2m(V<sub>0</sub> - E))</span><span class="den">ħ</span></span></span> (remember: on a finite segment <span class="math">[0, a]</span>, <span class="math">e<sup>+κ x</sup></span> does NOT blow up at infinity and is essential to satisfy boundary continuity at <span class="math">x = a</span>!): <div class="math-block">ψ<sub>II</sub>(x) = C e<sup>-κ x</sup> + D e<sup>+κ x</sup></div></li><li><strong>Region III (<span class="math">x &gt; a</span>, transmitted propagation <span class="math">V = 0</span>):</strong> Only an outgoing rightward wave <span class="math">t e<sup>ikx</sup></span> leaves into <span class="math">x &gt; a</span>: <div class="math-block">ψ<sub>III</sub>(x) = t e<sup>ikx</sup></div></li></ol>
+<h3>Four Continuity Equations &amp; Exact Transmission Formula</h3>
+<p>Matching both wavefunction value <span class="math">ψ</span> and slope <span class="math">ψ&#x27;</span> smoothly across both interfaces (<span class="math">x = 0</span> and <span class="math">x = a</span>) locks the four complex unknowns <span class="math">(r, C, D, t)</span> cleanly:</p>
+<ul><li>At <span class="math">x = 0</span>: <span class="math">   1 + r = C + D,      ik(1 - r) = κ(D - C)</span></li><li>At <span class="math">x = a</span>: <span class="math">   C e<sup>-κ a</sup> + D e<sup>+κ a</sup> = t e<sup>ika</sup>,      κ(D e<sup>+κ a</sup> - C e<sup>-κ a</sup>) = ik t e<sup>ika</sup></span></li></ul>
+<p>Solve Region II coefficients in terms of <span class="math">t e<sup>ika</sup></span> from the right-wall pair first:</p>
+<div class="math-block">C = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 - <span class="frac"><span class="num">ik</span><span class="den">κ</span></span>) t e<sup>ika</sup> e<sup>+κ a</sup>,      D = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 + <span class="frac"><span class="num">ik</span><span class="den">κ</span></span>) t e<sup>ika</sup> e<sup>-κ a</sup></div>
+<p>Notice how <span class="math">C + D = t e<sup>ika</sup>[cosh(κ a) - i<span class="frac"><span class="num">k</span><span class="den">κ</span></span>sinh(κ a)]</span> and <span class="math">D - C = t e<sup>ika</sup>[-sinh(κ a) + i<span class="frac"><span class="num">k</span><span class="den">κ</span></span>cosh(κ a)]</span>! Plug both directly into the left-wall sum <span class="math">(1 + r) + <span class="frac"><span class="num">κ</span><span class="den">ik</span></span>(D - C) = (1 + r) + (1 - r) = 2</span>:</p>
+<div class="math-block"><span class="frac"><span class="num">2</span><span class="den">t e<sup>ika</sup></span></span> = 2cosh(κ a) + i(<span class="frac"><span class="num">κ</span><span class="den">k</span></span> - <span class="frac"><span class="num">k</span><span class="den">κ</span></span>)sinh(κ a) ⇒ <span class="frac"><span class="num">1</span><span class="den">t e<sup>ika</sup></span></span> = cosh(κ a) + <span class="frac"><span class="num">i(κ<sup>2</sup> - k<sup>2</sup>)</span><span class="den">2kκ</span></span>sinh(κ a)</div>
+<p>Take the squared modulus <span class="math">| t|<sup>-2</sup> = cosh<sup>2</sup>(κ a) + <span class="frac"><span class="num">(κ<sup>2</sup> - k<sup>2</sup>)<sup>2</sup></span><span class="den">4k<sup>2</sup>κ<sup>2</sup></span></span>sinh<sup>2</sup>(κ a)</span> using <span class="math">cosh<sup>2</sup> u = 1 + sinh<sup>2</sup> u</span> and <span class="math"><span class="frac"><span class="num">(κ<sup>2</sup> - k<sup>2</sup>)<sup>2</sup></span><span class="den">4k<sup>2</sup>κ<sup>2</sup></span></span> + 1 = <span class="frac"><span class="num">(κ<sup>2</sup> + k<sup>2</sup>)<sup>2</sup></span><span class="den">4k<sup>2</sup>κ<sup>2</sup></span></span> = <span class="frac"><span class="num">V<sub>0</sub><sup>2</sup></span><span class="den">4 E (V<sub>0</sub> - E)</span></span></span>:</p>
+<div class="math-block">T = | t|<sup>2</sup> = [1 + <span class="frac"><span class="num">V<sub>0</sub><sup>2</sup> sinh<sup>2</sup>(κ a)</span><span class="den">4 E (V<sub>0</sub> - E)</span></span>]<sup>-1</sup>   —[κ a ≫ 1]→   <span class="frac"><span class="num">16 E (V<sub>0</sub> - E)</span><span class="den">V<sub>0</sub><sup>2</sup></span></span>  e<sup>-2κ a</sup></div>
+<p>Because Hamiltonian <span class="math">Ĥ</span> is Hermitian (<span class="math">V(x)</span> is real), probability current <span class="math">J</span> stays continuous everywhere and unitary evolution guarantees exact <strong>flux conservation</strong>: <span class="math">R + T = | r|<sup>2</sup> + | t|<sup>2</sup> = 1</span> identically (just like reflected plus transmitted acoustic/elastic power across an impedance mismatch step!).</p>
+<div class="example-box"><p><strong>Worked Example 1 — Doubling Barrier Thickness for <span class="math">V<sub>0</sub> = 2E</span>:</strong> Choose barrier height <span class="math">V<sub>0</sub> = 2E</span>. The geometric prefactor simplifies to <span class="math"><span class="frac"><span class="num">V<sub>0</sub><sup>2</sup></span><span class="den">4E(V<sub>0</sub> - E)</span></span> = <span class="frac"><span class="num">4E<sup>2</sup></span><span class="den">4E<sup>2</sup></span></span> = 1</span>, leaving exact analytical formula <span class="math">T = <span class="frac"><span class="num">1</span><span class="den">1 + sinh<sup>2</sup>(κ a)</span></span> = sech<sup>2</sup>(κ a)</span>:</p>
+<ul><li><strong>Thin barrier (<span class="math">κ a = 2.0</span>):</strong> <span class="math">cosh(2.0) ≈ 3.7622 ⇒ T = <span class="frac"><span class="num">1</span><span class="den">(3.7622)<sup>2</sup></span></span> ≈ <strong>7.07%</strong></span> transmitted (<span class="math">R = 1 - T ≈ <strong>92.93%</strong></span> reflected; <span class="math">R + T = 100%</span>).</li><li><strong>Double thickness (<span class="math">κ a = 4.0</span>):</strong> <span class="math">cosh(4.0) ≈ 27.308 ⇒ T = <span class="frac"><span class="num">1</span><span class="den">(27.308)<sup>2</sup></span></span> ≈ <strong>0.134%</strong></span> transmitted (<span class="math">R ≈ <strong>99.866%</strong></span> reflected)!</li></ul>
+<p>Notice what exponential attenuation <span class="math">e<sup>-2κ a</sup></span> means: merely <strong>doubling</strong> barrier thickness did not halve <span class="math">T</span>—it slashed tunneling probability by over <strong><span class="math">52×</span></strong>!</p></div>
+<h3>WKB Approximation for Curved Barriers, Alpha Decay &amp; Scanning Tunneling Microscopes (STM)</h3>
+<p>Real laboratory barriers—atomic surface vacuum gaps under bias voltage, MOSFET gate oxides, or Coulomb potential walls around atomic nuclei—are sloped trapezoids or smooth <span class="math">1/r</span> curves <span class="math">V(x)</span> rather than flat rectangles. Breaking a smooth slowly varying barrier <span class="math">[x<sub>1</sub>, x<sub>2</sub>]</span> (between the two classical turning points <span class="math">V(x<sub>1</sub>) = V(x<sub>2</sub>) = E</span>) into thin vertical slices yields the <strong>WKB Tunneling Formula</strong>:</p>
+<div class="math-block">T<sub>WKB</sub> ≈ exp(-2∫<sub>x<sub>1</sub></sub><sup>x<sub>2</sub></sup><span class="frac"><span class="num">√(2m(V(x) - E))</span><span class="den">ħ</span></span> dx)</div>
+<p>Three landmark engineering and physics technologies rely directly on this exponential <span class="math">e<sup>-2κ a</sup></span> sensitivity:</p>
+<ol><li><strong>Scanning Tunneling Microscope (STM):</strong> A sharp metal tip hovers <span class="math">∼ 0.5 nm</span> (<span class="math">5 Å</span>) above a conducting crystal with slight bias voltage. Because work functions sit around <span class="math">φ ≈ 4–5 eV</span>, <span class="math">κ ≈ <span class="frac"><span class="num">√(2 m<sub>e</sub> φ)</span><span class="den">ħ</span></span> ≈ 11 nm<sup>-1</sup></span>. Look what happens if an atomic terrace step raises the surface closer to the tip by just <span class="math">0.1 nm</span> (<span class="math">1 Å</span>): tunneling current scales by <span class="math">exp(+2(11 nm<sup>-1</sup>)(0.1 nm)) = e<sup>+2.2</sup> ≈ <strong>9–10×</strong></span>! That staggering gain gives STMs sub-atomic vertical resolution without ever scraping mechanical contact!</li><li><strong>Flash Memory &amp; Sub-3nm CMOS Gate Oxide Leakage:</strong> Shrinking transistor gate insulators below <span class="math">∼ 1.5 nm</span> lets conduction electrons tunnel directly across <span class="math">SiO<sub>2</sub></span> barriers (<code>Fowler–Nordheim</code> WKB trapezoid tunneling), imposing a hard physical wall on Moore's Law silicon scaling!</li><li><strong>Nuclear Alpha Decay (Gamow, 1928):</strong> An alpha particle trapped inside a uranium nucleus collides with its Coulomb barrier <span class="math">∼ 10<sup>21</sup> times/s</span>; tiny shifts in alpha energy <span class="math">E</span> swing <span class="math">∫κ dx</span> enough to span nuclear half-lives from microseconds to <span class="math">4.5 billion years</span> (<span class="math"><sup>238</sup>U</span>)!</li></ol>
+<div class="example-box"><p><strong>Worked Example 2 — STM Vacuum Gap Current Gain per Angstrom (<span class="math">φ = 4.5 eV</span>):</strong> An STM needle (<span class="math">φ = 4.5 eV</span>) stabilizes at tunneling current <span class="math">I<sub>0</sub> = 1.0 nA</span> across gap width <span class="math">a<sub>0</sub> = 0.60 nm</span>. A single platinum adatom sits under the tip, locally narrowing the gap by <span class="math">Δ a = 0.15 nm</span> down to <span class="math">a = 0.45 nm</span> (<span class="math"><span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2 m<sub>e</sub></span></span> = 0.03810 eV·nm<sup>2</sup></span>):</p>
+<ol><li><strong>Decay constant <span class="math">κ</span>:</strong> <div class="math-block">κ = √(<span class="frac"><span class="num">φ</span><span class="den">0.03810 eV·nm<sup>2</sup></span></span>) = √(<span class="frac"><span class="num">4.5</span><span class="den">0.03810</span></span>) ≈ <strong>10.87 nm<sup>-1</sup></strong></div></li><li><strong>Tunneling current jump (<span class="math">I ∝ e<sup>-2κ a</sup></span>):</strong> Decreasing <span class="math">a</span> by <span class="math">Δ a = 0.15 nm</span> multiplies current by: <div class="math-block"><span class="frac"><span class="num">I</span><span class="den">I<sub>0</sub></span></span> = e<sup>+2κ Δ a</sup> = e<sup>2(10.87)(0.15)</sup> = e<sup>3.26</sup> ≈ <strong>26.1×</strong> ⇒ I ≈ <strong>26.1 nA</strong></div>
+<p>In constant-current feedback mode, a piezo actuator immediately pulls the tip up by exact <span class="math">0.15 nm</span>, mapping the single atom in 3D relief!</p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-2-the-quantum-harmonic-oscillator-mass-spring-twin-amp-algebraic-ladder-operators" class="notes-h2">2. The Quantum Harmonic Oscillator (Mass–Spring Twin &amp; Algebraic Ladder Operators)</h2>
+<p>Every mechanical engineer memorizes the 1-DOF linear spring–mass oscillator (<span class="math">k = mω<sup>2</sup></span>, natural frequency <span class="math">ω = √(k/m)</span>):</p>
+<div class="math-block">Ĥ = <span class="frac"><span class="num">p̂<sup>2</sup></span><span class="den">2m</span></span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mω<sup>2</sup> x̂<sup>2</sup></div>
+<p>You <em>could</em> grind through Frobenius power series on <span class="math">-<span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2m</span></span>φ&#x27;&#x27; + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mω<sup>2</sup> x<sup>2</sup>φ = Eφ</span>, but <strong>Paul Dirac</strong> and <strong>Leonard Susskind</strong> solved the entire spectrum in five lines of pure algebra by factoring <span class="math">p̂<sup>2</sup> + (mωx̂)<sup>2</sup></span> cleanly! Define dimensionless <strong>lowering (<span class="math">â</span>) and raising (<span class="math">â†</span>) ladder operators</strong>:</p>
+<div class="math-block">â ≡ √(<span class="frac"><span class="num">mω</span><span class="den">2ħ</span></span>)(x̂ + <span class="frac"><span class="num">ip̂</span><span class="den">mω</span></span>),      â† ≡ √(<span class="frac"><span class="num">mω</span><span class="den">2ħ</span></span>)(x̂ - <span class="frac"><span class="num">ip̂</span><span class="den">mω</span></span>)</div>
+<p>Check their fundamental commutator using <span class="math">[x̂, p̂] = iħ</span> (and <span class="math">[x̂, x̂] = [p̂, p̂] = 0</span>):</p>
+<div class="math-block">[â, â†] = <span class="frac"><span class="num">mω</span><span class="den">2ħ</span></span>([x̂, -<span class="frac"><span class="num">ip̂</span><span class="den">mω</span></span>] + [<span class="frac"><span class="num">ip̂</span><span class="den">mω</span></span>, x̂]) = <span class="frac"><span class="num">1</span><span class="den">2ħ</span></span>(-i(iħ) + i(-iħ)) = <strong>1</strong></div>
+<p>Now multiply <span class="math">â†â</span> explicitly (expanding cross terms gives <span class="math"><span class="frac"><span class="num">i</span><span class="den">mω</span></span>(x̂p̂ - p̂x̂) = <span class="frac"><span class="num">i(iħ)</span><span class="den">mω</span></span> = -<span class="frac"><span class="num">ħ</span><span class="den">mω</span></span></span>, leaving <span class="math">-<span class="frac"><span class="num">1</span><span class="den">2</span></span></span> after scaling!):</p>
+<div class="math-block">ħω(â†â + <span class="frac"><span class="num">1</span><span class="den">2</span></span>) = <span class="frac"><span class="num">mω<sup>2</sup></span><span class="den">2</span></span>x̂<sup>2</sup> + <span class="frac"><span class="num">p̂<sup>2</sup></span><span class="den">2m</span></span> - <span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω + <span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω = <strong>Ĥ</strong></div>
+<p>Defining Hermitian <strong>number operator</strong> <span class="math">N̂ ≡ â†â</span>, let <span class="math">| n⟩</span> satisfy <span class="math">N̂| n⟩ = n| n⟩</span>. Check two quick identities using <span class="math">[N̂, â] = -â</span> and <span class="math">[N̂, â†] = +â†</span>:</p>
+<ul><li><span class="math">N̂(â| n⟩) = (âN̂ - â)| n⟩ = (n - 1)(â| n⟩)</span> <span class="math">⇒ â</span> <strong>lowers</strong> the rung by <span class="math">1</span>!</li><li><span class="math">N̂(â†| n⟩) = (â†N̂ + â†)| n⟩ = (n + 1)(â†| n⟩)</span> <span class="math">⇒ â†</span> <strong>raises</strong> the rung by <span class="math">1</span>!</li><li><strong>Why must there be a bottom rung <span class="math">n = 0</span>?</strong> Compute norm squared <span class="math">‖â| n⟩‖<sup>2</sup> = ⟨ n|â†â| n⟩ = n⟨ n| n⟩ = n ≥ 0</span>! Repeated lowering can NEVER pass negative <span class="math">n</span> unless some lowest integer hits exact zero (<span class="math">â| 0⟩ = 0</span>)! Because jumping from non-integers down past zero would yield negative norm squared (impossible!), <strong><span class="math">n</span> MUST be a non-negative integer <span class="math">n = 0, 1, 2, …</span></strong>, yielding normalized ladder relations and uniform energy spectrum:</li></ul>
+<div class="math-block">â| n⟩ = √n | n-1⟩,      â†| n⟩ = √(n+1) | n+1⟩,      E<sub>n</sub> = ħω(n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)    (n = 0, 1, 2, …)</div>
+<h3>Deriving Explicit Ground &amp; Excited Hermite Wavefunctions (<span class="math">ψ<sub>0</sub>, ψ<sub>1</sub>, ψ<sub>2</sub></span>) and Virial Equipartition</h3>
+<ol><li><strong>Ground State <span class="math">ψ<sub>0</sub>(x)</span> from <span class="math">âψ<sub>0</sub> = 0</span> (First-order ODE—no second-order pain!):</strong> <p>Using <span class="math">p̂ = -iħ<span class="frac"><span class="num">d</span><span class="den">dx</span></span></span> and characteristic oscillator length scale <span class="math">x<sub>zpf</sub> ≡ √(<span class="frac"><span class="num">ħ</span><span class="den">mω</span></span>)</span>:</p>
+<div class="math-block">(x + <span class="frac"><span class="num">ħ</span><span class="den">mω</span></span><span class="frac"><span class="num">d</span><span class="den">dx</span></span>)ψ<sub>0</sub>(x) = 0 ⇒ <span class="frac"><span class="num">dψ<sub>0</sub></span><span class="den">dx</span></span> = -<span class="frac"><span class="num">x</span><span class="den">x<sub>zpf</sub><sup>2</sup></span></span>ψ<sub>0</sub>(x) ⇒ ψ<sub>0</sub>(x) = (<span class="frac"><span class="num">1</span><span class="den">π x<sub>zpf</sub><sup>2</sup></span></span>)<sup>1/4</sup>exp(-<span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2 x<sub>zpf</sub><sup>2</sup></span></span>)</div>
+<p>Notice <span class="math">|ψ<sub>0</sub>(x)|<sup>2</sup> ∝ exp(-x<sup>2</sup> / x<sub>zpf</sub><sup>2</sup>) = exp(-x<sup>2</sup> / (2σ<sub>x</sub><sup>2</sup>))</span> has exact Gaussian variance <span class="math">σ<sub>x</sub><sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>x<sub>zpf</sub><sup>2</sup> = <span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span></span>!</p></li><li><strong>Excited States via Raising Operator <span class="math">ψ<sub>n</sub>(x) = <span class="frac"><span class="num">(â†)<sup>n</sup></span><span class="den">√(n!)</span></span>ψ<sub>0</sub>(x)</span>:</strong> <ul><li><strong>First excited (<span class="math">n=1</span>, 1 central node):</strong> <span class="math">ψ<sub>1</sub>(x) = â†ψ<sub>0</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(<span class="frac"><span class="num">x</span><span class="den">x<sub>zpf</sub></span></span> - x<sub>zpf</sub><span class="frac"><span class="num">d</span><span class="den">dx</span></span>)ψ<sub>0</sub> = √2 <span class="frac"><span class="num">x</span><span class="den">x<sub>zpf</sub></span></span>ψ<sub>0</sub>(x)</span></li><li><strong>Second excited (<span class="math">n=2</span>, 2 nodes):</strong> <span class="math">ψ<sub>2</sub>(x) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>â†ψ<sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(2<span class="frac"><span class="num">x<sup>2</sup></span><span class="den">x<sub>zpf</sub><sup>2</sup></span></span> - 1)ψ<sub>0</sub>(x)</span></li></ul></li><li><strong>Exact Position &amp; Momentum Spreads via <span class="math">x̂ = √(<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)(â+â†)</span> and <span class="math">p̂ = i√(<span class="frac"><span class="num">mωħ</span><span class="den">2</span></span>)(â†-â)</span>:</strong> <p>Notice <span class="math">â<sup>2</sup></span> and <span class="math">(â†)<sup>2</sup></span> connect states differing by <span class="math">± 2</span>, leaving zero diagonal expectation <span class="math">⟨ n|â<sup>2</sup>| n⟩ = 0</span>! Only <span class="math">ââ† + â†â = (n+1) + n = 2n+1</span> survives cleanly:</p>
+<div class="math-block">⟨ x̂<sup>2</sup>⟩<sub>n</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>(2n + 1),      ⟨ p̂<sup>2</sup>⟩<sub>n</sub> = <span class="frac"><span class="num">mωħ</span><span class="den">2</span></span>(2n + 1) ⇒ Δ x<sub>n</sub> Δ p<sub>n</sub> = (n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)ħ</div>
+<p>Check two miracles immediately:</p>
+<ul><li><strong>Exact Quantum Virial / Equipartition:</strong> Average kinetic energy <span class="math">⟨K̂⟩ = <span class="frac"><span class="num">⟨p̂<sup>2</sup>⟩</span><span class="den">2m</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>E<sub>n</sub></span> equals average spring potential energy <span class="math">⟨V̂⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mω<sup>2</sup>⟨x̂<sup>2</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>E<sub>n</sub></span> on EVERY rung!</li><li><strong>Ground-State Heisenberg Saturation:</strong> At <span class="math">n = 0</span>, <span class="math">Δ x<sub>0</sub> Δ p<sub>0</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2</span></span></span>—minimum uncertainty in nature!</li></ul></li></ol>
+<div class="example-box"><p><strong>Worked Example 3 — Why Equal Rung Spacing Breaks Linear Oscillator Qubits (and Molecular IR Spectra):</strong></p>
+<ol><li><strong>Diatomic bond vibration (Carbon Monoxide <span class="math">CO</span> stiffness <span class="math">k<sub>bond</sub> ≈ 1902 N/m</span>):</strong> Reduced mass gives fundamental vibrational frequency <span class="math">f = <span class="frac"><span class="num">ω</span><span class="den">2π</span></span> ≈ 6.43 × 10<sup>13</sup> Hz</span> (<span class="math">ν̃ = f/c ≈ 2143 cm<sup>-1</sup></span>, mid-infrared). Every photon rung step costs <span class="math">Δ E = hf ≈ 0.266 eV</span>, with <strong>zero-point vibration energy</strong> <span class="math">E<sub>0</sub> = 0.133 eV</span> even at absolute zero <span class="math">0 K</span>!</li><li><strong>Try using a linear harmonic oscillator (<span class="math">L–C</span> superconducting circuit) as a qubit:</strong> Tune a microwave drive pulse directly to <span class="math">ω<sub>drive</sub> = ω<sub>01</sub> = <span class="frac"><span class="num">E<sub>1</sub> - E<sub>0</sub></span><span class="den">ħ</span></span> = ω</span> to nudge <span class="math">| 0⟩ → | 1⟩</span>. Because <span class="math">â†</span> boosts <span class="math">| 1⟩ → | 2⟩</span> at the <strong>EXACT same resonant frequency <span class="math">ω<sub>12</sub> = ω<sub>01</sub> = ω</span></strong>, the microwave drive continuously climbs the uniform ladder <span class="math">| 0⟩ → | 1⟩ → | 2⟩ → | 3⟩…</span>, leaking immediately out of the 2-state <span class="math">{| 0⟩, | 1⟩}</span> qubit subspace!</li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-3-grand-bridge-to-module-3-nonlinear-josephson-junctions-superconducting-transmon-qubits" class="notes-h2">3. Grand Bridge to Module 3: Nonlinear Josephson Junctions <span class="math">→</span> Superconducting Transmon Qubits</h2>
+<p>How do Google, IBM, and Rigetti hardware engineers cure the linear oscillator ladder leak? Just as a mechanical engineer trades an ideal Hookean spring (<span class="math">F = kx</span>) for a <strong>softening Duffing spring</strong> (<span class="math">F = kx - β x<sup>3</sup></span>) whose natural frequency shifts down at larger oscillation amplitudes, quantum hardware engineers replace a linear <span class="math">L–C</span> inductor with a <strong>superconducting aluminum/aluminum-oxide Josephson tunnel junction</strong>!</p>
+<p>Across that ultrathin <span class="math">1–2 nm</span> oxide tunnel barrier, Cooper electron pairs tunnel coherently with <strong>Josephson tunneling energy <span class="math">E<sub>J</sub></span></strong> (nonlinear spring constant scale) balanced against total island <strong>capacitive charging energy <span class="math">E<sub>C</sub> = <span class="frac"><span class="num">e<sup>2</sup></span><span class="den">2 C<sub>Σ</sub></span></span></span></strong> (inverse inertia scale, <span class="math">E<sub>J</sub> / E<sub>C</sub> ∼ 50–80</span> for a transmon!). Using the dimensionless superconducting <strong>phase difference <span class="math">φ̂</span></strong> (analog of spring stretch <span class="math">x̂</span>) and conjugate Cooper-pair number imbalance <span class="math">n̂</span> (analog of momentum <span class="math">p̂</span>, <span class="math">[φ̂, n̂] = i</span>), the transmon Hamiltonian sits inside a nonlinear <strong>cosine</strong> potential well:</p>
+<div class="math-block">Ĥ<sub>transmon</sub> = 4 E<sub>C</sub> n̂<sup>2</sup> - E<sub>J</sub> cosφ̂</div>
+<p>Taylor-expand <span class="math">-E<sub>J</sub>cosφ̂ = -E<sub>J</sub>(1 - <span class="frac"><span class="num">φ̂<sup>2</sup></span><span class="den">2!</span></span> + <span class="frac"><span class="num">φ̂<sup>4</sup></span><span class="den">4!</span></span> - …)</span> inside the shallow well (<span class="math">|φ̂| ≪ 1</span>, dropping constant baseline <span class="math">-E<sub>J</sub></span>):</p>
+<div class="math-block">Ĥ<sub>transmon</sub> ≈ [(4 E<sub>C</sub> n̂<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> E<sub>J</sub> φ̂<sup>2</sup>)]<sub>Ĥ<sub>0</sub>: Linear QHO!</sub>  [-  <span class="frac"><span class="num">1</span><span class="den">24</span></span> E<sub>J</sub> φ̂<sup>4</sup>]<sub>Ĥ<sub>1</sub>: Quartic Softening!</sub></div>
+<h3>Perturbation Derivation of Transmon Anharmonicity (<span class="math">α<sub>anh</sub> ≈ -E<sub>C</sub></span>)</h3>
+<p>Check the harmonic oscillator scaling right off <span class="math">Ĥ<sub>0</sub></span>: equating <span class="math"><span class="frac"><span class="num">p̂<sup>2</sup></span><span class="den">2m</span></span> ↔ 4E<sub>C</sub>n̂<sup>2</sup></span> (<span class="math"><span class="frac"><span class="num">1</span><span class="den">2m</span></span> ↔ 4E<sub>C</sub></span>) and <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>mω<sup>2</sup>x̂<sup>2</sup> ↔ <span class="frac"><span class="num">1</span><span class="den">2</span></span>E<sub>J</sub>φ̂<sup>2</sup></span> (<span class="math">mω<sup>2</sup> ↔ E<sub>J</sub></span>)—because <span class="math">φ̂</span> and <span class="math">n̂</span> are dimensionless with <span class="math">[φ̂, n̂] = i</span>, setting effective Planck scale <span class="math">ħ<sub>eff</sub> = 1</span>—gives harmonic frequency <span class="math">ω<sub>p</sub> = √(8 E<sub>J</sub> E<sub>C</sub>)</span> and <strong>zero-point phase amplitude</strong> <span class="math">φ̂ = φ<sub>zpf</sub>(â + â†)</span> where <span class="math">φ<sub>zpf</sub> = (<span class="frac"><span class="num">2 E<sub>C</sub></span><span class="den">E<sub>J</sub></span></span>)<sup>1/4</sup></span>!</p>
+<p>Wait—plug <span class="math">φ̂<sup>4</sup> = φ<sub>zpf</sub><sup>4</sup> (â + â†)<sup>4</sup> = <span class="frac"><span class="num">2 E<sub>C</sub></span><span class="den">E<sub>J</sub></span></span>(â + â†)<sup>4</sup></span> straight into <span class="math">-<span class="frac"><span class="num">1</span><span class="den">24</span></span>E<sub>J</sub>φ̂<sup>4</sup></span>! Notice how <span class="math">E<sub>J</sub></span> cancels cleanly:</p>
+<div class="math-block">Ĥ<sub>1</sub> = -<span class="frac"><span class="num">1</span><span class="den">24</span></span>E<sub>J</sub>(<span class="frac"><span class="num">2 E<sub>C</sub></span><span class="den">E<sub>J</sub></span></span>)(â + â†)<sup>4</sup> = -<span class="frac"><span class="num">E<sub>C</sub></span><span class="den">12</span></span>(â + â†)<sup>4</sup></div>
+<p>To find first-order energy shifts <span class="math">Δ E<sub>n</sub><sup>(1)</sup> = ⟨ n|Ĥ<sub>1</sub>| n⟩</span>, keep ONLY the <span class="math">(<span class="frac"><span class="num" style="border-bottom:none;">4</span><span class="den">2</span></span>) = 6</span> diagonal terms inside <span class="math">(â + â†)<sup>4</sup></span> containing two <span class="math">â</span>'s and two <span class="math">â†</span>'s (each <span class="math">⟨ n| …| n⟩</span> preserves rung <span class="math">n</span>!):</p>
+<ul><li>Pair types: <span class="math">â†â†ââ → n(n-1)</span>, <span class="math">   âââ†â† → (n+1)(n+2)</span>, and 4 single-hop products <span class="math">â†ââ†â + ââ†ââ† + â†âââ† + ââ†â†â → n<sup>2</sup> + (n+1)<sup>2</sup> + n(n+1) + (n+1)n</span>.</li><li>Sum all six: <span class="math">(n<sup>2</sup> - n) + (n<sup>2</sup> + 3n + 2) + (4n<sup>2</sup> + 4n + 1) = <strong>6n<sup>2</sup> + 6n + 3</strong></span>!</li><li>Multiply by <span class="math">-<span class="frac"><span class="num">E<sub>C</sub></span><span class="den">12</span></span></span>: <div class="math-block">E<sub>n</sub> ≈ ħω<sub>p</sub>(n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>) - <span class="frac"><span class="num">E<sub>C</sub></span><span class="den">12</span></span>(6n<sup>2</sup> + 6n + 3)</div></li><li>Check the transition gaps <span class="math">E<sub>1</sub> - E<sub>0</sub></span> vs. <span class="math">E<sub>2</sub> - E<sub>1</sub></span>! <ul><li><span class="math">ħω<sub>01</sub> = E<sub>1</sub> - E<sub>0</sub> = ħω<sub>p</sub> - <span class="frac"><span class="num">E<sub>C</sub></span><span class="den">12</span></span>(15 - 3) = <strong>ħω<sub>p</sub> - E<sub>C</sub></strong></span></li><li><span class="math">ħω<sub>12</sub> = E<sub>2</sub> - E<sub>1</sub> = ħω<sub>p</sub> - <span class="frac"><span class="num">E<sub>C</sub></span><span class="den">12</span></span>(39 - 15) = <strong>ħω<sub>p</sub> - 2 E<sub>C</sub></strong></span></li><li>Subtract to extract <strong>Transmon Anharmonicity <span class="math">α<sub>anh</sub></span></strong>: <div class="math-block"><span class="boxed-math">α<sub>anh</sub> ≡ ħω<sub>12</sub> - ħω<sub>01</sub> ≈ <strong>-E<sub>C</sub></strong> &lt; 0</span></div></li></ul></li></ul>
+<p>Every step up the cosine well shrinks by <span class="math">-E<sub>C</sub></span>! That clean negative <strong>anharmonicity</strong> solves the linear-oscillator trap: firing a shaped Gaussian microwave pulse centered at <span class="math">f<sub>01</sub></span> rotates ONLY between <span class="math">| 0⟩ ↔ | 1⟩</span> cleanly, detuning unwanted leakage <span class="math">| 1⟩ → | 2⟩</span> by <span class="math">∼ 200–300 MHz</span>!</p>
+<div class="example-box"><p><strong>Worked Example 4 — Designing a Cryogenic Transmon Qubit (<span class="math">E<sub>J</sub>/h = 15.0 GHz</span>, <span class="math">E<sub>C</sub>/h = 250 MHz</span>):</strong> An experimental superconducting qubit sits cooled inside a dilution refrigerator at <span class="math">15 mK</span> with <span class="math">E<sub>J</sub>/h = 15.0 GHz</span> and <span class="math">E<sub>C</sub>/h = 0.250 GHz</span> (<span class="math">E<sub>J</sub>/E<sub>C</sub> = 60</span>, solidly in the charge-noise-immune transmon regime!).</p>
+<ol><li><strong>Plasma harmonic frequency <span class="math">f<sub>p</sub></span>:</strong> <div class="math-block">f<sub>p</sub> = <span class="frac"><span class="num">√(8 E<sub>J</sub> E<sub>C</sub>)</span><span class="den">h</span></span> = √(8(15.0 GHz)(0.250 GHz)) = √(30.0) GHz ≈ <strong>5.477 GHz</strong></div></li><li><strong>Actual qubit <span class="math">| 0⟩ ↔ | 1⟩</span> &amp; leakage <span class="math">| 1⟩ ↔ | 2⟩</span> frequencies:</strong> <div class="math-block">f<sub>01</sub> = f<sub>p</sub> - <span class="frac"><span class="num">E<sub>C</sub></span><span class="den">h</span></span> = 5.477 - 0.250 = <strong>5.227 GHz</strong></div>
+<div class="math-block">f<sub>12</sub> = f<sub>p</sub> - 2<span class="frac"><span class="num">E<sub>C</sub></span><span class="den">h</span></span> = 5.477 - 0.500 = <strong>4.977 GHz</strong>      (α<sub>anh</sub>/h = <strong>-250 MHz</strong>)</div></li><li><strong>Fourier speed limit on quantum gates (Callback to Lesson 2.1!):</strong> Because any ultrafast microwave pulse of duration <span class="math">Δ t</span> spreads its frequency bandwidth by <span class="math">Δ f ≳ <span class="frac"><span class="num">1</span><span class="den">2π Δ t</span></span></span>, making a pulse shorter than <span class="math">∼ <span class="frac"><span class="num">1</span><span class="den">|α<sub>anh</sub>|/h</span></span> ≈ <span class="frac"><span class="num">1</span><span class="den">250 MHz</span></span> = 4 ns</span> splatters frequency sidebands straight across <span class="math">f<sub>12</sub></span> and leaks into <span class="math">| 2⟩</span>! Therefore real transmon single-qubit gates operate around <strong><span class="math">15–25 ns</span></strong> with DRAG pulse shaping—illustrating how Heisenberg/Fourier wave-mechanics constraints govern real quantum computer engineering!</li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-4-physics-integrity-amp-simulation-boundaries" class="notes-h2">4. Physics Integrity &amp; Simulation Boundaries</h2>
+<ul><li><strong>Conceptual Visualizations (<code>media/flow_videos/</code> &amp; Google Flow tags):</strong> Stylized animations depict incoming/reflected/transmitted barrier packets, atomic STM surface scanning, and parabolic-vs-cosine ladder softening for visual clarity—no ungrounded numbers or fabricated speedups appear.</li><li><strong>Exact Numerical Solvers (<code>projects/project_01b_quantum_mechanics_waves_and_spin/</code> &amp; <code>web/lesson_qm_04.html</code>):</strong> All barrier transmission sweeps <span class="math">T(E/V<sub>0</sub>, κ a)</span>, unitarity checks <span class="math">R + T = 1.000000</span>, live Crank–Nicolson TDSE wavepacket tunneling propagation, and exact matrix diagonalization of the cosine transmon potential run from verified numerical integrators checking norm conservation <span class="math">∫|ψ|<sup>2</sup> dx = 1</span> at every timestep.</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-5-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">5. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Topic / Law</th><th>Exact Formula</th><th>Conditions / Parameters</th><th>Engineering Twin</th></tr></thead><tbody><tr><td>Barrier decay constant</td><td><span class="math">κ = <span class="frac"><span class="num">√(2m(V<sub>0</sub> - E))</span><span class="den">ħ</span></span></span></td><td>Valid when <span class="math">E &lt; V<sub>0</sub></span></td><td>Cutoff waveguide spatial attenuation constant</td></tr><tr><td>Exact rectangular barrier <span class="math">T</span></td><td><span class="math">T = [1 + <span class="frac"><span class="num">V<sub>0</sub><sup>2</sup>sinh<sup>2</sup>(κ a)</span><span class="den">4E(V<sub>0</sub> - E)</span></span>]<sup>-1</sup></span></td><td><span class="math">R + T = 1</span> identically (<span class="math">V<sub>0</sub>=2E ⇒ sech<sup>2</sup>(κ a)</span>)</td><td>Lossless impedance-step wave transmission</td></tr><tr><td>Thick-barrier &amp; WKB limit</td><td><span class="math">T ≈ <span class="frac"><span class="num">16 E(V<sub>0</sub>-E)</span><span class="den">V<sub>0</sub><sup>2</sup></span></span>e<sup>-2κ a</sup></span>, <span class="math">T<sub>WKB</sub>≈ e<sup>-2∫<sub>x<sub>1</sub></sub><sup>x<sub>2</sub></sup>κ(x) dx</sup></span></td><td><span class="math">κ a ≫ 1</span> (STM <span class="math">1 Å ⇒ ∼ 10×</span> gain!)</td><td>Sub-angstrom STM gap sensor &amp; oxide leakage</td></tr><tr><td>QHO ladder operators</td><td><span class="math">â = √(<span class="frac"><span class="num">mω</span><span class="den">2ħ</span></span>)(x̂ + <span class="frac"><span class="num">ip̂</span><span class="den">mω</span></span>)</span>, <span class="math">[â,â†]=1</span></td><td><span class="math">â| n⟩ = √n| n-1⟩</span>, <span class="math">â†| n⟩ = √(n+1)| n+1⟩</span></td><td>Algebraic lowering/raising mode operators</td></tr><tr><td>QHO spectrum &amp; virial spread</td><td><span class="math">E<sub>n</sub> = ħω(n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)</span>, <span class="math">Δ x<sub>n</sub>Δ p<sub>n</sub> = (n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)ħ</span></td><td>Ground <span class="math">E<sub>0</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω</span>, <span class="math">Δ x<sub>0</sub>Δ p<sub>0</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2</span></span></span></td><td>Linear spring–mass <span class="math">k = mω<sup>2</sup></span> zero-point jitter</td></tr><tr><td>Transmon Hamiltonian &amp; anharmonicity</td><td><span class="math">Ĥ = 4E<sub>C</sub>n̂<sup>2</sup> - E<sub>J</sub>cosφ̂</span>, <span class="math">α<sub>anh</sub> ≈ -E<sub>C</sub></span></td><td><span class="math">f<sub>01</sub> ≈ <span class="frac"><span class="num">√(8E<sub>J</sub> E<sub>C</sub>) - E<sub>C</sub></span><span class="den">h</span></span></span>, <span class="math">f<sub>12</sub> ≈ f<sub>01</sub> - <span class="frac"><span class="num">E<sub>C</sub></span><span class="den">h</span></span></span></td><td>Softening nonlinear Duffing spring isolating <span class="math">0↔ 1</span></td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-common-misconceptions-amp-engineering-pitfalls" class="notes-h2">6. Common Misconceptions &amp; Engineering Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Why It Fails</th><th>Correct Quantum Principle</th></tr></thead><tbody><tr><td><em>"A particle inside the barrier (<span class="math">0 ≤ x ≤ a</span>) moves with negative kinetic energy!"</em></td><td>You can never measure a localized particle moving with negative <span class="math">K</span>; any position pinch within <span class="math">a</span> injects Fourier momentum <span class="math">K ≳ ħ<sup>2</sup>/(2ma<sup>2</sup>) &gt; V<sub>0</sub> - E</span>!</td><td>Inside <span class="math">0 ≤ x ≤ a</span>, the stationary eigenstate curves away from zero exponentially (<span class="math">φ&#x27;&#x27; = +κ<sup>2</sup>φ</span>) while energy eigenvalue <span class="math">E</span> remains globally well-defined.</td></tr><tr><td><em>"Doubling barrier width halves tunneling current."</em></td><td>Tunneling is NOT linear resistive drop—it falls <strong>exponentially</strong> as <span class="math">e<sup>-2κ a</sup></span>!</td><td>Doubling thickness squares the attenuation factor (dropping <span class="math">T</span> from <span class="math">7%</span> to <span class="math">0.13%</span> at <span class="math">V<sub>0</sub> = 2E</span>).</td></tr><tr><td><em>"At absolute zero (<span class="math">0 K</span>), quantum oscillators sit perfectly motionless at <span class="math">x = 0, p = 0</span>."</em></td><td>Stopping at <span class="math">(0,0)</span> violates <span class="math">Δ x Δ p ≥ ħ/2</span>.</td><td>Zero-point motion leaves irreversible ground energy <span class="math">E<sub>0</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω</span> and Gaussian jitter <span class="math">ψ<sub>0</sub>(x)</span>.</td></tr><tr><td><em>"Any quantized 2-level transition makes a linear harmonic oscillator a good qubit."</em></td><td>Equal spacing (<span class="math">E<sub>2</sub> - E<sub>1</sub> = E<sub>1</sub> - E<sub>0</sub> = ħω</span>) forces a resonant <span class="math">0→ 1</span> drive to keep climbing <span class="math">1→ 2→ 3…</span>!</td><td>Nonlinear cosine potential <span class="math">-E<sub>J</sub>cosφ</span> shifts <span class="math">ω<sub>12</sub> = ω<sub>01</sub> - E<sub>C</sub>/ħ</span>, creating a selective 2-level transmon subspace.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-self-check-practice-problems-worked-step-by-step" class="notes-h2">7. Self-Check Practice Problems (Worked Step-by-Step)</h2>
+<h3>Problem 1 — Exact vs. Asymptotic Tunneling Comparison &amp; MOSFET Oxide Leakage</h3>
+<p>Consider a <span class="math">1.0 eV</span> electron (<span class="math">E = 1.0 eV</span>) approaching an aluminum-oxide tunnel barrier of height <span class="math">V<sub>0</sub> = 4.0 eV</span> and thickness <span class="math">a = 0.80 nm</span> (using <span class="math"><span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2 m<sub>e</sub></span></span> = 0.03810 eV·nm<sup>2</sup></span>).</p>
+<ol><li>Compute the interior decay parameter <span class="math">κ</span> in <span class="math">nm<sup>-1</sup></span> and dimensionless thickness <span class="math">κ a</span>.</li><li>Calculate <strong>both</strong> the exact rectangular transmission <span class="math">T<sub>exact</sub> = [1 + <span class="frac"><span class="num">V<sub>0</sub><sup>2</sup>sinh<sup>2</sup>(κ a)</span><span class="den">4E(V<sub>0</sub> - E)</span></span>]<sup>-1</sup></span> and the thick-barrier exponential approximation <span class="math">T<sub>approx</sub> = <span class="frac"><span class="num">16 E(V<sub>0</sub> - E)</span><span class="den">V<sub>0</sub><sup>2</sup></span></span>e<sup>-2κ a</sup></span>. How close is the approximation?</li><li>What is the reflected fraction <span class="math">R = 1 - T<sub>exact</sub></span>?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Decay constant &amp; optical depth:</strong> With <span class="math">V<sub>0</sub> - E = 4.0 - 1.0 = 3.0 eV</span>: <div class="math-block">κ = √(<span class="frac"><span class="num">3.0 eV</span><span class="den">0.03810 eV·nm<sup>2</sup></span></span>) = √(78.74) ≈ <strong>8.874 nm<sup>-1</sup></strong></div>
+<div class="math-block">κ a = (8.874 nm<sup>-1</sup>)(0.80 nm) ≈ <strong>7.099</strong></div></li><li><strong>Exact vs. Asymptotic Transmission:</strong> <p>First compute geometric prefactor: <span class="math"><span class="frac"><span class="num">V<sub>0</sub><sup>2</sup></span><span class="den">4E(V<sub>0</sub> - E)</span></span> = <span class="frac"><span class="num">16</span><span class="den">4(1)(3)</span></span> = <span class="frac"><span class="num">4</span><span class="den">3</span></span></span> (so its inverse is <span class="math"><span class="frac"><span class="num">3</span><span class="den">4</span></span></span>). Since <span class="math">κ a = 7.099 ≫ 1</span>, <span class="math">sinh(7.099) ≈ <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>7.099</sup> ≈ 605.9</span>, giving <span class="math">sinh<sup>2</sup>(κ a) ≈ 3.671 × 10<sup>5</sup></span>:</p>
+<div class="math-block">T<sub>exact</sub> = <span class="frac"><span class="num">1</span><span class="den">1 + <span class="frac"><span class="num">4</span><span class="den">3</span></span>(3.671 × 10<sup>5</sup>)</span></span> = <span class="frac"><span class="num">1</span><span class="den">4.895 × 10<sup>5</sup></span></span> ≈ <strong>2.043 × 10<sup>-6</sup></strong></div>
+<p>Now compare thick-barrier approximation <span class="math">T<sub>approx</sub> = 16<span class="frac"><span class="num">(1)(3)</span><span class="den">16</span></span>e<sup>-2(7.099)</sup> = 3 e<sup>-14.198</sup></span>:</p>
+<div class="math-block">T<sub>approx</sub> = 3(6.821 × 10<sup>-7</sup>) ≈ <strong>2.046 × 10<sup>-6</sup></strong></div>
+<p>Accuracy agrees within <strong><span class="math">&lt; 0.2%</span></strong> whenever <span class="math">κ a ≳ 3</span>! Notice <span class="math">2 × 10<sup>-6</sup></span> of every incident conduction electron tunnels straight through <span class="math">0.8 nm</span> oxide—at <span class="math">1 A</span> drive density, microamps bleed steadily as static gate leakage!</p></li><li><strong>Reflected probability:</strong> <span class="math">R = 1 - 2.043 × 10<sup>-6</sup> ≈ <strong>99.999796%</strong></span> (<span class="math">R + T = 1</span> identically!).</li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 2 — QHO Coherent Sloshing Superposition &amp; Ladder Expectation Values</h3>
+<p>Consider a 1D Quantum Harmonic Oscillator prepared at <span class="math">t = 0</span> in a normalized superposition of its ground state and first excited state:</p>
+<div class="math-block">|ψ(0)⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</div>
+<ol><li>Evaluate <span class="math">⟨ Ĥ⟩</span> and state whether <span class="math">⟨ Ĥ⟩</span> varies with time <span class="math">t</span>.</li><li>Using <span class="math">x̂ = √(<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)(â + â†)</span> directly (zero spatial integrals needed!), compute the oscillating expectation centroid <span class="math">⟨ x̂(t)⟩</span> on <span class="math">|ψ(t)⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(e<sup>-iω t/2</sup>| 0⟩ + e<sup>-3iω t/2</sup>| 1⟩)</span>! Notice the harmonic oscillation frequency!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Expectation energy (time-independent!):</strong> With <span class="math">E<sub>0</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω</span> and <span class="math">E<sub>1</sub> = <span class="frac"><span class="num">3</span><span class="den">2</span></span>ħω</span>: <div class="math-block">⟨Ĥ⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>E<sub>0</sub> + <span class="frac"><span class="num">1</span><span class="den">2</span></span>E<sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">1</span><span class="den">2</span></span>ħω + <span class="frac"><span class="num">3</span><span class="den">2</span></span>ħω) = <strong>ħω</strong></div>
+<p>Because <span class="math">[Ĥ, Ĥ] = 0</span>, <span class="math">⟨Ĥ⟩</span> remains constant forever!</p></li><li><strong>Algebraic ladder expectation <span class="math">⟨x̂(t)⟩</span>:</strong> Factor global ground-state phase <span class="math">e<sup>-iω t/2</sup></span> out: <span class="math">|ψ(t)⟩ = e<sup>-iω t/2</sup><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + e<sup>-iω t</sup>| 1⟩)</span>. Because <span class="math">â| 0⟩ = 0</span>, <span class="math">â†| 0⟩ = | 1⟩</span>, <span class="math">â| 1⟩ = | 0⟩</span>, and <span class="math">â†| 1⟩ = √2| 2⟩</span>: <div class="math-block">(â + â†)(| 0⟩ + e<sup>-iω t</sup>| 1⟩) = | 1⟩ + e<sup>-iω t</sup>(| 0⟩ + √2| 2⟩)</div>
+<p>Take the inner product with <span class="math">⟨ψ(t)|</span> (where <span class="math">⟨ 2|</span> drops out by orthogonality):</p>
+<div class="math-block">⟨ψ(t)|(â+â†)|ψ(t)⟩ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(e<sup>+iω t</sup>⟨ 1| 1⟩ + e<sup>-iω t</sup>⟨ 0| 0⟩) = cos(ω t)</div>
+<p>Multiply by prefactor <span class="math">x<sub>scale</sub> = √(<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)</span>:</p>
+<div class="math-block">⟨ x̂(t)⟩ = <strong>√(<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)cos(ω t)</strong></div>
+<p>Zero messy Hermite Gaussian integrals—AND the quantum centroid oscillates sinusoidally at the <strong>exact classical spring frequency <span class="math">ω = √(k/m)</span></strong> (confirming Ehrenfest's Theorem from Lesson 2.3!).</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 3 — Verifying Hermite Excited Modes (<span class="math">ψ<sub>1</sub>, ψ<sub>2</sub></span>) &amp; Ground Heisenberg Saturation</h3>
+<p>Using <span class="math">x<sub>zpf</sub> = √(<span class="frac"><span class="num">ħ</span><span class="den">mω</span></span>)</span> and normalized <span class="math">ψ<sub>0</sub>(x) = (π x<sub>zpf</sub><sup>2</sup>)<sup>-1/4</sup> e<sup>-x<sup>2</sup>/(2 x<sub>zpf</sub><sup>2</sup>)</sup></span>:</p>
+<ol><li>Show directly by setting <span class="math">u = x/x<sub>zpf</sub></span> that <span class="math">∫<sub>-∞</sub><sup>+∞</sup>|ψ<sub>0</sub>(x)|<sup>2</sup> dx = 1</span> (recall <span class="math">∫<sub>-∞</sub><sup>+∞</sup> e<sup>-u<sup>2</sup></sup> du = √π</span>).</li><li>Verify <span class="math">⟨ x̂<sup>2</sup>⟩<sub>0</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>x<sub>zpf</sub><sup>2</sup></span> and <span class="math">⟨ p̂<sup>2</sup>⟩<sub>0</sub> = <span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2 x<sub>zpf</sub><sup>2</sup></span></span></span> using our ladder result <span class="math">⟨x̂<sup>2</sup>⟩<sub>n</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>(2n+1)</span>, confirming <span class="math">Δ x<sub>0</sub> Δ p<sub>0</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2</span></span></span> identically!</li><li>Check the first-order node positions where <span class="math">ψ<sub>2</sub>(x) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(2<span class="frac"><span class="num">x<sup>2</sup></span><span class="den">x<sub>zpf</sub><sup>2</sup></span></span> - 1)ψ<sub>0</sub>(x)</span> vanishes cleanly.</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Normalization check:</strong> Substitute <span class="math">u = x/x<sub>zpf</sub></span> (<span class="math">dx = x<sub>zpf</sub> du</span>): <div class="math-block">∫<sub>-∞</sub><sup>+∞</sup>|ψ<sub>0</sub>(x)|<sup>2</sup> dx = <span class="frac"><span class="num">1</span><span class="den">√π x<sub>zpf</sub></span></span>∫<sub>-∞</sub><sup>+∞</sup> e<sup>-u<sup>2</sup></sup> x<sub>zpf</sub> du = <span class="frac"><span class="num">1</span><span class="den">√π</span></span>·√π = <strong>1</strong> ✓</div></li><li><strong>Ground-state spreads &amp; uncertainty saturation (<span class="math">n = 0</span>):</strong> By symmetry of even integrand <span class="math">|ψ<sub>0</sub>|<sup>2</sup></span>, <span class="math">⟨ x⟩ = 0</span> and <span class="math">⟨ p⟩ = 0</span>, so <span class="math">(Δ x<sub>0</sub>)<sup>2</sup> = ⟨ x̂<sup>2</sup>⟩<sub>0</sub> = <span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span></span> and <span class="math">(Δ p<sub>0</sub>)<sup>2</sup> = ⟨ p̂<sup>2</sup>⟩<sub>0</sub> = <span class="frac"><span class="num">mωħ</span><span class="den">2</span></span></span>: <div class="math-block">Δ x<sub>0</sub> Δ p<sub>0</sub> = √((<span class="frac"><span class="num">ħ</span><span class="den">2mω</span></span>)(<span class="frac"><span class="num">mωħ</span><span class="den">2</span></span>)) = √(<span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">4</span></span>) = <strong><span class="frac"><span class="num">ħ</span><span class="den">2</span></span></strong> ✓</div>
+<p>Saturates the Heisenberg bound cleanly—making <span class="math">ψ<sub>0</sub></span> the sharpest simultaneous phase-space droplet physics permits!</p></li><li><strong>Second-excited (<span class="math">n = 2</span>) nodes:</strong> Set <span class="math">2(x/x<sub>zpf</sub>)<sup>2</sup> - 1 = 0</span>: <div class="math-block">x = <strong>±<span class="frac"><span class="num">x<sub>zpf</sub></span><span class="den">√2</span></span></strong> ≈ ± 0.707 x<sub>zpf</sub></div>
+<p>As expected from Sturm–Liouville oscillation theory, mode <span class="math">n=0</span> has <span class="math">0</span> nodes, <span class="math">n=1</span> has <span class="math">1</span> node (<span class="math">x=0</span>), and <span class="math">n=2</span> has <span class="math">2</span> symmetric nodes!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 4 — Transmon Dilution Fridge Detuning &amp; Leakage Margin Check</h3>
+<p>A new cryogenic superconducting processor chip measures Josephson energy <span class="math">E<sub>J</sub>/h = 18.0 GHz</span> and charging energy <span class="math">E<sub>C</sub>/h = 300 MHz = 0.300 GHz</span> (cooled to <span class="math">T = 15 mK</span>).</p>
+<ol><li>Calculate plasma frequency <span class="math">f<sub>p</sub></span>, qubit transition frequency <span class="math">f<sub>01</sub></span>, and leaky second transition <span class="math">f<sub>12</sub></span>.</li><li>How strong is the thermal excitation risk <span class="math">e<sup>-h f<sub>01</sub> / (k<sub>B</sub> T)</sup></span> at <span class="math">T = 15 mK</span> vs. at <span class="math">T = 4.2 K</span> (liquid helium temperature)? Use <span class="math">k<sub>B</sub>/h ≈ 20.84 GHz/K</span> (explaining why quantum processors require <span class="math">15 mK</span> dilution refrigerators instead of <span class="math">4.2 K</span> baths!).</li><li>If an engineer attempts an ultra-short <span class="math">1.5 ns</span> microwave <span class="math">X</span>-gate (<span class="math">Δ f<sub>pulse</sub> ∼ <span class="frac"><span class="num">1</span><span class="den">Δ t</span></span></span>), will leakage into <span class="math">| 2⟩</span> become severe?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Frequencies &amp; Anharmonicity:</strong> <div class="math-block">f<sub>p</sub> = √(8(18.0 GHz)(0.300 GHz)) = √(43.2) GHz ≈ <strong>6.573 GHz</strong></div>
+<div class="math-block">f<sub>01</sub> = 6.573 - 0.300 = <strong>6.273 GHz</strong>,      f<sub>12</sub> = 6.573 - 2(0.300) = <strong>5.973 GHz</strong>      (α<sub>anh</sub>/h = <strong>-300 MHz</strong>)</div></li><li><strong>Thermal excited-state probability at <span class="math">4.2 K</span> vs. <span class="math">15 mK</span>:</strong> Compute thermal frequency scale <span class="math">f<sub>th</sub> = k<sub>B</sub> T / h = (20.84 GHz/K) T</span>: <ul><li><strong>At <span class="math">T = 4.2 K</span> (liquid helium):</strong> <span class="math">f<sub>th</sub> = 87.5 GHz ≫ 6.273 GHz</span>, giving Boltzmann ratio <span class="math">e<sup>-6.273 / 87.5</sup> ≈ <strong>0.931</strong></span>! Almost half of all qubits sit thermally scrambled into <span class="math">| 1⟩, | 2⟩, | 3⟩</span>—useless for initialized computation!</li><li><strong>At <span class="math">T = 15 mK = 0.015 K</span> (dilution fridge):</strong> <span class="math">f<sub>th</sub> = (20.84)(0.015) = 0.3126 GHz</span>, so <span class="math">h f<sub>01</sub>/(k<sub>B</sub> T) = 6.273 / 0.3126 ≈ 20.07</span>: <div class="math-block">e<sup>-20.07</sup> ≈ <strong>1.9 × 10<sup>-9</sup></strong></div>
+<p>Practically <strong><span class="math">100.000000%</span></strong> initialized cleanly into the ground state <span class="math">| 0⟩</span>!</p></li></ul></li><li><strong>Ultra-short pulse leakage danger:</strong> A <span class="math">1.5 ns</span> rectangular/fast pulse spans spectral width <span class="math">Δ f ∼ <span class="frac"><span class="num">1</span><span class="den">1.5 ns</span></span> ≈ <strong>667 MHz</strong> &gt; |α<sub>anh</sub>|/h = 300 MHz</span>! That wide Fourier skirt hits <span class="math">f<sub>12</sub> = 5.973 GHz</span> strongly and excites severe leakage into <span class="math">| 2⟩</span>—requiring slower <span class="math">∼ 15 ns</span> shaped pulses (<code>DRAG</code> derivative compensation) to stay cleanly inside <span class="math">{| 0⟩, | 1⟩}</span>!</li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-8-summary-amp-bridge-forward-to-module-3-qubits-gates-entanglement-amp-noise" class="notes-h2">8. Summary &amp; Bridge Forward to Module 3 (Qubits, Gates, Entanglement &amp; Noise)</h2>
+<ul><li><strong>Quantum Tunneling:</strong> Particles cross barriers <span class="math">E &lt; V<sub>0</sub></span> with probability <span class="math">T ≈ <span class="frac"><span class="num">16E(V<sub>0</sub>-E)</span><span class="den">V<sub>0</sub><sup>2</sup></span></span>e<sup>-2κ a</sup></span> (exact <span class="math">R + T = 1</span>), enabling atomic-scale STM microscopy, oxide leakage limits, and Cooper-pair Josephson junctions.</li><li><strong>Harmonic Oscillator &amp; Transmon Hardware:</strong> Dirac's <span class="math">â, â†</span> solve <span class="math">H = ħω(N̂ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)</span> algebraically, revealing equal rung spacing and <span class="math">Δ x<sub>0</sub> Δ p<sub>0</sub> = ħ/2</span>. Breaking equal rung spacing with a nonlinear Josephson cosine potential yields <span class="math">α<sub>anh</sub> ≈ -E<sub>C</sub> &lt; 0</span>, isolating <span class="math">{| 0⟩, | 1⟩}</span> as a real physical qubit!</li><li><strong>Next Module &amp; Live Simulation:</strong> Launch <code>web/lesson_qm_04.html</code> to run the live Crank–Nicolson TDSE barrier tunneling animation, verify <code>lesson_qm_04_tunneling_qho_transmon.png</code> in <code>projects/project_01b_quantum_mechanics_waves_and_spin/</code>, and advance straight into <strong>Module 3 (<code>lesson_05.html</code> — Bloch Sphere, Quantum Gates, Entanglement &amp; NISQ Noise)</strong>!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 15</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome Finale",
+    "subtitle": "Module 2, Lesson 4 · Tunneling, QHO & Transmon Bridge",
+    "audioSrc": "audio/qm04_slide_01.mp3",
+    "narration": "Welcome to Lesson 4, our Module 2 finale! Combining Shankar's tunneling scattering with Susskind's ladder operators for the Quantum Harmonic Oscillator, today we answer one awesome hardware question: how do engineers actually turn a quantum spring into a real superconducting qubit?",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Tunneling, Harmonic Oscillator &amp; Bridge to Qubits</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">From Barrier Scattering &amp; Mass–Springs to Superconducting Chips</p>\n              <div class=\"mini-card\"><strong>Three Capstone Milestones:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Tunneling:</strong> Thin barriers leak exponential waves <code>T ~ e^(−2κa)</code> while preserving <code>R + T = 1</code>.</li>\n                <li><strong>Ladder Operators:</strong> Susskind/Dirac <code>a, a†</code> yield uniform mass–spring rungs <code>(n + ½)ħω</code>.</li>\n                <li><strong>Transmon Bridge:</strong> Josephson cosine well breaks equal spacing (<code>ω₁₂ &lt; ω₀₁</code>) to isolate a qubit!</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 2.4 Three Pillars: Tunneling Barrier, Harmonic Oscillator, Josephson Transmon\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Tunneling</text>\n      <text x=\"60\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f172a\">T ~ e^(−2κa)</text>\n      <text x=\"60\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">R + T = 1.00</text>\n      <text x=\"60\" y=\"116\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#475569\">κa=2 → 7.07%</text>\n      <text x=\"60\" y=\"136\" text-anchor=\"middle\" font-size=\"9.4\" fill=\"#b91c1c\">κa=4 → 0.134%</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">STM &amp; junctions</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. Mass-Spring</text>\n      <text x=\"180\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">H = ħω(a†a + ½)</text>\n      <text x=\"180\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Equal rungs ΔE</text>\n      <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">E₀ = ½ ħω &gt; 0</text>\n      <text x=\"180\" y=\"136\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Δx Δp = ħ/2 min!</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#b91c1c\">Leaks |1⟩ → |2⟩!</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Transmon</text>\n      <text x=\"300\" y=\"60\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b45309\">−E_J cos(φ)</text>\n      <text x=\"300\" y=\"84\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Softening spring</text>\n      <text x=\"300\" y=\"116\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">ω₁₂ &lt; ω₀₁ ✓</text>\n      <text x=\"300\" y=\"136\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">Cleanly isolates</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#0f4c81\">{|0⟩, |1⟩} qubit!</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#475569\">Tunneling &amp; nonlinear springs build real superconducting qubits</text>\n    </svg><div class=\"svg-caption\">Module 2 finale bridging straight into Module 3 circuits</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Barrier Math",
+    "subtitle": "Shankar Lecture 23 · Exact Rectangular Barrier T(E, V₀, a)",
+    "audioSrc": "audio/qm04_slide_02.mp3",
+    "narration": "Send an incoming wavepacket with energy E below barrier height V zero across a thin potential wall of thickness a! Matching wave slopes across both wall faces splits the wave cleanly into reflected R and transmitted T summing to one—with barrier decay e to the minus two kappa a!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quantum Tunneling Through E &lt; V₀</h3>\n              <p style=\"margin:0;\">Continuity of <code>ψ</code> and <code>ψ'</code> across both barrier faces couples oscillating exterior waves with interior <code>e^(±κx)</code> exponents, guaranteeing unitary conservation <strong>R + T = 1</strong> and exact exponential suppression <code>e^(−2κa)</code> for thick walls.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rectangular Barrier Tunneling Three Regions and Exponential Decay\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Tunneling Barrier (0 &lt; E &lt; V₀): Reflection + Transmission = 1</text>\n      <rect x=\"148\" y=\"54\" width=\"64\" height=\"106\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n      <text x=\"180\" y=\"72\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"700\" fill=\"#b45309\">V₀ &gt; E</text>\n      <path d=\"M 24 114 Q 52 80 80 114 T 136 114 L 148 92 Q 178 136 212 146 Q 248 134 284 146 T 340 146\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n      <text x=\"80\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">Incident + R</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">~ e^(−κx)</text>\n      <text x=\"280\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#047857\">Smaller T</text>\n      <text x=\"180\" y=\"196\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#475569\">Amplitude ψ and slope ψ′ match smoothly across both wall faces</text>\n    </svg><div class=\"svg-caption\">Wave amplitudes transmit smoothly without violating energy</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. κa = 2 vs 4",
+    "subtitle": "Worked Example 1 · Doubling Width Crashes T > 52×!",
+    "audioSrc": "audio/qm04_slide_03.mp3",
+    "narration": "Plug numbers into worked example one for V zero equals two E! When kappa times a equals two point zero, roughly seven point zero seven percent tunnels through. Double barrier thickness so kappa times a equals four point zero, and transmission crashes over fifty times down to zero point one three four percent!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: V₀ = 2E Barrier Sensitivity</h3>\n              <div class=\"math-block\">\n                • Exact formula reduces to <strong>T = sech²(κa)</strong><br>\n                • <strong>κa = 2.0:</strong> T = 1 / cosh²(2.0) ≈ <strong>7.07%</strong> (R ≈ 92.93%)<br>\n                • <strong>κa = 4.0 (2× thicker!):</strong> T = 1 / cosh²(4.0) ≈ <strong>0.134%</strong> (&gt;52× drop!)\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Doubling Barrier Width Shrinks Transmission Over 52x\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Exact Barrier Formula at V₀ = 2E:  T = sech²(κ a)</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">Because V₀² / [4E(V₀−E)] = 1, thick barrier decays as 4 e^(−2κa)!</text>\n\n      <rect x=\"8\" y=\"80\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Thin Wall (κa = 2.0)</text>\n      <text x=\"91\" y=\"130\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#047857\">T ≈ 7.07%</text>\n      <rect x=\"24\" y=\"146\" width=\"134\" height=\"12\" rx=\"4\" fill=\"#cbd5e1\"/>\n      <rect x=\"24\" y=\"146\" width=\"118\" height=\"12\" rx=\"4\" fill=\"#059669\"/>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">R ≈ 92.93% (R+T=100%)</text>\n\n      <rect x=\"186\" y=\"80\" width=\"166\" height=\"128\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"104\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">2× Wider (κa = 4.0)</text>\n      <text x=\"269\" y=\"130\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#b91c1c\">T ≈ 0.134%</text>\n      <rect x=\"202\" y=\"146\" width=\"134\" height=\"12\" rx=\"4\" fill=\"#cbd5e1\"/>\n      <rect x=\"202\" y=\"146\" width=\"4\" height=\"12\" rx=\"2\" fill=\"#b91c1c\"/>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">Drops &gt;52× exponentially!</text>\n    </svg><div class=\"svg-caption\">Exponential sensitivity governs STMs, flash oxides &amp; Josephson barriers</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. STM Atoms",
+    "subtitle": "How Angstrom Gap Changes Image Single Surface Atoms",
+    "audioSrc": "audio/qm04_slide_04.mp3",
+    "narration": "That brutal exponential sensitivity powers real Scanning Tunneling Microscopes! Lifting a sharp needle tip by just zero point one nanometers drops vacuum tunneling current roughly tenfold—allowing engineers to map individual crystal surface atoms cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Scanning Tunneling Microscopy (S-T-M)</h3>\n              <p style=\"margin:0;\">Hovering a metallic tip ~0.5 nm over a sample, lifting by just 0.1 nm shrinks vacuum tunneling current ~10×! Feedback loops track single-atom contours with zero mechanical wear.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"STM Scanning Tunneling Microscope Atomic Gap Sensitivity\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">STM Vacuum Tunneling: 0.1 nm Gap Change → 10× Current!</text>\n      <polygon points=\"164,54 196,54 180,108\" fill=\"#475569\"/>\n      <text x=\"180\" y=\"70\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"#ffffff\">Tip</text>\n      <line x1=\"180\" y1=\"110\" x2=\"180\" y2=\"140\" stroke=\"#0f766e\" stroke-width=\"4\" stroke-dasharray=\"3 2\"/>\n      <circle cx=\"132\" cy=\"158\" r=\"14\" fill=\"#94a3b8\"/>\n      <circle cx=\"180\" cy=\"148\" r=\"14\" fill=\"#0f4c81\"/>\n      <circle cx=\"228\" cy=\"158\" r=\"14\" fill=\"#94a3b8\"/>\n      <text x=\"180\" y=\"192\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">Exponential I ∝ e^(−2κa) images single surface atoms cleanly!</text>\n    </svg><div class=\"svg-caption\">Pure quantum tunneling turned into an atomic-resolution sensor</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Anim: Tunneling",
+    "subtitle": "Exact Physics Animation 1 · Crank–Nicolson Barrier Scattering",
+    "takeaway": "Exact physics animation: Unitary 1D Crank–Nicolson Gaussian wavepacket scattering across E < V0, showing Re(psi), |psi|^2, and exact conservation R+I+T=1.000000.",
+    "narration": "Classically, balls bounce off tall walls every time. Yet a quantum wavepacket leaks exponentially through thin barriers—splitting cleanly into reflected and transmitted probabilities summing to one!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. QHO Ladders",
+    "subtitle": "Susskind Harmonic Oscillator H = ħω(a†a + ½)",
+    "audioSrc": "audio/qm04_slide_06.mp3",
+    "narration": "Next meet the Quantum Harmonic Oscillator, identical to a one-DOF mass-spring system! Using Dirac and Susskind ladder operators a and a-dagger, energies climb equally spaced steps h-bar omega starting at non-zero ground energy one-half h-bar omega, where the Gaussian ground state saturates Heisenberg's bound!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Mass–Spring Q-H-O &amp; Ladder Operators</h3>\n              <p style=\"margin:0;\">Setting <code>[a, a†] = 1</code> factors <code>H = ħω(a†a + ½)</code>! Rungs space uniformly at <code>(n + ½)ħω</code>, zero-point <code>E₀ = ½ħω &gt; 0</code> forbids rest, and Gaussian ground state <code>ψ₀</code> hits minimum uncertainty <code>Δx·Δp = ħ/2</code>.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Quantum Harmonic Oscillator Dirac Ladder Operators vs 1-DOF Spring Mass\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">ME Mass–Spring k=mω²</text>\n      <text x=\"91\" y=\"72\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">E_class = p²/2m + ½kx²</text>\n      <text x=\"91\" y=\"106\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#0f172a\">Allowed min E = 0</text>\n      <text x=\"91\" y=\"146\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#475569\">Continuous amplitudes</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Susskind Ladder a, a†</text>\n      <text x=\"269\" y=\"72\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">[a, a†] = 1</text>\n      <text x=\"269\" y=\"106\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">E_n = ħω(n + ½)</text>\n      <text x=\"269\" y=\"146\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">E₀ = ½ħω &amp; ΔxΔp = ħ/2</text>\n    </svg><div class=\"svg-caption\">Quantum mass–spring quantized symmetrically in energy</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Transmon Qubit",
+    "subtitle": "Worked Example 2 · Why Cosine Nonlinearity Isolates |0⟩ & |1⟩",
+    "audioSrc": "audio/qm04_slide_07.mp3",
+    "narration": "Wait—here hits the qubit engineering trap! Because every energy step in a linear harmonic oscillator equals the exact same h-bar omega, pulsing frequency omega excites zero to one, one to two, and two to three uncontrollably! Replace the linear inductor with a nonlinear Josephson cosine well, and softening quartic nonlinearity separates zero-one from one-two cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 2: From Linear QHO Trap to Transmon Qubit</h3>\n              <p style=\"margin:0;\">Equal QHO gaps (<code>ω₀₁ = ω₁₂</code>) pump microwaves straight up <code>|0⟩→|1⟩→|2⟩…</code>! Replacing the inductor with a nonlinear <strong>Josephson cosine barrier</strong> <code>−E_J cos(φ)</code> adds quartic softening, tilting <code>ω₁₂ &lt; ω₀₁</code> to isolate <code>{|0⟩, |1⟩}</code>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Equal Harmonic Rung Trap vs Anharmonic Josephson Transmon Well\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Linear QHO: Equal Gaps</text>\n      <path d=\"M 28 50 Q 91 262 154 50\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n      <line x1=\"58\" y1=\"132\" x2=\"124\" y2=\"132\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n      <line x1=\"48\" y1=\"102\" x2=\"134\" y2=\"102\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n      <line x1=\"38\" y1=\"72\" x2=\"144\" y2=\"72\" stroke=\"#b91c1c\" stroke-width=\"2.5\"/>\n      <text x=\"91\" y=\"170\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b91c1c\">ω₀₁ = ω₁₂ = ω!</text>\n      <text x=\"91\" y=\"190\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">Drive leaks 0→1→2 ✗</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Transmon −E_J cos φ ✓</text>\n      <path d=\"M 204 52 Q 269 260 334 52\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n      <line x1=\"234\" y1=\"134\" x2=\"304\" y2=\"134\" stroke=\"#047857\" stroke-width=\"2.5\"/>\n      <line x1=\"224\" y1=\"98\" x2=\"314\" y2=\"98\" stroke=\"#047857\" stroke-width=\"2.5\"/>\n      <line x1=\"214\" y1=\"72\" x2=\"324\" y2=\"72\" stroke=\"#b45309\" stroke-width=\"2.5\"/>\n      <text x=\"269\" y=\"170\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#065f46\">ω₁₂ &lt; ω₀₁ (−α shift!)</text>\n      <text x=\"269\" y=\"190\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#065f46\">Clean {|0⟩,|1⟩} qubit!</text>\n    </svg><div class=\"svg-caption\">Anharmonicity turns a quantum resonator into a 2-level qubit</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "8. 🎬 Anim: STM",
+    "subtitle": "Exact Physics Animation 2 · STM Tip Lift & 10× Current Drop",
+    "takeaway": "Exact physics animation: Raising an STM needle +0.10 nm while scanning surface atoms shrinks vacuum tunneling current 10x exponentially (e^-2*kappa*z).",
+    "narration": "Because tunneling drops exponentially with barrier width, lifting a microscope tip by one atomic radius cuts current roughly tenfold—letting engineers image single atoms effortlessly!"
+  },
+  {
+    "id": "slide-09",
+    "kind": "slide",
+    "shortLabel": "9. Module 2 Bridge",
+    "subtitle": "Synthesizing Experiments, Schrödinger Waves & Physical Qubits",
+    "audioSrc": "audio/qm04_slide_09.mp3",
+    "narration": "What an incredible arc across Module 2! From double-slit waves and Stern-Gerlach silver atoms to the Schrodinger equation, tunneling, and Josephson transmon qubits, you now command real physics from first principles!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Module 2 Mastered — Ready for Module 3!</h3>\n              <p style=\"margin:0;\">Notice how every cornerstone connects: interference waves + discrete Stern–Gerlach eigenstates + Schrödinger unitarity + anharmonic Josephson tunneling jointly power modern quantum computers!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Full Module 2 QM Progression Bridge Into Module 3\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Module 2 Quantum Mechanics → Module 3 Qubits Bridge</text>\n      <text x=\"180\" y=\"72\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Double-Slit &amp; Fourier → Quantum superposition &amp; wave interference</text>\n      <text x=\"180\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Stern–Gerlach &amp; Larmor → Physical spin-1/2 qubit &amp; R_z gates</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">• Schrödinger Wells → Continuity conservation &amp; evanescent tails</text>\n      <text x=\"180\" y=\"162\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">• Tunneling + Josephson cos(φ) → Superconducting transmon chips!</text>\n    </svg><div class=\"svg-caption\">Complete physical bridge from quantum mechanics to quantum gates</div></div></div>"
+  },
+  {
+    "id": "slide-10",
+    "kind": "video",
+    "clipIndex": 3,
+    "shortLabel": "10. 🎬 Anim: Transmon",
+    "subtitle": "Exact Physics Animation 3 · Linear QHO vs Softening Transmon",
+    "takeaway": "Exact physics animation: Equal QHO rungs leak microwave drive up 0->1->2->3, while softening Josephson cosine rungs isolate Rabi flops cleanly in {|0>,|1>}.",
+    "narration": "A linear mass-spring has equal rungs, so pulses leak endlessly upward! Josephson junctions soften the potential into a cosine curve—giving unique zero-one spacing that isolates a qubit!"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Summary",
+    "subtitle": "Project 1B Verified Laws & Module 3 Next Step",
+    "audioSrc": "audio/qm04_slide_11.mp3",
+    "narration": "To lock in Lesson 4: tunneling transmission R plus T equals one drops sharply as e to the minus two kappa a, Crank-Nicolson preserves unitary norm one, harmonic ladder rungs stay uniform, and Josephson softening isolates qubit zero-one cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Quantum Mechanics Core Verified!</h3>\n              <p style=\"margin:0;\">Inspect Crank–Nicolson TDSE barrier scattering (<code>R + T = 1.000</code>, unitary norm <code>&lt; 1e-10</code>), exact QHO minimum uncertainty (<code>0.500 · ħ</code>), and interactive tunneling below before starting Module 3!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 2.4 Key Equations Verified\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"20\" y=\"36\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">✓  Tunneling R + T = 1 decays sharply as exp(−2κa)</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"20\" y=\"87\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">✓  Crank–Nicolson TDSE preserves norm ∫|ψ|²dx = 1.0000</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"20\" y=\"138\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">✓  QHO Gaussian ψ₀ saturates Δx·Δp = ħ/2 minimum bound</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"20\" y=\"189\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">✓  Josephson −E_J cos φ makes ω₁₂ &lt; ω₀₁ for transmons</text>\n    </svg><div class=\"svg-caption\">Every conservation law checked numerically in Project 1B</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Hermite & Virial",
+    "subtitle": "Hermite Wavefunctions & Quantum Virial Equipartition",
+    "audioSrc": "audio/qm04_slide_extra1.mp3",
+    "narration": "Notice how ladder operators give us every Hermite wavefunction and variance without nasty integrals! Zero-point Gaussian psi-zero saturates Heisenberg's h-bar over two bound identically, while kinetic and potential energies split fifty-fifty by exact quantum virial equipartition!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Hermite Wavefunctions &amp; Ladder Variances</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Ground Equation <span class=\"math\">âψ₀ = 0</span>:</strong> Yields Gaussian <span class=\"math\">e<sup>−x²/(2x<sub>zpf</sub>²)</sup></span> with <span class=\"math\">Δx₀ Δp₀ = ħ/2</span>.</li>\n                <li><strong>Exact Moments:</strong> <span class=\"math\">⟨x²⟩<sub>n</sub> = (ħ/2mω)(2n+1)</span> proves Virial <span class=\"math\">⟨K⟩ = ⟨V⟩ = ½ E<sub>n</sub></span> on every rung!</li>\n                <li><strong>Zero-Integral Dynamics:</strong> <span class=\"math\">(|0⟩ + |1⟩)/√2</span> sloshes at <span class=\"math\">⟨x(t)⟩ = √(ħ/2mω) cos(ωt)</span>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Hermite QHO Wavefunctions and Virial Equipartition\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"50\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">QHO Ladder Algebra: â|0⟩ = 0,  ⟨x²⟩_n = (ħ/2mω)(2n+1)</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.3\" fill=\"#0f172a\">Quantum Virial Law: ⟨Kinetic⟩ = ⟨Potential⟩ = ½ E_n on EVERY rung!</text>\n      <rect x=\"12\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"65\" y=\"96\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">n = 0 Ground</text>\n      <text x=\"65\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Gaussian ψ₀(x)</text>\n      <text x=\"65\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">0 nodes</text>\n      <text x=\"65\" y=\"176\" text-anchor=\"middle\" font-size=\"9.3\" font-weight=\"700\" fill=\"#0f4c81\">Δx Δp = ħ/2 ✓</text>\n      <rect x=\"127\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">n = 1 Slosh</text>\n      <text x=\"180\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">ψ₁ ∝ x · ψ₀</text>\n      <text x=\"180\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">1 node (x = 0)</text>\n      <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"9.3\" fill=\"#475569\">Δx Δp = 3ħ/2</text>\n      <rect x=\"242\" y=\"74\" width=\"106\" height=\"128\" rx=\"9\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"295\" y=\"96\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">n = 2 Mode</text>\n      <text x=\"295\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">(2u² − 1) ψ₀</text>\n      <text x=\"295\" y=\"146\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">2 nodes ±0.707 x_z</text>\n      <text x=\"295\" y=\"176\" text-anchor=\"middle\" font-size=\"9.3\" fill=\"#475569\">Δx Δp = 5ħ/2</text>\n    </svg><div class=\"svg-caption\">Sturm–Liouville nodes count 0, 1, 2 cleanly as energy steps up</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. Cryo Transmon",
+    "subtitle": "Perturbation α ≈ −E_C, 15 mK Fridge & DRAG Pulse Limit",
+    "audioSrc": "audio/qm04_slide_extra2.mp3",
+    "narration": "Look at real superconducting chip constraints: at four point two Kelvin liquid helium, ninety-three percent thermal mixing scrambles the qubit, forcing dilution fridges at fifteen millikelvin! Plus Fourier pulse bandwidth means a one point five nanosecond pulse leaks into level two!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Hardware Transmon Constraints</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Quartic Shift:</strong> <span class=\"math\">ΔE<sub>n</sub> = −(E<sub>C</sub>/12)(6n²+6n+3) ⇒ α<sub>anh</sub> ≈ −E<sub>C</sub></span> (<span class=\"math\">−250 MHz</span>).</li>\n                <li><strong>Dilution Fridge (<span class=\"math\">15 mK</span> vs <span class=\"math\">4.2 K</span>):</strong> Thermal excitation plunges <span class=\"math\">0.93 → 1.9 × 10⁻⁹</span>!</li>\n                <li><strong>Fourier Gate Speed Wall:</strong> Pulses faster than <span class=\"math\">~1/Δf<sub>12</sub></span> spill into <span class=\"math\">|2⟩</span>—requiring <span class=\"math\">15–25 ns</span> DRAG shaping.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Transmon Dilution Fridge Thermal Check and Fourier Pulse Speed Limit\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"50\" rx=\"9\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">Transmon Design: f₀₁ = 5.23 GHz,  α_anh = −250 MHz (−E_C)</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#0f172a\">First-order quartic perturbation: ΔE_n = −(E_C/12)(6n² + 6n + 3)</text>\n      <rect x=\"12\" y=\"74\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"93\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b91c1c\">4.2 K Liquid He vs 15 mK</text>\n      <text x=\"93\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">4.2 K: e^(−hf/kT) ≈ 0.93</text>\n      <text x=\"93\" y=\"140\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#7f1d1d\">(Thermally scrambled!)</text>\n      <text x=\"93\" y=\"168\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#065f46\">15 mK: 1.9 × 10⁻⁹ ✓</text>\n      <text x=\"93\" y=\"186\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#047857\">(Clean |0⟩ initialization)</text>\n      <rect x=\"186\" y=\"74\" width=\"162\" height=\"128\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"267\" y=\"96\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Fourier Gate Speed Wall</text>\n      <text x=\"267\" y=\"124\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#b91c1c\">1.5 ns → Δf ≈ 667 MHz</text>\n      <text x=\"267\" y=\"142\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#b91c1c\">(Spills straight onto f₁₂!)</text>\n      <text x=\"267\" y=\"170\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">15–25 ns DRAG pulse ✓</text>\n      <text x=\"267\" y=\"188\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#475569\">Zero |2⟩ state leakage</text>\n    </svg><div class=\"svg-caption\">Real quantum processor hardware obeys Lesson 2.1 Fourier limits!</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Tunnel Lab & Quiz",
+    "subtitle": "Interactive Tunneling/Transmon Simulator & Quiz QM-4",
+    "audioSrc": "audio/qm04_slide_12.mp3",
+    "narration": "Sweep barrier thickness and transmon anharmonicity inside our live interactive canvas below, inspect Project 1-B's exact Crank-Nicolson tunneling wavepacket plots, and take Quiz 4!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Launch Live Tunneling Simulator &amp; Quiz QM-4!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz (5 Qs) →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Tunneling &amp; QHO Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 2 Complete — Onward to Module 3 Qubits and Circuits\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Module 2 Complete + Project 1B Verified!</text>\n      <text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">• Sweep barrier height V₀ &amp; thickness κa live below</text>\n      <text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">• Inspect Project 1B Crank–Nicolson TDSE &amp; QHO plots</text>\n      <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">• Next Up: Module 3 — Bloch Sphere &amp; Quantum Circuits →</text>\n      <rect x=\"64\" y=\"158\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"178\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Tunneling Canvas &amp; Quiz ↓</text>\n    </svg><div class=\"svg-caption\">Verify exact Crank–Nicolson TDSE plots &amp; QHO states below</div></div></div>"
+  },
+  {
+    "id": "slide-13",
+    "kind": "slide",
+    "shortLabel": "13. ME Soft Spring",
+    "subtitle": "Duffing Softening Spring Comparison for Superconducting Qubits",
+    "audioSrc": "audio/qm04_slide_13.mp3",
+    "narration": "Think of a superconducting transmon as a softening mechanical spring! Cosine energy minus E-J cos phi adds a negative quartic softening term that lowers the one-two gap cleanly below zero-one, launching us straight into Module 3!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>ME Twin: Nonlinear Softening Spring</h3>\n              <p style=\"margin:0;\">A linear spring has constant period regardless of amplitude; a softening spring slows down at larger amplitude—just like Josephson quartic softening shrinks <code>ω₁₂ &lt; ω₀₁</code>!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Softening Nonlinear Spring Mechanical Twin for Transmon\">\n      <rect x=\"8\" y=\"12\" width=\"344\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"180\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">ME Vibration Analogy: Softening Spring F = kx − βx³</text>\n      <text x=\"180\" y=\"80\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">V(φ) = −E_J cos φ ≈ −E_J + ½E_J φ² − (1/24)E_J φ⁴</text>\n      <text x=\"180\" y=\"114\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#047857\">Exact mechanical softening nonlinearity lowers higher frequencies!</text>\n      <text x=\"180\" y=\"148\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">That negative shift α ≈ −E_C is what lets Google &amp; IBM pulse |0⟩↔|1⟩</text>\n    </svg><div class=\"svg-caption\">Module 3 turns these 2-level transmons into Bloch gates!</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "qm_l04_q01",
+    "type": "mathematical",
+    "question": "A particle of energy E meets a rectangular potential barrier of height V_0 = 2E. Using T = sech^2(kappa*a), how does transmission probability T change when barrier width a doubles from kappa*a = 2.0 to kappa*a = 4.0?",
+    "options": [
+      "Halves smoothly from 50% to 25%.",
+      "Drops exponentially over 52x, from ~7.07% at kappa*a = 2.0 down to ~0.134% at kappa*a = 4.0.",
+      "Remains 0.00% at both widths because E < V_0.",
+      "Increases slightly due to resonant reflection."
+    ],
+    "correct_index": 1,
+    "explanation": "For V_0 = 2E, 4E(V_0-E)/V_0^2 = 1 so T = 1/(1 + sinh^2(kappa*a)) = sech^2(kappa*a). At kappa*a = 2.0, T = 1/cosh^2(2.0) ~= 0.07065 (7.07%); doubling to kappa*a = 4.0 gives T = 1/cosh^2(4.0) ~= 0.00134 (0.134%), following exp(-2*kappa*a) exponential decay.",
+    "me_analogy": "Like acoustic attenuation through a thick dissipative slab or STM vacuum gap: exponential thickness scaling turns angstrom distance shifts into order-of-magnitude current swings.",
+    "hint": "Use T = sech^2(kappa*a) at V0=2E: 1/cosh^2(2) ~= 7.07%, 1/cosh^2(4) ~= 0.134% (>52x drop)!"
+  },
+  {
+    "id": "qm_l04_q02",
+    "type": "conceptual",
+    "question": "Suppose an exact Crank-Nicolson TDSE simulation sends a normalized Gaussian wavepacket toward a potential barrier, measuring reflected fraction R = 0.87 and transmitted fraction T = 0.13 after scattering. What conservation law guarantees R + T = 1.00?",
+    "options": [
+      "Second law of thermodynamics.",
+      "Unitary time evolution e^(-iHt/hbar) generated by Hermitian H preserves total norm integral |psi|^2 dx = 1 at every instant.",
+      "Equipartition of kinetic and thermal energy.",
+      "No-cloning theorem."
+    ],
+    "correct_index": 1,
+    "explanation": "Because H is Hermitian, U(dt) = exp(-i*H*dt/hbar) is unitary, preserving total probability integral |psi(x,t)|^2 dx = 1. Once the wavepacket leaves the barrier region, reflected plus transmitted probabilities must sum strictly to 1.",
+    "me_analogy": "Energy conservation in lossless elastic wave scattering at a material impedance step: reflected wave power plus transmitted wave power equals 100% of incident wave power.",
+    "hint": "Hermitian H yields unitary e^(-iHt/hbar), preserving total integral |psi|^2 dx = 1 -> R + T = 1.00!"
+  },
+  {
+    "id": "qm_l04_q03",
+    "type": "mathematical",
+    "question": "For the 1D Quantum Harmonic Oscillator H = hbar*omega*(a^dagger a + 1/2), what are the lowest three energy levels E_0, E_1, E_2 and the uncertainty product Delta x * Delta p of ground state psi_0(x)?",
+    "options": [
+      "E_0 = 0, E_1 = hbar*omega, E_2 = 4*hbar*omega, with Delta x * Delta p = hbar.",
+      "Uniformly spaced E_n = (n + 1/2)*hbar*omega (0.5, 1.5, 2.5 hbar*omega), and Gaussian psi_0 saturates Heisenberg minimum Delta x * Delta p = hbar / 2.",
+      "E_n = n^2 * hbar*omega, with Delta x * Delta p = 0.",
+      "Only E_0 and E_1 exist; higher levels vanish."
+    ],
+    "correct_index": 1,
+    "explanation": "Using [a, a^dagger] = 1 yields evenly spaced eigenvalues E_n = hbar*omega*(n + 1/2) (never zero, starting at E_0 = 0.5*hbar*omega), and solving a*psi_0 = 0 yields the minimum-uncertainty Gaussian state with Delta x * Delta p = hbar / 2.",
+    "me_analogy": "Quantized energy rungs of a linear 1-DOF spring-mass oscillator k = m*omega^2, except minimum energy is 1/2*hbar*omega rather than motionless rest.",
+    "hint": "Ladder operators give evenly spaced (n+1/2) hbar*omega and Gaussian ground state with Delta_x * Delta_p = hbar / 2!"
+  },
+  {
+    "id": "qm_l04_q04",
+    "type": "conceptual",
+    "question": "Why does an ordinary linear harmonic oscillator (or linear L-C superconducting resonator) FAIL to make a controllable 2-level {|0>, |1>} qubit?",
+    "options": [
+      "Because linear oscillators have zero ground-state wavefunction.",
+      "Because all energy rungs share the exact same gap hbar*omega (omega_01 == omega_12), so any drive pulse at omega_01 also excites |1> -> |2> -> |3> out of qubit space.",
+      "Because harmonic oscillators violate conservation of probability.",
+      "Because inductors cannot carry alternating microwave currents."
+    ],
+    "correct_index": 1,
+    "explanation": "In a purely parabolic potential, E_2 - E_1 = E_1 - E_0 = hbar*omega, making transitions 0->1 and 1->2 resonant at identical frequency so qubit state leakage into |2> is unavoidable.",
+    "me_analogy": "Like an ideal linear spring structure whose resonant frequency stays constant regardless of oscillation amplitude—you cannot selectively excite only amplitude 1 without pumping higher amplitudes too.",
+    "hint": "Equal spacing omega_01 == omega_12 lets any omega_01 drive leak upward |0>->|1>->|2>!"
+  },
+  {
+    "id": "qm_l04_q05",
+    "type": "conceptual",
+    "question": "How does a superconducting transmon qubit create unequal transition frequencies (omega_12 != omega_01) to isolate {|0>, |1>}?",
+    "options": [
+      "By cooling the resonator to negative absolute temperature.",
+      "By replacing the linear inductor with a nonlinear Josephson tunnel junction, producing a softening cosine potential V(phi) = -E_J cos(phi) whose quartic term shrinks higher level spacing (omega_12 < omega_01).",
+      "By removing the capacitor so energy drops to zero.",
+      "By attaching an infinite square well wall at phi = 0."
+    ],
+    "correct_index": 1,
+    "explanation": "Expanding V(phi) = -E_J cos(phi) gives harmonic (1/2)E_J*phi^2 minus softening quartic (1/24)E_J*phi^4, reducing E_2 - E_1 relative to E_1 - E_0 (negative anharmonicity alpha) so microwave pulses address 0<->1 exclusively.",
+    "me_analogy": "Identical to a softening nonlinear mechanical spring (F = kx - beta*x^3) whose resonant frequency shifts downward as amplitude grows, detuning higher modes away from the primary drive frequency.",
+    "hint": "Josephson potential -E_J cos(phi) adds softening quartic -(1/24)E_J phi^4, shrinking omega_12 < omega_01!"
+  }
+];
+      const VIDEO_PANELS = [1, 2, 3];
+      const CLIP_LABELS = {1: 33, 2: 38, 3: 34};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const c4 = document.getElementById("qm4-canvas");
+        const ctx4 = c4.getContext("2d");
+        const vEl = document.getElementById("qm4-v"), kaEl = document.getElementById("qm4-ka");
+        const potBtn = document.getElementById("qm4-pot-btn"), mEl4 = document.getElementById("qm4-metrics");
+        let isTransmon = true, t4 = 0;
+        potBtn.addEventListener("click", () => {
+          isTransmon = !isTransmon;
+          potBtn.textContent = isTransmon ? "Well Type: Josephson Transmon −E_J cos(φ) (Isolates {|0⟩,|1⟩})" : "Well Type: Parabolic Linear QHO (Equal Gaps Leak 1→2!)";
+          potBtn.className = isTransmon ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+        });
+        function stepQM4() {
+          const voE = Number(vEl.value), ka = Number(kaEl.value);
+          document.getElementById("qm4-v-val").textContent = voE.toFixed(2);
+          document.getElementById("qm4-ka-val").textContent = ka.toFixed(2);
+          t4 += 0.09;
+          const eta = Math.sqrt(voE - 1.0);
+          const bW = Math.max(22, Math.min(130, (ka / eta) / 0.06));
+          const kPx = (ka / eta) / bW;
+          const bL = 225, bR = bL + bW, midY = 135;
+          const ch = Math.cosh(ka), sh = Math.sinh(ka);
+          const denRe = ch, denIm = 0.5 * (eta - 1.0 / eta) * sh, den2 = denRe * denRe + denIm * denIm;
+          const tRe = denRe / den2, tIm = -denIm / den2;
+          const T = tRe * tRe + tIm * tIm, R = 1.0 - T;
+          const rFac = 0.5 * (eta + 1.0 / eta) * sh;
+          const rRe = rFac * tIm, rIm = -rFac * tRe;
+
+          ctx4.fillStyle = "#0b1324"; ctx4.fillRect(0, 0, c4.width, c4.height);
+          ctx4.fillStyle = "rgba(245, 158, 11, 0.25)"; ctx4.fillRect(bL, 52, bW, 130);
+          ctx4.strokeStyle = "#f59e0b"; ctx4.lineWidth = 1.8; ctx4.strokeRect(bL, 52, bW, 130);
+
+          const ct = Math.cos(t4), st = Math.sin(t4);
+          function evalPsi(px) {
+            if (px < bL) {
+              const th = kPx * (px - bL), c = Math.cos(th), s = Math.sin(th);
+              return [c + rRe * c + rIm * s, s + rIm * c - rRe * s];
+            } else if (px <= bR) {
+              const u = (px - bL) / bW, arg = ka * (1.0 - u);
+              const cu = Math.cosh(arg), su = Math.sinh(arg) / eta;
+              return [tRe * cu + tIm * su, tIm * cu - tRe * su];
+            }
+            const th = kPx * (px - bR), c = Math.cos(th), s = Math.sin(th);
+            return [tRe * c - tIm * s, tIm * c + tRe * s];
+          }
+          // Stationary |psi(x)| envelope (+/-28)
+          ctx4.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx4.lineWidth = 1.2;
+          ctx4.beginPath();
+          for (let px = 20; px <= 480; px += 2) {
+            const [pr, pi] = evalPsi(px);
+            const env = 28 * Math.hypot(pr, pi);
+            if (px === 20) ctx4.moveTo(px, midY - env); else ctx4.lineTo(px, midY - env);
+          }
+          for (let px = 480; px >= 20; px -= 2) {
+            const [pr, pi] = evalPsi(px);
+            ctx4.lineTo(px, midY + 28 * Math.hypot(pr, pi));
+          }
+          ctx4.closePath(); ctx4.stroke();
+
+          // Exact boundary-matched continuous complex barrier wave Re(psi * e^-it)
+          ctx4.strokeStyle = "#38bdf8"; ctx4.lineWidth = 2.6; ctx4.beginPath();
+          for (let px = 20; px <= 480; px += 2) {
+            const [pr, pi] = evalPsi(px);
+            const yOff = 28 * (pr * ct + pi * st);
+            if (px === 20) ctx4.moveTo(px, midY - yOff); else ctx4.lineTo(px, midY - yOff);
+          }
+          ctx4.stroke();
+          ctx4.fillStyle = "#e2e8f0"; ctx4.font = "700 12px sans-serif";
+          ctx4.fillText("Exact Continuous Barrier Scattering (R + T = 1)", 22, 28);
+          ctx4.fillStyle = "#34d399"; ctx4.fillText(`T = ${(T*100).toFixed(2)}%`, bR + 12, 72);
+          ctx4.fillStyle = "#f87171"; ctx4.fillText(`R = ${(R*100).toFixed(2)}%`, 24, 72);
+
+          // Divider & Right: QHO vs Transmon potential & 4 rungs (x = 500..760)
+          ctx4.strokeStyle = "#334155"; ctx4.beginPath(); ctx4.moveTo(500, 12); ctx4.lineTo(500, 228); ctx4.stroke();
+          ctx4.strokeStyle = isTransmon ? "#14b8a6" : "#60a5fa"; ctx4.lineWidth = 2.5; ctx4.beginPath();
+          for (let dx = -95; dx <= 95; dx += 4) {
+            const normX = dx / 95;
+            const pot = isTransmon ? (1 - Math.cos(2.1 * normX)) * 0.72 : normX * normX;
+            const px = 630 + dx, py = 204 - pot * 138;
+            if (dx === -95) ctx4.moveTo(px, py); else ctx4.lineTo(px, py);
+          }
+          ctx4.stroke();
+          const ys = isTransmon ? [184, 134, 92, 58] : [184, 144, 104, 64];
+          ys.forEach((ry, idx) => {
+            ctx4.strokeStyle = idx <= 1 ? "#34d399" : "#f59e0b"; ctx4.lineWidth = 2.4;
+            const halfW = 36 + idx * 14;
+            ctx4.beginPath(); ctx4.moveTo(630 - halfW, ry); ctx4.lineTo(630 + halfW, ry); ctx4.stroke();
+            ctx4.fillStyle = "#e2e8f0"; ctx4.font = "600 10px sans-serif";
+            ctx4.fillText(`|${idx}⟩`, 630 + halfW + 6, ry + 3);
+          });
+          ctx4.fillStyle = "#e2e8f0"; ctx4.font = "700 12px sans-serif";
+          ctx4.fillText(isTransmon ? "Transmon −E_J cos(φ)" : "Linear Parabolic QHO", 554, 28);
+          ctx4.fillStyle = isTransmon ? "#34d399" : "#f87171"; ctx4.font = "600 11px sans-serif";
+          ctx4.fillText(isTransmon ? "ω₀₁ ≠ ω₁₂ (Qubit Isolated ✓)" : "ω₀₁ = ω₁₂ (Cascades 0→1→2 ✗)", 538, 224);
+
+          const wkb = (16.0 * (voE - 1.0) / (voE * voE)) * Math.exp(-2.0 * ka);
+          mEl4.innerHTML = `
+            <div class="metric-tile"><strong>Exact Transmission T</strong><br><span style="color:var(--emerald); font-weight:700;">${(T*100).toFixed(3)}%</span></div>
+            <div class="metric-tile"><strong>Exact Reflection R</strong><br><span style="color:var(--accent); font-weight:700;">${(R*100).toFixed(3)}% (R+T=1)</span></div>
+            <div class="metric-tile"><strong>Thick Limit e^(−2κa)</strong><br>${(wkb*100).toFixed(3)}%</div>
+            <div class="metric-tile"><strong>Level Isolation</strong><br><span style="color:${isTransmon?'var(--emerald)':'var(--red)'}; font-weight:700;">${isTransmon?'Anharmonic ✓':'Equal Ladder Leak ✗'}</span></div>`;
+          requestAnimationFrame(stepQM4);
+        }
+        requestAnimationFrame(stepQM4);
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

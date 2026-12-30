@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 2, Lesson 2.5: 3D Angular Momentum, Hydrogen & Pauli Exclusion</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_qm_04.html">← Lesson 2.4</a> <a class="back-link" href="lesson_qm_06.html">Lesson 2.6 →</a>
+          <span class="course-badge">Module 2 · Lesson 2.5</span>
+          <strong style="font-size:0.93rem;">3D Angular Momentum, Hydrogen & Pauli Exclusion</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Hydrogen Radial Shells &amp; 2-Fermion Exclusion Verification</h2>
+        <span class="exact-badge">Verified in project_01b/university_extensions.py</span>
+      </div>
+      <p>Exact numerical quadrature confirms every Hydrogen radial probability shell integrates to 1.000, while antisymmetric Slater determinants enforce exact zero probability along x₁ = x₂.</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_01b_hydrogen_pauli.png" alt="Hydrogen radial probability shells and 2-fermion antisymmetric density"><figcaption>Left: Exact radial shell distributions P_{n,ℓ}(r) for 1s, 2s, 2p, and 3d. Right: Exact 2-fermion joint density |Ψ₋(x₁,x₂)|² vanishing along the x₁=x₂ diagonal.</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--teal);">Interactive Lab: Hydrogen Radial Shells &amp; Two-Particle Exchange Symmetry</h3>
+  <div class="explorer-controls">
+    <label>Hydrogen Orbital:
+      <select id="qm05-orb" style="width:100%;padding:0.35rem;border-radius:6px;border:1px solid #cbd5e1;">
+        <option value="1s">1s (n=1, ℓ=0) — Peak 1 a₀</option>
+        <option value="2s">2s (n=2, ℓ=0) — Node at 2 a₀</option>
+        <option value="2p" selected>2p (n=2, ℓ=1) — Peak 4 a₀</option>
+        <option value="3s">3s (n=3, ℓ=0) — 2 Radial Nodes</option>
+        <option value="3p">3p (n=3, ℓ=1) — 1 Radial Node</option>
+        <option value="3d">3d (n=3, ℓ=2) — Peak 9 a₀</option>
+      </select>
+    </label>
+    <label>2-Particle Box Symmetry (n=1, n=2):
+      <select id="qm05-sym" style="width:100%;padding:0.35rem;border-radius:6px;border:1px solid #cbd5e1;">
+        <option value="fermion" selected>Spin-Aligned Fermions (Antisymmetric Ψ₋)</option>
+        <option value="boson">Identical Bosons (Symmetric Ψ₊)</option>
+        <option value="dist">Distinguishable Particles (φ₁φ₂)</option>
+      </select>
+    </label>
+  </div>
+  <canvas id="qm05-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Shell Energy E_n: <strong id="qm05-en">-3.4014 eV</strong></div>
+    <div class="metric-tile">Radial Nodes (n−ℓ−1): <strong id="qm05-nodes">0</strong></div>
+    <div class="metric-tile">Mean Radius ⟨r⟩/a₀: <strong id="qm05-rmean">5.00</strong></div>
+    <div class="metric-tile">Coincidence Density |Ψ(x,x)|²: <strong id="qm05-pauli">0.000 (Excluded!)</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-chladni-plates-spherical-bells-amp-why-atoms-don-t-collapse">0. Basic Algebra Warm-Up: Chladni Plates, Spherical Bells &amp; Why Atoms Don't Collapse</a><a href="#sec-1-3d-separation-of-variables-amp-orbital-angular-momentum-algebra">1. 3D Separation of Variables &amp; Orbital Angular Momentum Algebra</a><a href="#sec-2-the-hydrogen-atom-radial-equation-bohr-radius-amp-balmer-spectrum">2. The Hydrogen Atom: Radial Equation, Bohr Radius &amp; Balmer Spectrum</a><a href="#sec-3-identical-particles-symmetrization-amp-the-pauli-exclusion-principle">3. Identical Particles, Symmetrization &amp; the Pauli Exclusion Principle</a><a href="#sec-4-chapter-cheat-sheet-amp-common-pitfalls">4. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-5-self-check-practice-problems">5. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 2 — Quantum Mechanics Core (Experiments, Spin-1/2, Schrödinger, 3D Atoms &amp; Solids) <strong>Estimated Reading &amp; Problem Time:</strong> 75–90 minutes <strong>University Alignment:</strong> MIT 8.04 &amp; 8.05 (Adams / Zwiebach), Yale PHYS 201 (Shankar), Stanford EE 222 (Miller) <strong>Paired Interactive Lab:</strong> <code>web/lesson_qm_05.html</code> (<code>Hydrogen Orbital &amp; 2-Fermion Pauli Exclusion Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Derive the <strong>3D angular momentum commutation algebra</strong> <span class="math">[L̂<sub>x</sub>, L̂<sub>y</sub>] = iħ L̂<sub>z</sub></span> (<span class="math">L̂<sub>i</sub> L̂<sub>j</sub> - L̂<sub>j</sub> L̂<sub>i</sub> = iħ ε<sub>ijk</sub>L̂<sub>k</sub></span>) and show how <span class="math">[L̂<sup>2</sup>, L̂<sub>z</sub>] = 0</span> permits exact simultaneous quantization <span class="math">L̂<sup>2</sup> = ħ<sup>2</sup>ℓ(ℓ+1)</span> and <span class="math">L̂<sub>z</sub> = ħ m</span> (<span class="math">| m| ≤ ℓ</span>).</li><li>Connect the <strong>spherical harmonics</strong> <span class="math">Y<sub>ℓ</sub><sup>m</sup>(θ, φ)</span> directly to spherical pressure-vessel and acoustic shell eigenmodes from structural vibrations, interpreting azimuthal nodes and spatial quantization cones.</li><li>Solve the <strong>Hydrogen radial Schrödinger equation</strong> conceptually via the effective centrifugal potential <span class="math">V<sub>eff</sub>(r) = -<span class="frac"><span class="num">e<sup>2</sup></span><span class="den">4πε<sub>0</sub> r</span></span> + <span class="frac"><span class="num">ħ<sup>2</sup>ℓ(ℓ+1)</span><span class="den">2μ r<sup>2</sup></span></span></span>, extract Bohr energies <span class="math">E<sub>n</sub> = -13.6057 eV/n<sup>2</sup></span> and radial probability shells <span class="math">P<sub>n,ℓ</sub>(r) = r<sup>2</sup>| R<sub>nℓ</sub>(r)|<sup>2</sup></span>, and recover spectral Balmer lines (<span class="math">λ = 656.1 nm</span>).</li><li>Explain the <strong>accidental <span class="math">n<sup>2</sup></span> spatial degeneracy</strong> (<span class="math">2n<sup>2</sup></span> including spin) of the Coulomb potential and see why electron shell filling creates the periodic table of elements.</li><li>Contrast <strong>identical bosons</strong> (symmetric <span class="math">Ψ(x<sub>1</sub>, x<sub>2</sub>) = +Ψ(x<sub>2</sub>, x<sub>1</sub>)</span>) against <strong>identical fermions</strong> (antisymmetric Slater determinant <span class="math">Ψ(x<sub>1</sub>, x<sub>2</sub>) = -Ψ(x<sub>2</sub>, x<sub>1</sub>)</span>), proving the <strong>Pauli Exclusion Principle</strong> and explaining why Fermi degeneracy pressure gives solid metals their bulk compressive stiffness.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-chladni-plates-spherical-bells-amp-why-atoms-don-t-collapse" class="notes-h2">0. Basic Algebra Warm-Up: Chladni Plates, Spherical Bells &amp; Why Atoms Don't Collapse</h2>
+<p>Strike a circular steel bell or vibrate a spherical acoustic shell. Instead of 1D sine harmonics <span class="math">sin(nπ x / L)</span>, standing waves on a sphere organize into crisp integer patterns counted by two mode indices: total angular complexity <span class="math">ℓ ∈ {0, 1, 2, …}</span> and North–South tilt count <span class="math">m ∈ {-ℓ, …, +ℓ}</span>.</p>
+<p>At the exact same time, remember a puzzle from classical electromagnetism: why doesn't a negatively charged electron spiral straight into a positively charged proton in <span class="math">10<sup>-11</sup> s</span>, and why doesn't a structural steel I-beam crush down into a microscopic marble under gravity?</p>
+<p>Quantum mechanics solves both mysteries together using two exact integer rules:</p>
+<ol><li><strong>Confinement + Kinetic Curvature:</strong> Pulling an electron tighter than the <strong>Bohr radius</strong> <span class="math">a<sub>0</sub> ≈ 0.529 Å</span> forces huge wavefunction curvature <span class="math">Δ p ∼ ħ / r</span>, raising kinetic energy <span class="math">∝ 1/r<sup>2</sup></span> faster than Coulomb attraction <span class="math">∝ -1/r</span> can pull it inward!</li><li><strong>Pauli Antisymmetry Floor:</strong> When two identical electrons try to occupy the exact same state, their total antisymmetric wavefunction <strong>vanishes identically</strong>, forcing additional electrons outward into higher shells (<span class="math">n = 1 → 2 → 3</span>) and generating outward <strong>Fermi degeneracy pressure</strong> that stabilizes solid matter!</li></ol>
+<h3>0.1 Worked Example 1: Vector Length <span class="math">√(ℓ(ℓ+1)) ħ</span> vs. Projection <span class="math">mħ</span></h3>
+<p>Suppose a <span class="math">3d</span> orbital has orbital angular momentum quantum number <span class="math">ℓ = 2</span> and axial projection <span class="math">m = -1</span>. Compute its exact angular momentum vector magnitude, <span class="math">z</span>-component, and tilt cone angle relative to <span class="math">+z</span>:</p>
+<ol><li><strong>Vector Magnitude (NOT <span class="math">ℓħ</span>!):</strong> <div class="math-block">|L⃗| = √(ℓ(ℓ + 1)) ħ = √(2(2 + 1)) ħ = √6 ħ ≈ <strong>2.4495 ħ</strong></div></li><li><strong>Axial Component (<span class="math">z</span>-projection):</strong> <div class="math-block">L<sub>z</sub> = mħ = <strong>-1 ħ</strong></div></li><li><strong>Cone Half-Angle from <span class="math">+z</span>:</strong> <div class="math-block">cosθ = <span class="frac"><span class="num">L<sub>z</sub></span><span class="den">|L⃗|</span></span> = <span class="frac"><span class="num">-1</span><span class="den">√6</span></span> ≈ -0.4082 ⇒ θ = arccos(-0.4082) ≈ <strong>114.09<sup>∘</sup></strong></div></li></ol>
+<p>Notice something subtle and essential (<strong>MIT 8.05</strong> highlights this repeatedly): even in the maximally stretched state <span class="math">m = ℓ = 2</span>, <span class="math">L<sub>z</sub> = 2ħ &lt; √6ħ ≈ 2.4495ħ</span>! The angular momentum vector <strong>can never point strictly along the <span class="math">z</span>-axis</strong> (unless <span class="math">ℓ = 0</span>), because pointing cleanly along <span class="math">+z</span> would fix <span class="math">L<sub>x</sub> = 0</span> and <span class="math">L<sub>y</sub> = 0</span> simultaneously—violating the non-zero commutator <span class="math">[L̂<sub>x</sub>, L̂<sub>y</sub>] = iħL̂<sub>z</sub></span>!</p>
+<hr class="notes-rule">
+<h2 id="sec-1-3d-separation-of-variables-amp-orbital-angular-momentum-algebra" class="notes-h2">1. 3D Separation of Variables &amp; Orbital Angular Momentum Algebra</h2>
+<p>In Lesson 2.3 we studied 1D boxes <span class="math">Ĥ = -<span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2m</span></span>∂<sub>x</sub><sup>2</sup> + V(x)</span>. Now step into <strong>real 3D space</strong> <span class="math">r⃗ = (x, y, z)</span> with a <strong>central potential</strong> <span class="math">V(r)</span> depending only on radial distance <span class="math">r = √(x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>)</span> (Coulomb force, isotropic 3D spring, or nuclear shell):</p>
+<div class="math-block">-<span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2μ</span></span>∇<sup>2</sup> ψ(r, θ, φ) + V(r)ψ(r, θ, φ) = Eψ(r, θ, φ)</div>
+<p>where <span class="math">μ = <span class="frac"><span class="num">m<sub>e</sub> m<sub>p</sub></span><span class="den">m<sub>e</sub> + m<sub>p</sub></span></span> ≈ 0.9995  m<sub>e</sub></span> is the reduced mass (just like a two-body dumbbell in orbital mechanics!).</p>
+<h3>1.1 Exact Angular Momentum Commutators &amp; Ladder Algebra</h3>
+<p>Define the quantum orbital angular momentum vector <span class="math">L̂⃗ = r̂⃗ × p̂⃗</span>, so in Cartesian components:</p>
+<div class="math-block">L̂<sub>x</sub> = ŷp̂<sub>z</sub> - ẑp̂<sub>y</sub>,      L̂<sub>y</sub> = ẑp̂<sub>x</sub> - x̂p̂<sub>z</sub>,      L̂<sub>z</sub> = x̂p̂<sub>y</sub> - ŷp̂<sub>x</sub></div>
+<p>Expand <span class="math">[L̂<sub>x</sub>, L̂<sub>y</sub>]</span> directly using Lesson 2.3's canonical relation <span class="math">[x̂<sub>a</sub>, p̂<sub>b</sub>] = iħδ<sub>ab</sub></span> (where the Kronecker delta <span class="math">δ<sub>ab</sub> = 1</span> if <span class="math">a=b</span> and <span class="math">0</span> otherwise, so cross terms on distinct axes commute!):</p>
+<div class="math-block">[L̂<sub>x</sub>, L̂<sub>y</sub>] = [ŷp̂<sub>z</sub> - ẑp̂<sub>y</sub>,  ẑp̂<sub>x</sub> - x̂p̂<sub>z</sub>] = ŷp̂<sub>x</sub>[p̂<sub>z</sub>, ẑ] + x̂p̂<sub>y</sub>[ẑ, p̂<sub>z</sub>] = iħ(x̂p̂<sub>y</sub> - ŷp̂<sub>x</sub>) = iħ L̂<sub>z</sub></div>
+<p>In compact Levi-Civita tensor notation (<span class="math">ε<sub>ijk</sub> = +1</span> for cyclic <span class="math">(x,y,z)</span>, <span class="math">-1</span> for anticyclic, <span class="math">0</span> for repeated indices), familiar from continuum vorticity and rigid-body cross products:</p>
+<div class="math-block">[L̂<sub>i</sub>, L̂<sub>j</sub>] = iħ ∑<sub>k</sub> ε<sub>ijk</sub>L̂<sub>k</sub>,      [L̂<sup>2</sup>, L̂<sub>x</sub>] = [L̂<sup>2</sup>, L̂<sub>y</sub>] = [L̂<sup>2</sup>, L̂<sub>z</sub>] = 0</div>
+<p>Look closely at that pair of facts!</p>
+<ol><li>Individual components <span class="math">L̂<sub>x</sub>, L̂<sub>y</sub>, L̂<sub>z</sub></span> <strong>do not commute with one another</strong>—matching the finite non-commutativity of 3D rigid-body rotations we met in Lesson 1.2.</li><li>However, the total squared length <span class="math">L̂<sup>2</sup> = L̂<sub>x</sub><sup>2</sup> + L̂<sub>y</sub><sup>2</sup> + L̂<sub>z</sub><sup>2</sup></span> <strong>commutes with every axis</strong> (<span class="math">L̂<sub>z</sub></span>) AND with any spherically symmetric Hamiltonian (<span class="math">Ĥ</span>). Thus <span class="math">{Ĥ, L̂<sup>2</sup>, L̂<sub>z</sub>}</span> forms our 3D <strong>CSCO</strong> from Lesson 1.5!</li></ol>
+<p>In spherical coordinates <span class="math">(r, θ, φ)</span>, <span class="math">L̂<sup>2</sup></span> decouples cleanly from radius <span class="math">r</span>:</p>
+<div class="math-block">∇<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">r<sup>2</sup></span></span><span class="frac"><span class="num">∂</span><span class="den">∂ r</span></span>(r<sup>2</sup><span class="frac"><span class="num">∂</span><span class="den">∂ r</span></span>) - <span class="frac"><span class="num">L̂<sup>2</sup></span><span class="den">ħ<sup>2</sup> r<sup>2</sup></span></span>,      L̂<sub>z</sub> = -iħ<span class="frac"><span class="num">∂</span><span class="den">∂φ</span></span></div>
+<p>Trying a separated ansatz <span class="math">ψ(r, θ, φ) = R<sub>nℓ</sub>(r)  Y<sub>ℓ</sub><sup>m</sup>(θ, φ)</span> turns the angular PDE into the <strong>spherical harmonic eigenproblem</strong>:</p>
+<div class="math-block">L̂<sup>2</sup> Y<sub>ℓ</sub><sup>m</sup>(θ, φ) = ħ<sup>2</sup> ℓ(ℓ+1)  Y<sub>ℓ</sub><sup>m</sup>(θ, φ),      L̂<sub>z</sub> Y<sub>ℓ</sub><sup>m</sup>(θ, φ) = ħ m  Y<sub>ℓ</sub><sup>m</sup>(θ, φ)</div>
+<p>where single-valued continuity <span class="math">e<sup>im(φ + 2π)</sup> = e<sup>imφ</sup></span> forces <span class="math">m</span> to be an <strong>integer</strong> (<span class="math">m ∈ {-ℓ, -ℓ+1, …, +ℓ}</span>) and <span class="math">ℓ ∈ {0, 1, 2, …}</span> (<span class="math">s, p, d, f, …</span>).</p>
+<h3>1.2 Mechanical Engineering Bridge: Spherical Acoustic Shells &amp; Modal Shapes</h3>
+<p>Every spherical harmonic <span class="math">Y<sub>ℓ</sub><sup>m</sup>(θ, φ)</span> is identical to the natural vibration modes of a thin spherical pressure vessel or acoustic globe:</p>
+<ul><li><strong><span class="math">ℓ = 0</span> (<span class="math">s</span>-orbital):</strong> Isotropic monopole breathing mode <span class="math">Y<sub>0</sub><sup>0</sup> = <span class="frac"><span class="num">1</span><span class="den">√(4π)</span></span></span> (uniform in every direction).</li><li><strong><span class="math">ℓ = 1</span> (<span class="math">p</span>-orbitals):</strong> Dumbbell dipole modes <span class="math">Y<sub>1</sub><sup>0</sup> ∝ cosθ</span> (polar lobe along <span class="math">z</span>) and <span class="math">Y<sub>1</sub><sup>± 1</sup> ∝ sinθ e<sup>± iφ</sup></span> (equatorial donut/torus modes).</li><li><strong><span class="math">ℓ = 2</span> (<span class="math">d</span>-orbitals):</strong> Quadrupole cloverleaf bending shapes <span class="math">Y<sub>2</sub><sup>0</sup> ∝ (3cos<sup>2</sup>θ - 1)</span>, matching classic cylindrical/spherical buckling lobes.</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-2-the-hydrogen-atom-radial-equation-bohr-radius-amp-balmer-spectrum" class="notes-h2">2. The Hydrogen Atom: Radial Equation, Bohr Radius &amp; Balmer Spectrum</h2>
+<p>Plug <span class="math">L̂<sup>2</sup> → ħ<sup>2</sup>ℓ(ℓ+1)</span> and substitute <span class="math">u(r) = r R(r)</span> (using the radial product-rule identity <span class="math"><span class="frac"><span class="num">1</span><span class="den">r<sup>2</sup></span></span><span class="frac"><span class="num">d</span><span class="den">dr</span></span>(r<sup>2</sup> <span class="frac"><span class="num">dR</span><span class="den">dr</span></span>) = <span class="frac"><span class="num">1</span><span class="den">r</span></span><span class="frac"><span class="num">d<sup>2</sup>(rR)</span><span class="den">dr<sup>2</sup></span></span> = <span class="frac"><span class="num">u&#x27;&#x27;</span><span class="den">r</span></span></span>) into the radial Schrödinger equation for the Coulomb potential <span class="math">V(r) = -<span class="frac"><span class="num">e<sup>2</sup></span><span class="den">4πε<sub>0</sub> r</span></span></span>:</p>
+<div class="math-block">-<span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2μ</span></span><span class="frac"><span class="num">d<sup>2</sup> u</span><span class="den">dr<sup>2</sup></span></span> + V<sub>eff</sub>(r)  u(r) = E  u(r),      V<sub>eff</sub>(r) = -<span class="frac"><span class="num">e<sup>2</sup></span><span class="den">4πε<sub>0</sub> r</span></span> + <span class="frac"><span class="num">ħ<sup>2</sup> ℓ(ℓ+1)</span><span class="den">2μ r<sup>2</sup></span></span></div>
+<p>Notice how clean the substitution <span class="math">u(r) = r R(r)</span> makes the math (<strong>Yale PHYS 201 Shankar</strong> emphasizes this): the 3D radial problem reduces to a <strong>1D Schrödinger equation on <span class="math">r ∈ [0, ∞)</span></strong> with boundary condition <span class="math">u(0) = 0</span> and an effective <strong>centrifugal barrier</strong> <span class="math"><span class="frac"><span class="num">ħ<sup>2</sup>ℓ(ℓ+1)</span><span class="den">2μ r<sup>2</sup></span></span></span> that repels high-angular-momentum electrons away from the proton!</p>
+<p>Solving normalizable series solutions that decay at <span class="math">r → ∞</span> (yielding Associated Laguerre polynomials) forces the <strong>principal quantum number</strong> <span class="math">n ∈ {1, 2, 3, …}</span> with <span class="math">ℓ ∈ {0, 1, …, n-1}</span> and quantizes energy cleanly via <span class="math">E<sub>Ry</sub> = <span class="frac"><span class="num">ħ<sup>2</sup></span><span class="den">2μ a<sub>0</sub><sup>2</sup></span></span></span>:</p>
+<div class="math-block">E<sub>n</sub> = -<span class="frac"><span class="num">E<sub>Ry</sub></span><span class="den">n<sup>2</sup></span></span> = -<span class="frac"><span class="num">13.6057 eV</span><span class="den">n<sup>2</sup></span></span>,      a<sub>0</sub> = <span class="frac"><span class="num">4πε<sub>0</sub> ħ<sup>2</sup></span><span class="den">μ e<sup>2</sup></span></span> ≈ 0.529177 Å</div>
+<p>Look at <strong>why degeneracy is <span class="math">n<sup>2</sup></span> (and <span class="math">2n<sup>2</sup></span> with spin)</strong>: for any fixed principal shell <span class="math">n</span>, all allowed <span class="math">ℓ = 0, 1, …, n-1</span> share the exact same energy <span class="math">E<sub>n</sub></span>, and each <span class="math">ℓ</span> holds <span class="math">2ℓ + 1</span> azimuthal states <span class="math">m</span>:</p>
+<div class="math-block">∑<sub>ℓ=0</sub><sup>n-1</sup> (2ℓ + 1) = 1 + 3 + 5 + … + (2n-1) = <strong>n<sup>2</sup></strong>  —[× 2 spin  (↑,↓)]→  <strong>2n<sup>2</sup></strong></div>
+<p>Check the first three chemical shells right away: <span class="math">n=1 ⇒ 2(1)<sup>2</sup> = 2</span> (H, He); <span class="math">n=2 ⇒ 2(2)<sup>2</sup> = 8</span> (Li through Ne); <span class="math">n=3 ⇒ 2(3)<sup>2</sup> = 18</span> orbital/spin slots!</p>
+<h3>2.1 Exact Radial Shells <span class="math">P<sub>n,ℓ</sub>(r)</span> &amp; Worked Example 2 (Balmer <span class="math">H<sub>α</sub></span>)</h3>
+<p>Be careful with volume integration in spherical coordinates! Because the differential spherical shell volume is <span class="math">dV = r<sup>2</sup>sinθ dr dθ dφ</span> and every spherical harmonic is already normalized (<span class="math">∫ | Y<sub>ℓ</sub><sup>m</sup>|<sup>2</sup> sinθ dθ dφ = 1</span>—for instance <span class="math">| Y<sub>0</sub><sup>0</sup>|<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">4π</span></span></span> cancels the <span class="math">4π</span> sphere factor!), the probability of finding the electron inside a thin spherical shell <span class="math">[r, r + dr]</span> integrated over all angles is:</p>
+<div class="math-block">P<sub>n,ℓ</sub>(r) dr = r<sup>2</sup> | R<sub>nℓ</sub>(r)|<sup>2</sup>  dr,      ∫<sub>0</sub><sup>∞</sup> P<sub>n,ℓ</sub>(r) dr = 1</div>
+<p>Check the lowest exact radial wavefunctions in dimensionless radius <span class="math">ρ = r / a<sub>0</sub></span>:</p>
+<ul><li><strong><span class="math">1s</span> (<span class="math">n=1, ℓ=0</span>):</strong> <span class="math">R<sub>10</sub>(r) = 2 a<sub>0</sub><sup>-3/2</sup> e<sup>-r/a<sub>0</sub></sup></span>, giving <span class="math">P<sub>10</sub>(ρ) = 4ρ<sup>2</sup> e<sup>-2ρ</sup></span>. Differentiating <span class="math">ρ<sup>2</sup> e<sup>-2ρ</sup></span> gives peak at <span class="math">ρ = 1</span> (<span class="math">r<sub>mp</sub> = a<sub>0</sub></span>), while the skewness of the exponential tail puts the mean radius slightly farther out at <span class="math">⟨ r⟩<sub>1s</sub> = <span class="frac"><span class="num">3</span><span class="den">2</span></span>a<sub>0</sub> = 0.7938 Å</span>!</li><li><strong><span class="math">2s</span> (<span class="math">n=2, ℓ=0</span>):</strong> <span class="math">R<sub>20</sub>(r) = <span class="frac"><span class="num">1</span><span class="den">√8a<sub>0</sub><sup>3/2</sup></span></span>(2 - ρ)e<sup>-ρ/2</sup></span> has <strong>one radial node</strong> at <span class="math">ρ = 2</span> (<span class="math">r = 2a<sub>0</sub></span>). In general, radial node count <span class="math">= n - ℓ - 1</span>.</li><li><strong><span class="math">2p</span> (<span class="math">n=2, ℓ=1</span>):</strong> <span class="math">R<sub>21</sub>(r) = <span class="frac"><span class="num">1</span><span class="den">√(24)a<sub>0</sub><sup>3/2</sup></span></span>ρ  e<sup>-ρ/2</sup></span> vanishes at <span class="math">r=0</span> due to centrifugal repulsion and peaks cleanly at <span class="math">ρ = 4</span> (<span class="math">r<sub>mp</sub> = 4a<sub>0</sub> = n<sup>2</sup> a<sub>0</sub></span> for circular <span class="math">ℓ = n - 1</span> states!).</li></ul>
+<p><strong>Worked Example 2 (Balmer <span class="math">H<sub>α</sub></span> Crimson Line):</strong> An electron drops from <span class="math">n=3</span> to <span class="math">n=2</span> in Hydrogen. Compute the emitted photon energy and wavelength:</p>
+<ul><li><span class="math">E<sub>3</sub> = -13.6057 / 9 = <strong>-1.5117 eV</strong></span></li><li><span class="math">E<sub>2</sub> = -13.6057 / 4 = <strong>-3.4014 eV</strong></span></li><li>Photon energy: <span class="math">Δ E = E<sub>3</sub> - E<sub>2</sub> = -1.5117 - (-3.4014) = <strong>1.8897 eV</strong></span></li><li>Wavelength (<span class="math">λ = hc / Δ E</span> using 5-sig-fig <span class="math">hc = 1239.84 eV·nm</span>, refining Lesson 2.1's rounded <span class="math">1240</span>): <div class="math-block">λ = <span class="frac"><span class="num">1239.84 eV·nm</span><span class="den">1.8897 eV</span></span> ≈ <strong>656.1 nm</strong></div></li></ul>
+<p>That exact visible crimson spectral line (<span class="math">656 nm</span>) is observed across stars, laboratory hydrogen discharge tubes, and astrophysical nebulae worldwide!</p>
+<hr class="notes-rule">
+<h2 id="sec-3-identical-particles-symmetrization-amp-the-pauli-exclusion-principle" class="notes-h2">3. Identical Particles, Symmetrization &amp; the Pauli Exclusion Principle</h2>
+<p>Now leave single-particle atoms and consider <strong>two or more identical particles</strong>—say, two electrons inside a beam of structural steel or inside a double quantum dot qubit.</p>
+<p>Classically, if we paint electron A red and electron B blue, exchanging their labels changes the microstate even if nothing visible changes. In quantum mechanics, <strong>identical particles have zero hidden identity tags</strong>: exchanging particle 1 and particle 2 can at most multiply the state by a global unit-modulus phase <span class="math">e<sup>iχ</sup></span>:</p>
+<div class="math-block">P̂<sub>12</sub>Ψ(r⃗<sub>1</sub>, s<sub>1</sub>; r⃗<sub>2</sub>, s<sub>2</sub>) = Ψ(r⃗<sub>2</sub>, s<sub>2</sub>; r⃗<sub>1</sub>, s<sub>1</sub>) = e<sup>iχ</sup>Ψ(r⃗<sub>1</sub>, s<sub>1</sub>; r⃗<sub>2</sub>, s<sub>2</sub>)</div>
+<p>Applying exchange <strong>twice</strong> returns every coordinate to its starting slot (<span class="math">P̂<sub>12</sub><sup>2</sup> = I</span>), forcing <span class="math">(e<sup>iχ</sup>)<sup>2</sup> = +1</span>, so <strong>in 3D nature splits strictly into two particle classes</strong>:</p>
+<ol><li><strong>Bosons (Integer Spin <span class="math">0, 1, 2, …</span> — photons, phonons, Cooper pairs, <span class="math"><sup>4</sup>He</span>):</strong> Symmetric under exchange (<span class="math">+1</span>). Multiple bosons <strong>prefer</strong> bunching into the exact same ground state (lasers, Bose–Einstein condensates, superconductors).</li><li><strong>Fermions (Half-Integer Spin <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span>, <span class="frac"><span class="num">3</span><span class="den">2</span></span>, …</span> — electrons, protons, neutrons):</strong> <strong>Antisymmetric</strong> under exchange (<span class="math">-1</span>). Construct the exact 2-fermion <strong>Slater determinant</strong> out of orthogonal spin-orbitals <span class="math">χ<sub>a</sub></span> and <span class="math">χ<sub>b</sub></span>:</li></ol>
+<div class="math-block">Ψ<sub>-</sub>(1, 2) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[χ<sub>a</sub>(1)χ<sub>b</sub>(2) - χ<sub>b</sub>(1)χ<sub>a</sub>(2)] = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>det<span class="mat mat-2"><span>χ<sub>a</sub>(1)</span><span>χ<sub>b</sub>(1)</span><span>χ<sub>a</sub>(2)</span><span>χ<sub>b</sub>(2)</span></span></div>
+<h3>3.1 Worked Example 3 &amp; 4: Why Solid Steel Resists Crushing (Pauli Floor = <span class="math">2.5×</span>!)</h3>
+<p>Look at what happens immediately if you try to put <strong>two identical spin-aligned fermions</strong> into the <strong>exact same single-particle state</strong> (<span class="math">χ<sub>a</sub> = χ<sub>b</sub></span>) or at the <strong>exact same point</strong> (<span class="math">x<sub>1</sub> = x<sub>2</sub></span> with identical spin):</p>
+<div class="math-block">Ψ<sub>-</sub>(1, 2) = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[χ<sub>a</sub>(1)χ<sub>a</sub>(2) - χ<sub>a</sub>(1)χ<sub>a</sub>(2)] ≡ <strong>0</strong></div>
+<p>The state vanishes identically—not <em>"unlikely,"</em> strictly <strong>impossible</strong> (<strong>Pauli Exclusion Principle</strong>)!</p>
+<p>Let us calculate a concrete numerical comparison (<strong>Worked Example 4</strong>): pack two spin-up electrons (<span class="math">↑, ↑</span>, symmetric spin <span class="math">⇒</span> antisymmetric spatial wavefunction!) into a 1D metallic nanowire / infinite box of length <span class="math">L</span> with single-particle levels <span class="math">E<sub>n</sub> = n<sup>2</sup> E<sub>0</sub></span>:</p>
+<ul><li><strong>If they were Bosons (symmetric spatial state):</strong> Both occupy <span class="math">n = 1</span>, giving total ground energy: <div class="math-block">E<sub>bosons</sub> = E<sub>1</sub> + E<sub>1</sub> = 1 E<sub>0</sub> + 1 E<sub>0</sub> = <strong>2 E<sub>0</sub></strong></div></li><li><strong>Because they are spin-aligned Fermions (antisymmetric spatial state <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span>(φ<sub>1</sub>(x<sub>1</sub>)φ<sub>2</sub>(x<sub>2</sub>) - φ<sub>2</sub>(x<sub>1</sub>)φ<sub>1</sub>(x<sub>2</sub>))</span>):</strong> The second electron is blocked from <span class="math">n = 1</span> and forced up to <span class="math">n = 2</span>, raising total energy to: <div class="math-block">E<sub>fermions</sub> = E<sub>1</sub> + E<sub>2</sub> = 1 E<sub>0</sub> + 4 E<sub>0</sub> = <strong>5 E<sub>0</sub></strong></div></li></ul>
+<p>Just for 2 particles, Pauli exclusion <strong>raises the minimum energy floor by <span class="math">5 / 2 = <strong>2.5×</strong></span></strong>! Now scale that exclusion staircase to <span class="math">N</span> conduction electrons in volume <span class="math">V</span> (number density <span class="math">n<sub>e</sub> = N/V</span>): pushing electrons up the <strong>Fermi sea</strong> gives kinetic energy density <span class="math">U/V ∝ n<sub>e</sub><sup>5/3</sup></span>, pressure <span class="math">P<sub>F</sub> ∝ n<sub>e</sub><sup>5/3</sup> ∝ V<sup>-5/3</sup></span>, and by differentiating <span class="math">-V<span class="frac"><span class="num">∂ P<sub>F</sub></span><span class="den">∂ V</span></span> = <span class="frac"><span class="num">5</span><span class="den">3</span></span>P<sub>F</sub></span>, an immense outward <strong>Fermi degeneracy pressure &amp; bulk modulus</strong>:</p>
+<div class="math-block">P<sub>F</sub> = -<span class="frac"><span class="num">∂ E<sub>tot</sub></span><span class="den">∂ V</span></span> = <span class="frac"><span class="num">(3π<sup>2</sup>)<sup>2/3</sup>ħ<sup>2</sup></span><span class="den">5 m<sub>e</sub></span></span>  n<sub>e</sub><sup>5/3</sup>,      B<sub>F</sub> = -V<span class="frac"><span class="num">∂ P<sub>F</sub></span><span class="den">∂ V</span></span> = <span class="frac"><span class="num">5</span><span class="den">3</span></span>P<sub>F</sub> ∼ 10<sup>10</sup>–10<sup>11</sup> Pa</div>
+<p>Stop and appreciate that ME insight: <strong>the bulk modulus <span class="math">B ≈ 160 GPa</span> of steel and <span class="math">70 GPa</span> of aluminum is literally macroscopic quantum Pauli exclusion pressure!</strong> Without antisymmetric fermions, all valence electrons would sink into <span class="math">1s</span> shells and ordinary solid engineering metals would collapse.</p>
+<div class="callout callout-info"><p><strong>Important Note on Spin-Singlet vs. Spin-Triplet:</strong> Two electrons CAN share the same spatial orbital (for example, both in <span class="math">n=1</span> of Helium or a chemical covalent bond) <strong>only</strong> if their spin part is the antisymmetric <strong>spin singlet</strong> <span class="math">| S⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(|↑↓⟩ - |↓↑⟩)</span>, leaving their spatial wavefunction symmetric under exchange!</p></div>
+<hr class="notes-rule">
+<h2 id="sec-4-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">4. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>Angular Algebra</strong></td><td><span class="math">[L̂<sub>i</sub>, L̂<sub>j</sub>] = iħε<sub>ijk</sub>L̂<sub>k</sub></span>, <span class="math">[L̂<sup>2</sup>, L̂<sub>z</sub>] = 0</span></td><td>Non-commuting 3D axes; total norm + <span class="math">z</span>-tilt commute</td></tr><tr><td><strong>Eigenvalues</strong></td><td><span class="math">|L⃗| = √(ℓ(ℓ+1)) ħ</span>, <span class="math">L<sub>z</sub> = mħ</span></td><td>Spherical acoustic/pressure-vessel mode numbers <span class="math">(ℓ, m)</span></td></tr><tr><td><strong>Hydrogen Spectrum</strong></td><td><span class="math">E<sub>n</sub> = -13.6057 eV/n<sup>2</sup></span>, <span class="math">a<sub>0</sub> = 0.529 Å</span></td><td>Quantized shells with <span class="math">n<sup>2</sup></span> spatial (<span class="math">2n<sup>2</sup></span> spin) degeneracy</td></tr><tr><td><strong>Radial Shell Odds</strong></td><td><span class="math">P<sub>n,ℓ</sub>(r) = r<sup>2</sup>| R<sub>nℓ</sub>(r)|<sup>2</sup></span></td><td>Spherical shell probability weight (radial nodes <span class="math">= n-ℓ-1</span>)</td></tr><tr><td><strong>Pauli Antisymmetry</strong></td><td><span class="math">Ψ<sub>-</sub>(1,2) = -Ψ<sub>-</sub>(2,1) ⇒ Ψ<sub>-</sub>(x,x)=0</span></td><td>Forces Fermi energy staircase &amp; bulk stiffness of metals</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"For <span class="math">m = ℓ</span>, the angular momentum vector points straight along <span class="math">+z</span>."</em></td><td>No! <span class="math">|L⃗| = √(ℓ(ℓ+1))ħ &gt; ℓħ = L<sub>z</sub></span> for all <span class="math">ℓ ≥ 1</span>; zero-point uncertainty keeps <span class="math">L<sub>x</sub>, L<sub>y</sub></span> nonzero.</td></tr><tr><td><em>"The <span class="math">1s</span> electron most likely sits at the proton (<span class="math">r=0</span>) because <span class="math">| R<sub>10</sub>(r)|<sup>2</sup></span> peaks at <span class="math">r=0</span>."</em></td><td>Volume element <span class="math">4π r<sup>2</sup> dr</span> vanishes at <span class="math">r=0</span>! Radial shell probability <span class="math">P<sub>10</sub>(r) = r<sup>2</sup>| R<sub>10</sub>|<sup>2</sup></span> vanishes at <span class="math">r=0</span> and peaks at <span class="math">r = a<sub>0</sub></span>.</td></tr><tr><td><em>"Pauli exclusion is an electromagnetic Coulomb repulsion force between electrons."</em></td><td>False! Even completely uncharged non-interacting fermions obey <span class="math">Ψ(1,2)=-Ψ(2,1)</span> and stay excluded purely by exchange symmetry.</td></tr><tr><td><em>"Two electrons can never occupy the same spatial orbital."</em></td><td>They can share the same spatial orbital (like <span class="math">1s<sup>2</sup></span> in Helium) provided their spins form an antisymmetric spin singlet (<span class="math">↑↓ - ↓↑</span>).</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-self-check-practice-problems" class="notes-h2">5. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (3D Angular Cone):</strong> An electron sits in a <span class="math">4f</span> orbital (<span class="math">ℓ = 3</span>) with <span class="math">m = +2</span>. Calculate <span class="math">|L⃗| / ħ</span>, <span class="math">L<sub>z</sub> / ħ</span>, and the polar cone half-angle <span class="math">θ</span> from <span class="math">+z</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>With <span class="math">ℓ = 3</span>, <span class="math">|L⃗| = √(3(3+1)) ħ = √(12) ħ ≈ <strong>3.4641 ħ</strong></span>.</li><li>With <span class="math">m = +2</span>, <span class="math">L<sub>z</sub> = <strong>+2 ħ</strong></span>, giving <span class="math">cosθ = 2 / √(12) = 1/√3 ≈ 0.5774 ⇒ θ = arccos(1/√3) ≈ <strong>54.74<sup>∘</sup></strong></span>.</li></ol></div></details>
+<p><strong>Problem 2 (Hydrogen Lyman Series):</strong> Compute the energy (eV) and ultraviolet photon wavelength (nm) emitted when an electron relaxes from <span class="math">n = 2</span> down to the ground state <span class="math">n = 1</span> (Lyman-alpha).</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><span class="math">E<sub>2</sub> = -13.6057 / 4 = -3.4014 eV</span> and <span class="math">E<sub>1</sub> = -13.6057 eV</span>.</li><li>Transition energy <span class="math">Δ E = E<sub>2</sub> - E<sub>1</sub> = <strong>10.2043 eV</strong></span>. Using <span class="math">hc = 1239.84 eV·nm</span>, <span class="math">λ = 1239.84 / 10.2043 ≈ <strong>121.5 nm</strong></span> (vacuum ultraviolet).</li></ol></div></details>
+<p><strong>Problem 3 (Shell Counting &amp; Radial Nodes):</strong> How many total quantum states (including electron spin) exist in the Hydrogen <span class="math">n = 3</span> energy level, and how many radial nodes does a <span class="math">3s</span> (<span class="math">n=3, ℓ=0</span>) wavefunction have versus a <span class="math">3d</span> (<span class="math">n=3, ℓ=2</span>) wavefunction?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Total <span class="math">n=3</span> spatial states <span class="math">= n<sup>2</sup> = 3<sup>2</sup> = 9</span> (<span class="math">1</span> from <span class="math">3s</span>, <span class="math">3</span> from <span class="math">3p</span>, <span class="math">5</span> from <span class="math">3d</span>). Multiplying by <span class="math">2</span> spin orientations (<span class="math">↑, ↓</span>) gives <span class="math">2n<sup>2</sup> = <strong>18</strong></span> states.</li><li>Using radial nodes <span class="math">= n - ℓ - 1</span>: <span class="math">3s</span> has <span class="math">3 - 0 - 1 = <strong>2</strong></span> radial nodes, whereas <span class="math">3d</span> has <span class="math">3 - 2 - 1 = <strong>0</strong></span> radial nodes.</li></ol></div></details>
+<p><strong>Problem 4 (Fermions vs. Bosons in a 1D Box):</strong> Three identical spin-polarized fermions occupy a 1D infinite well with single-particle levels <span class="math">E<sub>n</sub> = n<sup>2</sup> E<sub>0</sub></span>. Compare the minimum total ground energy against three identical spinless bosons in the exact same well.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Three Bosons:</strong> All three stack into <span class="math">n=1</span>, yielding <span class="math">E<sub>bosons</sub> = 1<sup>2</sup> + 1<sup>2</sup> + 1<sup>2</sup> = <strong>3 E<sub>0</sub></strong></span>.</li><li><strong>Three Spin-Aligned Fermions:</strong> Pauli exclusion forces them into <span class="math">n=1, 2, 3</span>, yielding <span class="math">E<sub>fermions</sub> = 1<sup>2</sup> + 2<sup>2</sup> + 3<sup>2</sup> = 1 + 4 + 9 = <strong>14 E<sub>0</sub></strong></span> (<span class="math">4.67×</span> higher!). Notice <span class="math">E<sub>fermions</sub> ∝ N<sup>3</sup></span> in 1D (<span class="math">N<sup>5/3</sup></span> density scaling in 3D), driving solid bulk stiffness.</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "3D Atoms & Solid Matter",
+    "narration": "Welcome to Lesson 2.5! Classical electromagnetism failed to explain why atoms survive without collapsing or why solid steel resists crushing. Two quantum laws solve both mysteries together: uncertainty confinement and the Pauli exclusion principle.",
+    "audioSrc": "audio/qm05_slide_01.mp3",
+    "html": "<h3>Two Quantum Pillars</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Confinement balances Coulomb collapse at Bohr radius <strong>a₀ = 0.529 Å</strong></li><li>Fermi antisymmetry forces shell filling up the periodic table</li><li>Macroscopic bulk stiffness of steel = quantum Pauli floor!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Atomic Stability via Uncertainty & Pauli Floor\"><rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f4c81\">Uncertainty Confinement</text>\n        <circle cx=\"91\" cy=\"108\" r=\"40\" fill=\"#dbeafe\" stroke=\"#0f4c81\" stroke-dasharray=\"4 3\"/>\n        <circle cx=\"91\" cy=\"108\" r=\"5\" fill=\"#b91c1c\"/>\n        <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">a₀ = 0.529 Å</text>\n        <text x=\"91\" y=\"185\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">p²/2m balances −e²/r</text>\n        <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Pauli Exclusion Floor</text>\n        <line x1=\"214\" y1=\"142\" x2=\"324\" y2=\"142\" stroke=\"#0f766e\" stroke-width=\"2.5\"/>\n        <line x1=\"214\" y1=\"86\" x2=\"324\" y2=\"86\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n        <circle cx=\"269\" cy=\"142\" r=\"6\" fill=\"#0f766e\"/>\n        <circle cx=\"269\" cy=\"86\" r=\"6\" fill=\"#0f4c81\"/>\n        <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">n=1 + n=2: 5 E₀ vs 2 E₀</text>\n        <text x=\"269\" y=\"185\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#065f46\">Gives steel bulk modulus!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Worked Example 1: Vector Cone",
+    "narration": "In Worked Example 1, a three-d electron with l equals two has total angular momentum magnitude square root six hbar, about two point four five hbar, while its z-projection is minus one hbar—tilted on a one hundred fourteen degree cone!",
+    "audioSrc": "audio/qm05_slide_02.mp3",
+    "html": "<h3>3d Electron (ℓ=2, m=−1)</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Magnitude |L| = √(ℓ(ℓ+1))ħ = √6 ħ ≈ <strong>2.4495 ħ</strong></li><li>Projection L_z = mħ = <strong>−1 ħ</strong></li><li>Cone angle θ = arccos(−1/√6) = <strong>114.09°</strong></li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Vector Quantization Cone\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">3d Electron Cone: ℓ = 2, m = −1</text>\n        <line x1=\"120\" y1=\"48\" x2=\"120\" y2=\"188\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"120\" cy=\"138\" rx=\"48\" ry=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n        <line x1=\"120\" y1=\"108\" x2=\"165\" y2=\"138\" stroke=\"#0f4c81\" stroke-width=\"3\"/>\n        <text x=\"186\" y=\"78\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">|L| = √(2·3) ħ = √6 ħ ≈ 2.45 ħ</text>\n        <text x=\"186\" y=\"106\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">L_z = mħ = −1 ħ</text>\n        <text x=\"186\" y=\"134\" font-size=\"10\" fill=\"#0f172a\">Cone tilt θ = 114.09° from +z</text>\n        <text x=\"186\" y=\"162\" font-size=\"9.5\" fill=\"#475569\">L_x, L_y uncertain around cone!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "Orbital Angular Algebra",
+    "narration": "Because L_x, L_y, and L_z obey non-zero cyclic commutators, only total squared angular momentum L-squared and one axis L_z can share sharp values, forming the central-force CSCO with quantum numbers n, l, and m.",
+    "audioSrc": "audio/qm05_slide_03.mp3",
+    "html": "<h3>Non-Commuting 3D Axes</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">[L_i, L_j] = iħ ∑_k ε_ijk L_k,  [L², L_z] = 0</div><ul><li>Zero-point transverse jitter prevents exact z-alignment</li><li>Central-force CSCO: {H, L², L_z} ↦ (n, ℓ, m)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"3D Angular Momentum Algebra\"><rect x=\"16\" y=\"16\" width=\"328\" height=\"188\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">3D Angular Momentum Commutators &amp; CSCO</text>\n        <rect x=\"34\" y=\"62\" width=\"292\" height=\"44\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"89\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f172a\">[L_x, L_y] = iħ L_z  (cyclic i, j, k)</text>\n        <text x=\"180\" y=\"134\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">[L², L_z] = 0 and [H, L²] = [H, L_z] = 0</text>\n        <text x=\"180\" y=\"160\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#334155\">Simultaneous eigenstates: (n, ℓ, m) with |m| ≤ ℓ</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "Spherical Harmonics Y_ℓ^m",
+    "narration": "The angular wavefunctions are spherical harmonics Y_l^m—literally the exact same monopole, dipole, and quadrupole vibration families seen in spherical pressure vessels and acoustic shells.",
+    "audioSrc": "audio/qm05_slide_04.mp3",
+    "html": "<h3>Pressure-Vessel Modes</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>ℓ = 0 (s): isotropic monopole sphere</li><li>ℓ = 1 (p): dipole dumbbells &amp; equatorial torus</li><li>ℓ = 2 (d): quadrupole cloverleafs — identical to acoustic shells</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Spherical Harmonics vs Shell Vibration Modes\"><rect x=\"8\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"61\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">s (ℓ = 0)</text>\n        <circle cx=\"61\" cy=\"108\" r=\"32\" fill=\"#93c5fd\" fill-opacity=\"0.45\" stroke=\"#0f4c81\" stroke-width=\"2\"/>\n        <text x=\"61\" y=\"176\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Monopole sphere</text>\n        <rect x=\"127\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">p_z (ℓ = 1)</text>\n        <ellipse cx=\"180\" cy=\"82\" rx=\"18\" ry=\"26\" fill=\"#5eead4\" fill-opacity=\"0.6\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <ellipse cx=\"180\" cy=\"134\" rx=\"18\" ry=\"26\" fill=\"#fda4af\" fill-opacity=\"0.55\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n        <text x=\"180\" y=\"176\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Dipole dumbbell</text>\n        <rect x=\"246\" y=\"14\" width=\"106\" height=\"192\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"299\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">d (ℓ = 2)</text>\n        <ellipse cx=\"299\" cy=\"78\" rx=\"12\" ry=\"22\" fill=\"#fbbf24\" fill-opacity=\"0.6\" stroke=\"#b45309\"/>\n        <ellipse cx=\"299\" cy=\"138\" rx=\"12\" ry=\"22\" fill=\"#fbbf24\" fill-opacity=\"0.6\" stroke=\"#b45309\"/>\n        <ellipse cx=\"299\" cy=\"108\" rx=\"28\" ry=\"8\" fill=\"#93c5fd\" fill-opacity=\"0.55\" stroke=\"#0f4c81\"/>\n        <text x=\"299\" y=\"176\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Quadrupole torus</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "Hydrogen Radial Equation",
+    "narration": "Separating spherical radius transforms Hydrogen into a one-dimensional effective potential with a repulsive centrifugal barrier. Exact normalization yields Bohr energies minus thirteen point six eV over n squared and n squared orbital degeneracy.",
+    "audioSrc": "audio/qm05_slide_05.mp3",
+    "html": "<h3>Centrifugal Barrier & E_n</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>V_eff(r) = −e²/(4πε₀r) + ħ²ℓ(ℓ+1)/(2μr²)</li><li>Bound energies: E_n = <strong>−13.6057 eV / n²</strong></li><li>Spatial degeneracy = ∑(2ℓ+1) = n² (<strong>2n²</strong> with spin)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Hydrogen Effective Centrifugal Potential\"><rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">V_eff(r) = −e²/(4πε₀r) + ħ²ℓ(ℓ+1)/(2μr²)</text>\n        <line x1=\"42\" y1=\"108\" x2=\"330\" y2=\"108\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n        <line x1=\"42\" y1=\"46\" x2=\"42\" y2=\"190\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n        <path d=\"M 52 186 Q 90 124 326 112\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.4\"/>\n        <path d=\"M 60 54 Q 88 150 138 128 T 326 112\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.4\" stroke-dasharray=\"5 3\"/>\n        <text x=\"220\" y=\"72\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">ℓ &gt; 0 Centrifugal Barrier</text>\n        <text x=\"220\" y=\"148\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">ℓ = 0 Pure Coulomb</text>\n        <text x=\"180\" y=\"196\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">E_n = −13.6057 eV / n² (Degeneracy n² / 2n²)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Radial Probability Shells",
+    "narration": "Watch out for the spherical shell volume factor r-squared! Even though 1s amplitude is highest at the proton, the shell probability vanishes at zero and peaks cleanly at one Bohr radius a_0.",
+    "audioSrc": "audio/qm05_slide_06.mp3",
+    "html": "<h3>P_{n,ℓ}(r) = r² |R_{nℓ}(r)|²</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>1s peak at a₀; mean radius ⟨r⟩ = 1.5 a₀ = 0.794 Å</li><li>Radial node count = n − ℓ − 1 (2s crosses 0 at 2 a₀)</li><li>2p peaks outward at 4 a₀ due to centrifugal repulsion</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Hydrogen Radial Shell Probabilities\"><rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Radial Probability P_{n,ℓ}(r) = r² |R_{nℓ}(r)|²</text>\n        <line x1=\"42\" y1=\"170\" x2=\"332\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n        <path d=\"M 42 170 Q 70 46 116 140 T 280 170\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.8\"/>\n        <path d=\"M 42 170 Q 108 82 184 128 T 326 168\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.3\" stroke-dasharray=\"5 3\"/>\n        <circle cx=\"72\" cy=\"84\" r=\"4\" fill=\"#0f4c81\"/>\n        <text x=\"132\" y=\"76\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">1s peaks at r = 1 a₀ (⟨r⟩ = 1.5 a₀)</text>\n        <text x=\"186\" y=\"106\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">2p peaks at r = 4 a₀</text>\n        <text x=\"180\" y=\"192\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Radial nodes = n − ℓ − 1 (2s crosses 0 at 2 a₀)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Worked Example 2: Balmer Hα",
+    "narration": "In Worked Example 2, an electron dropping from n equals three to n equals two emits one point eight nine electron-volts—producing the iconic six hundred fifty-six point one nanometer crimson Balmer H-alpha spectral line!",
+    "audioSrc": "audio/qm05_slide_07.mp3",
+    "html": "<h3>Crimson Photon Line</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>n = 3 (−1.5117 eV) → n = 2 (−3.4014 eV)</li><li>ΔE = <strong>1.8897 eV</strong></li><li>λ = hc / ΔE = <strong>656.1 nm</strong> (visible hydrogen crimson!)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Balmer H-alpha Spectral Transition\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Worked Example 2: Hydrogen Balmer Hα (n=3 → n=2)</text>\n        <line x1=\"46\" y1=\"64\" x2=\"210\" y2=\"64\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/>\n        <text x=\"220\" y=\"68\" font-size=\"9.8\" font-weight=\"700\" fill=\"#7c3aed\">n=3: −1.5117 eV</text>\n        <line x1=\"46\" y1=\"126\" x2=\"210\" y2=\"126\" stroke=\"#0f766e\" stroke-width=\"2.5\"/>\n        <text x=\"220\" y=\"130\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">n=2: −3.4014 eV</text>\n        <line x1=\"46\" y1=\"176\" x2=\"210\" y2=\"176\" stroke=\"#0f4c81\" stroke-width=\"2.5\"/>\n        <text x=\"220\" y=\"180\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">n=1: −13.6057 eV</text>\n        <line x1=\"128\" y1=\"64\" x2=\"128\" y2=\"122\" stroke=\"#b91c1c\" stroke-width=\"3\"/>\n        <text x=\"136\" y=\"96\" font-size=\"9.8\" font-weight=\"700\" fill=\"#b91c1c\">1.8897 eV → λ = 656.1 nm</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Identical Particles & Exchange",
+    "narration": "For identical particles, swapping labels can only multiply the state by plus one for symmetric bosons, or minus one for antisymmetric fermions built from a Slater determinant.",
+    "audioSrc": "audio/qm05_slide_08.mp3",
+    "html": "<h3>Bosons (+1) vs Fermions (−1)</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Swapping twice yields P₁₂² = I ⇒ phase ±1 only in 3D</li><li>Fermions obey Slater determinant Ψ₋(1,2) = −Ψ₋(2,1)</li><li>Equal quantum numbers force Ψ₋ ≡ 0 identically!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Identical Particles Boson vs Fermion Exchange\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"92\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Bosons (Integer Spin)</text>\n        <text x=\"92\" y=\"72\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Ψ(2, 1) = +Ψ(1, 2)</text>\n        <text x=\"92\" y=\"112\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Photons, Phonons,</text>\n        <text x=\"92\" y=\"130\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Cooper pairs bunch</text>\n        <text x=\"92\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">into same ground level</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"268\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Fermions (Half-Spin)</text>\n        <text x=\"268\" y=\"72\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Ψ(2, 1) = −Ψ(1, 2)</text>\n        <text x=\"268\" y=\"112\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1e3a8a\">Slater determinant ⇒</text>\n        <text x=\"268\" y=\"130\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b91c1c\">Ψ(x, x) ≡ 0</text>\n        <text x=\"268\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1e3a8a\">Pauli Exclusion!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Worked Examples 3 & 4: Pauli Floor",
+    "narration": "Putting two spin-aligned fermions into a one-dimensional box forces the second electron up to n equals two, giving five E_0 versus two E_0 for bosons—a two-point-five-times higher energy floor with strict zero probability along x1 equals x2!",
+    "audioSrc": "audio/qm05_slide_09.mp3",
+    "html": "<h3>2-Particle Box Comparison</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Two bosons sit in n=1 + n=1 ⇒ <strong>2 E₀</strong></li><li>Two ↑↑ fermions occupy n=1 + n=2 ⇒ 1 + 4 = <strong>5 E₀</strong></li><li><strong>2.5× higher ground energy</strong> &amp; zero line along x₁ = x₂</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Pauli Diagonal Exclusion Heatmap\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">2-Fermion Joint Probability |Ψ₋(x₁, x₂)|² &amp; 2.5× Energy Floor</text>\n        <rect x=\"44\" y=\"52\" width=\"118\" height=\"118\" fill=\"#dbeafe\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n        <line x1=\"44\" y1=\"170\" x2=\"162\" y2=\"52\" stroke=\"#b91c1c\" stroke-width=\"3.2\" stroke-dasharray=\"5 3\"/>\n        <text x=\"103\" y=\"186\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#b91c1c\">Zero along x₁ = x₂</text>\n        <rect x=\"184\" y=\"58\" width=\"146\" height=\"112\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"257\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">2 Bosons: 1+1 = 2 E₀</text>\n        <text x=\"257\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">2 ↑↑ Fermions: 1+4 = 5 E₀</text>\n        <text x=\"257\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">Ratio = 2.5× Stiffness Floor!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "ME Payoff: Bulk Stiffness",
+    "narration": "Scaling that fermion exclusion staircase across ten to the twenty-nine conduction electrons per cubic meter creates Fermi degeneracy pressure—the quantum physics directly responsible for the bulk modulus of structural steel and aluminum.",
+    "audioSrc": "audio/qm05_slide_10.mp3",
+    "html": "<h3>Fermi Degeneracy Pressure</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>3D density scaling P_F ∝ (ħ²/m_e) n_e^(5/3)</li><li>Bulk modulus B = (5/3)P_F ~ <strong>70–160 GPa</strong></li><li>Structural steel stiffness is macroscopic Pauli exclusion!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Fermi Pressure vs Steel Bulk Modulus\"><rect x=\"16\" y=\"16\" width=\"328\" height=\"188\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"44\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">ME Bridge: Why Structural Metals Resist Crushing</text>\n        <rect x=\"44\" y=\"66\" width=\"272\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">Fermi Pressure P_F ∝ (ħ²/m_e) n_e^(5/3)</text>\n        <text x=\"180\" y=\"106\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Compressing steel forces electrons up higher k-levels</text>\n        <text x=\"180\" y=\"152\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Macroscopic Bulk Modulus B ~ 70–160 GPa = Quantum Exclusion!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Interactive Hydrogen & Pauli Lab",
+    "narration": "Explore the live Hydrogen radial shells and two-fermion joint density heatmap in the interactive lab tab right inside this lesson!",
+    "audioSrc": "audio/qm05_slide_11.mp3",
+    "html": "<h3>Live Radial & Joint Density</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Inspect 1s–3d radial probability shells live</li><li>Compare Distinguishable, Boson &amp; Fermion 2D heatmaps</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open Hydrogen &amp; Pauli Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive Hydrogen & Pauli Exclusion Lab\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Live Hydrogen &amp; Two-Fermion Simulator</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1. Switch orbital (1s, 2s, 2p, 3s, 3p, 3d) to inspect radial nodes</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">2. Toggle Distinguishable vs. Boson vs. Fermion joint density</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b91c1c\">3. See exact Pauli exclusion gap open along x₁ = x₂!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Common 3D & Pauli Pitfalls",
+    "narration": "Keep four pitfalls sharp: L never aligns purely along z, radial shell probability vanishes at zero, Pauli exclusion arises from exchange symmetry not charge, and spin singlets allow two electrons to share a single orbital.",
+    "audioSrc": "audio/qm05_slide_12.mp3",
+    "html": "<h3>Four Rules to Remember</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>|L| = √(ℓ(ℓ+1))ħ &gt; ℓħ for ℓ ≥ 1</li><li>Spherical 4πr² zeros out shell odds at origin r = 0</li><li>Spin singlet (↑↓−↓↑) permits 2 electrons in 1s²</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Four Common 3D & Identical Particle Pitfalls\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Pitfalls to Avoid</text>\n        <text x=\"26\" y=\"70\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">1. |L| = √(ℓ(ℓ+1))ħ &gt; ℓħ (never aligned strictly along z)</text>\n        <text x=\"26\" y=\"100\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">2. 1s shell P(r) peaks at a₀, NOT r = 0 (4πr² volume vanishes)</text>\n        <text x=\"26\" y=\"130\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">3. Pauli exclusion is symmetry, NOT Coulomb charge repulsion</text>\n        <text x=\"26\" y=\"160\" font-size=\"9.5\" font-weight=\"700\" fill=\"#7f1d1d\">4. Spin singlet (↑↓ − ↓↑) lets 2 electrons share one 1s orbital</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Summary & Quiz 2.5",
+    "narration": "Great job! Test yourself with Quiz 2.5 below, then move on to Lesson 2.6 for Perturbation Theory, Coherent States, and Periodic Bloch Band Structure.",
+    "audioSrc": "audio/qm05_slide_13.mp3",
+    "html": "<h3>Next: Perturbation & Solids</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Central CSCO, Hydrogen spectrum &amp; Fermi pressure mastered</li><li>Take Quiz 2.5, then explore Perturbation &amp; Bloch Bands!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 2.5 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Path to Lesson 2.6 Solids & Perturbation\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Completed 3D Hydrogen &amp; Identical Particles</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Verify your understanding with Quiz 2.5 &amp; Project 1B plots</text>\n        <text x=\"180\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">Next: Lesson 2.6 — Perturbation Theory, Coherent States</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">&amp; Periodic Crystal Bloch Band Gaps</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m02_l05_q01",
+    "type": "mathematical",
+    "question": "An atomic electron occupies a 3d orbital (ell = 2) with magnetic quantum number m = -1. What are its orbital angular momentum magnitude |L| and z-projection L_z?",
+    "options": [
+      "|L| = sqrt(6) hbar and L_z = +2 hbar",
+      "|L| = 2 hbar and L_z = -1 hbar",
+      "|L| = sqrt(6) hbar (~2.45 hbar) and L_z = -1 hbar",
+      "|L| = 3 hbar and L_z = -2 hbar"
+    ],
+    "correct_index": 2,
+    "explanation": "Total orbital angular momentum magnitude is sqrt(ell*(ell+1))*hbar = sqrt(2*3)*hbar = sqrt(6)*hbar, while L_z = m*hbar = -1*hbar. Because |L| > m_max*hbar, the vector never points purely along z.",
+    "me_analogy": "Like spherical acoustic shell vibration modes labeled by total modal complexity ell and azimuthal wave count m.",
+    "hint": "Use |L| = sqrt(ell*(ell+1))*hbar (NOT ell*hbar) and L_z = m*hbar."
+  },
+  {
+    "id": "m02_l05_q02",
+    "type": "mathematical",
+    "question": "Using E_n = -13.6057 eV / n^2, what photon energy is emitted in the Balmer H-alpha transition from n = 3 down to n = 2?",
+    "options": [
+      "1.89 eV (656.1 nm crimson line)",
+      "10.20 eV (121.5 nm UV line)",
+      "3.40 eV (365 nm UV edge)",
+      "12.09 eV (102.6 nm Lyman-beta)"
+    ],
+    "correct_index": 0,
+    "explanation": "E_3 = -13.6057/9 = -1.5117 eV and E_2 = -13.6057/4 = -3.4014 eV, so Delta E = E_3 - E_2 = 1.8897 eV (wavelength hc/Delta E = 656.1 nm).",
+    "me_analogy": "Discrete optical emission lines act like sharp structural resonant frequency differences between two harmonic modes.",
+    "hint": "Evaluate E_3 = -13.6057/9 and E_2 = -13.6057/4, then subtract."
+  },
+  {
+    "id": "m02_l05_q03",
+    "type": "conceptual",
+    "question": "Why does the Hydrogen 1s radial probability density P_{10}(r) = r^2 |R_{10}(r)|^2 equal zero at r = 0 and peak at r = a_0 = 0.529 Angstroms, even though |R_{10}(r)|^2 itself is largest at r = 0?",
+    "options": [
+      "Because electron spin flips sign at r = 0",
+      "Because electrostatic proton-electron repulsion pushes electrons away inside r < a_0",
+      "Because the 1s orbital has orbital angular momentum ell = 1",
+      "Because the spherical shell surface area 4*pi*r^2 vanishes at the origin, weighting radial shells outward to r = a_0"
+    ],
+    "correct_index": 3,
+    "explanation": "Although wavefunction density |psi(r)|^2 peaks at the nucleus for s-states, integrating over spherical shells multiplies by 4*pi*r^2 dr, which vanishes as r^2 -> 0 and shifts the maximum shell probability to the Bohr radius a_0.",
+    "me_analogy": "Like annular cross-sectional area 2*pi*r*dr in a cylindrical pressure vessel: near r = 0 there is almost no material volume.",
+    "hint": "Multiply |R_{10}|^2 by the spherical shell area factor 4*pi*r^2!"
+  },
+  {
+    "id": "m02_l05_q04",
+    "type": "mathematical",
+    "question": "Two identical spin-aligned fermions occupy a 1D infinite square well with levels E_n = n^2 E_0. What is the ratio of their minimum total ground energy to that of two identical bosons in the same well?",
+    "options": [
+      "2/1 (2.0x higher: 4 E_0 vs. 2 E_0)",
+      "5/2 (2.5x higher: 5 E_0 vs. 2 E_0)",
+      "1/1 (identical: both sit at 2 E_0)",
+      "4/1 (4.0x higher: 8 E_0 vs. 2 E_0)"
+    ],
+    "correct_index": 1,
+    "explanation": "Bosons both occupy n=1 for 1 + 1 = 2 E_0. Spin-aligned fermions need an antisymmetric spatial state, forcing one into n=1 and the second into n=2: E_1 + E_2 = 1 + 4 = 5 E_0, giving 5/2 = 2.5x!",
+    "me_analogy": "This exact antisymmetry energy escalation across 10^29 electrons/m^3 produces the Fermi degeneracy pressure behind steel's bulk compressive modulus.",
+    "hint": "Bosons stack into n=1 + n=1; spin-aligned fermions require n=1 + n=2 (1^2 + 2^2)."
+  },
+  {
+    "id": "m02_l05_q05",
+    "type": "conceptual",
+    "question": "When can two electrons simultaneously share the exact same spatial orbital (such as both sitting in the 1s orbital of a Helium atom)?",
+    "options": [
+      "Never under any circumstances in 3D",
+      "Only when both electrons have spin pointing strictly along +z (|uu>)",
+      "Only when their two-electron spin state is the antisymmetric spin singlet (|ud> - |du>)/sqrt(2), keeping the total state antisymmetric",
+      "Only at kinetic temperatures above 10,000 K"
+    ],
+    "correct_index": 2,
+    "explanation": "Total fermion wavefunction = (spatial part) x (spin part) must be antisymmetric under particle exchange. A symmetric spatial product R_{10}(r1)R_{10}(r2) requires an antisymmetric spin singlet (|01> - |10>)/sqrt(2).",
+    "me_analogy": "A product of symmetric and antisymmetric functions in modal mechanics is always odd overall under coordinate reflection.",
+    "hint": "Total state = (spatial)*(spin) must change sign under particle exchange."
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const qm05Orb = document.getElementById("qm05-orb");
+const qm05Sym = document.getElementById("qm05-sym");
+const qm05Cv = document.getElementById("qm05-canvas");
+function radialP(orb, r) {
+  let R = 0;
+  if (orb === "1s") R = 2 * Math.exp(-r);
+  else if (orb === "2s") R = (1 / Math.sqrt(8)) * (2 - r) * Math.exp(-r / 2);
+  else if (orb === "2p") R = (1 / Math.sqrt(24)) * r * Math.exp(-r / 2);
+  else if (orb === "3s") R = (2 / (81 * Math.sqrt(3))) * (27 - 18*r + 2*r*r) * Math.exp(-r / 3);
+  else if (orb === "3p") R = (8 / (27 * Math.sqrt(6))) * (1 - r/6) * r * Math.exp(-r / 3);
+  else R = (4 / (81 * Math.sqrt(30))) * r * r * Math.exp(-r / 3);
+  return r * r * R * R;
+}
+function drawQm05() {
+  const ctx = qm05Cv.getContext("2d");
+  const W = qm05Cv.width, H = qm05Cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const orb = qm05Orb.value, sym = qm05Sym.value;
+  const meta = {
+    "1s": { n: 1, l: 0, rm: "1.50" }, "2s": { n: 2, l: 0, rm: "6.00" }, "2p": { n: 2, l: 1, rm: "5.00" },
+    "3s": { n: 3, l: 0, rm: "13.50" }, "3p": { n: 3, l: 1, rm: "12.50" }, "3d": { n: 3, l: 2, rm: "10.50" }
+  }[orb];
+  document.getElementById("qm05-en").textContent = `${(-13.6057 / (meta.n * meta.n)).toFixed(4)} eV`;
+  document.getElementById("qm05-nodes").textContent = String(meta.n - meta.l - 1);
+  document.getElementById("qm05-rmean").textContent = meta.rm;
+  document.getElementById("qm05-pauli").textContent =
+    sym === "fermion" ? "0.0000 (Pauli Excluded!)" : (sym === "boson" ? "Max 4.741 (128/27, Bunched)" : "Max 2.370 (64/27 on x₁=x₂)");
+
+  // Left: Radial P(r)
+  const ox = 52, oy = 278, pw = 450, ph = 215, rmax = 22;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText(`Hydrogen ${orb} Radial Shell P(r/a₀)`, ox + pw/2, 26);
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, 48); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  [0, 5, 10, 15, 20].forEach((rv) => {
+    const tx = ox + (rv / rmax) * pw;
+    ctx.beginPath(); ctx.moveTo(tx, oy); ctx.lineTo(tx, oy + 5); ctx.stroke();
+    ctx.fillStyle = "#475569"; ctx.font = "10.5px system-ui"; ctx.fillText(String(rv), tx, oy + 17);
+  });
+
+  let maxP = 0.01;
+  const pts = [];
+  for (let i = 0; i <= 220; i++) {
+    const r = (i / 220) * rmax;
+    const p = radialP(orb, r);
+    if (p > maxP) maxP = p;
+    pts.push([r, p]);
+  }
+  ctx.strokeStyle = "#0f4c81"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  pts.forEach(([r, p], idx) => {
+    const x = ox + (r / rmax) * pw, y = oy - (p / maxP) * (ph - 12);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("Radius r / a₀ (0 → 22)", ox + pw/2, 305);
+
+  // Right: 2-particle heatmap (size 220x220)
+  const gx = 610, gy = 52, gs = 225, N = 45;
+  ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px system-ui";
+  ctx.fillText(`2-Particle Joint Density |Ψ(x₁,x₂)|²`, gx + gs/2, 26);
+  const cell = gs / N;
+  for (let i = 0; i < N; i++) {
+    const x1 = (i + 0.5) / N;
+    const p1x1 = Math.SQRT2 * Math.sin(Math.PI * x1), p2x1 = Math.SQRT2 * Math.sin(2 * Math.PI * x1);
+    for (let j = 0; j < N; j++) {
+      const x2 = (j + 0.5) / N;
+      const p1x2 = Math.SQRT2 * Math.sin(Math.PI * x2), p2x2 = Math.SQRT2 * Math.sin(2 * Math.PI * x2);
+      const val = sym === "dist" ? (p1x1 * p2x2) : (sym === "boson" ? (p1x1*p2x2 + p2x1*p1x2)/Math.SQRT2 : (p1x1*p2x2 - p2x1*p1x2)/Math.SQRT2);
+      const dens = Math.min(1.0, (val * val) / 4.5);
+      const blue = Math.round(248 - dens * 180);
+      const red = Math.round(252 - dens * 235);
+      const green = Math.round(252 - dens * 150);
+      ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+      ctx.fillRect(gx + i * cell, gy + gs - (j + 1) * cell, cell + 0.5, cell + 0.5);
+    }
+  }
+  ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(gx, gy + gs); ctx.lineTo(gx + gs, gy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#334155"; ctx.strokeRect(gx, gy, gs, gs);
+  ctx.fillStyle = "#475569"; ctx.font = "11px system-ui";
+  ctx.fillText("x₁ / L  (0 → 1; red diagonal: x₁ = x₂)", gx + gs/2, 305);
+  ctx.save(); ctx.translate(gx - 18, gy + gs/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText("x₂ / L  (0 → 1)", 0, 0); ctx.restore();
+}
+qm05Orb.addEventListener("change", drawQm05);
+qm05Sym.addEventListener("change", drawQm05);
+drawQm05();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

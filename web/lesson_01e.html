@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1, Lesson 1.5: Heisenberg Picture, CSCO & POVMs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_04.html">← Lesson 1.4</a> <a class="back-link" href="lesson_qm_01.html">Module 2: Lesson 2.1 →</a>
+          <span class="course-badge">Module 1 · Lesson 1.5</span>
+          <strong style="font-size:0.93rem;">Heisenberg Picture, Conservation, CSCO & POVMs</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Narrated Slides</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Interactive Lab)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 13 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact NumPy/SciPy Frame Equivalence &amp; Trine POVM Verification</h2>
+        <span class="exact-badge">Verified in project_01b/university_extensions.py</span>
+      </div>
+      <p>Every expectation trajectory in the Heisenberg frame matches the Schrödinger frame to machine precision (&lt; 10⁻¹²), while the symmetric 120° trine POVM sums identically to the 2×2 identity matrix.</p>
+      <div class="plots-grid">
+        <figure class="plot-card"><img src="assets/project_01b_heisenberg_povm.png" alt="Schrodinger vs Heisenberg frame invariance and trine POVM probabilities"><figcaption>Left: Exact match between Schrödinger ⟨ψ(t)|Z|ψ(t)⟩ and Heisenberg ⟨0|Z_H(t)|0⟩. Right: Symmetric 120° trine POVM detection probabilities summing to 1.000.</figcaption></figure>
+      </div>
+      
+      <div class="explorer-card">
+  <h3 style="margin-top:0;color:var(--accent);">Interactive Lab: Schrödinger vs. Heisenberg Frames &amp; Symmetric Trine POVM</h3>
+  <div class="explorer-controls">
+    <label>Rabi Evolution Angle ωt (deg): <strong id="l01e-wt-val">60°</strong>
+      <input id="l01e-wt" type="range" min="0" max="360" step="1" value="60" style="width:100%;">
+    </label>
+    <label>Trine Input State Angle θ (deg): <strong id="l01e-th-val">0°</strong>
+      <input id="l01e-th" type="range" min="0" max="180" step="1" value="0" style="width:100%;">
+    </label>
+  </div>
+  <canvas id="l01e-canvas" width="960" height="330" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;"></canvas>
+  <div class="explorer-metrics">
+    <div class="metric-tile">Schrödinger ⟨ψ(t)|Z|ψ(t)⟩: <strong id="l01e-sch">0.500</strong></div>
+    <div class="metric-tile">Heisenberg ⟨0|Z_H(t)|0⟩: <strong id="l01e-hei">0.500</strong></div>
+    <div class="metric-tile">Trine P(E₀, E₁, E₂): <strong id="l01e-trine">0.667 / 0.167 / 0.167</strong></div>
+    <div class="metric-tile">POVM Sum ∑ P(m): <strong id="l01e-sum">1.0000</strong></div>
+  </div>
+</div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-basic-algebra-warm-up-rotating-camera-vs-rotating-machine-part">0. Basic Algebra Warm-Up: Rotating Camera vs. Rotating Machine Part</a><a href="#sec-1-the-heisenberg-equation-of-motion-amp-ehrenfest-s-theorem">1. The Heisenberg Equation of Motion &amp; Ehrenfest's Theorem</a><a href="#sec-2-conservation-laws-amp-commuting-symmetries-a-h-0">2. Conservation Laws &amp; Commuting Symmetries (<span class="math">[Â, Ĥ] = 0</span>)</a><a href="#sec-3-simultaneous-eigenbases-amp-complete-set-of-commuting-observables-csco">3. Simultaneous Eigenbases &amp; Complete Set of Commuting Observables (CSCO)</a><a href="#sec-4-generalized-measurements-positive-operator-valued-measures-povms">4. Generalized Measurements: Positive Operator-Valued Measures (POVMs)</a><a href="#sec-5-chapter-cheat-sheet-amp-common-pitfalls">5. Chapter Cheat Sheet &amp; Common Pitfalls</a><a href="#sec-6-self-check-practice-problems">6. Self-Check Practice Problems</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 1 — Foundations (Vectors, Observables, Unitarity, Collapse &amp; Pictures) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>University Alignment:</strong> MIT 8.05 (Zwiebach), MIT 8.370, Caltech Ph 219 <strong>Paired Interactive Lab:</strong> <code>web/lesson_01e.html</code> (<code>Schrödinger–Heisenberg Frame &amp; Trine POVM Lab</code>)</p>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Transform seamlessly between the <strong>Schrödinger picture</strong> (time-evolving state vectors <span class="math">|ψ<sub>S</sub>(t)⟩ = U(t)|ψ(0)⟩</span> and static measurement axes) and the <strong>Heisenberg picture</strong> (static initial ket <span class="math">|ψ<sub>H</sub>⟩ = |ψ(0)⟩</span> and rotating Heisenberg operators <span class="math">Â<sub>H</sub>(t) = U†(t)Â<sub>S</sub> U(t)</span>), proving all physical expectations and probabilities remain strictly invariant.</li><li>Derive the <strong>Heisenberg equation of motion</strong> <span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub>(t) = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[Ĥ, Â<sub>H</sub>(t)] + (<span class="frac"><span class="num">∂ Â<sub>S</sub></span><span class="den">∂ t</span></span>)<sub>H</sub></span> and <strong>Ehrenfest's Theorem</strong>, connecting <span class="math"><span class="frac"><span class="num">d⟨p̂⟩</span><span class="den">dt</span></span> = ⟨ -<span class="frac"><span class="num">∂ V</span><span class="den">∂ x</span></span>⟩</span> directly to Newton's Second Law.</li><li>Prove the <strong>Quantum Conservation Theorem</strong>: any observable satisfying <span class="math">[Â, Ĥ] = 0</span> (with no explicit time dependence) preserves <strong>every probability distribution and moment</strong> for all time, mirroring <strong>Noether symmetries</strong> in Lagrangian mechanics.</li><li>Construct a <strong>Complete Set of Commuting Observables (CSCO)</strong> to resolve degenerate eigenspaces into a unique simultaneous eigenbasis, directly mirroring simultaneous diagonalization of commuting structural stiffness/mass matrices.</li><li>Formulate <strong>Generalized Measurements (POVMs)</strong> satisfying positivity (<span class="math">E<sub>m</sub> ≥ 0</span>) and completeness (<span class="math">∑<sub>m</sub> E<sub>m</sub> = I</span>), demonstrating how non-orthogonal symmetric <strong>trine</strong> and <strong>unambiguous state discrimination (IDP)</strong> POVMs beat standard projective measurements for quantum communication and readout.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-basic-algebra-warm-up-rotating-camera-vs-rotating-machine-part" class="notes-h2">0. Basic Algebra Warm-Up: Rotating Camera vs. Rotating Machine Part</h2>
+<p>Suppose you watch a flywheel blade spinning at angular speed <span class="math">ω</span> in the <span class="math">(x, z)</span> plane. There are two completely equivalent coordinate choices for describing the angle between the blade and an optical sensor:</p>
+<ol><li><strong>Fixed Sensor Frame (Schrödinger Picture):</strong> Keep the optical sensor axis bolted to the lab wall pointing North (<span class="math">z⃗</span>), and rotate the flywheel blade vector clockwise toward East as <span class="math">v⃗(t) = <span class="mat mat-1"><span>sin(ω t)</span><span>cos(ω t)</span></span></span>.</li><li><strong>Co-Rotating Blade Frame (Heisenberg Picture):</strong> Paint the reference coordinate axes directly onto the spinning flywheel so the blade vector stays frozen at <span class="math">v⃗<sub>0</sub> = <span class="mat mat-1"><span>0</span><span>1</span></span></span>, and instead watch the lab sensor direction appear to sweep backward (counterclockwise relative to the blade) at <span class="math">n⃗<sub>H</sub>(t) = <span class="mat mat-1"><span>-sin(ω t)</span><span>cos(ω t)</span></span></span>.</li></ol>
+<p>Compute the dot product (measured projection) in <strong>both</strong> frames at <span class="math">ω t = 60<sup>∘</sup></span> (<span class="math">cos 60<sup>∘</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>, sin 60<sup>∘</sup> = <span class="frac"><span class="num">√3</span><span class="den">2</span></span></span>):</p>
+<div class="math-block">z⃗<sup>T</sup> v⃗(t) = <span class="mat mat-2"><span>0</span><span>1</span></span> <span class="mat mat-1"><span>√3/2</span><span>1/2</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>,      n⃗<sub>H</sub>(t)<sup>T</sup> v⃗<sub>0</sub> = <span class="mat mat-2"><span>-√3/2</span><span>1/2</span></span> <span class="mat mat-1"><span>0</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span></div>
+<p><strong>Exact match!</strong> Neither frame changes a single sensor number; one keeps the detector bolted down and moves the state, while the other freezes the initial state and turns the measurement matrix instead.</p>
+<p>In <strong>continuum mechanics and fluid dynamics</strong>, you already switch between these two viewpoints constantly:</p>
+<ul><li><strong>Eulerian / Lab Frame:</strong> Sensors stay fixed in space while fluid elements or beam nodes sweep past (<span class="math">↔</span> Schrödinger picture).</li><li><strong>Lagrangian / Material Frame:</strong> Labels stay welded to material particles (<span class="math">X<sub>0</sub></span>) while deformation gradients transform field operators back to the reference configuration (<span class="math">↔</span> Heisenberg picture).</li></ul>
+<h3>0.1 Worked Example 1: Rotating Pauli <span class="math">Ẑ<sub>H</sub>(t)</span> Under a Rabi Drive</h3>
+<p>Let a single qubit start in <span class="math">|ψ(0)⟩ = | 0⟩ = <span class="mat mat-1"><span>1</span><span>0</span></span></span> and evolve under a time-independent Rabi Hamiltonian <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span> X</span>, giving the unitary propagator:</p>
+<div class="math-block">U(t) = e<sup>-iĤt/ħ</sup> = e<sup>-i(ω t/2)X</sup> = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) I - isin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) X</div>
+<p>Notice how <span class="math">Z</span> and <span class="math">X</span> obey <span class="math">ZX = -XZ</span>, so <span class="math">Z X = iY</span> and <span class="math">X Z = -iY</span>. Let us evaluate the <strong>Heisenberg-picture observable</strong> <span class="math">Ẑ<sub>H</sub>(t) = U†(t) Z U(t)</span> step by step! First compute <span class="math">Z U(t)</span>:</p>
+<div class="math-block">Z U(t) = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) Z - isin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) (Z X) = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) Z - isin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>)(iY) = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) Z + sin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) Y</div>
+<p>Notice that <span class="math">X Z = -iY</span> and <span class="math">X Y = +iZ</span>, so multiplying on the left by <span class="math">U†(t) = cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) I + isin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) X</span> gives:</p>
+<div class="math-block">U†(t) Z U(t) = (cos<span class="frac"><span class="num">ω t</span><span class="den">2</span></span> I + isin<span class="frac"><span class="num">ω t</span><span class="den">2</span></span> X)(cos<span class="frac"><span class="num">ω t</span><span class="den">2</span></span> Z + sin<span class="frac"><span class="num">ω t</span><span class="den">2</span></span> Y) = [cos<sup>2</sup>(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) - sin<sup>2</sup>(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>)] Z + 2sin(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>)cos(<span class="frac"><span class="num">ω t</span><span class="den">2</span></span>) Y = cos(ω t)  Z + sin(ω t)  Y</div>
+<p>Verify at <span class="math">ω t = <span class="frac"><span class="num">π</span><span class="den">3</span></span></span> (<span class="math">60<sup>∘</sup></span>):</p>
+<ul><li><strong>Heisenberg Expectation on static <span class="math">| 0⟩</span>:</strong> <div class="math-block">⟨ 0 | Ẑ<sub>H</sub>(π/3) | 0 ⟩ = cos(<span class="frac"><span class="num">π</span><span class="den">3</span></span>)⟨ 0| Z| 0⟩ + sin(<span class="frac"><span class="num">π</span><span class="den">3</span></span>)⟨ 0| Y| 0⟩ = 0.500(1) + <span class="frac"><span class="num">√3</span><span class="den">2</span></span>(0) = <strong>0.500</strong></div></li><li><strong>Schrödinger Expectation on moving <span class="math">|ψ<sub>S</sub>(π/3)⟩ = cos(π/6)| 0⟩ - isin(π/6)| 1⟩ = <span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 0⟩ - <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 1⟩</span>:</strong> <div class="math-block">⟨ ψ<sub>S</sub>(π/3)| Z |ψ<sub>S</sub>(π/3)⟩ = (<span class="frac"><span class="num">√3</span><span class="den">2</span></span>)<sup>2</sup> - (<span class="frac"><span class="num">1</span><span class="den">2</span></span>)<sup>2</sup> = 0.75 - 0.25 = <strong>0.500</strong></div></li></ul>
+<p>At every single instant <span class="math">t</span>, <span class="math">⟨ψ<sub>S</sub>(t)| Â<sub>S</sub> |ψ<sub>S</sub>(t)⟩ ≡ ⟨ψ(0)| Â<sub>H</sub>(t) |ψ(0)⟩</span>.</p>
+<hr class="notes-rule">
+<h2 id="sec-1-the-heisenberg-equation-of-motion-amp-ehrenfest-s-theorem" class="notes-h2">1. The Heisenberg Equation of Motion &amp; Ehrenfest's Theorem</h2>
+<p>Why do physicists like <strong>MIT 8.05</strong> and <strong>Stanford EE 222</strong> teach the Heisenberg picture right after Schrödinger's equation? Because when you track <strong>operator evolution directly</strong>, classical Newtonian mechanics emerges cleanly as expectation-value dynamics!</p>
+<p>Start from the definition for a general unitary evolution <span class="math">U(t)</span> solving <span class="math">iħ<span class="frac"><span class="num">d</span><span class="den">dt</span></span>U(t) = ĤU(t)</span> (and taking the Hermitian conjugate, <span class="math">-iħ<span class="frac"><span class="num">d</span><span class="den">dt</span></span>U†(t) = U†(t)Ĥ</span>):</p>
+<div class="math-block">Â<sub>H</sub>(t) = U†(t)  Â<sub>S</sub>(t)  U(t)</div>
+<p>Differentiate with respect to time using the three-term product rule:</p>
+<div class="math-block"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub>(t) = (<span class="frac"><span class="num">d U†</span><span class="den">dt</span></span>)Â<sub>S</sub> U + U†Â<sub>S</sub>(<span class="frac"><span class="num">d U</span><span class="den">dt</span></span>) + U†(<span class="frac"><span class="num">∂ Â<sub>S</sub></span><span class="den">∂ t</span></span>) U</div>
+<p>Substitute <span class="math"><span class="frac"><span class="num">dU†</span><span class="den">dt</span></span> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>U†Ĥ</span> and <span class="math"><span class="frac"><span class="num">dU</span><span class="den">dt</span></span> = -<span class="frac"><span class="num">i</span><span class="den">ħ</span></span>ĤU</span>, insert the identity <span class="math">I = U(t)U†(t)</span> between <span class="math">Ĥ</span> and <span class="math">Â<sub>S</sub></span>, and define the Heisenberg Hamiltonian <span class="math">Ĥ<sub>H</sub>(t) = U† Ĥ U</span>:</p>
+<div class="math-block"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub>(t) = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[Ĥ<sub>H</sub>(t),  Â<sub>H</sub>(t)] + (<span class="frac"><span class="num">∂ Â<sub>S</sub></span><span class="den">∂ t</span></span>)<sub>H</sub></div>
+<p>This is the celebrated <strong>Heisenberg Equation of Motion</strong>. Check our Rabi example <span class="math">Ẑ<sub>H</sub>(t) = cos(ω t)Z + sin(ω t)Y</span> under <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span>X</span>:</p>
+<div class="math-block"><span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[<span class="frac"><span class="num">ħω</span><span class="den">2</span></span>X,  Z] = <span class="frac"><span class="num">iω</span><span class="den">2</span></span>(-2iY) = ω Y,      <span class="frac"><span class="num">d</span><span class="den">dt</span></span>Ẑ<sub>H</sub>(t)|<sub>t=0</sub> = ω Y</div>
+<p>Everything matches to exact sign!</p>
+<h3>1.1 Ehrenfest's Theorem: Recovering Newton's Second Law &amp; Beam Kinematics</h3>
+<p>Apply the Heisenberg equation to a 1D particle Hamiltonian <span class="math">Ĥ = <span class="frac"><span class="num">p̂<sup>2</sup></span><span class="den">2m</span></span> + V(x̂)</span> using the canonical commutator <span class="math">[x̂, p̂] = iħ</span> (derived rigorously in Lesson 2.3), along with the quick commutator identities <span class="math">[ÂB̂, Ĉ] = Â[B̂,Ĉ] + [Â,Ĉ]B̂</span> and <span class="math">[V(x̂), p̂] = iħ <span class="frac"><span class="num">dV</span><span class="den">dx</span></span></span>:</p>
+<ol><li><strong>Position Rate of Change (Kinematics):</strong> <div class="math-block"><span class="frac"><span class="num">dx̂<sub>H</sub></span><span class="den">dt</span></span> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[<span class="frac"><span class="num">p̂<sup>2</sup></span><span class="den">2m</span></span>,  x̂] = <span class="frac"><span class="num">i</span><span class="den">2mħ</span></span>(p̂[p̂,x̂] + [p̂,x̂]p̂) = <span class="frac"><span class="num">i</span><span class="den">2mħ</span></span>(-2iħp̂) = <span class="frac"><span class="num">p̂<sub>H</sub></span><span class="den">m</span></span></div></li><li><strong>Momentum Rate of Change (Dynamics):</strong> <div class="math-block"><span class="frac"><span class="num">dp̂<sub>H</sub></span><span class="den">dt</span></span> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[V(x̂),  p̂] = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>(iħ <span class="frac"><span class="num">dV</span><span class="den">dx</span></span>) = -<span class="frac"><span class="num">∂ V</span><span class="den">∂ x</span></span>|<sub>x̂<sub>H</sub></sub> = F̂(x̂<sub>H</sub>)</div></li></ol>
+<p>Taking expectations on the frozen Heisenberg state <span class="math">|ψ<sub>H</sub>⟩</span> gives <strong>Ehrenfest's Theorem</strong>:</p>
+<div class="math-block"><span class="frac"><span class="num">d⟨x̂⟩</span><span class="den">dt</span></span> = <span class="frac"><span class="num">⟨p̂⟩</span><span class="den">m</span></span>,      <span class="frac"><span class="num">d⟨p̂⟩</span><span class="den">dt</span></span> = ⟨ -<span class="frac"><span class="num">∂ V</span><span class="den">∂ x</span></span> ⟩</div>
+<div class="callout callout-info"><p><strong>Engineering Caution on Nonlinear Potentials:</strong> Notice the parentheses carefully! <span class="math">⟨ F(x̂)⟩ ≠ F(⟨x̂⟩)</span> unless <span class="math">V(x)</span> is at most <strong>quadratic</strong> (free particle, uniform gravity, or Quantum Harmonic Oscillator spring <span class="math">V(x) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx<sup>2</sup></span>). Only for narrow wavepackets or harmonic springs does the center of mass track classical Newton trajectories identically.</p></div>
+<hr class="notes-rule">
+<h2 id="sec-2-conservation-laws-amp-commuting-symmetries-a-h-0" class="notes-h2">2. Conservation Laws &amp; Commuting Symmetries (<span class="math">[Â, Ĥ] = 0</span>)</h2>
+<p>In <strong>Lagrangian and finite element mechanics</strong>, Emmy Noether's theorem guarantees that every continuous symmetry produces a conserved scalar: translation invariance conserves linear momentum, rotational symmetry conserves angular momentum <span class="math">L⃗</span>, and time-translation invariance conserves total energy <span class="math">E</span>.</p>
+<p>In quantum mechanics, the criterion is pure matrix algebra: <strong>does observable <span class="math">Â</span> commute with <span class="math">Ĥ</span>?</strong></p>
+<h3>2.1 Worked Example 2: Exact Conservation vs. Non-Conservation</h3>
+<p>Suppose a time-independent operator <span class="math">Â<sub>S</sub></span> commutes with a time-independent Hamiltonian <span class="math">Ĥ</span>:</p>
+<div class="math-block">[Â, Ĥ] = ÂĤ - ĤÂ = 0</div>
+<p>First check the Heisenberg equation: <span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub>(t) = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[Ĥ, Â] = 0</span>, so <span class="math">Â<sub>H</sub>(t) = Â<sub>S</sub></span> for all <span class="math">t</span>! Not only is the mean <span class="math">⟨Â⟩</span> constant, <strong>every statistical moment <span class="math">⟨Â<sup>k</sup>⟩</span> and every eigenvalue outcome probability <span class="math">P(a<sub>m</sub>)</span> is strictly constant in time</strong>.</p>
+<p>Verify with two concrete <span class="math">2× 2</span> operators from Module 1:</p>
+<ul><li><strong>Case A (Conserved Observable):</strong> Let <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span> Z</span> (magnetic field along <span class="math">z</span>) and check <span class="math">Â = Z</span>. Since <span class="math">[Z, Z] = 0</span>, <span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Ẑ<sub>H</sub> = 0</span>: Larmor precession rotates a spin around the <span class="math">z</span>-cone at fixed polar angle <span class="math">θ</span>, so <span class="math">P(↑<sub>z</sub>) = cos<sup>2</sup>(θ/2)</span> never changes!</li><li><strong>Case B (Non-Conserved Observable):</strong> On the same <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span> Z</span>, check <span class="math">Â = X</span>. Using <span class="math">[Z, X] = Z X - X Z = 2iY ≠ 0</span>: <div class="math-block"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>X̂<sub>H</sub> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[<span class="frac"><span class="num">ħω</span><span class="den">2</span></span>Z,  X] = <span class="frac"><span class="num">iω</span><span class="den">2</span></span>(2iY) = -ω Y<sub>H</sub></div>
+<p>So <span class="math">⟨ X⟩(t)</span> oscillates sinusoidally like a gyroscope's transverse <span class="math">x</span>-component rather than staying constant!</p></li></ul>
+<hr class="notes-rule">
+<h2 id="sec-3-simultaneous-eigenbases-amp-complete-set-of-commuting-observables-csco" class="notes-h2">3. Simultaneous Eigenbases &amp; Complete Set of Commuting Observables (CSCO)</h2>
+<p>In structural dynamics, suppose an axisymmetric cylindrical shaft has identical bending stiffness along <span class="math">x</span> and <span class="math">y</span>, so its transverse stiffness matrix <span class="math">K</span> has a <strong>degenerate eigenvalue</strong> <span class="math">λ<sub>1</sub> = λ<sub>2</sub> = 5 kN/m</span> and axial mode <span class="math">λ<sub>3</sub> = 1 kN/m</span>:</p>
+<div class="math-block"><strong>K</strong> = <span class="mat mat-n" style="grid-template-columns: repeat(3, auto);"><span>5</span><span>0</span><span>0</span><span>0</span><span>5</span><span>0</span><span>0</span><span>0</span><span>1</span></span></div>
+<p>Any linear combination <span class="math">α| 0⟩ + β| 1⟩</span> in the <span class="math">xy</span>-plane is an eigenvector of <span class="math"><strong>K</strong></span> with eigenvalue <span class="math">5</span>. Measuring <span class="math"><strong>K</strong></span> alone <strong>cannot uniquely label the state</strong> inside that 2D degenerate subspace!</p>
+<p>How do MIT 8.05 and structural vibration engineers break degeneracy cleanly? You introduce a <strong>second commuting observable</strong> <span class="math">B̂</span> satisfying <span class="math">[Â, B̂] = 0</span>. Because commuting Hermitian matrices share a <strong>common orthonormal eigenbasis</strong>, diagonalizing <span class="math">B̂</span> splits the degenerate eigenspace without disturbing <span class="math">Â</span>!</p>
+<h3>3.1 Worked Example 3: Resolving a Degenerate Matrix with a CSCO</h3>
+<p>Take <span class="math">Â = diag(5, 5, 1)</span> and <span class="math">B̂ = diag(+1, -1, 0)</span> (for example, rotational chirality or parity breaking the <span class="math">(0,1)</span> degeneracy):</p>
+<ol><li>Check commutativity: <span class="math">ÂB̂ = diag(5, -5, 0) = B̂Â ⇒ [Â, B̂] = 0</span>.</li><li>Inspect the joint eigenvalue pairs <span class="math">(a, b)</span> on the computational basis: <ul><li><span class="math">| 0⟩ ↦ (a = 5,  b = +1)</span></li><li><span class="math">| 1⟩ ↦ (a = 5,  b = -1)</span></li><li><span class="math">| 2⟩ ↦ (a = 1,  b = 0)</span></li></ul></li></ol>
+<p>Every basis state now carries a <strong>strictly unique ordered tuple</strong> <span class="math">(a, b)</span>. No ambiguity remains anywhere in the 3D Hilbert space <span class="math">ℂ<sup>3</sup></span>! That minimal set <span class="math">{Â, B̂}</span> is called a <strong>Complete Set of Commuting Observables (CSCO)</strong>.</p>
+<div class="callout callout-info"><p><strong>Preview of Lesson 2.5 (Hydrogen Atom):</strong> You already use a CSCO whenever you read atomic orbital labels <span class="math">1s, 2p<sub>0</sub>, 3d<sub>-1</sub></span>! In 3D Hydrogen, energy <span class="math">Ĥ</span> alone is <span class="math">n<sup>2</sup></span>-fold degenerate, so quantum mechanics adds total orbital angular momentum <span class="math">L̂<sup>2</sup></span> and axial projection <span class="math">L̂<sub>z</sub></span> to form the CSCO <span class="math">{Ĥ, L̂<sup>2</sup>, L̂<sub>z</sub>}</span> with unique quantum-number tuple <span class="math">(n, ℓ, m)</span>.</p></div>
+<hr class="notes-rule">
+<h2 id="sec-4-generalized-measurements-positive-operator-valued-measures-povms" class="notes-h2">4. Generalized Measurements: Positive Operator-Valued Measures (POVMs)</h2>
+<p>In Lesson 1.4, projective measurements used orthogonal projectors <span class="math">P<sub>m</sub> P<sub>k</sub> = δ<sub>mk</sub> P<sub>m</sub></span>, which restricts a <span class="math">2× 2</span> qubit detector to <strong>at most 2 linearly independent outcomes</strong> (e.g., <span class="math">| 0⟩</span> vs. <span class="math">| 1⟩</span>).</p>
+<p>Yet in real experimental quantum optics, <strong>NIST/MIT labs</strong>, and quantum communication protocols (<strong>MIT 8.370</strong>, <strong>Caltech Ph 219</strong>), you routinely couple your system qubit to an auxiliary detector qubit (<strong>ancilla</strong>), run a joint unitary, and project the ancilla—producing <strong>3, 4, or <span class="math">M &gt; d</span> non-orthogonal outcome operators</strong> <span class="math">E<sub>m</sub></span>!</p>
+<div class="callout callout-info"><p><strong>Mathematical Definition of a POVM:</strong> A <strong>Positive Operator-Valued Measure</strong> is any finite set of Hermitian positive semidefinite matrices <span class="math">{E<sub>1</sub>, E<sub>2</sub>, …, E<sub>M</sub>}</span> acting on <span class="math">ℋ</span> such that:</p>
+<ol><li><strong>Positivity (<span class="math">⟨ψ| E<sub>m</sub> |ψ⟩ ≥ 0</span>):</strong> Guarantees non-negative probabilities <span class="math">P(m) = ⟨ψ| E<sub>m</sub> |ψ⟩ ≥ 0</span> (no negative probabilities!).</li><li><strong>Completeness (<span class="math">∑<sub>m=1</sub><sup>M</sup> E<sub>m</sub> = I</span>):</strong> Guarantees <span class="math">∑<sub>m=1</sub><sup>M</sup> P(m) = ⟨ψ| (∑<sub>m</sub> E<sub>m</sub>)|ψ⟩ = 1</span> for every normalized state <span class="math">|ψ⟩</span>.</li></ol>
+<p><strong>Crucial Contrast with Projectors:</strong> POVM elements <span class="math">E<sub>m</sub></span> do <strong>not</strong> have to satisfy <span class="math">E<sub>m</sub><sup>2</sup> = E<sub>m</sub></span> or <span class="math">E<sub>m</sub> E<sub>k</sub> = 0</span>!</p></div>
+<h3>Mechanical Engineering Analogy: Non-Orthogonal <span class="math">120<sup>∘</sup></span> Strain-Gauge Rosette</h3>
+<p>When measuring planar principal stresses on an aircraft wing skin, engineers rarely glue just two perpendicular gauges—they often bond a <strong>delta (<span class="math">120<sup>∘</sup></span> trine) strain-gauge rosette</strong> with 3 symmetric axes at <span class="math">0<sup>∘</sup>, 120<sup>∘</sup>, 240<sup>∘</sup></span>! Notice that 3 directions in a 2D plane cannot be mutually orthogonal, yet their symmetric sum forms an isotropic resolution of the 2D identity matrix!</p>
+<h3>4.1 Worked Example 4: Symmetric 3-Outcome Trine POVM &amp; Unambiguous State Discrimination (IDP)</h3>
+<p>Construct the exact <strong>symmetric trine POVM</strong> in <span class="math">ℂ<sup>2</sup></span> from three unit vectors spaced <span class="math">120<sup>∘</sup></span> apart:</p>
+<div class="math-block">|φ<sub>m</sub>⟩ = <span class="mat mat-1"><span>cos(2π m / 3)</span><span>sin(2π m / 3)</span></span>,      E<sub>m</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span>|φ<sub>m</sub>⟩⟨φ<sub>m</sub>|,    m ∈ {0, 1, 2}</div>
+<p>Write all three matrices explicitly:</p>
+<div class="math-block">E<sub>0</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span><span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span>,    E<sub>1</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span><span class="mat mat-2"><span>1/4</span><span>-√3/4</span><span>-√3/4</span><span>3/4</span></span>,    E<sub>2</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span><span class="mat mat-2"><span>1/4</span><span>+√3/4</span><span>+√3/4</span><span>3/4</span></span></div>
+<p>Check completeness directly by summing diagonal and off-diagonal entries:</p>
+<div class="math-block">E<sub>0</sub> + E<sub>1</sub> + E<sub>2</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span><span class="mat mat-2"><span>1 + <span class="frac"><span class="num">1</span><span class="den">4</span></span> + <span class="frac"><span class="num">1</span><span class="den">4</span></span></span><span>0 - <span class="frac"><span class="num">√3</span><span class="den">4</span></span> + <span class="frac"><span class="num">√3</span><span class="den">4</span></span></span><span>0 - <span class="frac"><span class="num">√3</span><span class="den">4</span></span> + <span class="frac"><span class="num">√3</span><span class="den">4</span></span></span><span>0 + <span class="frac"><span class="num">3</span><span class="den">4</span></span> + <span class="frac"><span class="num">3</span><span class="den">4</span></span></span></span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span><span class="mat mat-2"><span>3/2</span><span>0</span><span>0</span><span>3/2</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I</div>
+<p>On input state <span class="math">| 0⟩ = <span class="mat mat-1"><span>1</span><span>0</span></span></span>, the detection odds across the 3 detectors are:</p>
+<div class="math-block">P(0) = <span class="frac"><span class="num">2</span><span class="den">3</span></span> ≈ 66.7%,      P(1) = <span class="frac"><span class="num">2</span><span class="den">3</span></span>·<span class="frac"><span class="num">1</span><span class="den">4</span></span> = <span class="frac"><span class="num">1</span><span class="den">6</span></span> ≈ 16.7%,      P(2) = <span class="frac"><span class="num">1</span><span class="den">6</span></span> ≈ 16.7%,      ∑<sub>m=0</sub><sup>2</sup> P(m) = <strong>1</strong></div>
+<p>Now look at what a 3-element POVM achieves that <strong>no 2-outcome projective measurement can ever do</strong>: <strong>Unambiguous State Discrimination (Ivanovic–Dieks–Peres, IDP)</strong>. Suppose Alice sends either <span class="math">| 0⟩</span> or <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span> (<span class="math">⟨ 0| +⟩ = 1/√2 ≠ 0</span>). Using a 3-outcome POVM:</p>
+<ul><li><span class="math">E<sub>is  0</sub> = <span class="frac"><span class="num">1</span><span class="den">1 + 1/√2</span></span>| -⟩⟨ -|</span> fires <strong>only</strong> when the input was <span class="math">| 0⟩</span>, because <span class="math">⟨ +| -⟩ = 0</span> eliminates all false positives on <span class="math">| +⟩</span>, while input <span class="math">| 0⟩</span> triggers it with probability <span class="math"><span class="frac"><span class="num">|⟨ 0| -⟩|<sup>2</sup></span><span class="den">1 + 1/√2</span></span> = <span class="frac"><span class="num">1/2</span><span class="den">1 + 1/√2</span></span> = 1 - <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ <strong>29.29%</strong></span>.</li><li><span class="math">E<sub>is  +</sub> = <span class="frac"><span class="num">1</span><span class="den">1 + 1/√2</span></span>| 1⟩⟨ 1|</span> fires <strong>only</strong> when the input was <span class="math">| +⟩</span> (<span class="math">⟨ 0| 1⟩ = 0</span> gives zero false positives on <span class="math">| 0⟩</span>, and <span class="math"><span class="frac"><span class="num">|⟨ +| 1⟩|<sup>2</sup></span><span class="den">1 + 1/√2</span></span> = 1 - <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ <strong>29.29%</strong></span>).</li><li><span class="math">E<sub>inconclusive</sub> = I - E<sub>is  0</sub> - E<sub>is  +</sub></span> admits <em>"I don't know"</em> with probability <span class="math">P<sub>inc</sub> = |⟨ 0| +⟩| = <span class="frac"><span class="num">1</span><span class="den">√2</span></span> ≈ 70.71%</span>, giving <strong>100% error-free identification</strong> on the remaining <span class="math">29.29%</span> of shots!</li></ul>
+<h3>4.2 Naimark's Dilation Theorem &amp; Multi-Time Heisenberg Correlations</h3>
+<p>An engineer might fairly ask: <em>"If real quantum hardware only measures computational bits <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span> at the end of a circuit, how does a chip physically realize a 3-outcome trine POVM?"</em></p>
+<p><strong>Naimark's Dilation Theorem</strong> supplies the exact construction: couple your <span class="math">d</span>-dimensional target system to an auxiliary <strong>ancilla register</strong> of dimension <span class="math">M ≥ 3</span> initialized in <span class="math">| 0⟩<sub>A</sub></span>, apply a joint unitary <span class="math">U<sub>SA</sub></span> that maps your non-orthogonal measurement directions into orthogonal ancilla basis states, and perform an ordinary projective readout on the ancilla alone! In mechanical instrumentation terms, an engineer achieves the exact same effect by attaching a 3-state analog-to-digital gear encoder to a 2-axis shaft: the expanded combined space turns overcomplete planar angles into crisp mutually exclusive digital channels.</p>
+<p>Notice also how cleanly the Heisenberg picture handles <strong>multi-time correlations</strong> (<span class="math">⟨ψ(0)| Â<sub>H</sub>(t<sub>2</sub>)B̂<sub>H</sub>(t<sub>1</sub>)|ψ(0)⟩</span>) in structural vibration spectroscopy and QEC syndrome characterization. Rather than evolving a state forward to <span class="math">t<sub>1</sub></span>, applying operator <span class="math">B̂<sub>S</sub></span>, and propagating forward to <span class="math">t<sub>2</sub></span>, you simply compute <span class="math">B̂<sub>H</sub>(t<sub>1</sub>)</span> and <span class="math">Â<sub>H</sub>(t<sub>2</sub>)</span> once in the Heisenberg picture and take a single inner product on the initial state <span class="math">|ψ(0)⟩</span>—an approach closely analogous to computing two-point impulse response cross-correlations in structural modal testing.</p>
+<hr class="notes-rule">
+<h2 id="sec-5-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">5. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>Schrödinger vs. Heisenberg</strong></td><td><span class="math">⟨ψ<sub>S</sub>(t)| Â<sub>S</sub> |ψ<sub>S</sub>(t)⟩ = ⟨ψ(0)| U† Â<sub>S</sub> U |ψ(0)⟩</span></td><td>Fixed Eulerian lab axes vs. co-moving Lagrangian frame</td></tr><tr><td><strong>Heisenberg Motion</strong></td><td><span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[Ĥ<sub>H</sub>, Â<sub>H</sub>] + (<span class="frac"><span class="num">∂ Â<sub>S</sub></span><span class="den">∂ t</span></span>)<sub>H</sub></span></td><td>Exact operator time-derivative without wavefunctions</td></tr><tr><td><strong>Conservation Theorem</strong></td><td><span class="math">[Â, Ĥ] = 0 ⇒ <span class="frac"><span class="num">d</span><span class="den">dt</span></span>Â<sub>H</sub> = 0</span></td><td>Noether symmetry preserves every probability &amp; moment</td></tr><tr><td><strong>CSCO</strong></td><td>Commuting <span class="math">{Â<sub>1</sub>, Â<sub>2</sub>, …}</span> with unique joint tuple</td><td>Simultaneous diagonalization splitting symmetric degeneracy</td></tr><tr><td><strong>POVM Completeness</strong></td><td><span class="math">E<sub>m</sub> ≥ 0</span>, <span class="math">∑<sub>m=1</sub><sup>M</sup> E<sub>m</sub> = I</span></td><td>Overcomplete <span class="math">120<sup>∘</sup></span> strain-rosette / ancilla measurement</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Common Misconception</th><th>Reality Check</th></tr></thead><tbody><tr><td><em>"Heisenberg picture is an approximation for classical physics."</em></td><td>False! Schrödinger and Heisenberg pictures yield <strong>identical</strong> predictions down to the last decimal place—they are exact unitary basis choices.</td></tr><tr><td><em>"Ehrenfest's theorem means <span class="math"><span class="frac"><span class="num">d⟨ p⟩</span><span class="den">dt</span></span> = F(⟨ x⟩)</span> for every potential."</em></td><td>Only when <span class="math">V(x)</span> is linear or quadratic (or for localized wavepackets)! Generally <span class="math">⟨ V&#x27;(x)⟩ ≠ V&#x27;(⟨ x⟩)</span>.</td></tr><tr><td><em>"Measuring <span class="math">[Â, Ĥ] = 0</span> preserves only the mean <span class="math">⟨Â⟩</span>."</em></td><td>Stronger! It preserves the entire unitary eigenvalue distribution <span class="math">P(a<sub>m</sub>)</span> and all moments <span class="math">⟨Â<sup>k</sup>⟩</span> whenever <span class="math">∂<sub>t</sub>Â<sub>S</sub> = 0</span>.</td></tr><tr><td><em>"POVMs violate Born's rule because <span class="math">E<sub>m</sub><sup>2</sup> ≠ E<sub>m</sub></span>."</em></td><td>Never! Naimark's dilation theorem proves every POVM is physically implemented by a standard projective measurement on system + ancilla.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-self-check-practice-problems" class="notes-h2">6. Self-Check Practice Problems</h2>
+<p><strong>Problem 1 (Heisenberg Operator Evolution):</strong> Given <span class="math">Ĥ = <span class="frac"><span class="num">ħω</span><span class="den">2</span></span> Z</span> and initial state <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>, compute <span class="math">X̂<sub>H</sub>(t) = e<sup>iω t Z/2</sup> X e<sup>-iω t Z/2</sup></span> and evaluate <span class="math">⟨ +| X̂<sub>H</sub>(t) | +⟩</span> at <span class="math">ω t = π/2</span>.</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Using <span class="math">e<sup>i(ω t/2)Z</sup> X e<sup>-i(ω t/2)Z</sup></span> and <span class="math">Z X = -X Z = iY</span> (with <span class="math">X Z = -iY</span>), the half-angle terms combine cleanly into <span class="math">X̂<sub>H</sub>(t) = cos(ω t) X - sin(ω t) Y</span>.</li><li>Check the commutator sign at <span class="math">t=0</span>: <span class="math"><span class="frac"><span class="num">d</span><span class="den">dt</span></span>X̂<sub>H</sub> = <span class="frac"><span class="num">i</span><span class="den">ħ</span></span>[<span class="frac"><span class="num">ħω</span><span class="den">2</span></span>Z, X] = <span class="frac"><span class="num">iω</span><span class="den">2</span></span>(2iY) = -ω Y</span>. Exact match!</li><li>Evaluating on <span class="math">| +⟩</span> gives <span class="math">⟨ +| X| +⟩ = 1</span> and <span class="math">⟨ +| Y| +⟩ = 0</span>, so <span class="math">⟨ +| X̂<sub>H</sub>(t)| +⟩ = cos(ω t)</span>. At <span class="math">ω t = π/2</span>, the expectation equals <strong><span class="math"><strong>0</strong></span></strong> (precessing onto the <span class="math">± Y</span> equator).</li></ol></div></details>
+<p><strong>Problem 2 (Conservation Check):</strong> A spin-1/2 particle sits in <span class="math">Ĥ = ħω<sub>0</sub>(Z + X)/√2</span>. Does measuring <span class="math">Z</span> have a time-independent expectation value? Which non-trivial Pauli combination is strictly conserved?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Compute <span class="math">[Z, Ĥ] = <span class="frac"><span class="num">ħω<sub>0</sub></span><span class="den">√2</span></span>[Z, X] = i√2ħω<sub>0</sub> Y ≠ 0</span>, so <span class="math">Z</span> is <strong>not conserved</strong> (<span class="math">⟨ Z⟩</span> oscillates in time).</li><li>Meanwhile, the tilted operator <span class="math">Ŝ<sub>axis</sub> = <span class="frac"><span class="num">Z + X</span><span class="den">√2</span></span></span> commutes identically with <span class="math">Ĥ</span> because <span class="math">Ĥ = ħω<sub>0</sub>Ŝ<sub>axis</sub></span>. Therefore <span class="math">Ŝ<sub>axis</sub></span> is strictly conserved in all eigenstates and superpositions!</li></ol></div></details>
+<p><strong>Problem 3 (Degeneracy Resolution):</strong> A 4-state vibrating drum model has Hamiltonian <span class="math">Ĥ<sub>0</sub> = diag(2, 2, 8, 8)</span> in basis <span class="math">{| 0⟩, | 1⟩, | 2⟩, | 3⟩}</span>. Does <span class="math">B̂<sub>1</sub> = diag(1, 1, -1, -1)</span> form a CSCO with <span class="math">Ĥ<sub>0</sub></span>? What about <span class="math">B̂<sub>2</sub> = diag(1, -1, 1, -1)</span>?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>No for <span class="math">B̂<sub>1</sub></span>:</strong> Both <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span> still receive the exact same tuple <span class="math">(E=2, b=+1)</span>, so <span class="math">B̂<sub>1</sub></span> fails to break the <span class="math">(0,1)</span> and <span class="math">(2,3)</span> degeneracies.</li><li><strong>Yes for <span class="math">B̂<sub>2</sub></span>:</strong> <span class="math">[Ĥ<sub>0</sub>, B̂<sub>2</sub>] = 0</span>, and the four joint eigenvalue tuples are <span class="math">(2,+1), (2,-1), (8,+1), (8,-1)</span>—all strictly distinct! Thus <span class="math">{Ĥ<sub>0</sub>, B̂<sub>2</sub>}</span> is a CSCO.</li></ol></div></details>
+<p><strong>Problem 4 (POVM Positivity &amp; Completeness):</strong> Suppose someone proposes 3 measurement operators <span class="math">E<sub>m</sub> = c |φ<sub>m</sub>⟩⟨φ<sub>m</sub>|</span> using the symmetric <span class="math">120<sup>∘</sup></span> trine unit vectors. Why does <span class="math">c = 1</span> fail to define a valid POVM, and why is <span class="math">c = 2/3</span> the unique valid choice?</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li>Since <span class="math">∑<sub>m=0</sub><sup>2</sup> |φ<sub>m</sub>⟩⟨φ<sub>m</sub>| = <span class="frac"><span class="num">3</span><span class="den">2</span></span>I</span> in <span class="math">ℂ<sup>2</sup></span>, choosing <span class="math">c = 1</span> yields <span class="math">∑<sub>m</sub> E<sub>m</sub> = <span class="frac"><span class="num">3</span><span class="den">2</span></span>I ≠ I</span>, making all outcome probabilities sum to <span class="math">150%</span>!</li><li>Multiplying by <span class="math">c = 2/3</span> enforces exact completeness <span class="math">∑<sub>m=0</sub><sup>2</sup> E<sub>m</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span>·<span class="frac"><span class="num">3</span><span class="den">2</span></span>I = I</span> while keeping every <span class="math">E<sub>m</sub></span> positive semidefinite with eigenvalues <span class="math">{2/3, 0}</span>.</li></ol></div></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 13</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "kind": "slide",
+    "shortLabel": "S1",
+    "subtitle": "Frame Invariance Warm-Up",
+    "narration": "Welcome to Lesson 1.5! Imagine watching a spinning flywheel. You can keep your wall sensor fixed and spin the blade vector in the Schrödinger picture, or weld the coordinate frame to the blade and watch the sensor axis turn in the Heisenberg picture.",
+    "audioSrc": "audio/l01e_slide_01.mp3",
+    "html": "<h3>Two Pictures, Identical Physics</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li><strong>Schrödinger Picture:</strong> ket moves |ψ<sub>S</sub>(t)⟩ = U(t)|ψ(0)⟩, observable fixed</li><li><strong>Heisenberg Picture:</strong> ket frozen |ψ<sub>H</sub>⟩ = |ψ(0)⟩, observable rotates A<sub>H</sub>(t) = U† A<sub>S</sub> U</li><li><strong>Dot product at 60°:</strong> <span class=\"math\">0.500 = 0.500</span></li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rotating Flywheel Frame Equivalence\"><rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Schrodinger Frame</text>\n        <circle cx=\"91\" cy=\"112\" r=\"56\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n        <line x1=\"91\" y1=\"112\" x2=\"91\" y2=\"52\" stroke=\"#0f766e\" stroke-width=\"2.2\" stroke-dasharray=\"4 3\"/>\n        <line x1=\"91\" y1=\"112\" x2=\"140\" y2=\"84\" stroke=\"#0f4c81\" stroke-width=\"3.2\"/>\n        <circle cx=\"140\" cy=\"84\" r=\"4\" fill=\"#0f4c81\"/>\n        <text x=\"91\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Ket rotates |ψ(t)⟩, Z fixed</text>\n        <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Heisenberg Frame</text>\n        <circle cx=\"269\" cy=\"112\" r=\"56\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n        <line x1=\"269\" y1=\"112\" x2=\"269\" y2=\"54\" stroke=\"#0f4c81\" stroke-width=\"3.2\"/>\n        <line x1=\"269\" y1=\"112\" x2=\"220\" y2=\"84\" stroke=\"#b45309\" stroke-width=\"2.5\" stroke-dasharray=\"4 3\"/>\n        <circle cx=\"269\" cy=\"54\" r=\"4\" fill=\"#0f4c81\"/>\n        <text x=\"269\" y=\"188\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">Ket |0⟩ frozen, Z_H(t) sweeps −ωt</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S2",
+    "subtitle": "Eulerian vs. Lagrangian Frames",
+    "narration": "Mechanical engineers already use this exact split every day: Eulerian lab grids versus Lagrangian material frames. Both pictures predict the exact same expectation values at every instant t.",
+    "audioSrc": "audio/l01e_slide_02.mp3",
+    "html": "<h3>ME Continuum Bridge</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li><strong>Eulerian:</strong> Fixed spatial mesh while fluid flows past</li><li><strong>Lagrangian:</strong> Co-moving material frame welded to X₀</li><li>Every probability &amp; expectation invariant under U(t)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Eulerian vs Lagrangian Bridge\"><rect x=\"14\" y=\"18\" width=\"332\" height=\"184\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"42\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f4c81\">Continuum Mechanics ↔ Quantum Pictures</text>\n        <rect x=\"28\" y=\"58\" width=\"144\" height=\"58\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"100\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Eulerian Lab Grid</text>\n        <text x=\"100\" y=\"100\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#334155\">Fluid flows past sensor</text>\n        <rect x=\"188\" y=\"58\" width=\"144\" height=\"58\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"260\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Lagrangian Frame</text>\n        <text x=\"260\" y=\"100\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#334155\">Labels ride particle X₀</text>\n        <rect x=\"42\" y=\"132\" width=\"276\" height=\"52\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"180\" y=\"154\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#92400e\">Exact Unitary Equivalence</text>\n        <text x=\"180\" y=\"172\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#78350f\">⟨ψ(t)| A |ψ(t)⟩ ≡ ⟨ψ(0)| U†AU |ψ(0)⟩</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S3",
+    "subtitle": "Worked Example 1: Rabi Z<sub>H</sub>(t)",
+    "narration": "In Worked Example 1, driving a qubit from zero under H equals half hbar omega X rotates Z_H(t) into cosine omega t Z plus sine omega t Y. At sixty degrees, both pictures compute zero point five zero zero identically.",
+    "audioSrc": "audio/l01e_slide_03.mp3",
+    "html": "<h3>Exact Half-Angle Check</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Drive H = (ħω/2)X yields U(t) = cos(ωt/2)I − i sin(ωt/2)X</li><li>Z<sub>H</sub>(t) = cos(ωt)Z + sin(ωt)Y</li><li>At ωt = π/3: ⟨0|Z<sub>H</sub>|0⟩ = <strong>0.500</strong> identically</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1: Rabi Z_H(t) Curve\"><rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Z_H(t) = cos(ωt)Z + sin(ωt)Y under H = (ħω/2)X</text>\n        <line x1=\"36\" y1=\"115\" x2=\"334\" y2=\"115\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n        <line x1=\"36\" y1=\"48\" x2=\"36\" y2=\"180\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n        <path d=\"M 36 55 C 110 55 125 175 185 175 C 245 175 260 55 334 55\" fill=\"none\" stroke=\"#0f4c81\" stroke-width=\"2.8\"/>\n        <circle cx=\"86\" cy=\"85\" r=\"5\" fill=\"#b45309\"/>\n        <text x=\"195\" y=\"76\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">ωt = π/3 (60°): ⟨Z⟩ = 0.500</text>\n        <text x=\"180\" y=\"196\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">Both frames give identical 0.500 at every time t</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S4",
+    "subtitle": "Heisenberg Equation of Motion",
+    "narration": "Taking the time derivative of U dagger A U gives the Heisenberg equation of motion: dA_H dt equals i over hbar times the commutator of H and A_H, plus any explicit sensor time variation.",
+    "audioSrc": "audio/l01e_slide_04.mp3",
+    "html": "<h3>Operator Dynamics</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><div class=\"math-block\">dA<sub>H</sub>/dt = (i/ħ)[H<sub>H</sub>, A<sub>H</sub>] + (∂A<sub>S</sub>/∂t)<sub>H</sub></div><ul><li>Replaces classical Poisson bracket {A, H}</li><li>Computes observable dynamics directly without updating kets</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Heisenberg Equation of Motion\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Heisenberg Equation of Motion</text>\n        <rect x=\"34\" y=\"68\" width=\"292\" height=\"46\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n        <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">dA_H/dt = (i/ħ)[H_H, A_H] + (∂A_S/∂t)_H</text>\n        <text x=\"180\" y=\"142\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">• Commutator [H, A] replaces Poisson bracket {A, H}</text>\n        <text x=\"180\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">• If ∂A_S/∂t = 0 and [H, A] = 0 → A_H is constant!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S5",
+    "subtitle": "Ehrenfest's Theorem",
+    "narration": "Plugging position and momentum into Heisenberg's equation proves Ehrenfest's theorem, recovering Newton's second law on average—though nonlinear springs couple the centroid to wavepacket spread.",
+    "audioSrc": "audio/l01e_slide_05.mp3",
+    "html": "<h3>Quantum Newton's 2nd Law</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>d⟨x⟩/dt = ⟨p⟩/m and d⟨p⟩/dt = ⟨−∂V/∂x⟩</li><li>Exact classical trajectory for linear/harmonic V(x) = ½kx²</li><li>Watch out: nonlinear potentials give ⟨V'(x)⟩ ≠ V'(⟨x⟩)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ehrenfest Theorem vs Nonlinear Potential\"><rect x=\"10\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"92\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">Ehrenfest Equations</text>\n        <text x=\"92\" y=\"72\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">d⟨x⟩/dt = ⟨p⟩/m</text>\n        <text x=\"92\" y=\"106\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">d⟨p⟩/dt = ⟨−V'(x)⟩</text>\n        <text x=\"92\" y=\"156\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Exact Newton path</text>\n        <text x=\"92\" y=\"172\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">for harmonic springs!</text>\n        <rect x=\"186\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"268\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">Nonlinear Trap!</text>\n        <text x=\"268\" y=\"84\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">⟨V'(x)⟩ ≠ V'(⟨x⟩)</text>\n        <text x=\"268\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">Cubic/anharmonic</text>\n        <text x=\"268\" y=\"140\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">wells couple centroid</text>\n        <text x=\"268\" y=\"158\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">to packet width Δx²</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S6",
+    "subtitle": "Conservation Laws [A, H] = 0",
+    "narration": "When an observable commutes with the Hamiltonian, its time derivative vanishes completely. That Noether-style symmetry preserves not just the mean, but every outcome probability and statistical moment forever.",
+    "audioSrc": "audio/l01e_slide_06.mp3",
+    "html": "<h3>Quantum Noether Theorem</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Time-independent [A, H] = 0 ⇒ dA<sub>H</sub>/dt = 0 identically</li><li>Preserves <strong>all</strong> outcome probabilities P(a<sub>m</sub>) &amp; moments</li><li>Symmetry generators: energy (time), momentum, angular momentum</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Conservation Law [A, H] = 0\"><rect x=\"12\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\"/>\n        <text x=\"94\" y=\"36\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#047857\">Conserved ([Z, H]=0)</text>\n        <circle cx=\"94\" cy=\"108\" r=\"44\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n        <ellipse cx=\"94\" cy=\"88\" rx=\"34\" ry=\"10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n        <text x=\"94\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Larmor cone around Z:</text>\n        <text x=\"94\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">All P(m) &amp; ⟨Z^k⟩ fixed!</text>\n        <rect x=\"184\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"266\" y=\"36\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Precessing ([X, Z]≠0)</text>\n        <path d=\"M 212 118 Q 238 68 266 118 T 320 118\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2.8\"/>\n        <text x=\"266\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">[Z, X] = 2iY ≠ 0</text>\n        <text x=\"266\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">⟨X⟩ oscillates as cos(ωt)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S7",
+    "subtitle": "Worked Example 2: Conserved vs. Gyro",
+    "narration": "With H aligned along Z, Z commutes and stays strictly constant around the Larmor cone, whereas X fails to commute with Z and precesses sinusoidally like a spinning gyroscope.",
+    "audioSrc": "audio/l01e_slide_07.mp3",
+    "html": "<h3>H Along Z: Static Z vs. Precessing X</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>With H = (ħω/2)Z: <strong>[Z, H] = 0</strong> keeps Larmor polar cone Z fixed</li><li>Meanwhile <strong>[Z, X] = 2iY ≠ 0</strong> gives dX<sub>H</sub>/dt = −ω Y<sub>H</sub></li><li>Transverse spin axis X precesses like a spinning gyroscope!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Conservation Law [A, H] = 0\"><rect x=\"12\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\"/>\n        <text x=\"94\" y=\"36\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#047857\">Conserved ([Z, H]=0)</text>\n        <circle cx=\"94\" cy=\"108\" r=\"44\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n        <ellipse cx=\"94\" cy=\"88\" rx=\"34\" ry=\"10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n        <text x=\"94\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">Larmor cone around Z:</text>\n        <text x=\"94\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">All P(m) &amp; ⟨Z^k⟩ fixed!</text>\n        <rect x=\"184\" y=\"14\" width=\"164\" height=\"192\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n        <text x=\"266\" y=\"36\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Precessing ([X, Z]≠0)</text>\n        <path d=\"M 212 118 Q 238 68 266 118 T 320 118\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2.8\"/>\n        <text x=\"266\" y=\"176\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">[Z, X] = 2iY ≠ 0</text>\n        <text x=\"266\" y=\"191\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#7f1d1d\">⟨X⟩ oscillates as cos(ωt)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S8",
+    "subtitle": "Degeneracy Resolution &amp; CSCO",
+    "narration": "When a symmetric stiffness matrix has repeated eigenvalues, a single measurement leaves modes ambiguous. Adding a commuting matrix B forms a Complete Set of Commuting Observables giving unique label tuples.",
+    "audioSrc": "audio/l01e_slide_08.mp3",
+    "html": "<h3>Unique Mode Labels</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Symmetric K = diag(5, 5, 1) leaves a 2D degenerate block</li><li>Add commuting B = diag(+1, −1, 0) with [K, B] = 0</li><li>Unique eigenvalue pairs: (5,+1), (5,−1), (1,0)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CSCO Degeneracy Resolution\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Resolving Degenerate K = diag(5, 5, 1) with B = diag(+1, −1, 0)</text>\n        <rect x=\"28\" y=\"54\" width=\"90\" height=\"58\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"73\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">K = 5 Span</text>\n        <text x=\"73\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">{|0⟩, |1⟩} ambiguous</text>\n        <line x1=\"120\" y1=\"82\" x2=\"154\" y2=\"68\" stroke=\"#0f4c81\" stroke-width=\"2.2\"/>\n        <line x1=\"120\" y1=\"86\" x2=\"154\" y2=\"108\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n        <rect x=\"156\" y=\"48\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">|0⟩ → Unique Tuple (5, +1)</text>\n        <rect x=\"156\" y=\"92\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"243\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">|1⟩ → Unique Tuple (5, −1)</text>\n        <rect x=\"156\" y=\"140\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n        <text x=\"243\" y=\"163\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#334155\">|2⟩ → Unique Tuple (1, 0)</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S9",
+    "subtitle": "Generalized Measurements: POVMs",
+    "narration": "Projective measurements limit a two-state qubit to two perpendicular outcomes. Generalized POVMs relax orthogonality while keeping positivity and completeness, just like a symmetric 120-degree delta strain rosette.",
+    "audioSrc": "audio/l01e_slide_09.mp3",
+    "html": "<h3>120° Strain-Rosette Bridge</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Positive operators E<sub>m</sub> ≥ 0 summing to completeness ∑ E<sub>m</sub> = I</li><li>Do <strong>not</strong> need E<sub>m</sub>² = E<sub>m</sub> or orthogonal outcomes</li><li>Mirrors a symmetric 120° delta strain-gauge rosette resolving 2D strain</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Symmetric Trine POVM 120 deg Rosette\"><rect x=\"10\" y=\"12\" width=\"340\" height=\"196\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Symmetric 120° Trine POVM (E₀ + E₁ + E₂ = I)</text>\n        <circle cx=\"110\" cy=\"118\" r=\"56\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <line x1=\"110\" y1=\"118\" x2=\"162\" y2=\"118\" stroke=\"#0f4c81\" stroke-width=\"3\"/>\n        <line x1=\"110\" y1=\"118\" x2=\"84\" y2=\"73\" stroke=\"#0f766e\" stroke-width=\"3\"/>\n        <line x1=\"110\" y1=\"118\" x2=\"84\" y2=\"163\" stroke=\"#b45309\" stroke-width=\"3\"/>\n        <text x=\"166\" y=\"122\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f4c81\">0°</text>\n        <text x=\"66\" y=\"69\" font-size=\"9.5\" font-weight=\"700\" fill=\"#0f766e\">120°</text>\n        <text x=\"64\" y=\"176\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">240°</text>\n        <rect x=\"192\" y=\"54\" width=\"144\" height=\"128\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"264\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">Input |0⟩ Odds:</text>\n        <text x=\"264\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">P(E₀) = 2/3 (66.7%)</text>\n        <text x=\"264\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">P(E₁) = 1/6 (16.7%)</text>\n        <text x=\"264\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">P(E₂) = 1/6 (16.7%)</text>\n        <text x=\"264\" y=\"170\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#047857\">Sum = 1.000!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S10",
+    "subtitle": "Worked Example 4: Trine &amp; IDP",
+    "narration": "For the symmetric trine POVM scaled by two-thirds, probabilities always sum cleanly to one. Even better, a three-outcome IDP POVM distinguishes non-orthogonal zero and plus states with zero false positives twenty-nine point three percent of the time.",
+    "audioSrc": "audio/l01e_slide_10.mp3",
+    "html": "<h3>3-Outcome Non-Orthogonal Readout</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Trine POVM (E<sub>m</sub> = (2/3)|φ<sub>m</sub>⟩⟨φ<sub>m</sub>|) on |0⟩ gives P = <strong>(2/3, 1/6, 1/6)</strong></li><li>IDP unambiguously discriminates non-orthogonal |0⟩ vs. |+⟩</li><li><strong>0% false positives</strong> &amp; 100% certain ID on 1 − 1/√2 ≈ <strong>29.29%</strong> of shots!</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Unambiguous State Discrimination IDP\"><rect x=\"14\" y=\"14\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Unambiguous Discrimination: |0⟩ vs. |+⟩ (Overlap 1/√2)</text>\n        <rect x=\"28\" y=\"56\" width=\"94\" height=\"114\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"75\" y=\"78\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f4c81\">Detects |0⟩</text>\n        <text x=\"75\" y=\"102\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Uses ⟨−|</text>\n        <text x=\"75\" y=\"124\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">0% false</text>\n        <text x=\"75\" y=\"140\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">positive on |+⟩</text>\n        <rect x=\"133\" y=\"56\" width=\"94\" height=\"114\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"180\" y=\"78\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0f766e\">Detects |+⟩</text>\n        <text x=\"180\" y=\"102\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#334155\">Uses ⟨1|</text>\n        <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">0% false</text>\n        <text x=\"180\" y=\"140\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#047857\">positive on |0⟩</text>\n        <rect x=\"238\" y=\"56\" width=\"94\" height=\"114\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"285\" y=\"78\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#92400e\">Inconclusive</text>\n        <text x=\"285\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">70.71%</text>\n        <text x=\"285\" y=\"132\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">29.29% certain</text>\n        <text x=\"285\" y=\"148\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">error-free ID!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S11",
+    "subtitle": "Naimark Dilation &amp; Correlations",
+    "narration": "Naimark's dilation theorem proves any POVM is physically built by coupling your target qubit to an ancilla register with a joint unitary before ordinary projective readout.",
+    "audioSrc": "audio/l01e_slide_11.mp3",
+    "html": "<h3>Ancilla Implementation &amp; Spectroscopy</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Joint unitary U<sub>SA</sub> couples target + M-dim ancilla register</li><li>Standard projective ancilla readout realizes any POVM physically</li><li>Heisenberg picture handles two-time correlations ⟨A<sub>H</sub>(t₂)B<sub>H</sub>(t₁)⟩</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Naimark Dilation Ancilla Circuit\"><rect x=\"14\" y=\"18\" width=\"332\" height=\"184\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Naimark Dilation: Physical Implementation of Any POVM</text>\n        <text x=\"34\" y=\"88\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">System |ψ⟩</text>\n        <text x=\"34\" y=\"138\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">Ancilla |0⟩_A</text>\n        <line x1=\"108\" y1=\"84\" x2=\"290\" y2=\"84\" stroke=\"#0f172a\" stroke-width=\"2\"/>\n        <line x1=\"108\" y1=\"134\" x2=\"250\" y2=\"134\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n        <rect x=\"142\" y=\"64\" width=\"66\" height=\"90\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"2\"/>\n        <text x=\"175\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">U_SA</text>\n        <rect x=\"242\" y=\"114\" width=\"68\" height=\"40\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.8\"/>\n        <text x=\"276\" y=\"138\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#92400e\">Measure m</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S12",
+    "subtitle": "Interactive Simulator Preview",
+    "narration": "Try the interactive lab below to scrub time across Schrödinger and Heisenberg frames simultaneously and rotate a qubit past all three 120-degree trine POVM sensors.",
+    "audioSrc": "audio/l01e_slide_12.mp3",
+    "html": "<h3>Dual Frame + Trine POVM</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Compare rotating ket vs. rotating measurement axis live</li><li>Verify Trine POVM probability sum = 1.000 at every θ</li></ul><button id=\"cta-open-project\" class=\"btn btn-teal btn-sm\" type=\"button\">Open Live Frame &amp; POVM Lab →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Interactive Simulator Ready\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Live Frame &amp; Trine POVM Simulator</text>\n        <text x=\"180\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1. Scrub ωt to watch Schrödinger |ψ(t)⟩ vs. Heisenberg Z_H(t)</text>\n        <text x=\"180\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">2. Rotate input angle θ across the 120° trine POVM rosette</text>\n        <text x=\"180\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">3. Observe P(0)+P(1)+P(2) = 1.000 identically!</text></svg></div></div>"
+  },
+  {
+    "kind": "slide",
+    "shortLabel": "S13",
+    "subtitle": "Summary &amp; Quiz 1.5",
+    "narration": "That wraps up Module 1! Complete Quiz 1.5 below, and join us in Module 2 for real quantum mechanics experiments starting with double-slit interference.",
+    "audioSrc": "audio/l01e_slide_13.mp3",
+    "html": "<h3>Module 1 Foundation Complete</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Heisenberg motion, [A,H]=0 conservation, CSCOs, and POVMs mastered</li><li>Test your algebra in Quiz 1.5, then begin Module 2!</li></ul><button id=\"cta-open-quiz\" class=\"btn btn-primary btn-sm\" type=\"button\">Take Quiz 1.5 Now →</button></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Module 1 Complete -> Module 2\"><rect x=\"16\" y=\"18\" width=\"328\" height=\"184\" rx=\"12\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n        <text x=\"180\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f766e\">Module 1 Complete! Ready for Module 2</text>\n        <text x=\"180\" y=\"90\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Vectors, Hermitians, Unitarity, Collapse, Heisenberg &amp; POVMs</text>\n        <text x=\"180\" y=\"122\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f4c81\">Next: Self-Grading Quiz 1.5 + Live Lab</text>\n        <text x=\"180\" y=\"154\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">Then Lesson 2.1: Photoelectric &amp; Double-Slit Experiments</text></svg></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m01_l05_q01",
+    "type": "mathematical",
+    "question": "A qubit starts in |0> and evolves under Rabi Hamiltonian H = (hbar*omega/2) X. Using the Heisenberg observable Z_H(t) = cos(omega*t) Z + sin(omega*t) Y, what is <0| Z_H(pi/3) |0> at omega*t = pi/3 (60 degrees)?",
+    "options": [
+      "0.866",
+      "0.500",
+      "-0.500",
+      "1.000"
+    ],
+    "correct_index": 1,
+    "explanation": "Evaluate <0| Z_H(pi/3) |0> = cos(pi/3)<0|Z|0> + sin(pi/3)<0|Y|0> = 0.500*(1) + (sqrt(3)/2)*(0) = 0.500, matching the Schrodinger expectation |sqrt(3)/2|^2 - |1/2|^2 = 0.500 identically.",
+    "me_analogy": "Like comparing a fixed wall sensor dot-product against a flywheel blade to a co-rotating blade-frame sensor reading: rotating coordinates never changes physical measurements.",
+    "hint": "Substitute omega*t = pi/3 into Z_H(t) = cos(omega*t)Z + sin(omega*t)Y using <0|Z|0> = +1 and <0|Y|0> = 0."
+  },
+  {
+    "id": "m01_l05_q02",
+    "type": "conceptual",
+    "question": "Which algebraic condition guarantees that a time-independent observable A has a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
+    "options": [
+      "{A, H} = AH + HA = 0 (A and H anticommute)",
+      "A + H = I (A and H sum to identity)",
+      "[A, H] = AH - HA = 0 (A and H commute)",
+      "det(A) = 0 (A is singular)"
+    ],
+    "correct_index": 2,
+    "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 guarantees A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all time.",
+    "me_analogy": "Just as Noether's theorem in Lagrangian mechanics ties rotational symmetry of the potential directly to conservation of angular momentum.",
+    "hint": "Look at dA_H/dt = (i/hbar)[H, A_H] when partial A_S / partial t = 0."
+  },
+  {
+    "id": "m01_l05_q03",
+    "type": "mathematical",
+    "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a valid Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
+    "options": [
+      "B = diag(+1, -1, 0)",
+      "B = diag(+1, +1, -1)",
+      "B = [[0, 1, 0], [0, 0, 1], [1, 0, 0]] (cyclic shift)",
+      "B = diag(0, 0, +1)"
+    ],
+    "correct_index": 0,
+    "explanation": "B = diag(+1, -1, 0) commutes with K ([K, B] = 0) and splits the degenerate eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, 0) on |2>. B = diag(1,1,-1) fails to separate |0> and |1>, while the cyclic shift does not commute with K.",
+    "me_analogy": "Resolving degenerate transverse bending modes of an axisymmetric cylindrical shaft by introducing a commuting axial-chirality / parity observable.",
+    "hint": "Which matrix commutes with K AND gives distinct tuples on |0> and |1>?"
+  },
+  {
+    "id": "m01_l05_q04",
+    "type": "mathematical",
+    "question": "The symmetric 3-element trine POVM in 2D uses E_m = c |phi_m><phi_m| along 0, 120, and 240 degrees. What normalization constant c is required so sum_m E_m = I, and what detection probabilities does input |0> produce?",
+    "options": [
+      "c = 1/2, giving probabilities (1/2, 1/4, 1/4)",
+      "c = 1/3, giving probabilities (1/3, 1/12, 1/12)",
+      "c = 1, giving probabilities (1, 1/4, 1/4)",
+      "c = 2/3, giving probabilities (2/3, 1/6, 1/6)"
+    ],
+    "correct_index": 3,
+    "explanation": "Because sum_{m=0}^2 |phi_m><phi_m| = (3/2)I in C^2, completeness requires c = 2/3. On |0>, |<0|phi_0>|^2 = 1 and |<0|phi_{1,2}>|^2 = cos^2(120 deg) = 1/4, yielding P = (2/3, 1/6, 1/6) summing to 1.",
+    "me_analogy": "Like calibrating a 3-arm 120-degree delta strain-gauge rosette so the three non-orthogonal strain projections resolve planar identity isotropically.",
+    "hint": "Since Tr(sum |phi_m><phi_m|) = 3 and Tr(I) = 2, enforce 3c = 2 -> c = 2/3."
+  },
+  {
+    "id": "m01_l05_q05",
+    "type": "conceptual",
+    "question": "Why does Ehrenfest's theorem d<p>/dt = <-dV/dx> NOT always imply that the mean position <x>(t) follows Newton's trajectory x_classical(t) under an arbitrary nonlinear potential V(x)?",
+    "options": [
+      "Because Planck's constant hbar makes mass time-dependent in the Heisenberg picture",
+      "Because for cubic or higher-order nonlinear V(x), <-V'(x)> generally differs from -V'(<x>) whenever the wavepacket has finite width",
+      "Because unitary operators U(t) cannot represent non-zero potential energy",
+      "Because the Heisenberg picture drops the imaginary unit i from dynamics"
+    ],
+    "correct_index": 1,
+    "explanation": "Only when V'(x) is affine-linear in x (free particle, uniform gravity, or quadratic harmonic spring) does Taylor linearity guarantee <V'(x)> == V'(<x>). Nonlinear anharmonic springs couple the centroid <x> to higher spread moments <(x - <x>)^2>.",
+    "me_analogy": "Like averaging a nonlinear softening-spring force over a finite thermal displacement distribution: <k(x)> != k(<x>) because variance shifts the effective mean stiffness.",
+    "hint": "Compare E[V'(x)] vs V'(E[x]) when V(x) has x^3 or x^4 anharmonic terms."
+  }
+];
+      const VIDEO_PANELS = [];
+      const CLIP_LABELS = {};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      
+const l01eWt = document.getElementById("l01e-wt");
+const l01eTh = document.getElementById("l01e-th");
+const l01eCv = document.getElementById("l01e-canvas");
+function drawL01e() {
+  const ctx = l01eCv.getContext("2d");
+  const W = l01eCv.width, H = l01eCv.height;
+  ctx.clearRect(0, 0, W, H);
+  const wtDeg = Number(l01eWt.value);
+  const thDeg = Number(l01eTh.value);
+  const wt = wtDeg * Math.PI / 180;
+  const th = thDeg * Math.PI / 180;
+  document.getElementById("l01e-wt-val").textContent = `${wtDeg}°`;
+  document.getElementById("l01e-th-val").textContent = `${thDeg}°`;
+
+  const expZ = Math.cos(wt);
+  document.getElementById("l01e-sch").textContent = expZ.toFixed(4);
+  document.getElementById("l01e-hei").textContent = expZ.toFixed(4);
+
+  const p0 = (2/3) * Math.pow(Math.cos(th), 2);
+  const p1 = (2/3) * Math.pow(Math.cos(th - 2*Math.PI/3), 2);
+  const p2 = (2/3) * Math.pow(Math.cos(th - 4*Math.PI/3), 2);
+  document.getElementById("l01e-trine").textContent = `${p0.toFixed(3)} / ${p1.toFixed(3)} / ${p2.toFixed(3)}`;
+  document.getElementById("l01e-sum").textContent = (p0 + p1 + p2).toFixed(4);
+
+  // Panel 1: Schrodinger circle (center 165, 170)
+  function drawFrame(cx, cy, r, ketAng, axisAng, title, col) {
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2*Math.PI); ctx.stroke();
+    ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(title, cx, 28);
+    // Axis (dashed teal)
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r*Math.sin(axisAng), cy - r*Math.cos(axisAng)); ctx.stroke();
+    ctx.restore();
+    // Ket (solid blue/amber)
+    ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r*Math.sin(ketAng), cy - r*Math.cos(ketAng)); ctx.stroke();
+  }
+  drawFrame(155, 175, 102, wt, 0, "Schrödinger Frame (Ket Moves)", "#0f4c81");
+  drawFrame(455, 175, 102, 0, -wt, "Heisenberg Frame (Axis Turns)", "#b45309");
+  ctx.font = "11px system-ui"; ctx.textAlign = "left";
+  ctx.fillStyle = "#0f4c81"; ctx.fillText("━━ Solid: State ket |ψ⟩", 45, 316);
+  ctx.fillStyle = "#0f766e"; ctx.fillText("- - - Dashed: Measurement axis Z", 230, 316);
+
+  // Panel 3: Trine POVM triangle + bars (cx=760)
+  const cx3 = 760, cy3 = 165, r3 = 82;
+  ctx.fillStyle = "#0f4c81"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("120° Trine POVM Probabilities", cx3, 28);
+  const dirs = [0, 2*Math.PI/3, 4*Math.PI/3];
+  const cols = ["#0f4c81", "#0f766e", "#b45309"];
+  dirs.forEach((a, idx) => {
+    ctx.strokeStyle = cols[idx]; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(cx3, cy3);
+    ctx.lineTo(cx3 + r3*Math.cos(a), cy3 - r3*Math.sin(a)); ctx.stroke();
+  });
+  ctx.strokeStyle = "#111827"; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(cx3, cy3);
+  ctx.lineTo(cx3 + r3*0.92*Math.cos(th), cy3 - r3*0.92*Math.sin(th)); ctx.stroke();
+  [p0, p1, p2].forEach((pv, i) => {
+    const bx = 665 + i * 68, bw = 44, bh = 56 * pv;
+    ctx.fillStyle = cols[i];
+    ctx.fillRect(bx, 310 - bh, bw, bh);
+    ctx.fillStyle = "#0f172a"; ctx.font = "11px system-ui";
+    ctx.fillText(`E${i}: ${(pv*100).toFixed(0)}%`, bx + bw/2, 324);
+  });
+}
+l01eWt.addEventListener("input", drawL01e);
+l01eTh.addEventListener("input", drawL01e);
+drawL01e();
+
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>

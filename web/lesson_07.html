@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 3, Lesson 3: Noise, Decoherence & NISQ Hardware Reality</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --border: #dbe3ef;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg);
+      color: var(--text); line-height: 1.62; padding-bottom: 5.5rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .nav-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 0.85rem;
+      padding: 0.28rem 0.62rem; border-radius: 6px; background: var(--accent-soft);
+    }
+    .back-link:hover { background: #bae6fd; }
+    .course-badge {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: #0369a1; background: #e0f2fe; padding: 0.24rem 0.6rem; border-radius: 999px;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .view-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.72rem; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .view-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem; background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.85rem;
+    }
+    .player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 0.4rem 0.82rem;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #0c3d68; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.79rem; }
+    .scrubber-wrap { flex: 1; min-width: 190px; display: flex; align-items: center; gap: 0.5rem; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-readout {
+      font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); min-width: 78px; text-align: right;
+    }
+    .player-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--muted); font-weight: 500; }
+    .player-options label { display: inline-flex; align-items: center; gap: 0.32rem; cursor: pointer; }
+    .voice-pill {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal); background: var(--teal-soft);
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+    }
+    main.container { max-width: 1140px; margin: 1.3rem auto 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; gap: 1.85rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.45rem 1.7rem; box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 1.1rem;
+    }
+    .section-header h2 { margin: 0; color: var(--accent); font-size: 1.32rem; }
+    .stage-shell {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; min-height: 455px;
+      padding: 1.35rem 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: inset 0 0 0 1px #f1f5f9, 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .stage-shell.is-video-slide {
+      background: #0b1324; color: #f8fafc; border-color: #14b8a6;
+      aspect-ratio: 16 / 9; padding: 1rem 1.25rem; overflow: hidden;
+    }
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.45rem; margin-bottom: 0.85rem;
+    }
+    .stage-shell.is-video-slide .stage-top { color: #cbd5e1; border-bottom-color: rgba(255, 255, 255, 0.14); margin-bottom: 0.55rem; }
+    .stage-kind-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.55rem;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .stage-kind-badge.video-badge { background: #14b8a6; color: #042f2e; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+    .slide-content h3 { margin: 0 0 0.2rem 0; font-size: clamp(1.2rem, 2.05vw, 1.62rem); color: var(--accent); line-height: 1.25; }
+    .slide-content ul, .slide-content ol { margin: 0.2rem 0; padding-left: 1.35rem; }
+    .slide-content li { margin-bottom: 0.34rem; }
+    .slide-split { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 1.15rem; align-items: center; }
+    .slide-text-col { display: flex; flex-direction: column; gap: 0.52rem; min-width: 0; }
+    .svg-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+    .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; text-align: center; font-weight: 600; }
+    .video-slide-body { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; min-height: 0; }
+    .video-viewport {
+      position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .video-panel-item { width: 100%; height: 100%; position: relative; }
+    .video-panel-item video { width: 100%; height: 100%; display: block; object-fit: contain; background: #020617; }
+    .video-overlay-top {
+      position: absolute; top: 10px; left: 10px; z-index: 5; background: rgba(15, 23, 42, 0.84);
+      color: #fef3c7; border: 1px solid rgba(252, 211, 77, 0.55); font-size: 0.74rem;
+      font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; pointer-events: none;
+    }
+    .video-takeaway-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.86rem; color: #e2e8f0;
+    }
+    .filmstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.45rem; margin-top: 0.95rem; }
+    .filmstrip-item {
+      text-align: left; border: 1px solid var(--border); background: var(--surface-alt); border-radius: 8px;
+      padding: 0.42rem 0.55rem; cursor: pointer; font-family: inherit; font-size: 0.76rem; line-height: 1.3;
+      color: var(--muted); transition: all 0.14s ease;
+    }
+    .filmstrip-item:hover { border-color: var(--accent); color: var(--text); }
+    .filmstrip-item.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .filmstrip-item.is-video { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+    .filmstrip-item.is-video.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .stage-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
+    details.script-box {
+      margin-top: 0.55rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.85rem; font-size: 0.88rem;
+    }
+    details.script-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .math-block {
+      background: #f8fafc; border-left: 4px solid var(--accent); padding: 0.55rem 0.85rem;
+      margin: 0.35rem 0; border-radius: 0 8px 8px 0;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 0.97rem; overflow-x: auto;
+    }
+    .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+    .mat {
+      display: inline-grid; vertical-align: middle; border-left: 2px solid #0f172a; border-right: 2px solid #0f172a;
+      border-radius: 4px; padding: 0.1rem 0.38rem; margin: 0 0.15rem; gap: 0.1rem 0.55rem; text-align: center; font-size: 0.92em;
+    }
+    .mat-1 { grid-template-columns: auto; }
+    .mat-2 { grid-template-columns: repeat(2, auto); }
+    table.eng-table { width: 100%; border-collapse: collapse; margin: 0.55rem 0; font-size: 0.87rem; }
+    table.eng-table th, table.eng-table td { border: 1px solid var(--border); padding: 0.44rem 0.62rem; text-align: left; vertical-align: top; }
+    table.eng-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+    .callout { border-radius: 10px; padding: 0.72rem 0.95rem; margin: 0.45rem 0; border: 1px solid transparent; font-size: 0.92rem; }
+    .callout-info { background: var(--accent-soft); border-color: #bae6fd; }
+    .callout-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .callout-exact { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .mini-card { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.9rem; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--surface-alt); }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.7rem; }
+    .quiz-option {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; font-family: inherit; font-size: 0.93rem;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .quiz-option.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 600; }
+    .quiz-option.wrong { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .quiz-hint-box {
+      margin-top: 0.55rem; padding: 0.65rem 0.88rem; border-radius: 8px;
+      background: var(--amber-soft); border: 1px solid #fcd34d; font-size: 0.89rem; color: #78350f;
+    }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.8rem 0.95rem; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); font-size: 0.91rem; }
+    .exact-badge {
+      display: inline-block; background: var(--emerald-soft); color: #065f46; border: 1px solid #6ee7b7;
+      font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+    figure.plot-card { margin: 0; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+    figure.plot-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figure.plot-card figcaption { margin-top: 0.55rem; font-size: 0.87rem; color: var(--muted); }
+    .explorer-card { margin-top: 1.2rem; border: 1px solid #93c5fd; border-radius: 12px; padding: 1.1rem 1.25rem; background: #f8fbff; }
+    .explorer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.7rem 0; }
+    .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric-tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; font-size: 0.88rem; }
+    .lecture-block { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+    .lecture-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .notes-toc {
+      background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.95rem; margin-bottom: 1.1rem; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 0.4rem 0.75rem; font-size: 0.85rem;
+    }
+    .notes-toc a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+      padding: 0.14rem 0.45rem; border-radius: 6px; background: #ffffff; border: 1px solid #cbd5e1;
+    }
+    .notes-toc a:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .notes-h2 { color: var(--accent); margin: 1.35rem 0 0.55rem 0; font-size: 1.22rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notes-rule { border: none; border-top: 1px solid #e2e8f0; margin: 1.1rem 0; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16em; line-height: 1.05; font-size: 0.88em; }
+    .frac > .num { border-bottom: 1.4px solid currentColor; padding: 0 0.22em 0.08em 0.22em; }
+    .frac > .den { padding: 0.08em 0.22em 0 0.22em; }
+    .solution-box {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px;
+      padding: 0.65rem 0.95rem; margin: 0.75rem 0;
+    }
+    .solution-box summary { cursor: pointer; font-weight: 700; color: #0f766e; }
+    .solution-body { margin-top: 0.65rem; border-top: 1px solid #ccfbf1; padding-top: 0.55rem; }
+    .code-block {
+      background: #0f172a; color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.86rem; line-height: 1.45;
+    }
+    .boxed-math { border: 1.5px solid var(--accent); padding: 0.1rem 0.35rem; border-radius: 4px; display: inline-block; }
+    .example-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; margin: 0.9rem 0; background: #fbfdff; }
+    .example-box h4 { margin: 0 0 0.45rem 0; color: var(--accent); }
+    .is-hidden { display: none !important; }
+    .caption-strip {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border-top: 2px solid #38bdf8; padding: 0.6rem 1.25rem; display: flex; justify-content: center;
+    }
+    .caption-strip-inner { max-width: 1140px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+    .caption-source { background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .caption-text { flex: 1; font-size: 0.91rem; line-height: 1.4; }
+    @media (max-width: 820px) {
+      .slide-split { grid-template-columns: 1fr; }
+      .stage-shell { padding: 1rem; min-height: 360px; }
+      .stage-shell.is-video-slide { aspect-ratio: auto; min-height: 360px; }
+      .panel { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-row">
+        <div class="brand-group">
+          <a class="back-link" href="index.html">← Course Home</a> <a class="back-link" href="lesson_06.html">← Lesson 3.2</a> <a class="back-link" href="lesson_08.html">Next: Lesson 3.4 →</a>
+          <span class="course-badge">Module 3 · Lesson 3</span>
+          <strong style="font-size:0.93rem;">Density Matrices, T₁/T₂ Decoherence & NISQ Depth Limits</strong>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Lesson View Switcher">
+          <button class="view-tab active" data-view="unified">Unified Slides + Videos</button>
+          <button class="view-tab" data-view="all">Complete Study Page (All Together)</button>
+          <button class="view-tab" data-view="quiz">Self-Grading Quiz (5 Qs)</button>
+          <button class="view-tab" data-view="project">Exact Verification &amp; Lab</button>
+          <button class="view-tab" data-view="notes">Full Study Notes</button>
+        </div>
+      </div>
+
+      <div class="player-bar" aria-label="Unified Lesson Audio and Video Controls">
+        <div class="player-actions">
+          <button id="btn-play-lesson" class="btn btn-primary" type="button">▶ Play Full Narrated Lesson</button>
+          <button id="btn-pause-toggle" class="btn btn-outline" type="button">⏸ Pause / Resume</button>
+          <button id="btn-replay-slide" class="btn btn-outline" type="button">↺ Replay</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="media-scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Narration timeline scrubber">
+          <span id="time-readout" class="time-readout">0:00 / 0:00</span>
+        </div>
+        <div class="player-options">
+          <label>Speed:
+            <input id="speed-slider" type="range" min="0.85" max="1.25" step="0.05" value="1.00" style="width:76px;" aria-label="Playback speed">
+            <span id="speed-label">1.00×</span>
+          </label>
+          <label><input id="auto-advance-toggle" type="checkbox" checked> Auto-Advance</label>
+          <label><input id="captions-toggle" type="checkbox" checked> Captions</label>
+          <span class="voice-pill">Friendly Female Host (Neural)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <audio id="slide-audio" preload="auto"></audio>
+
+  <main class="container">
+    <section class="panel" id="unified-player-section">
+      <div class="section-header">
+        <h2>Unified Narrated Lesson (Slides + Visual Diagrams + Google Flow Videos)</h2>
+        <span id="stage-status-label" class="course-badge">Slide 1 / 14 · Ready</span>
+      </div>
+
+      <div class="stage-shell" id="stage-shell" tabindex="0" aria-label="Unified Interactive Slide and Video Stage">
+        <div class="stage-top">
+          <span id="stage-subtitle">Basic Algebra First</span>
+          <span id="stage-kind-badge" class="stage-kind-badge">📄 Visual Slide</span>
+        </div>
+        <div class="slide-content" id="slide-content"></div>
+        <div class="video-slide-body is-hidden" id="video-slide-body">
+          <div class="video-viewport">
+            <div class="video-panel-item is-hidden" id="video-panel-1">
+              <span class="video-overlay-top">Conceptual Visualization — T1 Relaxation vs T2 Dephasing</span>
+              <video id="video-el-1" controls playsinline preload="metadata">
+                <source src="media/clip_15_t1_t2_decoherence.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="video-panel-item is-hidden" id="video-panel-2">
+              <span class="video-overlay-top">Conceptual Visualization — Hardware Error Budget vs QEC Overhead</span>
+              <video id="video-el-2" controls playsinline preload="metadata">
+                <source src="media/clip_16_nisq_depth_vs_qec.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="video-takeaway-bar">
+            <span id="video-takeaway-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-nav-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btn-prev-slide" class="btn btn-outline btn-sm" type="button">← Previous</button>
+          <button id="btn-next-slide" class="btn btn-outline btn-sm" type="button">Next →</button>
+          <button id="btn-play-current" class="btn btn-teal btn-sm" type="button">▶ Narrate Current Slide</button>
+        </div>
+        <span style="font-size:0.82rem; color:var(--muted);">Shortcuts: <strong>← / →</strong> change slide · <strong>Space</strong> play/pause</span>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-label="Lesson Filmstrip"></div>
+
+      <details class="script-box">
+        <summary>Read Full Voiceover Script for This Slide</summary>
+        <p id="script-transcript-text" style="margin:0.5rem 0 0 0; color:var(--muted);"></p>
+      </details>
+    </section>
+
+    <section class="panel is-hidden" id="quiz-section">
+      <div class="section-header">
+        <h2>Self-Grading Quiz (5 Questions — With Step-by-Step Algebra Hints)</h2>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <span id="quiz-score-badge" class="course-badge">Score: 0 / 5</span>
+          <button id="btn-reset-quiz" class="btn btn-outline btn-sm" type="button">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section class="panel is-hidden" id="project-section">
+      <div class="section-header">
+        <h2>Exact Qiskit Verification &amp; Interactive Purity / Depth Lab</h2>
+        <span class="exact-badge">Exact Numerical Solver (Qiskit DensityMatrix)</span>
+      </div>
+      <div class="callout callout-exact"><strong>Exact Physics vs. Conceptual Videos:</strong> Purity curve was verified via <code>qiskit.quantum_info.DensityMatrix.purity()</code>, confirming pure <code>|+⟩</code> (λ = 1.00 → Tr(ρ²) = 1.00), dephased <code>d = 0.60</code> (λ = 1 − d = 0.40 → Tr(ρ²) = 0.58), and maximally mixed coin (λ = 0 → 0.50).</div>
+      <div class="plots-grid">
+        <figure class="plot-card" style="grid-column: 1 / -1;">
+          <img src="assets/lesson_07_decoherence_depth.png" alt="Phase dephasing purity curve and NISQ circuit depth survival">
+          <figcaption><strong>Left:</strong> Dephasing strength <span class="math">d = 1 − λ</span> shrinks purity smoothly toward 0.50 classical floor (marking <span class="math">λ = 0.40 ⇒ 0.58</span>). <strong>Right:</strong> Unprotected fidelity <span class="math">F(D) = (1 − p)^D</span> plunges rapidly as CNOT layers <span class="math">D</span> accumulate.</figcaption>
+        </figure>
+      </div>
+      <table class="eng-table"><thead><tr><th>Noise Regime</th><th>Purity Tr(ρ²) / Survival F</th><th>Physical Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Pure |+⟩ (p = 0)</td><td><code>Tr(ρ²) = 1.000</code></td><td>100% constructive X interference</td></tr>
+            <tr><td>Dephased |+⟩ (λ = 0.40)</td><td><code>Tr(ρ²) = 0.580</code></td><td>P(+) drops to 70%</td></tr>
+            <tr><td>100% Mix diag(0.5, 0.5)</td><td><code>Tr(ρ²) = 0.500</code></td><td>Zero coherence; classical coin</td></tr>
+            <tr><td>D = 200 @ p_gate = 0.5%</td><td><code>F ≈ 36.7%</code></td><td>Deep circuits require QEC overhead</td></tr>
+          </tbody></table>
+      <div class="explorer-card">
+          <strong style="color:var(--accent); font-size:1.03rem;">Interactive Decoherence Purity &amp; NISQ Gate-Depth Calculator</strong>
+          <div class="explorer-controls">
+            <label style="font-size:0.88rem; font-weight:600;">Off-Diagonal Coherence Factor λ: <span id="l07-lam-val" style="color:var(--accent);">0.40</span>
+              <input id="l07-lam" type="range" min="0.00" max="1.00" step="0.05" value="0.40" style="width:100%; accent-color:var(--accent);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">Circuit Depth D: <span id="l07-d-val" style="color:var(--teal);">200</span>
+              <input id="l07-d" type="range" min="5" max="1000" step="5" value="200" style="width:100%; accent-color:var(--teal);">
+            </label>
+            <label style="font-size:0.88rem; font-weight:600;">2-Qubit Error p (%): <span id="l07-p-val" style="color:var(--red);">0.50%</span>
+              <input id="l07-p" type="range" min="0.1" max="2.0" step="0.1" value="0.5" style="width:100%; accent-color:var(--red);">
+            </label>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin:0.55rem 0;">
+            <button type="button" class="btn btn-outline" data-syn="0">3-Qubit QEC: No Error</button>
+            <button type="button" class="btn btn-outline" data-syn="1">Inject Bit-Flip X₁</button>
+            <button type="button" class="btn btn-outline" data-syn="2">Inject Bit-Flip X₂</button>
+            <button type="button" class="btn btn-outline" data-syn="3">Inject Bit-Flip X₃</button>
+          </div>
+          <canvas id="l07-canvas" width="760" height="250" style="width:100%; height:auto; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; margin-bottom:0.65rem;"></canvas>
+          <div class="explorer-metrics" id="l07-metrics"></div>
+        </div>
+    </section>
+
+    <section class="panel is-hidden" id="notes-section">
+      <div class="section-header">
+        <h2>Full Study Notes (Basic Algebra + Step-by-Step Worked Examples)</h2>
+        <span class="course-badge">Aligned with Markdown &amp; Quiz</span>
+      </div>
+      <div class="notes-body">
+        <div class="lecture-block">
+<nav class="notes-toc" aria-label="Chapter Sections"><strong>Chapter Sections:</strong> <a href="#sec-learning-objectives">Learning Objectives</a><a href="#sec-0-warm-up-pure-bloch-vectors-vs-statistical-density-matrices">0. Warm-Up: Pure Bloch Vectors vs. Statistical Density Matrices (<span class="math">ρ</span>)</a><a href="#sec-1-partial-trace-a-trb-ab-why-entanglement-creates-local-noise">1. Partial Trace (<span class="math">ρ<sub>A</sub> = Tr<sub>B</sub>(ρ<sub>AB</sub>)</span>): Why Entanglement Creates Local Noise</a><a href="#sec-2-physical-decoherence-channels-t1-t2-amp-exact-kraus-operators">2. Physical Decoherence Channels (<span class="math">T<sub>1</sub></span>, <span class="math">T<sub>2</sub></span>) &amp; Exact Kraus Operators</a><a href="#sec-3-nisq-circuit-depth-limits-amp-quantum-error-correction-qec-overhead">3. NISQ Circuit Depth Limits &amp; Quantum Error Correction (QEC) Overhead</a><a href="#sec-4-physics-integrity-check-why-textbook-fea-still-dominates-industrial-meshes">4. Physics Integrity Check: Why Textbook FEA Still Dominates Industrial Meshes</a><a href="#sec-5-formula-amp-concept-quick-reference-cheat-sheet">5. Formula &amp; Concept Quick-Reference Cheat Sheet</a><a href="#sec-6-common-misconceptions-amp-engineering-pitfalls">6. Common Misconceptions &amp; Engineering Pitfalls</a><a href="#sec-7-self-check-practice-problems-worked-step-by-step">7. Self-Check Practice Problems (Worked Step-by-Step)</a><a href="#sec-8-summary-amp-bridge-forward-to-lesson-3-4-quantum-random-walks-amp-diffusive-transport">8. Summary &amp; Bridge Forward to Lesson 3.4 (Quantum Random Walks &amp; Diffusive Transport)</a></nav>
+<p><strong>Course:</strong> Quantum Physics &amp; Computing for Mechanical Engineers <strong>Module:</strong> 3 — Qubits, Gates &amp; Circuits (Bloch Geometry, Entanglement, Noise &amp; Quantum Walks) <strong>Estimated Reading &amp; Problem Time:</strong> 65–80 minutes <strong>Paired Interactive Lab:</strong> <code>web/lesson_07.html</code> (<code>Interactive T₁/T₂ &amp; 3-Qubit Syndrome Lab + Exact Qiskit Verification</code>)</p>
+<div class="callout callout-info"><p><strong>Pedagogy Anchor:</strong> Transitions from clean isolated pure-state kets into <strong>open quantum systems</strong>—introducing density matrices <span class="math">ρ</span>, <strong>partial trace</strong> reductions of entangled pairs, exact <strong>Kraus operator</strong> equations for <span class="math">T<sub>1</sub></span> energy relaxation and <span class="math">T<sub>2</sub></span> pure dephasing (<span class="math">T<sub>2</sub> ≤ 2T<sub>1</sub></span>), exponential <strong>NISQ circuit-depth decay</strong>, and why fault-tolerant <strong>3-qubit &amp; Surface Code QEC</strong> demand massive physical-to-logical qubit overhead (<span class="math">10<sup>3</sup>–10<sup>4</sup>×</span>).</p></div>
+<hr class="notes-rule">
+<h2 id="sec-learning-objectives" class="notes-h2">Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol><li>Build pure and mixed <strong>density matrices</strong> <span class="math">ρ = ∑<sub>k</sub> p<sub>k</sub>|ψ<sub>k</sub>⟩⟨ψ<sub>k</sub>|</span>, compute <strong>purity</strong> <span class="math">Tr(ρ<sup>2</sup>) ∈ [1/2, 1]</span> and Bloch radius <span class="math">r ≤ 1</span>, and distinguish classical ensembles from quantum superpositions.</li><li>Compute reduced single-qubit states via the <strong>partial trace</strong> (<span class="math">ρ<sub>A</sub> = Tr<sub>B</sub>(ρ<sub>AB</sub>)</span>), proving why each member of a pure Bell pair sits at <span class="math">ρ<sub>A</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>I</span> (<span class="math">r = 0</span>).</li><li>Model open environmental coupling using trace-preserving <strong>Kraus operators</strong> (<span class="math">∑<sub>k</sub> K<sub>k</sub>† K<sub>k</sub> = I</span>) for <strong><span class="math">T<sub>1</sub></span> Amplitude Damping</strong> (viscous energy decay <span class="math">| 1⟩ → | 0⟩</span>) and <strong><span class="math">T<sub>2</sub></span> Phase Damping</strong> (oscillator phase jitter).</li><li>Quantify <strong>NISQ circuit survival fidelity</strong> <span class="math">F<sub>circ</sub> ≈ (1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup></span> vs. gate depth <span class="math">N<sub>2Q</sub></span> and explain why real engineering meshes still rely on classical finite-element solvers.</li><li>Execute 3-qubit <strong>bit-flip stabilizer parity checks</strong> (<span class="math">Z<sub>1</sub> Z<sub>2</sub>, Z<sub>2</sub> Z<sub>3</sub></span>) and state honest <strong>Surface Code</strong> physical-to-logical qubit overhead numbers.</li></ol>
+<hr class="notes-rule">
+<h2 id="sec-0-warm-up-pure-bloch-vectors-vs-statistical-density-matrices" class="notes-h2">0. Warm-Up: Pure Bloch Vectors vs. Statistical Density Matrices (<span class="math">ρ</span>)</h2>
+<p>A closed, isolated pure qubit sits cleanly on the Bloch surface (<span class="math">r = √(x<sup>2</sup>+y<sup>2</sup>+z<sup>2</sup>) = 1</span>). Real cryogenic hardware, however, couples unintentionally to fluctuating two-level defects, stray thermal microwave photons, and pulse calibration jitter. Every experimental run may suffer a slightly different random phase kick or energy slip, forming a classical probability ensemble <span class="math">{p<sub>k</sub>,  |ψ<sub>k</sub>⟩}</span> (<span class="math">∑<sub>k</sub> p<sub>k</sub> = 1</span>).</p>
+<p>Why can't we add kets <span class="math">∑<sub>k</sub> √(p<sub>k</sub>)|ψ<sub>k</sub>⟩</span>? Because <strong>incoherent statistical noise loses relative quantum phase</strong>! Instead, represent the state with a <span class="math">2× 2</span> Hermitian, positive semi-definite <strong>density matrix</strong> <span class="math">ρ</span>:</p>
+<div class="math-block">ρ = ∑<sub>k</sub> p<sub>k</sub> |ψ<sub>k</sub>⟩⟨ψ<sub>k</sub>| = <span class="mat mat-2"><span>ρ<sub>00</sub></span><span>ρ<sub>01</sub></span><span>ρ<sub>10</sub></span><span>ρ<sub>11</sub></span></span></div>
+<p>Think of <span class="math">|ψ<sub>k</sub>⟩⟨ψ<sub>k</sub>|</span> as an outer product (column vector <span class="math">×</span> conjugate-transpose row vector): for <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>, multiplying <span class="math"><span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-1"><span>1</span><span>1</span></span> · <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>1</span></span></span> yields the <span class="math">2× 2</span> matrix <span class="math"><span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span></span>. Check all three essential algebraic properties of <span class="math">ρ</span>:</p>
+<ol><li><strong>Unit Trace (<span class="math">Tr(ρ) = ρ<sub>00</sub> + ρ<sub>11</sub> = 1</span>):</strong> Diagonal entries hold classical excited/ground probabilities <span class="math">P(0)</span> and <span class="math">P(1)</span> summing to <span class="math">100%</span>.</li><li><strong>Off-Diagonal Coherences (<span class="math">ρ<sub>01</sub> = ρ<sub>10</sub><sup>*</sup></span>):</strong> Hold delicate phase correlations across <span class="math">| 0⟩</span> and <span class="math">| 1⟩</span>—as thermal jitter randomizes phase, <span class="math">|ρ<sub>01</sub>| → 0</span> cleanly!</li><li><strong>General Born Rule &amp; Expectation Value:</strong> For ANY measurement projector <span class="math">P<sub>m</sub></span> or observable <span class="math">Â</span>: <div class="math-block">P(m) = Tr(P<sub>m</sub>ρ),      ⟨Â⟩ = Tr(Âρ)</div></li></ol>
+<h3>0.1 Purity <span class="math">Tr(ρ<sup>2</sup>)</span> &amp; The Mixed Bloch Ball (<span class="math">r ≤ 1</span>)</h3>
+<p>Every <span class="math">2× 2</span> density matrix expands identically in Pauli coordinates <span class="math"><strong>r</strong> = (x, y, z) = (⟨ X⟩, ⟨ Y⟩, ⟨ Z⟩)</span>:</p>
+<div class="math-block">ρ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(I + x X + y Y + z Z) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1 + z</span><span>x - iy</span><span>x + iy</span><span>1 - z</span></span></div>
+<p>Square <span class="math">ρ</span> and take its trace (<span class="math">Tr(X<sup>2</sup>)=Tr(Y<sup>2</sup>)=Tr(Z<sup>2</sup>)=Tr(I)=2</span>, while Pauli cross-products trace to <span class="math">0</span>!):</p>
+<div class="math-block">Tr(ρ<sup>2</sup>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 + x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>) = <span class="frac"><span class="num">1 + r<sup>2</sup></span><span class="den">2</span></span> ∈ [<span class="frac"><span class="num">1</span><span class="den">2</span></span>,  1]</div>
+<p>Pure states (<span class="math">r = 1</span>) satisfy <span class="math">ρ<sup>2</sup> = ρ</span> and <span class="math">Tr(ρ<sup>2</sup>) = <strong>1.00</strong></span>; maximally scrambled states shrink straight to the dead center <span class="math">r = 0</span>, hitting minimum purity <span class="math">Tr(ρ<sup>2</sup>) = <strong>0.50</strong></span> (<span class="math"><span class="frac"><span class="num">1</span><span class="den">d</span></span></span> for dimension <span class="math">d = 2</span>)!</p>
+<div class="example-box"><p><strong>Worked Example 0 — Distinguishing Pure <span class="math">| +⟩</span> from Scrambled <span class="math">50/50</span> Noise (<span class="math">ρ<sub>mix</sub></span>):</strong> Both <span class="math">ρ<sub>+</sub> = | +⟩⟨ +|</span> and incoherent <span class="math">ρ<sub>mix</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 0⟩⟨ 0| + <span class="frac"><span class="num">1</span><span class="den">2</span></span>| 1⟩⟨ 1|</span> yield identical <span class="math">Z</span> statistics (<span class="math">50%</span> <span class="math">0</span>, <span class="math">50%</span> <span class="math">1</span>):</p>
+<ol><li><strong>Pure superposition <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>[1, 1]<sup>T</sup></span>:</strong> <div class="math-block">ρ<sub>+</sub> = <span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span> ⇒ ρ<sub>+</sub><sup>2</sup> = <span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span>,    Tr(ρ<sub>+</sub><sup>2</sup>) = 0.5 + 0.5 = <strong>1.00</strong></div>
+<p>Measurement along <span class="math">X</span> gives <span class="math">⟨ X⟩ = Tr(ρ<sub>+</sub> X) = 0.5 + 0.5 = <strong>+1.00</strong></span> (<span class="math">100%</span> <span class="math">| +⟩</span>).</p></li><li><strong>Maximally mixed <span class="math">50/50</span> coin <span class="math">ρ<sub>mix</sub></span>:</strong> <div class="math-block">ρ<sub>mix</sub> = <span class="mat mat-2"><span>0.5</span><span>0</span><span>0</span><span>0.5</span></span> ⇒ ρ<sub>mix</sub><sup>2</sup> = <span class="mat mat-2"><span>0.25</span><span>0</span><span>0</span><span>0.25</span></span>,    Tr(ρ<sub>mix</sub><sup>2</sup>) = 0.25 + 0.25 = <strong>0.50</strong></div>
+<p>Wait: what if we prepare <span class="math">50%</span> <span class="math">| +⟩</span> and <span class="math">50%</span> <span class="math">| -⟩</span> instead? Multiply out: <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>0.5</span><span>-0.5</span><span>-0.5</span><span>0.5</span></span> = <span class="mat mat-2"><span>0.5</span><span>0</span><span>0</span><span>0.5</span></span> = <strong>ρ<sub>mix</sub></strong></span>! <strong>Distinct ensembles generating identical <span class="math">ρ</span> are fundamentally indistinguishable by ANY physics measurement!</strong></p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-1-partial-trace-a-trb-ab-why-entanglement-creates-local-noise" class="notes-h2">1. Partial Trace (<span class="math">ρ<sub>A</sub> = Tr<sub>B</sub>(ρ<sub>AB</sub>)</span>): Why Entanglement Creates Local Noise</h2>
+<p>Now fulfill our Lesson 3.1 promise rigorously! Take a <strong>100% pure</strong> 2-qubit Bell pair <span class="math">|Φ<sup>+</sup>⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 00⟩ + | 11⟩)</span>, whose <span class="math">4× 4</span> joint density matrix is <span class="math">ρ<sub>AB</sub> = |Φ<sup>+</sup>⟩⟨Φ<sup>+</sup>| = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 00⟩⟨ 00| + | 00⟩⟨ 11| + | 11⟩⟨ 00| + | 11⟩⟨ 11|)</span>.</p>
+<p>What effective <span class="math">2× 2</span> state describes <strong>Alice's qubit <span class="math">A</span> alone</strong> when Bob's qubit <span class="math">B</span> goes unobserved? Perform the <strong>Partial Trace over <span class="math">B</span></strong> (<span class="math">Tr<sub>B</sub>(| i⟩<sub>A</sub>⟨ j|<sub>A</sub> ⊗ | k⟩<sub>B</sub>⟨ l|<sub>B</sub>) ≡ | i⟩<sub>A</sub>⟨ j|<sub>A</sub> · ⟨ l| k⟩<sub>B</sub></span>, keeping ONLY terms where Bob's indices match <span class="math">k = l</span>!):</p>
+<div class="math-block">ρ<sub>A</sub> = Tr<sub>B</sub>(ρ<sub>AB</sub>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(| 0⟩⟨ 0|[⟨ 0| 0⟩]<sub>1</sub> + | 0⟩⟨ 1|[⟨ 1| 0⟩]<sub>0</sub> + | 1⟩⟨ 0|[⟨ 0| 1⟩]<sub>0</sub> + | 1⟩⟨ 1|[⟨ 1| 1⟩]<sub>1</sub>) = <span class="mat mat-2"><span>0.5</span><span>0</span><span>0</span><span>0.5</span></span> = <strong><span class="frac"><span class="num">1</span><span class="den">2</span></span> I</strong></div>
+<p>Look at that profound connection between entanglement and decoherence: <strong>environment noise IS entanglement between your qubit and millions of untracked phonons/photons in the cryostat!</strong> Once your qubit correlates orthogonally with an unobserved environment (<span class="math">| 0⟩<sub>Q</sub>| E<sub>0</sub>⟩ + | 1⟩<sub>Q</sub>| E<sub>1</sub>⟩</span>), tracing out the unobserved environment kills off-diagonal coherence identically!</p>
+<hr class="notes-rule">
+<h2 id="sec-2-physical-decoherence-channels-t1-t2-amp-exact-kraus-operators" class="notes-h2">2. Physical Decoherence Channels (<span class="math">T<sub>1</sub></span>, <span class="math">T<sub>2</sub></span>) &amp; Exact Kraus Operators</h2>
+<p>Closed isolated Schrödinger dynamics transforms density matrices unitarily (<span class="math">ρ ↦ Uρ U†</span>). Real open quantum channels transform <span class="math">ρ</span> via a trace-preserving <strong>Kraus Operator Sum Representation</strong>:</p>
+<div class="math-block">E(ρ) = ∑<sub>k</sub> K<sub>k</sub> ρ K<sub>k</sub>†,      ∑<sub>k</sub> K<sub>k</sub>† K<sub>k</sub> = I    (guarantees Tr E(ρ) = 1!)</div>
+<p>Two physical channels dominate every experimental quantum processor datasheet:</p>
+<table class="eng-table"><thead><tr><th>Channel</th><th>Physical Mechanism</th><th>Kraus Operators (<span class="math">γ<sub>1</sub> = 1 - e<sup>-t/T<sub>1</sub></sup></span>, <span class="math">p<sub>φ</sub> = 1 - e<sup>-t/T<sub>φ</sub></sup></span>)</th><th>Matrix Effect &amp; ME Analogy</th></tr></thead><tbody><tr><td><strong><span class="math">T<sub>1</sub></span> Amplitude Damping</strong> (Energy Relaxation)</td><td>Excited state <span class="math">| 1⟩</span> relaxes irreversibly downward to <span class="math">| 0⟩</span> emitting a microwave photon</td><td><span class="math">K<sub>0</sub> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>√(1 - γ<sub>1</sub>)</span></span></span>, <span class="math">   K<sub>1</sub> = <span class="mat mat-2"><span>0</span><span>√(γ<sub>1</sub>)</span><span>0</span><span>0</span></span></span></td><td><span class="math">ρ<sub>11</sub>(t) = ρ<sub>11</sub>(0)e<sup>-t/T<sub>1</sub></sup></span> decays toward ground pole; off-diagonals decay as <span class="math">e<sup>-t/(2T<sub>1</sub>)</sup></span>! <strong>Twin:</strong> Viscous damping <span class="math">ζ</span> draining oscillation into heat.</td></tr><tr><td><strong><span class="math">T<sub>φ</sub></span> Pure Dephasing</strong> (Phase Damping)</td><td>Stray flux/charge noise jitters qubit energy gap <span class="math">ω<sub>01</sub>(t)</span>, scrambling phase <span class="math">φ</span></td><td><span class="math">E<sub>0</sub> = √(1 - <span class="frac"><span class="num">p<sub>φ</sub></span><span class="den">2</span></span>) I</span>, <span class="math">   E<sub>1</sub> = √(<span class="frac"><span class="num">p<sub>φ</sub></span><span class="den">2</span></span>) Z</span> (<span class="math">e<sup>-t/T<sub>φ</sub></sup> ≡ 1 - p<sub>φ</sub></span>)</td><td>Diagonals unchanged (<span class="math">ρ<sub>11</sub></span> constant!); off-diagonals shrink cleanly by <span class="math">e<sup>-t/T<sub>φ</sub></sup></span>! <strong>Twin:</strong> Natural frequency drift de-syncing twin resonators.</td></tr></tbody></table>
+<p>Combine both physical mechanisms together to extract total measurable <strong>Transverse Coherence Time <span class="math">T<sub>2</sub></span></strong>:</p>
+<div class="math-block">ρ(t) = <span class="mat mat-2"><span>1 - ρ<sub>11</sub>(0)e<sup>-t/T<sub>1</sub></sup></span><span>ρ<sub>01</sub>(0)  e<sup>-t/(2T<sub>1</sub>)</sup>  e<sup>-t/T<sub>φ</sub></sup></span><span>ρ<sub>10</sub>(0)  e<sup>-t/(2T<sub>1</sub>)</sup>  e<sup>-t/T<sub>φ</sub></sup></span><span>ρ<sub>11</sub>(0)e<sup>-t/T<sub>1</sub></sup></span></span> ⇒ <span class="boxed-math"><span class="frac"><span class="num">1</span><span class="den">T<sub>2</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">2 T<sub>1</sub></span></span> + <span class="frac"><span class="num">1</span><span class="den">T<sub>φ</sub></span></span> ⇒ T<sub>2</sub> ≤ 2 T<sub>1</sub></span></div>
+<p>Verify trace conservation on <span class="math">T<sub>1</sub></span> Kraus matrices explicitly!</p>
+<div class="math-block">K<sub>0</sub>† K<sub>0</sub> + K<sub>1</sub>† K<sub>1</sub> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1-γ<sub>1</sub></span></span> + <span class="mat mat-2"><span>0</span><span>0</span><span>0</span><span>γ<sub>1</sub></span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = <strong>I</strong> ✓</div>
+<p>And notice that even with zero magnetic flux noise (<span class="math">T<sub>φ</sub> → ∞</span>), amplitude damping <em>still</em> halves coherence rate at <span class="math"><span class="frac"><span class="num">1</span><span class="den">2T<sub>1</sub></span></span></span> (giving ultimate speed ceiling <span class="math">T<sub>2</sub> ≤ 2T<sub>1</sub></span>)! Why <span class="math">2T<sub>1</sub></span> instead of <span class="math">T<sub>1</sub></span>? Because amplitude probability decays as <span class="math">e<sup>-t/T<sub>1</sub></sup></span> while wavefunction <em>amplitude</em> <span class="math">√(1-γ<sub>1</sub>) = e<sup>-t/(2T<sub>1</sub>)</sup></span> decays at half that exponent!</p>
+<div class="example-box"><p><strong>Worked Example 1 — Pure Dephasing (<span class="math">λ = 0.40</span>) &amp; Combined <span class="math">T<sub>1</sub> = 80 μs</span>, <span class="math">T<sub>2</sub> = 60 μs</span> Check:</strong></p>
+<ol><li><strong>Pure dephasing on <span class="math">| +⟩</span> (<span class="math">T<sub>1</sub> → ∞</span>, <span class="math">λ = e<sup>-t/T<sub>2</sub></sup> = 0.40</span>):</strong> <div class="math-block">ρ(t) = <span class="mat mat-2"><span>0.5</span><span>0.2</span><span>0.2</span><span>0.5</span></span></div>
+<p>Compute <strong>purity</strong> directly: <span class="math">Tr(ρ<sup>2</sup>) = (0.5<sup>2</sup> + 0.2<sup>2</sup>) + (0.2<sup>2</sup> + 0.5<sup>2</sup>) = 0.29 + 0.29 = <strong>0.58</strong></span> (Bloch radius <span class="math">r = <strong>0.40</strong></span>!). Compute <strong><span class="math">X</span>-basis probability</strong>: <span class="math">⟨ X⟩ = ρ<sub>01</sub> + ρ<sub>10</sub> = 0.2 + 0.2 = <strong>0.40</strong> ⇒ P(X=+) = <span class="frac"><span class="num">1+0.40</span><span class="den">2</span></span> = <strong>70%</strong></span>, <span class="math">P(X=-) = <strong>30%</strong></span>.</p></li><li><strong>Extracting pure dephasing time <span class="math">T<sub>φ</sub></span> on a real transmon chip (<span class="math">T<sub>1</sub> = 80 μs</span>, <span class="math">T<sub>2</sub> = 60 μs</span>):</strong> <div class="math-block"><span class="frac"><span class="num">1</span><span class="den">T<sub>φ</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">T<sub>2</sub></span></span> - <span class="frac"><span class="num">1</span><span class="den">2 T<sub>1</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">60</span></span> - <span class="frac"><span class="num">1</span><span class="den">160</span></span> = <span class="frac"><span class="num">8 - 3</span><span class="den">480</span></span> = <span class="frac"><span class="num">5</span><span class="den">480</span></span> μs<sup>-1</sup> ⇒ T<sub>φ</sub> = <strong>96 μs</strong></div>
+<p>Notice also <span class="math">ρ<sub>11</sub>(t)</span> starts at <span class="math">1</span> in <span class="math">| 1⟩</span>: after waiting <span class="math">t = 80 μs</span>, excited-state weight drops to <span class="math">e<sup>-1</sup> ≈ <strong>36.8%</strong></span>, while coherence off-diagonal starting in <span class="math">| +⟩</span> has ALREADY decayed faster to <span class="math">e<sup>-80/60</sup> = e<sup>-1.333</sup> ≈ <strong>26.4%</strong></span>!</p></li></ol></div>
+<hr class="notes-rule">
+<h2 id="sec-3-nisq-circuit-depth-limits-amp-quantum-error-correction-qec-overhead" class="notes-h2">3. NISQ Circuit Depth Limits &amp; Quantum Error Correction (QEC) Overhead</h2>
+<p>Before celebrating any quantum algorithm in Module 4, compute a strict hardware budget! Besides passive <span class="math">T<sub>1</sub>/T<sub>2</sub></span> idling decay, every physical gate carries pulse infidelity—and 2-qubit entangling gates (<span class="math">CNOT, CZ</span>) dominate error rates by <span class="math">5–10×</span> (<span class="math">ε<sub>2</sub> ≈ 0.002–0.01</span>, i.e., <span class="math">99.0%–99.8%</span> fidelity!).</p>
+<p>If a circuit executes <span class="math">N<sub>2Q</sub></span> two-qubit layers sequentially over total runtime <span class="math">t<sub>circ</sub></span> before measurement, independent survival fidelity decays exponentially:</p>
+<div class="math-block">F<sub>circuit</sub> ≈ (1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup> · e<sup>-t<sub>circ</sub> / T<sub>2</sub></sup> ≈ exp(-N<sub>2Q</sub> ε<sub>2</sub> - <span class="frac"><span class="num">t<sub>circ</sub></span><span class="den">T<sub>2</sub></span></span>)</div>
+<p>Check concrete NISQ fidelity numbers (<span class="math">ε<sub>2</sub> = 0.005</span>, i.e., <span class="math">99.5%</span> CNOT):</p>
+<ul><li><strong><span class="math">N<sub>2Q</sub> = 10</span> CNOTs:</strong> <span class="math">(0.995)<sup>10</sup> ≈ <strong>95.1%</strong></span> (usable NISQ signal).</li><li><strong><span class="math">N<sub>2Q</sub> = 200</span> CNOTs:</strong> <span class="math">(0.995)<sup>200</sup> ≈ <strong>36.7%</strong></span> (<span class="math">e<sup>-1</sup></span> — barely distinguishable signal!).</li><li><strong><span class="math">N<sub>2Q</sub> = 1,000</span> CNOTs:</strong> <span class="math">(0.995)<sup>1000</sup> ≈ <strong>0.67%</strong></span> (pure maximally mixed white noise!).</li></ul>
+<h3>3.1 How Quantum Error Correction (QEC) Bypasses No-Cloning: 3-Qubit Bit-Flip Code &amp; Surface Codes</h3>
+<p>Classical digital computers copy bits freely (<span class="math">0 → 000</span>, <span class="math">1 → 111</span>) and read majority vote directly. In quantum computing, <strong>No-Cloning</strong> forbids cloning <span class="math">α| 0⟩ + β| 1⟩ → (α| 0⟩ + β| 1⟩)<sup>⊗ 3</sup></span>, AND direct <span class="math">Z</span>-readout destroys superposition!</p>
+<p>How does QEC work without cloning or collapsing <span class="math">α, β</span>? <strong>Encode via CNOT entanglement</strong> and measure <strong>multi-qubit parity syndromes</strong> only!</p>
+<div class="example-box"><p><strong>Worked Example 2 — Tracing the 3-Qubit Bit-Flip Error-Correcting Code:</strong> Encode 1 logical qubit <span class="math">α| 0⟩ + β| 1⟩</span> across 3 physical data qubits using two CNOTs:</p>
+<div class="math-block">|ψ<sub>L</sub>⟩ = α| 000⟩ + β| 111⟩</div>
+<p>Notice this is entanglement, NOT 3 copies! Now measure <strong>ONLY pairwise parity checks</strong> (<span class="math">S<sub>1</sub> = Z<sub>1</sub> Z<sub>2</sub></span> and <span class="math">S<sub>2</sub> = Z<sub>2</sub> Z<sub>3</sub></span>) using ancilla qubits—never looking at <span class="math">Z<sub>1</sub></span> individually:</p>
+<table class="eng-table"><thead><tr><th>Physical Error Event</th><th>Corrupted Code State</th><th>Syndrome <span class="math">(S<sub>1</sub> = Z<sub>1</sub> Z<sub>2</sub>,  S<sub>2</sub> = Z<sub>2</sub> Z<sub>3</sub>)</span></th><th>Recovery Gate Applied</th></tr></thead><tbody><tr><td><strong>No error (<span class="math">I</span>)</strong></td><td><span class="math">α| 000⟩ + β| 111⟩</span></td><td><span class="math">(+1,  +1)</span></td><td>None (<span class="math">I</span>)</td></tr><tr><td><strong>Bit flip on Q1 (<span class="math">X<sub>1</sub></span>)</strong></td><td><span class="math">α| 100⟩ + β| 011⟩</span></td><td><span class="math">(-1,  +1)</span></td><td>Apply <span class="math">X<sub>1</sub> ⇒</span> restores <span class="math">α| 000⟩ + β| 111⟩</span>!</td></tr><tr><td><strong>Bit flip on Q2 (<span class="math">X<sub>2</sub></span>)</strong></td><td><span class="math">α| 010⟩ + β| 101⟩</span></td><td><span class="math">(-1,  -1)</span></td><td>Apply <span class="math">X<sub>2</sub> ⇒</span> restores <span class="math">|ψ<sub>L</sub>⟩</span>!</td></tr><tr><td><strong>Bit flip on Q3 (<span class="math">X<sub>3</sub></span>)</strong></td><td><span class="math">α| 001⟩ + β| 110⟩</span></td><td><span class="math">(+1,  -1)</span></td><td>Apply <span class="math">X<sub>3</sub> ⇒</span> restores <span class="math">|ψ<sub>L</sub>⟩</span>!</td></tr></tbody></table>
+<p><strong>Look at the magic:</strong> Measuring <span class="math">(S<sub>1</sub>, S<sub>2</sub>) = (-1, +1)</span> detects <em>which qubit flipped</em> while learning <strong>ZERO</strong> information about <span class="math">α</span> and <span class="math">β</span>, preserving coherent superposition untouched!</p></div>
+<p>Because real hardware suffers BOTH bit flips (<span class="math">X</span>) AND phase flips (<span class="math">Z</span>), practical fault-tolerant chips scale to <strong>distance-<span class="math">d</span> Surface Codes</strong> (like Shor's 9-qubit generalization tiled in 2D arrays):</p>
+<ul><li><strong>Threshold Condition:</strong> Error suppression kicks in ONLY once physical 2-qubit errors fall cleanly below <span class="math">ε<sub>thresh</sub> ≈ 0.5–1.0%</span> (Google's Willow 2024 milestone demonstrated below-threshold exponential error suppression!).</li><li><strong>Honest Overhead:</strong> Protecting <span class="math">1</span> logical qubit to <span class="math">∼ 10<sup>-10</sup></span> logical error per cycle typically consumes <strong><span class="math">∼ 2 d<sup>2</sup></span> data + ancilla qubits (<span class="math">100</span> to <span class="math">1,000+</span> physical qubits per logical qubit!)</strong>, PLUS massive classical FPGA decoders solving syndrome matching in real time (<span class="math">&lt; 1 μs</span> per round) and <span class="math">T</span>-gate magic-state distillation factories!</li></ul>
+<hr class="notes-rule">
+<h2 id="sec-4-physics-integrity-check-why-textbook-fea-still-dominates-industrial-meshes" class="notes-h2">4. Physics Integrity Check: Why Textbook FEA Still Dominates Industrial Meshes</h2>
+<table class="eng-table"><thead><tr><th>Reality Metric</th><th>Raw NISQ Hardware (Today)</th><th>Fault-Tolerant QEC Target</th><th>Classical Sparse FEA (CHOLMOD / PCG)</th></tr></thead><tbody><tr><td><strong>Gate Precision / Decoherence</strong></td><td><span class="math">0.1–1%</span> per 2Q gate; <span class="math">μs–ms</span> <span class="math">T<sub>1</sub>/T<sub>2</sub></span></td><td>Suppressed exponentially at <span class="math">10<sup>2</sup>–10<sup>3</sup>×</span> qubit cost</td><td>64-bit IEEE float (<span class="math">∼ 10<sup>-16</sup></span> rounding, zero decoherence!)</td></tr><tr><td><strong>Max Usable Circuit Depth</strong></td><td>Tens to low hundreds of 2Q layers</td><td>Millions of gates once scaled (<span class="math">10<sup>5</sup>–10<sup>6</sup></span> physical qubits)</td><td>Billions of sequential FLOPs reproducibly</td></tr><tr><td><strong>Engineering Takeaway</strong></td><td>Ideal for small experiments &amp; algorithm research</td><td>Long-term fault-tolerant roadmap</td><td>Unmatched standard for CAD &amp; industrial PDEs</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-5-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">5. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Range / Bound</th><th>Physical &amp; Mechanical Twin</th></tr></thead><tbody><tr><td>Density matrix &amp; Pauli vector</td><td><span class="math">ρ = ∑<sub>k</sub> p<sub>k</sub>|ψ<sub>k</sub>⟩⟨ψ<sub>k</sub>| = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(I + <strong>r</strong>·σ⃗)</span></td><td><span class="math">Tr(ρ) = 1</span>, <span class="math">r ≤ 1</span></td><td>Ensemble statistical cloud inside Bloch ball</td></tr><tr><td>Purity &amp; Mixedness</td><td><span class="math">Tr(ρ<sup>2</sup>) = <span class="frac"><span class="num">1+r<sup>2</sup></span><span class="den">2</span></span></span></td><td><span class="math">1</span> (pure) <span class="math">→ <span class="frac"><span class="num">1</span><span class="den">2</span></span></span> (maximally mixed)</td><td>Coherent wave (<span class="math">1</span>) vs thermal noise (<span class="math">1/2</span>)</td></tr><tr><td>Partial trace of <span class="math">|Φ<sup>+</sup>⟩</span></td><td><span class="math">ρ<sub>A</sub> = Tr<sub>B</sub>(|Φ<sup>+</sup>⟩⟨Φ<sup>+</sup>|) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>I</span></td><td><span class="math">r<sub>A</sub> = 0</span> even when <span class="math">AB</span> is pure</td><td>Coupled oscillator marginal chaos when unseen</td></tr><tr><td>Kraus CPTP map</td><td><span class="math">E(ρ) = ∑<sub>k</sub> K<sub>k</sub>ρ K<sub>k</sub>†</span>, <span class="math">∑ K<sub>k</sub>† K<sub>k</sub> = I</span></td><td>Always positive &amp; trace-<span class="math">1</span></td><td>Generalized noisy environmental channel</td></tr><tr><td>Coherence speed limit</td><td><span class="math"><span class="frac"><span class="num">1</span><span class="den">T<sub>2</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">2 T<sub>1</sub></span></span> + <span class="frac"><span class="num">1</span><span class="den">T<sub>φ</sub></span></span></span></td><td><span class="math">T<sub>2</sub> ≤ 2 T<sub>1</sub></span> strictly!</td><td>Viscous amplitude decay (<span class="math">T<sub>1</sub></span>) + freq jitter (<span class="math">T<sub>φ</sub></span>)</td></tr><tr><td>NISQ survival fidelity</td><td><span class="math">F<sub>circ</sub> ≈ (1 - ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup> e<sup>-t/T<sub>2</sub></sup></span></td><td>Decays exponentially in depth</td><td>Analog circuit stage-by-stage SNR loss</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-6-common-misconceptions-amp-engineering-pitfalls" class="notes-h2">6. Common Misconceptions &amp; Engineering Pitfalls</h2>
+<table class="eng-table"><thead><tr><th>Misconception</th><th>Why It Fails</th><th>Correct Quantum Principle</th></tr></thead><tbody><tr><td><em>"<span class="math">ρ<sub>mix</sub> = diag(0.5, 0.5)</span> is the same state as <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span>."</em></td><td>Both have <span class="math">50/50</span> <span class="math">Z</span>-weights, but <span class="math">| +⟩</span> gives <span class="math">100%</span> in <span class="math">X</span> while <span class="math">ρ<sub>mix</sub></span> gives <span class="math">50/50</span> in ALL bases!</td><td>Off-diagonal <span class="math">ρ<sub>01</sub></span> holds coherence; purity distinguishes <span class="math">Tr(ρ<sub>+</sub><sup>2</sup>)=1</span> from <span class="math">Tr(ρ<sub>mix</sub><sup>2</sup>)=0.5</span>.</td></tr><tr><td><em>"Pure dephasing <span class="math">T<sub>2</sub></span> loses energy into the cryostat just like <span class="math">T<sub>1</sub></span>."</em></td><td>Phase jitter randomizes clock angle <span class="math">φ</span> around <span class="math">Z</span> without lowering excited-state weight <span class="math">ρ<sub>11</sub></span>.</td><td><span class="math">T<sub>1</sub></span> dumps energy (<span class="math">| 1⟩ → | 0⟩</span>); pure <span class="math">T<sub>φ</sub></span> shrinks <span class="math">(x, y)</span> horizontally at constant <span class="math">z</span>!</td></tr><tr><td><em>"Qubit errors can be fixed by wiring 3 backup qubits with CNOT clones."</em></td><td>No-Cloning forbids duplicating arbitrary <span class="math">α| 0⟩ + β| 1⟩</span> cleanly!</td><td>QEC uses <strong>entangled syndrome parity checks</strong> (<span class="math">Z<sub>1</sub> Z<sub>2</sub>, Z<sub>2</sub> Z<sub>3</sub></span>) rather than state cloning.</td></tr><tr><td><em>"Adding one physical redundancy qubit turns a noisy qubit error-free."</em></td><td>Real surface codes need physical errors below <span class="math">∼ 1%</span> threshold AND <span class="math">10<sup>2</sup>–10<sup>3</sup>+</span> physical qubits per logical qubit!</td><td>Error suppression works only below threshold and pays steep space-time qubit overhead.</td></tr></tbody></table>
+<hr class="notes-rule">
+<h2 id="sec-7-self-check-practice-problems-worked-step-by-step" class="notes-h2">7. Self-Check Practice Problems (Worked Step-by-Step)</h2>
+<h3>Problem 1 — Density Matrix of an Unbalanced Mixed Ensemble &amp; Bloch Radius</h3>
+<p>A microwave pulse controller accidentally prepares <span class="math">| 0⟩</span> with classical probability <span class="math">p<sub>0</sub> = 0.70</span> and <span class="math">| +⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ + | 1⟩)</span> with classical probability <span class="math">p<sub>1</sub> = 0.30</span> (incoherent statistical mixture!).</p>
+<ol><li>Write out the exact <span class="math">2× 2</span> density matrix <span class="math">ρ = 0.70| 0⟩⟨ 0| + 0.30| +⟩⟨ +|</span>.</li><li>Compute purity <span class="math">Tr(ρ<sup>2</sup>)</span>, Bloch coordinates <span class="math">(x, y, z) = (Tr(ρ X), Tr(ρ Y), Tr(ρ Z))</span>, and radius <span class="math">r = √(x<sup>2</sup>+y<sup>2</sup>+z<sup>2</sup>)</span> inside the Bloch ball!</li><li>Compare <span class="math">ρ</span> against the <em>coherent</em> superposition <span class="math">|ψ⟩ ∝ 0.70| 0⟩ + 0.30| +⟩</span>—do they have the same <span class="math">Z</span>-probabilities?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Construct <span class="math">ρ</span> explicitly:</strong> Recall <span class="math">| 0⟩⟨ 0| = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span></span> and <span class="math">| +⟩⟨ +| = <span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span></span>: <div class="math-block">ρ = 0.70<span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>0</span></span> + 0.30<span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span> = <span class="mat mat-2"><span>0.85</span><span>0.15</span><span>0.15</span><span>0.15</span></span></div></li><li><strong>Purity &amp; Bloch vector:</strong> <ul><li>Square <span class="math">ρ</span>: top-left <span class="math">= 0.85<sup>2</sup> + 0.15<sup>2</sup> = 0.7225 + 0.0225 = 0.745</span>; bottom-right <span class="math">= 0.15<sup>2</sup> + 0.15<sup>2</sup> = 0.045</span>: <div class="math-block">Tr(ρ<sup>2</sup>) = 0.745 + 0.045 = <strong>0.790</strong> &lt; 1    (genuinely mixed!)</div></li><li>Bloch coordinates: <span class="math">x = 2 Re(ρ<sub>01</sub>) = <strong>0.30</strong></span>, <span class="math">   y = 2 Im(ρ<sub>10</sub>) = <strong>0</strong></span>, <span class="math">   z = ρ<sub>00</sub> - ρ<sub>11</sub> = 0.85 - 0.15 = <strong>0.70</strong></span>.</li><li>Radius check: <span class="math">r = √(0.30<sup>2</sup> + 0.70<sup>2</sup>) = √(0.09 + 0.49) = √(0.58) ≈ <strong>0.7616</strong> &lt; 1</span>, confirming <span class="math"><span class="frac"><span class="num">1 + r<sup>2</sup></span><span class="den">2</span></span> = <span class="frac"><span class="num">1 + 0.58</span><span class="den">2</span></span> = <strong>0.790</strong> ✓</span>!</li></ul></li><li><strong>Coherent vs. incoherent check:</strong> Even before squaring/normalizing coherent superposition <span class="math">(0.70 + 0.30/√2)| 0⟩ + (0.30/√2)| 1⟩</span>, that coherent sum creates an interference cross-term raising <span class="math">P(0)</span> all the way to <span class="math">≈ 94.8%</span> (instead of <span class="math">85%</span>) and purity <span class="math">1.00</span> (<span class="math">r = 1</span>)!</li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 2 — Amplitude Damping Kraus Evolution from <span class="math">| +⟩</span> (<span class="math">T<sub>1</sub></span> Decay)</h3>
+<p>Prepare a clean superposition <span class="math">| +⟩</span> (<span class="math">ρ(0) = <span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span></span>) and wait for one <span class="math">T<sub>1</sub></span> relaxation constant (<span class="math">t = T<sub>1</sub></span>, assuming negligible pure dephasing <span class="math">T<sub>φ</sub> → ∞</span>), so damping fraction <span class="math">γ<sub>1</sub> = 1 - e<sup>-1</sup> ≈ 0.6321</span> and <span class="math">√(1-γ<sub>1</sub>) = e<sup>-1/2</sup> ≈ 0.6065</span>.</p>
+<ol><li>Compute <span class="math">ρ(T<sub>1</sub>) = K<sub>0</sub>ρ(0)K<sub>0</sub>† + K<sub>1</sub>ρ(0)K<sub>1</sub>†</span> explicitly using <span class="math">K<sub>0</sub> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>e<sup>-1/2</sup></span></span></span> and <span class="math">K<sub>1</sub> = <span class="mat mat-2"><span>0</span><span>√(γ<sub>1</sub>)</span><span>0</span><span>0</span></span></span>.</li><li>Find the exact new Bloch vector <span class="math">(x, y, z)</span>, Bloch radius <span class="math">r</span>, and verify why off-diagonal <span class="math">ρ<sub>01</sub></span> shrank as <span class="math">e<sup>-1/2</sup></span> (<span class="math">0.6065</span>) while excited weight <span class="math">ρ<sub>11</sub></span> shrank faster as <span class="math">e<sup>-1</sup></span> (<span class="math">0.3679</span>)!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Evaluate Kraus sum directly:</strong> <ul><li>First term: <span class="math">K<sub>0</sub>ρ(0)K<sub>0</sub>† = <span class="mat mat-2"><span>0.5</span><span>0.5 e<sup>-1/2</sup></span><span>0.5 e<sup>-1/2</sup></span><span>0.5 e<sup>-1</sup></span></span> ≈ <span class="mat mat-2"><span>0.5000</span><span>0.3033</span><span>0.3033</span><span>0.1839</span></span></span>.</li><li>Second term: <span class="math">K<sub>1</sub>ρ(0)K<sub>1</sub>† = <span class="mat mat-2"><span>0</span><span>√(γ<sub>1</sub>)</span><span>0</span><span>0</span></span><span class="mat mat-2"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span><span class="mat mat-2"><span>0</span><span>0</span><span>√(γ<sub>1</sub>)</span><span>0</span></span> = <span class="mat mat-2"><span>0.5γ<sub>1</sub></span><span>0</span><span>0</span><span>0</span></span> ≈ <span class="mat mat-2"><span>0.3161</span><span>0</span><span>0</span><span>0</span></span></span>.</li><li>Sum (<span class="math">Tr = 0.8161 + 0.1839 = 1.0000 ✓</span>): <div class="math-block">ρ(T<sub>1</sub>) = <span class="mat mat-2"><span>0.8161</span><span>0.3033</span><span>0.3033</span><span>0.1839</span></span></div></li></ul></li><li><strong>Bloch coordinates &amp; asymmetric decay speed:</strong> <div class="math-block">x = 2(0.3033) = <strong>0.6065</strong> = e<sup>-1/2</sup>,      y = 0,      z = 0.8161 - 0.1839 = <strong>0.6321</strong> = 1 - e<sup>-1</sup></div>
+<div class="math-block">r = √(0.6065<sup>2</sup> + 0.6321<sup>2</sup>) = √(0.3679 + 0.3996) ≈ <strong>0.876</strong> &lt; 1</div>
+<p>As energy drains toward North Pole <span class="math">| 0⟩</span> (<span class="math">z</span> climbs from <span class="math">0 → +0.632</span>), amplitude damping moves the qubit inside the Bloch ball along the exact <strong>factor <span class="math">e<sup>-t/(2T<sub>1</sub>)</sup></span></strong> off-diagonally!</p></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 3 — Circuit Depth Budget &amp; Echoed Error Threshold Comparison</h3>
+<p>You want to run an engineering variational circuit containing <span class="math">N<sub>2Q</sub> = 120</span> two-qubit CNOT gates sequentially, where each CNOT takes <span class="math">t<sub>CNOT</sub> = 200 ns</span> (<span class="math">0.2 μs</span>). Compare two real hardware generations:</p>
+<ul><li><strong>Processor A:</strong> <span class="math">ε<sub>2</sub> = 0.010</span> (<span class="math">99.0%</span> CNOT fidelity), <span class="math">T<sub>2</sub> = 30 μs</span>.</li><li><strong>Processor B:</strong> <span class="math">ε<sub>2</sub> = 0.002</span> (<span class="math">99.8%</span> CNOT fidelity), <span class="math">T<sub>2</sub> = 150 μs</span>.</li></ul>
+<p>Estimate total runtime <span class="math">t<sub>circ</sub></span> and expected zero-error circuit survival <span class="math">F<sub>circ</sub> ≈ (1-ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup> e<sup>-t<sub>circ</sub>/T<sub>2</sub></sup></span> for both processors!</p>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Circuit runtime:</strong> <span class="math">t<sub>circ</sub> = 120 × 0.2 μs = <strong>24.0 μs</strong></span>.</li><li><strong>Processor A (<span class="math">99.0%</span> CNOT, <span class="math">T<sub>2</sub> = 30 μs</span>):</strong> <ul><li>Gate survival: <span class="math">(0.990)<sup>120</sup> ≈ e<sup>-1.206</sup> ≈ 0.299</span>.</li><li>Decoherence survival: <span class="math">e<sup>-24/30</sup> = e<sup>-0.80</sup> ≈ 0.449</span>.</li><li>Combined fidelity: <span class="math">F<sub>A</sub> ≈ 0.299 × 0.449 ≈ <strong>13.4%</strong></span> (noise dominates signal!).</li></ul></li><li><strong>Processor B (<span class="math">99.8%</span> CNOT, <span class="math">T<sub>2</sub> = 150 μs</span>):</strong> <ul><li>Gate survival: <span class="math">(0.998)<sup>120</sup> ≈ e<sup>-0.240</sup> ≈ 0.786</span>.</li><li>Decoherence survival: <span class="math">e<sup>-24/150</sup> = e<sup>-0.16</sup> ≈ 0.852</span>.</li><li>Combined fidelity: <span class="math">F<sub>B</sub> ≈ 0.786 × 0.852 ≈ <strong>67.0%</strong></span> (over <span class="math">5×</span> higher usable signal cleanly from improving CNOT infidelity and <span class="math">T<sub>2</sub></span> together!).</li></ul></li></ol></div></details>
+<hr class="notes-rule">
+<h3>Problem 4 — Diagnosing Corrupted 3-Qubit Syndrome Measurements</h3>
+<p>Suppose logical state <span class="math">|ψ<sub>L</sub>⟩ = <span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 000⟩ + <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 111⟩</span> experiences a noisy bit-flip channel that triggers an <span class="math">X<sub>2</sub></span> error on Qubit 2.</p>
+<ol><li>Write the bit-flipped state <span class="math">X<sub>2</sub>|ψ<sub>L</sub>⟩</span> and verify explicitly that syndrome check <span class="math">S<sub>1</sub> = Z<sub>1</sub> Z<sub>2</sub></span> and <span class="math">S<sub>2</sub> = Z<sub>2</sub> Z<sub>3</sub></span> both measure <strong><span class="math">-1</span></strong> deterministically on <em>both</em> branches of <span class="math">X<sub>2</sub>|ψ<sub>L</sub>⟩</span> without collapsing <span class="math"><span class="frac"><span class="num">√3</span><span class="den">2</span></span></span> or <span class="math"><span class="frac"><span class="num">i</span><span class="den">2</span></span></span>!</li><li>Why does this 3-qubit code STILL fail against a single <strong><span class="math">Z<sub>2</sub></span> phase flip</strong> error (<span class="math">Z<sub>2</sub>|ψ<sub>L</sub>⟩ = <span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 000⟩ - <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 111⟩</span>)?</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Syndrome invariance across superposition branches:</strong> <div class="math-block">X<sub>2</sub>|ψ<sub>L</sub>⟩ = <span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 010⟩ + <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 101⟩</div>
+<p>Check <span class="math">S<sub>1</sub> = Z<sub>1</sub> Z<sub>2</sub></span> and <span class="math">S<sub>2</sub> = Z<sub>2</sub> Z<sub>3</sub></span> on each branch separately:</p>
+<ul><li>Branch <span class="math">| 010⟩</span>: <span class="math">Z<sub>1</sub> Z<sub>2</sub> → (+1)(-1) = <strong>-1</strong></span>; <span class="math">Z<sub>2</sub> Z<sub>3</sub> → (-1)(+1) = <strong>-1</strong></span>.</li><li>Branch <span class="math">| 101⟩</span>: <span class="math">Z<sub>1</sub> Z<sub>2</sub> → (-1)(+1) = <strong>-1</strong></span>; <span class="math">Z<sub>2</sub> Z<sub>3</sub> → (+1)(-1) = <strong>-1</strong></span>.</li></ul>
+<p>Because BOTH branches share the exact identical syndrome eigenvalues <span class="math">(-1, -1)</span>, projecting onto <span class="math">(S<sub>1</sub>=-1, S<sub>2</sub>=-1)</span> leaves relative amplitudes <span class="math"><span class="frac"><span class="num">√3</span><span class="den">2</span></span></span> and <span class="math"><span class="frac"><span class="num">i</span><span class="den">2</span></span></span> <span class="math">100%</span> intact! Applying recovery <span class="math">X<sub>2</sub></span> restores <span class="math"><span class="frac"><span class="num">√3</span><span class="den">2</span></span>| 000⟩ + <span class="frac"><span class="num">i</span><span class="den">2</span></span>| 111⟩</span> cleanly!</p></li><li><strong>Blindness to single phase errors (<span class="math">Z<sub>2</sub></span>):</strong> Because <span class="math">Z</span> acts diagonally in the computational basis (<span class="math">| 000⟩ → +| 000⟩</span>, <span class="math">| 111⟩ → -| 111⟩</span>), parity operators <span class="math">Z<sub>1</sub> Z<sub>2</sub></span> and <span class="math">Z<sub>2</sub> Z<sub>3</sub></span> commute with <span class="math">Z<sub>2</sub></span> and report <span class="math">(+1, +1)</span> ("No error!")—meaning <span class="math">Z<sub>1</sub>, Z<sub>2</sub>, Z<sub>3</sub></span> all act identically as an undetectable logical phase error <span class="math"><span style="text-decoration:overline;">Z</span></span>! Fixing both <span class="math">X</span> AND <span class="math">Z</span> errors requires concatenation into Shor's 9-qubit code or topological 2D Surface Codes!</li></ol></div></details>
+<hr class="notes-rule">
+<h2 id="sec-8-summary-amp-bridge-forward-to-lesson-3-4-quantum-random-walks-amp-diffusive-transport" class="notes-h2">8. Summary &amp; Bridge Forward to Lesson 3.4 (Quantum Random Walks &amp; Diffusive Transport)</h2>
+<ul><li><strong>Mixed States &amp; Decoherence:</strong> Real hardware states occupy the interior of the Bloch ball (<span class="math">ρ</span>, <span class="math">Tr(ρ<sup>2</sup>) = <span class="frac"><span class="num">1+r<sup>2</sup></span><span class="den">2</span></span> ≤ 1</span>) under <span class="math">T<sub>1</sub></span> relaxation, <span class="math">T<sub>φ</sub></span> dephasing (<span class="math">T<sub>2</sub> ≤ 2T<sub>1</sub></span>), and gate errors <span class="math">(1-ε<sub>2</sub>)<sup>N<sub>2Q</sub></sup></span>.</li><li><strong>QEC Reality:</strong> Bypassing No-Cloning via non-destructive syndrome parity checks rescues fidelity below <span class="math">∼ 1%</span> error threshold at <span class="math">10<sup>2</sup>–10<sup>3</sup>×</span> physical-qubit overhead.</li><li><strong>Verify Live &amp; Next Lesson:</strong> Test the interactive <span class="math">T<sub>1</sub>/T<sub>2</sub></span> Bloch-shrinkage and 3-qubit syndrome decoder in <code>web/lesson_07.html</code>, then close Module 3 with <strong>Lesson 3.4 (<code>lesson_08.html</code> + Project 2) — Quantum Random Walks vs. Classical 1D Heat Diffusion</strong>!</li></ul>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-strip" id="caption-strip">
+    <div class="caption-strip-inner">
+      <span class="caption-source" id="caption-source">Slide 1 / 14</span>
+      <span class="caption-text" id="caption-text">Click "Play Full Narrated Lesson" above to begin!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ITEMS = [
+  {
+    "id": "slide-01",
+    "kind": "slide",
+    "shortLabel": "1. Welcome",
+    "subtitle": "Module 3, Lesson 3 · Real Qubits Meet Thermal Noise",
+    "audioSrc": "audio/l07_slide_01.mp3",
+    "narration": "Welcome to Lesson 3 of Module 3! Perfect unitary gates only exist inside closed isolation chambers. Real quantum hardware leaks energy and phase like structural damping—so today we learn density matrices, T1 versus T2, and NISQ depth limits!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Noise, Decoherence &amp; NISQ Hardware Reality</h3>\n              <p style=\"margin:0; color:var(--teal); font-weight:700;\">From Lossless Gates to Viscous Damping, T₁/T₂ &amp; QEC Overhead</p>\n              <div class=\"mini-card\"><strong>Plain-English Decoder:</strong><ul style=\"margin:0.35rem 0 0 0;\">\n                <li><strong>Density Matrix ρ:</strong> 2×2 table tracking probabilities (diagonal) + interference coherence (off-diagonal).</li>\n                <li><strong>T₁ Relaxation:</strong> Energy leaks |1⟩ → |0⟩ like a structural dashpot.</li>\n                <li><strong>T₂ Dephasing:</strong> Clock phases wobble until interference dies (T₂ ≤ 2T₁).</li>\n              </ul></div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 3.3 Three Pillars: Density Matrix Purity, T1 vs T2 Timescales, NISQ Depth vs QEC\">\n      <rect x=\"6\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n      <text x=\"60\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">1. Matrix ρ</text>\n      <rect x=\"26\" y=\"48\" width=\"68\" height=\"44\" rx=\"5\" fill=\"#ffffff\" stroke=\"#0f4c81\"/>\n      <text x=\"60\" y=\"67\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f4c81\">0.5  |  λ/2</text>\n      <text x=\"60\" y=\"83\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f766e\">λ/2  |  0.5</text>\n      <text x=\"60\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">Tr(ρ²) ≤ 1</text>\n      <text x=\"60\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Pure = 1.00</text>\n      <text x=\"60\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">Coin mix = 0.50</text>\n\n      <rect x=\"126\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">2. T₁ &amp; T₂</text>\n      <circle cx=\"180\" cy=\"70\" r=\"22\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n      <line x1=\"180\" y1=\"84\" x2=\"180\" y2=\"54\" stroke=\"#0f4c81\" stroke-width=\"2.2\"/>\n      <line x1=\"166\" y1=\"70\" x2=\"194\" y2=\"70\" stroke=\"#b45309\" stroke-dasharray=\"3 2\" stroke-width=\"2\"/>\n      <text x=\"180\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">T₂ ≤ 2 T₁</text>\n      <text x=\"180\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">T₁ = energy loss</text>\n      <text x=\"180\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">T₂ = clock wobble</text>\n\n      <rect x=\"246\" y=\"10\" width=\"108\" height=\"162\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"300\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">3. Depth Limit</text>\n      <rect x=\"262\" y=\"52\" width=\"16\" height=\"36\" rx=\"2\" fill=\"#047857\"/>\n      <rect x=\"284\" y=\"66\" width=\"16\" height=\"22\" rx=\"2\" fill=\"#b45309\"/>\n      <rect x=\"306\" y=\"80\" width=\"16\" height=\"8\" rx=\"2\" fill=\"#b91c1c\"/>\n      <text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f172a\">F = (1 − p)^D</text>\n      <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">D=1000 ⇒ 0.7%</text>\n      <text x=\"300\" y=\"155\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">QEC needs 10³×!</text>\n      <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#475569\">Quantifying hardware noise before assuming ideal fault-tolerant speedups</text>\n    </svg><div class=\"svg-caption\">Real NISQ qubits lose coherence exponentially with circuit depth</div></div></div>"
+  },
+  {
+    "id": "slide-02",
+    "kind": "slide",
+    "shortLabel": "2. Density ρ & Tr(ρ²)",
+    "subtitle": "Worked Example 0 · Pure |+⟩ vs. Classical 50/50 Coin",
+    "audioSrc": "audio/l07_slide_02.mp3",
+    "narration": "Compare pure ket plus against a fifty-fifty classical coin! Both read fifty percent zero and fifty percent one in Z. Put them inside a two-by-two density matrix rho: diagonal slots hold probabilities, while off-diagonal slots hold quantum coherence! Pure ket plus has purity one, while a dead coin drops to zero point five!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 1: Density Matrix ρ &amp; Purity Tr(ρ²)</h3>\n              <p style=\"margin:0;\">Sum of diagonal entries is <code>Tr(M) = M₀₀ + M₁₁</code>. Compare two 50/50 Z-states:</p>\n              <div class=\"math-block\">\n                • <strong>Pure |+⟩⟨+| = (1/√2)[1;1]·(1/√2)[1,1]:</strong> ρ = <span class=\"mat mat-2\"><span>0.5</span><span>0.5</span><span>0.5</span><span>0.5</span></span> ⇒ Tr(ρ²) = <strong>1.00</strong><br>\n                • <strong>Coin Mix 0.5|0⟩⟨0|+0.5|1⟩⟨1|:</strong> ρ = <span class=\"mat mat-2\"><span>0.5</span><span>0</span><span>0</span><span>0.5</span></span> ⇒ ρ² = <span class=\"mat mat-2\"><span>0.25</span><span>0</span><span>0</span><span>0.25</span></span> ⇒ Tr(ρ²) = <strong>0.50</strong>\n              </div>\n              <p style=\"margin:0;\">Zero off-diagonals = zero X-basis interference!</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Comparing Pure |+> vs Mixed Coin Density Matrix Tr(rho^2)\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">Pure Superposition |+⟩</text>\n      <rect x=\"24\" y=\"48\" width=\"134\" height=\"58\" rx=\"7\" fill=\"#ffffff\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"71\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">ρ = [[0.5, 0.5],</text>\n      <text x=\"91\" y=\"91\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">[0.5, 0.5]]</text>\n      <text x=\"91\" y=\"134\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Off-diag = 0.5 (Coherent!)</text>\n      <text x=\"91\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Tr(ρ²) = 0.5 + 0.5 = 1.00</text>\n      <text x=\"91\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">P(+) = 100% (r = 1.00)</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">Scrambled 50/50 Coin</text>\n      <rect x=\"202\" y=\"48\" width=\"134\" height=\"58\" rx=\"7\" fill=\"#ffffff\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"71\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">ρ = [[0.5, 0.0],</text>\n      <text x=\"269\" y=\"91\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">[0.0, 0.5]]</text>\n      <text x=\"269\" y=\"134\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Off-diag = 0.0 (Dead!)</text>\n      <text x=\"269\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">Tr(ρ²) = 0.25 + 0.25 = 0.50</text>\n      <text x=\"269\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" fill=\"#991b1b\">P(+) = 50% (r = 0.00)</text>\n    </svg><div class=\"svg-caption\">Off-diagonal entries store quantum coherence visible in X and Y checks</div></div></div>"
+  },
+  {
+    "id": "slide-03",
+    "kind": "slide",
+    "shortLabel": "3. Partial Dephase",
+    "subtitle": "Worked Example 1 · Purity & Visibility at λ = 0.40",
+    "audioSrc": "audio/l07_slide_03.mp3",
+    "narration": "Let's test partial phase wobble right in between! When coherence shrinks to forty percent, rho has zero point two on the off-diagonals. Square rho and sum the diagonal: purity equals zero point five eight, and X-basis visibility drops from one hundred percent down to seventy percent!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 1: Partial Dephasing (λ = 0.40, d = 0.60)</h3>\n              <p style=\"margin:0;\">Take ρ = <span class=\"mat mat-2\"><span>0.5</span><span>0.2</span><span>0.2</span><span>0.5</span></span> (since 0.5 × 0.40 = 0.2):</p>\n              <div class=\"math-block\">\n                1) Top-left of ρ²: (0.5)² + (0.2)² = 0.29 ⇒ <strong>Tr(ρ²) = 0.29 + 0.29 = 0.58</strong><br>\n                2) ρ·X = <span class=\"mat mat-2\"><span>0.2</span><span>0.5</span><span>0.5</span><span>0.2</span></span> ⇒ ⟨X⟩ = Tr(ρX) = <strong>0.40</strong><br>\n                3) Since ⟨X⟩ = P(+)−(1−P(+)) = 2P(+)−1 ⇒ P(+) = (1+0.40)/2 = <strong>70%</strong>!\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Worked Example 1 Partially Dephased Purity and X Visibility\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"58\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Dephased Qubit at λ = 0.40: ρ = [[0.5, 0.2], [0.2, 0.5]]</text>\n      <text x=\"180\" y=\"50\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Coherence factor λ = 0.40 (i.e. d = 60% dephased: 0.5 × 0.40 = 0.2)</text>\n\n      <rect x=\"8\" y=\"78\" width=\"166\" height=\"132\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"91\" y=\"99\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">1. Purity Tr(ρ²)</text>\n      <text x=\"91\" y=\"126\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">(0.5² + 0.2²) = 0.29</text>\n      <text x=\"91\" y=\"148\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Trace = 0.29 + 0.29</text>\n      <text x=\"91\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Tr(ρ²) = 0.58 ✓</text>\n\n      <rect x=\"186\" y=\"78\" width=\"166\" height=\"132\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"99\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b45309\">2. X-Basis Signal ⟨X⟩</text>\n      <text x=\"269\" y=\"126\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">⟨X⟩ = 0.2 + 0.2 = 0.40</text>\n      <text x=\"269\" y=\"148\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">P(+) = (1 + 0.40)/2</text>\n      <text x=\"269\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">P(+) drops 100% → 70%!</text>\n    </svg><div class=\"svg-caption\">Dephasing shrinks Bloch radius and washes out interference peaks</div></div></div>"
+  },
+  {
+    "id": "slide-04",
+    "kind": "slide",
+    "shortLabel": "4. T₁ vs T₂ Law",
+    "subtitle": "Mechanical Bridge · Dashpots, Frequency Drift & T₂ ≤ 2T₁",
+    "audioSrc": "audio/l07_slide_04.mp3",
+    "narration": "Meet nature's two noise channels! T-one relaxes excited one states back to zero—just like a mechanical dashpot draining energy as heat. T-two dephasing wobbles clock angles horizontally, bounded always by T-two less than or equal to two times T-one!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Bridge 1: Relaxation T₁ vs. Dephasing T₂</h3>\n              <div class=\"math-block\">1 / T₂ = 1 / (2 T₁) + 1 / T<sub>φ</sub> &nbsp;&nbsp;⇒&nbsp;&nbsp; <strong>T₂ ≤ 2 T₁ always!</strong></div>\n              <ul>\n                <li><strong>T₁ (Amplitude Damping):</strong> Probability |1⟩ decays at rate 1/T₁ (so square-root amplitude/coherence decays at half rate <strong>1/(2T₁)</strong>!).</li>\n                <li><strong>T_φ (Pure Dephasing):</strong> Thermal jitter scrambles clock speed horizontally inside equator!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"T1 Energy Relaxation vs T2 Pure Dephasing Mechanical Analogy\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">T₁ = Energy Damping</text>\n      <text x=\"91\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">|1⟩ decays down to |0⟩</text>\n      <text x=\"91\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">ME Counterpart:</text>\n      <text x=\"91\" y=\"108\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Viscous Dashpot ζ</text>\n      <text x=\"91\" y=\"128\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">(Amplitude leaks to heat)</text>\n      <rect x=\"26\" y=\"152\" width=\"130\" height=\"36\" rx=\"7\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"174\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">Moves Z toward +1</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">T₂ = Phase Scrambling</text>\n      <text x=\"269\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">Kills |+⟩ ↔ |−⟩ phase</text>\n      <text x=\"269\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">ME Counterpart:</text>\n      <text x=\"269\" y=\"108\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">Thermal Clock Jitter</text>\n      <text x=\"269\" y=\"128\" text-anchor=\"middle\" font-size=\"9.8\" fill=\"#475569\">(Frequency drifts apart!)</text>\n      <rect x=\"196\" y=\"152\" width=\"146\" height=\"36\" rx=\"7\" fill=\"#b45309\"/>\n      <text x=\"269\" y=\"174\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"700\" fill=\"#ffffff\">1/T₂ = 1/(2T₁) + 1/T_φ</text>\n    </svg><div class=\"svg-caption\">Every energy leak T₁ also destroys superposition phase, capping T₂ at 2T₁</div></div></div>"
+  },
+  {
+    "id": "slide-05",
+    "kind": "video",
+    "clipIndex": 1,
+    "shortLabel": "5. 🎬 Video: T₁ & T₂",
+    "subtitle": "Conceptual Video Checkpoint 1 · T₁ Drift vs. T₂ Equator Shrink (8s)",
+    "takeaway": "Conceptual visualization: T1 pulls states vertically back toward |0> like a viscous damper, while T2 scrambles phase horizontally toward the center axis.",
+    "narration": "T-one leaks energy vertically back to zero like a structural damper! Meanwhile, T-two scrambles clock phases, shrinking the equator straight into a classical coin flip!"
+  },
+  {
+    "id": "slide-06",
+    "kind": "slide",
+    "shortLabel": "6. Depth (1 − p)^D",
+    "subtitle": "Worked Example 2 · Unprotected NISQ Depth Collapse",
+    "audioSrc": "audio/l07_slide_06.mp3",
+    "narration": "Watch how fast unprotected gate noise multiplies with circuit depth! Even with ninety-nine point five percent CNOTs, after two hundred layers survival falls to thirty-six point seven percent, and by one thousand layers practically zero signal survives!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Example 2: Depth Survival (1 − p)<sup>D</sup></h3>\n              <p style=\"margin:0;\">With 99.5% CNOT layers (p = 0.005 error per layer):</p>\n              <div class=\"math-block\">\n                • D = 10 layers: 0.995¹⁰ ≈ <strong>95.1%</strong> (shallow VQE/QAOA fit!)<br>\n                • D = 200 layers: 0.995²⁰⁰ ≈ <strong>36.7%</strong> (≈ 1/e)<br>\n                • D = 1,000 layers: 0.995¹⁰⁰⁰ ≈ <strong>0.67%</strong> (buried in noise!)\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Exponential Circuit Fidelity Decay F = (1 - p)^D at p = 0.005\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Fidelity Survival F(D) = (1 − p)^D for 99.5% CNOTs (p = 0.005)</text>\n\n      <text x=\"24\" y=\"64\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">D = 10 layers</text>\n      <rect x=\"136\" y=\"49\" width=\"174\" height=\"22\" rx=\"4\" fill=\"#047857\"/>\n      <text x=\"223\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#ffffff\">95.1% (NISQ Sweet Spot)</text>\n\n      <text x=\"24\" y=\"102\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">D = 200 layers</text>\n      <rect x=\"136\" y=\"87\" width=\"68\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n      <text x=\"212\" y=\"102\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">36.7% (≈ 1/e)</text>\n\n      <text x=\"24\" y=\"140\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">D = 1,000 layers</text>\n      <rect x=\"136\" y=\"125\" width=\"8\" height=\"22\" rx=\"2\" fill=\"#b91c1c\"/>\n      <text x=\"152\" y=\"140\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">0.67% (Pure Noise!)</text>\n\n      <rect x=\"24\" y=\"164\" width=\"312\" height=\"34\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#fca5a5\"/>\n      <text x=\"180\" y=\"185\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Unprotected QPE/HHL circuits drown in noise before finishing!</text>\n    </svg><div class=\"svg-caption\">Exponential depth decay blocks deep fault-tolerant algorithms on NISQ chips</div></div></div>"
+  },
+  {
+    "id": "slide-07",
+    "kind": "slide",
+    "shortLabel": "7. Why QEC Costs 10³×",
+    "subtitle": "Why Surface Codes Bundle Hundreds of Qubits Per Logical Bit",
+    "audioSrc": "audio/l07_slide_07.mp3",
+    "narration": "Why can't we just wire a three-times classical wire copy to fix noise? Because No-Cloning forbids copying superpositions, and qubits suffer both bit flips and phase flips! Surface codes instead protect one logical qubit using hundreds to thousands of entangled physical syndrome qubits!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Step 2: Quantum Error Correction Overhead</h3>\n              <ul>\n                <li><strong>No-Cloning &amp; Double Errors:</strong> You cannot photocopy α|0⟩+β|1⟩ and must catch BOTH X (bit) and Z (phase) slips!</li>\n                <li><strong>Surface Codes:</strong> Entangle data + helper <em>ancilla</em> qubits to check X &amp; Z parity <em>syndromes</em> (error-location clues) without collapsing the protected state—costing <strong>100–1,000+ physical qubits per logical qubit</strong>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Why QEC Needs Surface Code Redundancy Instead of Classical Fan-Out Copying\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#b91c1c\">Why Naive 3× Copy Fails</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1. No-Cloning blocks copying</text>\n      <text x=\"91\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">unknown α|0⟩ + β|1⟩</text>\n      <text x=\"91\" y=\"116\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">2. Direct measurement destroys</text>\n      <text x=\"91\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">superposition</text>\n      <text x=\"91\" y=\"170\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">3. Both X AND Z errors happen!</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#0f766e\">Surface-Code QEC Patch</text>\n      <rect x=\"218\" y=\"48\" width=\"102\" height=\"58\" rx=\"6\" fill=\"#ffffff\" stroke=\"#0f766e\"/>\n      <circle cx=\"242\" cy=\"66\" r=\"5\" fill=\"#0f4c81\"/>\n      <circle cx=\"269\" cy=\"66\" r=\"5\" fill=\"#0f766e\"/>\n      <circle cx=\"296\" cy=\"66\" r=\"5\" fill=\"#0f4c81\"/>\n      <circle cx=\"242\" cy=\"88\" r=\"5\" fill=\"#0f766e\"/>\n      <circle cx=\"269\" cy=\"88\" r=\"5\" fill=\"#b45309\"/>\n      <circle cx=\"296\" cy=\"88\" r=\"5\" fill=\"#0f766e\"/>\n      <text x=\"269\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Read X/Z parity syndromes only</text>\n      <text x=\"269\" y=\"152\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">100–1,000+ Physical Qubits</text>\n      <text x=\"269\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">= 1 Protected Logical Qubit</text>\n    </svg><div class=\"svg-caption\">Syndrome checks protect quantum information without collapsing it</div></div></div>"
+  },
+  {
+    "id": "slide-08",
+    "kind": "slide",
+    "shortLabel": "8. Classical ECC",
+    "subtitle": "Physics Integrity Check · Mature 64-Bit FEA vs. NISQ",
+    "audioSrc": "audio/l07_slide_08.mp3",
+    "narration": "Keep your engineering baseline realistic! Classical 64-bit finite element solvers run millions of steps with ECC hardware protection and zero decoherence. Real NISQ quantum computers stay restricted to shallow circuits until fault-tolerant QEC matures!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: Know Your Noise Baseline</h3>\n              <ul>\n                <li>Classical IEEE-754 64-bit hardware computes 10⁻¹⁵ precision across trillions of ops with zero T₁/T₂ decay.</li>\n                <li>That's why NISQ algorithms like VQE &amp; QAOA (Module 4) keep circuits shallow instead of assuming noiseless deep QPE!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Comparing Classical 64-bit IEEE Floats vs NISQ QPU Noise\">\n      <rect x=\"8\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical CPU / GPU FEA</text>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">64-bit Precision (~10⁻¹⁵)</text>\n      <text x=\"91\" y=\"98\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">ECC RAM catches flips silently</text>\n      <text x=\"91\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Millions of time steps run cleanly</text>\n      <rect x=\"26\" y=\"154\" width=\"130\" height=\"34\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Zero T₁/T₂ coherence wall</text>\n\n      <rect x=\"186\" y=\"12\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"269\" y=\"32\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">NISQ QPU Reality</text>\n      <text x=\"269\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b45309\">Analog Phase + Bit Noise</text>\n      <text x=\"269\" y=\"98\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Must keep depth shallow (&lt;100)</text>\n      <text x=\"269\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#78350f\">Wait for QEC for deep QPE/HHL</text>\n      <rect x=\"204\" y=\"154\" width=\"130\" height=\"34\" rx=\"7\" fill=\"#fef3c7\" stroke=\"#b45309\"/>\n      <text x=\"269\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">Drives Module 4 VQE/QAOA</text>\n    </svg><div class=\"svg-caption\">Never compare noisy qubits to classical solvers without counting error overhead</div></div></div>"
+  },
+  {
+    "id": "slide-09",
+    "kind": "video",
+    "clipIndex": 2,
+    "shortLabel": "9. 🎬 Video: NISQ vs QEC",
+    "subtitle": "Conceptual Video Checkpoint 2 · Depth Fade vs. Surface Patch (8s)",
+    "takeaway": "Conceptual visualization: Raw circuits dissolve after hundreds of noisy layers, whereas fault-tolerant patches shield a logical core with redundant syndrome qubits.",
+    "narration": "Unprotected NISQ circuits drown exponentially in gate noise after hundreds of layers! Quantum error correction stops noise by teaming hundreds of physical qubits per logical bit!"
+  },
+  {
+    "id": "slide-10",
+    "kind": "slide",
+    "shortLabel": "10. Threshold Law",
+    "subtitle": "When Error Correction Helps vs. Hurts",
+    "audioSrc": "audio/l07_slide_10.mp3",
+    "narration": "Remember the fault-tolerant threshold rule: error correction only wins when physical gate error sits below roughly one percent—otherwise adding extra noisy qubits introduces errors faster than syndrome checks clean them up!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>The Fault-Tolerant Error Threshold</h3>\n              <p style=\"margin:0;\">Surface codes only suppress logical errors exponentially once physical 2-qubit error p sits cleanly <strong>below ~0.5–1%</strong>! Above threshold, extra syndrome gates inject more errors than they cure.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Surface Code Threshold Condition: Physical p Below Threshold Enables Exponential Suppression\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"200\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"11.2\" font-weight=\"700\" fill=\"#0f766e\">Fault-Tolerant Error Threshold Principle</text>\n      <rect x=\"24\" y=\"52\" width=\"312\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#047857\"/>\n      <text x=\"180\" y=\"75\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">If Gate Error p &lt; Threshold (~0.5–1%):</text>\n      <text x=\"180\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Growing code distance d suppresses logical errors exponentially!</text>\n      <rect x=\"24\" y=\"124\" width=\"312\" height=\"66\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"180\" y=\"147\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">If Gate Error p &gt; Threshold:</text>\n      <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">Adding more noisy qubits injects MORE errors faster than QEC fixes!</text>\n    </svg><div class=\"svg-caption\">Breaking below threshold enables scalable fault-tolerant error suppression</div></div></div>"
+  },
+  {
+    "id": "slide-11",
+    "kind": "slide",
+    "shortLabel": "11. Summary",
+    "subtitle": "Lesson 3.3 Mastered · Purity, T₁/T₂ & NISQ Limits",
+    "audioSrc": "audio/l07_slide_11.mp3",
+    "narration": "Awesome job mastering NISQ noise limits! You now know density matrix purity, the T2 bound, exponential depth loss, and why QEC requires massive physical redundancy.",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Honest Hardware Toolkit Locked In!</h3>\n              <p style=\"margin:0;\">You can now compute <code>Tr(ρ²)</code> purity, apply the <code>T₂ ≤ 2T₁</code> rule, calculate circuit fidelity <code>(1−p)^D</code>, and explain surface-code QEC overhead.</p>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Lesson 3.3 Noise Mastery Summary\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"22\" y=\"36\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">✓  Density matrix ρ separates pure |+⟩ from coin mixtures</text>\n      <rect x=\"8\" y=\"61\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"22\" y=\"87\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">✓  1/T₂ = 1/(2T₁) + 1/T_φ always bounds T₂ ≤ 2T₁</text>\n      <rect x=\"8\" y=\"112\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"22\" y=\"138\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">✓  Circuit survival (1 − p)^D collapses on deep circuits</text>\n      <rect x=\"8\" y=\"163\" width=\"344\" height=\"44\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#34d399\"/>\n      <text x=\"22\" y=\"189\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">✓  QEC bundles 100–1,000+ physical qubits per logical qubit</text>\n    </svg><div class=\"svg-caption\">Ready to apply decoherence limits to Project 2 quantum walks!</div></div></div>"
+  },
+  {
+    "id": "slide-11b",
+    "kind": "slide",
+    "shortLabel": "11b. Kraus & Trace",
+    "subtitle": "Partial Trace, T₁/T₂ Kraus Channels & 80 μs Chip Check",
+    "audioSrc": "audio/l07_slide_extra1.mp3",
+    "narration": "Here is why entanglement creates local noise! Partial trace over Bob in a pure Bell pair leaves Alice's reduced matrix equal to one-half Identity at zero Bloch radius! And Kraus T-one amplitude damping shrinks off-diagonals as e to the minus t over two T-one—explaining T-two less than or equal to two T-one cleanly!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Partial Trace &amp; Trace-Preserving Kraus Maps</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Partial Trace:</strong> Tracing qubit <span class=\"math\">B</span> out of pure <span class=\"math\">|Φ⁺⟩</span> leaves <span class=\"math\">ρ<sub>A</sub> = ½I</span> (radius <span class=\"math\">0</span>)!</li>\n                <li><strong>Amplitude Damping:</strong> <span class=\"math\">K₀†K₀ + K₁†K₁ = I</span> shrinks <span class=\"math\">ρ₁₁</span> at rate <span class=\"math\">1/T₁</span> and <span class=\"math\">ρ₀₁</span> at <span class=\"math\">1/(2T₁)</span>.</li>\n                <li><strong>Real Chip Check:</strong> <span class=\"math\">T₁ = 80 μs, T₂ = 60 μs ⇒</span> pure dephasing time <span class=\"math\">T<sub>φ</sub> = 96 μs</span>!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Kraus T1 Amplitude Damping and Partial Trace\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"91\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f4c81\">Partial Trace Tr_B(|Φ⁺⟩)</text>\n      <text x=\"91\" y=\"64\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f172a\">Pure 2Q Bell state ρ_AB</text>\n      <text x=\"91\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">⇒ ρ_A = ½ I (r = 0)</text>\n      <text x=\"91\" y=\"128\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Environment decoherence</text>\n      <text x=\"91\" y=\"146\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">IS entanglement with</text>\n      <text x=\"91\" y=\"164\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">untracked bath modes!</text>\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"196\" rx=\"10\" fill=\"#f0fdfa\" stroke=\"#5eead4\"/>\n      <text x=\"269\" y=\"34\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#0f766e\">Kraus T₁ Map (t = T₁)</text>\n      <text x=\"269\" y=\"64\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#0f172a\">K₀†K₀ + K₁†K₁ = I</text>\n      <text x=\"269\" y=\"92\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#0f766e\">ρ₁₁ shrinks as e⁻¹ = 0.368</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"9.6\" fill=\"#b45309\">ρ₀₁ shrinks as e⁻½ = 0.607</text>\n      <text x=\"269\" y=\"152\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0f4c81\">1/T₂ = 1/(2T₁) + 1/T_φ</text>\n      <text x=\"269\" y=\"176\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">80 μs T₁, 60 μs T₂ ⇒ T_φ=96</text>\n    </svg><div class=\"svg-caption\">Decoherence is entanglement with unmonitored cryostat modes</div></div></div>"
+  },
+  {
+    "id": "slide-11c",
+    "kind": "slide",
+    "shortLabel": "11c. 3-Qubit QEC",
+    "subtitle": "Syndrome Parity Checks Without Cloning Superpositions",
+    "audioSrc": "audio/l07_slide_extra2.mp3",
+    "narration": "How do you correct bit flips without copying an unknown ket? The three-qubit bit-flip code uses CNOT entanglement to stretch ket zero into zero-zero-zero and ket one into one-one-one! Measuring only pairwise parities Z-one Z-two and Z-two Z-three spots which qubit flipped without ever learning alpha or beta!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Non-Destructive Syndrome Error Decoding</h3>\n              <ul style=\"margin:0;\">\n                <li><strong>Encode Entangled:</strong> <span class=\"math\">|ψ<sub>L</sub>⟩ = α|000⟩ + β|111⟩</span> (not 3 copies!).</li>\n                <li><strong>Parity Ancillas Only:</strong> <span class=\"math\">(Z₁Z₂, Z₂Z₃)</span> pinpoints <span class=\"math\">I, X₁, X₂,</span> or <span class=\"math\">X₃</span> cleanly without touching <span class=\"math\">α, β</span>!</li>\n                <li><strong>Full Surface Codes:</strong> Handling both <span class=\"math\">X</span> and <span class=\"math\">Z</span> errors scales to <span class=\"math\">10²–10³×</span> physical qubits!</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"3-Qubit Bit-Flip Parity Syndrome Table\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"50\" rx=\"9\" fill=\"#ecfdf5\" stroke=\"#34d399\"/>\n      <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"700\" fill=\"#065f46\">3-Qubit Syndrome Decoder: |ψ_L⟩ = α|000⟩ + β|111⟩</text>\n      <text x=\"180\" y=\"48\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#0f172a\">Measure parities S₁ = Z₁Z₂ and S₂ = Z₂Z₃ WITHOUT reading α or β!</text>\n      <rect x=\"16\" y=\"74\" width=\"156\" height=\"54\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n      <text x=\"94\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">(+1, +1) → No Error</text>\n      <text x=\"94\" y=\"116\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#475569\">Action: Identity I</text>\n      <rect x=\"188\" y=\"74\" width=\"156\" height=\"54\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#93c5fd\"/>\n      <text x=\"266\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">(−1, +1) → Q1 Flipped</text>\n      <text x=\"266\" y=\"116\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#0f172a\">Apply X₁ → restored ✓</text>\n      <rect x=\"16\" y=\"140\" width=\"156\" height=\"54\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#fcd34d\"/>\n      <text x=\"94\" y=\"163\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">(−1, −1) → Q2 Flipped</text>\n      <text x=\"94\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#78350f\">Apply X₂ → restored ✓</text>\n      <rect x=\"188\" y=\"140\" width=\"156\" height=\"54\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n      <text x=\"266\" y=\"163\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">(+1, −1) → Q3 Flipped</text>\n      <text x=\"266\" y=\"182\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">Apply X₃ → restored ✓</text>\n    </svg><div class=\"svg-caption\">Click bit-flip error buttons live on our QEC simulator below</div></div></div>"
+  },
+  {
+    "id": "slide-12",
+    "kind": "slide",
+    "shortLabel": "12. Quiz & Lab",
+    "subtitle": "Quiz 7 & Interactive NISQ Purity + Depth Simulator",
+    "audioSrc": "audio/l07_slide_12.mp3",
+    "narration": "Finish strong with Quiz 7 right below, and explore our live Purity and Circuit Depth Budget sliders inside the Lab tab before heading into Project 2 quantum walks!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Test Your Skills in Quiz 7 &amp; Lab!</h3>\n              <div style=\"display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;\">\n                <button type=\"button\" class=\"btn btn-primary\" id=\"cta-open-quiz\">Take Quiz 7 →</button>\n                <button type=\"button\" class=\"btn btn-teal\" id=\"cta-open-project\">Open Noise &amp; Depth Lab →</button>\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Ready for Quiz 7 and NISQ Fidelity Lab\">\n      <rect x=\"8\" y=\"14\" width=\"344\" height=\"192\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#0f4c81\" stroke-width=\"1.5\"/>\n      <text x=\"180\" y=\"46\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f4c81\">Quiz 7 &amp; Exact NISQ Noise Lab</text>\n      <text x=\"180\" y=\"80\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">1. Compute Tr(ρ²) purity and (1−p)^D in Quiz 7</text>\n      <text x=\"180\" y=\"108\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">2. Inspect exact purity &amp; depth survival plots</text>\n      <text x=\"180\" y=\"136\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#0f172a\">3. Slide gate error p &amp; layers D interactively!</text>\n      <rect x=\"64\" y=\"160\" width=\"232\" height=\"32\" rx=\"7\" fill=\"#0f766e\"/>\n      <text x=\"180\" y=\"180\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Explore Below in Exact Lab Tab ↓</text>\n    </svg><div class=\"svg-caption\">Explore purity decay and circuit depth budgets below</div></div></div>"
+  }
+];
+      const QUIZ_QUESTIONS = [
+  {
+    "id": "m02_l03_q01",
+    "type": "conceptual",
+    "question": "Both |+> = (|0> + |1>)/sqrt(2) and a noisy 50/50 mixture rho_mix = diag(0.5, 0.5) yield P(0)=50% and P(1)=50% in Z. How does the density matrix distinguish them?",
+    "options": [
+      "They cannot be distinguished by any measurement or matrix entry.",
+      "Pure |+> has off-diagonal coherences rho_01 = rho_10 = 0.5 and purity Tr(rho^2) = 1.00 (giving 100% |+>), whereas rho_mix has zero off-diagonals and minimal purity Tr(rho^2) = 0.50 (giving 50/50 in every basis).",
+      "rho_mix has Tr(rho^2) = 2.00 while |+> has Tr(rho^2) = 0.50.",
+      "Only |+> has diagonal entries summing to 1."
+    ],
+    "correct_index": 1,
+    "explanation": "Off-diagonal elements encode relative quantum phase coherence. For pure |+>, Tr(rho^2) = 1.00 and <X> = +1; for the incoherent mixture diag(0.5, 0.5), off-diagonals vanish, Tr(rho^2) = 0.25 + 0.25 = 0.50, and <X> = <Y> = <Z> = 0.",
+    "me_analogy": "Like comparing a coherent standing vibration wave against uncorrelated thermal white noise carrying the same total RMS energy—only the coherent mode interferes constructively when rotated.",
+    "hint": "Only ρ_pure = [[0.5, 0.5], [0.5, 0.5]] keeps off-diagonals 0.5 (Tr(ρ²) = 1.00 and 100% |+⟩), whereas a 50/50 coin has zero off-diagonals and Tr(ρ²) = 0.50!"
+  },
+  {
+    "id": "m02_l03_q02",
+    "type": "mathematical",
+    "question": "A superposition |+> undergoes pure dephasing until its off-diagonal coherence factor drops to lambda = 0.40, yielding rho = [[0.5, 0.2], [0.2, 0.5]]. What is its purity Tr(rho^2) and X expectation <X>?",
+    "options": [
+      "Tr(rho^2) = 1.00 and <X> = 1.00",
+      "Tr(rho^2) = 0.50 and <X> = 0.00",
+      "Tr(rho^2) = 0.58 and <X> = 0.40 (giving P(+) = 70%, P(-) = 30%)",
+      "Tr(rho^2) = 0.29 and <X> = 0.20"
+    ],
+    "correct_index": 2,
+    "explanation": "The top-left entry of rho^2 is 0.5^2 + 0.2^2 = 0.29, and bottom-right is 0.2^2 + 0.5^2 = 0.29, so Tr(rho^2) = 0.58. Also <X> = Tr(rho*X) = 0.2 + 0.2 = 0.40, reducing P(+) from 100% to (1 + 0.40)/2 = 70%.",
+    "me_analogy": "Just as phase jitter among vibrating sub-beams attenuates net constructive interference peak, off-diagonal decay pulls the state inward inside the Bloch ball.",
+    "hint": "Square ρ = [[0.5, 0.2], [0.2, 0.5]]: top-left of ρ² is 0.5² + 0.2² = 0.29, so trace = 0.29 + 0.29 = 0.58! Also ⟨X⟩ = 0.2 + 0.2 = 0.40 ⇒ P(+) = (1+0.40)/2 = 70%."
+  },
+  {
+    "id": "m02_l03_q03",
+    "type": "conceptual",
+    "question": "How do T1 relaxation and T2 dephasing differ physically, and why is T2 always bounded by T2 <= 2*T1?",
+    "options": [
+      "T1 is energy loss (|1> -> |0>, like viscous structural damping), whereas T2 scrambles phase coherence; since energy decay itself destroys phase via 1/T2 = 1/(2*T1) + 1/T_phi, T2 can never exceed 2*T1.",
+      "T1 only affects diagonal phases while T2 cools the cryostat.",
+      "T2 is always larger than 10*T1 on superconducting chips.",
+      "T1 and T2 are only present when measuring with classical FEA solvers."
+    ],
+    "correct_index": 0,
+    "explanation": "Energy relaxation (T1) damps probability weight toward |0>, while pure dephasing (T_phi) jitters clock phase. Together they satisfy 1/T2 = 1/(2*T1) + 1/T_phi, capping T2 <= 2*T1.",
+    "me_analogy": "T1 mirrors viscous damping draining mechanical amplitude into heat, while T_phi mirrors temperature drift shifting natural frequencies out of phase.",
+    "hint": "Recall 1/T2 = 1/(2*T1) + 1/T_phi: even with zero pure dephasing (1/T_phi = 0), T2 is still capped cleanly at 2*T1!"
+  },
+  {
+    "id": "m02_l03_q04",
+    "type": "mathematical",
+    "question": "Suppose each noisy CNOT layer has error probability p = 0.005 (99.5% fidelity). Roughly what circuit fidelity (1 - p)^D survives after D = 200 CNOT layers without error correction?",
+    "options": [
+      "99.5%",
+      "90.0%",
+      "100.0% because errors cancel symmetrically",
+      "Approximately 36.7% (0.995^200 ~= e^-1 ~= 0.367)"
+    ],
+    "correct_index": 3,
+    "explanation": "(0.995)^200 ~= 0.367 (about 36.7% probability of zero errors, and by D = 1000 only ~0.67% survives!), explaining why deep NISQ circuits quickly degrade into noise.",
+    "me_analogy": "Like chaining 200 noisy analog sensors with 99.5% transmission efficiency each: cumulative signal decays exponentially as (0.995)^200.",
+    "hint": "Compute (1 − 0.005)^200 = 0.995^200 ≈ e^(−200×0.005) = e^(−1) ≈ 0.367 (about 36.7%)!"
+  },
+  {
+    "id": "m02_l03_q05",
+    "type": "conceptual",
+    "question": "Why does fault-tolerant Quantum Error Correction (QEC) typically require 100 to 1,000+ physical qubits per logical qubit rather than simple 3x wire copying?",
+    "options": [
+      "Because classical computers cannot solve parity checks.",
+      "Because QEC increases T1 relaxation exponentially.",
+      "Because No-Cloning forbids copying unknown superpositions, forcing entanglement across multi-qubit code patches (checking X and Z error syndromes non-destructively) to suppress errors below threshold.",
+      "Because logical qubits only exist on the Bloch equator."
+    ],
+    "correct_index": 2,
+    "explanation": "Because No-Cloning forbids simple copying and qubits suffer both bit-flip (X) and phase-flip (Z) errors, surface codes spread 1 logical qubit over many physical data + ancilla syndrome qubits.",
+    "me_analogy": "Compare building a fail-safe truss with many redundant load-sharing members monitored by strain syndromes rather than trying to photocopy a fragile vibration wave.",
+    "hint": "No-Cloning forbids copying superpositions, and surface codes must check both X and Z syndromes non-destructively across redundant data + ancilla qubits."
+  }
+];
+      const VIDEO_PANELS = [1, 2];
+      const CLIP_LABELS = {1: 15, 2: 16};
+
+      let currentIndex = 0;
+      let lessonPlaying = false;
+      let isSeeking = false;
+
+      const unifiedSection = document.getElementById("unified-player-section");
+      const quizSection = document.getElementById("quiz-section");
+      const projectSection = document.getElementById("project-section");
+      const notesSection = document.getElementById("notes-section");
+
+      const stageShell = document.getElementById("stage-shell");
+      const stageSubtitle = document.getElementById("stage-subtitle");
+      const stageKindBadge = document.getElementById("stage-kind-badge");
+      const stageStatusLabel = document.getElementById("stage-status-label");
+      const slideContent = document.getElementById("slide-content");
+      const videoSlideBody = document.getElementById("video-slide-body");
+      const videoTakeawayText = document.getElementById("video-takeaway-text");
+      const filmstrip = document.getElementById("filmstrip");
+      const scriptTranscriptText = document.getElementById("script-transcript-text");
+
+      const slideAudio = document.getElementById("slide-audio");
+      const scrubber = document.getElementById("media-scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const autoAdvanceToggle = document.getElementById("auto-advance-toggle");
+      const captionsToggle = document.getElementById("captions-toggle");
+      const captionStrip = document.getElementById("caption-strip");
+      const captionSource = document.getElementById("caption-source");
+      const captionText = document.getElementById("caption-text");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+      }
+
+      function getVideoEl(clipIdx) { return document.getElementById(`video-el-${clipIdx}`); }
+      function getActiveMedia() {
+        const item = ITEMS[currentIndex];
+        return item.kind === "video" ? getVideoEl(item.clipIndex) : slideAudio;
+      }
+      function pauseAllMedia() {
+        slideAudio.pause();
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v && !v.paused) v.pause();
+        });
+      }
+      function applySpeed(rate) {
+        slideAudio.playbackRate = rate;
+        VIDEO_PANELS.forEach((n) => {
+          const v = getVideoEl(n);
+          if (v) v.playbackRate = rate;
+        });
+      }
+      function updateCaptions(item) {
+        const label = item.kind === "video"
+          ? `Video Slide ${currentIndex + 1} / ${ITEMS.length} · Clip ${CLIP_LABELS[item.clipIndex]}`
+          : `Slide ${currentIndex + 1} / ${ITEMS.length}`;
+        captionSource.textContent = label;
+        captionText.textContent = item.narration;
+      }
+      function syncTimeUI() {
+        if (isSeeking) return;
+        const m = getActiveMedia();
+        const cur = m && Number.isFinite(m.currentTime) ? m.currentTime : 0;
+        const dur = m && Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+        scrubber.max = dur > 0 ? String(dur) : "100";
+        scrubber.value = dur > 0 ? String(cur) : "0";
+        timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function renderStage(idx, shouldAutoPlay) {
+        pauseAllMedia();
+        currentIndex = Math.max(0, Math.min(ITEMS.length - 1, idx));
+        const item = ITEMS[currentIndex];
+        stageSubtitle.textContent = item.subtitle;
+        scriptTranscriptText.textContent = item.narration;
+        updateCaptions(item);
+
+        filmstrip.querySelectorAll(".filmstrip-item").forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIndex);
+        });
+
+        const rate = Number(speedSlider.value) || 1.0;
+        if (item.kind === "video") {
+          stageShell.classList.add("is-video-slide");
+          stageKindBadge.textContent = `🎬 Narrated Google Flow Video (Clip ${CLIP_LABELS[item.clipIndex]})`;
+          stageKindBadge.classList.add("video-badge");
+          slideContent.classList.add("is-hidden");
+          videoSlideBody.classList.remove("is-hidden");
+          videoTakeawayText.textContent = item.takeaway;
+
+          VIDEO_PANELS.forEach((n) => {
+            const panel = document.getElementById(`video-panel-${n}`);
+            if (panel) panel.classList.toggle("is-hidden", n !== item.clipIndex);
+          });
+          const vid = getVideoEl(item.clipIndex);
+          vid.currentTime = 0;
+          vid.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Video Clip ${CLIP_LABELS[item.clipIndex]}`;
+          if (shouldAutoPlay) vid.play().catch(() => {});
+        } else {
+          stageShell.classList.remove("is-video-slide");
+          stageKindBadge.textContent = "📄 Visual Slide";
+          stageKindBadge.classList.remove("video-badge");
+          videoSlideBody.classList.add("is-hidden");
+          slideContent.classList.remove("is-hidden");
+          slideContent.innerHTML = item.html;
+
+          const qBtn = document.getElementById("cta-open-quiz");
+          if (qBtn) qBtn.addEventListener("click", () => setView("quiz"));
+          const pBtn = document.getElementById("cta-open-project");
+          if (pBtn) pBtn.addEventListener("click", () => setView("project"));
+
+          slideAudio.src = item.audioSrc;
+          slideAudio.currentTime = 0;
+          slideAudio.playbackRate = rate;
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Audio Ready`;
+          if (shouldAutoPlay) slideAudio.play().catch(() => {});
+        }
+        syncTimeUI();
+      }
+
+      ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filmstrip-item" + (item.kind === "video" ? " is-video" : "");
+        btn.textContent = item.shortLabel;
+        btn.addEventListener("click", () => renderStage(idx, lessonPlaying));
+        filmstrip.appendChild(btn);
+      });
+
+      function onMediaEnded() {
+        if (lessonPlaying && autoAdvanceToggle.checked && currentIndex < ITEMS.length - 1) {
+          renderStage(currentIndex + 1, true);
+        } else if (currentIndex === ITEMS.length - 1) {
+          lessonPlaying = false;
+          stageStatusLabel.textContent = `Slide ${ITEMS.length} / ${ITEMS.length} · Lesson Complete`;
+        }
+      }
+
+      slideAudio.addEventListener("timeupdate", syncTimeUI);
+      slideAudio.addEventListener("loadedmetadata", syncTimeUI);
+      slideAudio.addEventListener("play", () => {
+        stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Narrating`;
+      });
+      slideAudio.addEventListener("ended", onMediaEnded);
+
+      VIDEO_PANELS.forEach((n) => {
+        const v = getVideoEl(n);
+        v.addEventListener("timeupdate", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("loadedmetadata", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) syncTimeUI();
+        });
+        v.addEventListener("play", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) {
+            stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Playing Clip ${CLIP_LABELS[n]}`;
+          }
+        });
+        v.addEventListener("ended", () => {
+          if (ITEMS[currentIndex].kind === "video" && ITEMS[currentIndex].clipIndex === n) onMediaEnded();
+        });
+      });
+
+      document.getElementById("btn-play-lesson").addEventListener("click", () => {
+        if (unifiedSection.classList.contains("is-hidden")) setView("unified");
+        lessonPlaying = true;
+        renderStage(currentIndex, true);
+      });
+      document.getElementById("btn-play-current").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (m) { m.currentTime = 0; m.play().catch(() => {}); }
+      });
+      document.getElementById("btn-pause-toggle").addEventListener("click", () => {
+        const m = getActiveMedia();
+        if (!m) return;
+        if (m.paused) m.play().catch(() => {});
+        else {
+          lessonPlaying = false;
+          m.pause();
+          stageStatusLabel.textContent = `Slide ${currentIndex + 1} / ${ITEMS.length} · Paused`;
+        }
+      });
+      document.getElementById("btn-replay-slide").addEventListener("click", () => renderStage(currentIndex, true));
+      document.getElementById("btn-prev-slide").addEventListener("click", () => renderStage(currentIndex - 1, lessonPlaying));
+      document.getElementById("btn-next-slide").addEventListener("click", () => renderStage(currentIndex + 1, lessonPlaying));
+
+      scrubber.addEventListener("input", () => {
+        isSeeking = true;
+        const m = getActiveMedia();
+        if (m && Number.isFinite(m.duration) && m.duration > 0) {
+          m.currentTime = Number(scrubber.value);
+          timeReadout.textContent = `${formatTime(m.currentTime)} / ${formatTime(m.duration)}`;
+        }
+      });
+      scrubber.addEventListener("change", () => { isSeeking = false; });
+
+      speedSlider.addEventListener("input", () => {
+        const r = Number(speedSlider.value) || 1.0;
+        speedLabel.textContent = `${r.toFixed(2)}×`;
+        applySpeed(r);
+      });
+      captionsToggle.addEventListener("change", () => {
+        captionStrip.classList.toggle("is-hidden", !captionsToggle.checked);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowRight") renderStage(currentIndex + 1, lessonPlaying);
+        else if (e.key === "ArrowLeft") renderStage(currentIndex - 1, lessonPlaying);
+        else if (e.code === "Space" && tag !== "button") {
+          e.preventDefault();
+          document.getElementById("btn-pause-toggle").click();
+        }
+      });
+
+      function setView(viewName) {
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        unifiedSection.classList.toggle("is-hidden", !(viewName === "unified" || viewName === "all"));
+        quizSection.classList.toggle("is-hidden", !(viewName === "quiz" || viewName === "all"));
+        projectSection.classList.toggle("is-hidden", !(viewName === "project" || viewName === "all"));
+        notesSection.classList.toggle("is-hidden", !(viewName === "notes" || viewName === "all"));
+      }
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.dataset.view));
+      });
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreBadge = document.getElementById("quiz-score-badge");
+      let quizAnswers = {};
+
+      function updateQuizScore() {
+        let correct = 0;
+        QUIZ_QUESTIONS.forEach((q) => { if (quizAnswers[q.id] === q.correct_index) correct += 1; });
+        quizScoreBadge.textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUIZ_QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+          card.id = `card-${q.id}`;
+          const header = document.createElement("div");
+          header.style.display = "flex"; header.style.justifyContent = "space-between";
+          header.style.alignItems = "center"; header.style.flexWrap = "wrap"; header.style.gap = "0.5rem";
+          header.innerHTML = `<strong>Question ${qIdx + 1} (${q.type.toUpperCase()})</strong>`;
+
+          const rightGroup = document.createElement("div");
+          rightGroup.style.display = "flex"; rightGroup.style.alignItems = "center"; rightGroup.style.gap = "0.5rem";
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button"; hintBtn.className = "btn btn-outline btn-sm"; hintBtn.textContent = "💡 Basic Algebra Hint";
+          const idCode = document.createElement("code");
+          idCode.style.fontSize = "0.78rem"; idCode.style.color = "var(--muted)"; idCode.textContent = q.id;
+          rightGroup.appendChild(hintBtn); rightGroup.appendChild(idCode);
+          header.appendChild(rightGroup); card.appendChild(header);
+
+          const promptP = document.createElement("p");
+          promptP.style.margin = "0.5rem 0 0 0"; promptP.textContent = q.question;
+          card.appendChild(promptP);
+
+          const hintBox = document.createElement("div");
+          hintBox.className = "quiz-hint-box is-hidden"; hintBox.textContent = q.hint;
+          card.appendChild(hintBox);
+          hintBtn.addEventListener("click", () => hintBox.classList.toggle("is-hidden"));
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-options";
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback is-hidden";
+
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "quiz-option";
+            btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+            btn.addEventListener("click", () => {
+              quizAnswers[q.id] = optIdx;
+              const isCorrect = optIdx === q.correct_index;
+              optsWrap.querySelectorAll(".quiz-option").forEach((b, i) => {
+                b.classList.remove("correct", "wrong");
+                if (i === q.correct_index) b.classList.add("correct");
+                else if (i === optIdx && !isCorrect) b.classList.add("wrong");
+              });
+              feedback.classList.remove("is-hidden");
+              feedback.innerHTML = `
+                <strong style="color:${isCorrect ? "var(--emerald)" : "var(--red)"};">
+                  ${isCorrect ? "✓ Correct!" : "✗ Not quite — review the algebra below:"}
+                </strong>
+                <p style="margin:0.35rem 0;"><strong>Explanation:</strong> ${q.explanation}</p>
+                <p style="margin:0.35rem 0 0 0; color:var(--teal);"><strong>ME Analogy:</strong> ${q.me_analogy}</p>
+              `;
+              updateQuizScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+          card.appendChild(optsWrap); card.appendChild(feedback); quizContainer.appendChild(card);
+        });
+        updateQuizScore();
+      }
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => { quizAnswers = {}; renderQuiz(); });
+
+      const lamEl = document.getElementById("l07-lam");
+        const dEl = document.getElementById("l07-d");
+        const pEl = document.getElementById("l07-p");
+        const outEl = document.getElementById("l07-metrics");
+        const cv7 = document.getElementById("l07-canvas");
+        const ctx7 = cv7.getContext("2d");
+        let flippedQ7 = 0;
+        function drawQec7(lam, D, ppct) {
+          const w = cv7.width, h = cv7.height;
+          ctx7.clearRect(0, 0, w, h);
+          const cx = 135, cy = 128, R = 84;
+          ctx7.strokeStyle = "#334155"; ctx7.lineWidth = 1.6;
+          ctx7.beginPath(); ctx7.arc(cx, cy, R, 0, 2*Math.PI); ctx7.stroke();
+          ctx7.beginPath(); ctx7.ellipse(cx, cy, R, R*0.32, 0, 0, 2*Math.PI); ctx7.stroke();
+          ctx7.fillStyle = "#38bdf822"; ctx7.beginPath(); ctx7.ellipse(cx, cy, R*lam, R*0.32*lam, 0, 0, 2*Math.PI); ctx7.fill();
+          ctx7.strokeStyle = "#38bdf8"; ctx7.lineWidth = 2.8;
+          ctx7.beginPath(); ctx7.moveTo(cx, cy); ctx7.lineTo(cx + R*lam, cy); ctx7.stroke();
+          ctx7.fillStyle = "#38bdf8"; ctx7.beginPath(); ctx7.arc(cx + R*lam, cy, 5.5, 0, 2*Math.PI); ctx7.fill();
+          ctx7.fillStyle = "#e2e8f0"; ctx7.font = "bold 12px Inter,sans-serif"; ctx7.textAlign = "center";
+          ctx7.fillText(`Bloch Shrinkage r = ${lam.toFixed(2)}`, cx, 26);
+          ctx7.fillStyle = "#94a3b8"; ctx7.font = "11px Inter,sans-serif";
+          ctx7.fillText("T₂ dephasing pulls |+⟩ inward", cx, 232);
+          const sx = 290;
+          ctx7.textAlign = "left"; ctx7.fillStyle = "#e2e8f0"; ctx7.font = "bold 12.5px Inter,sans-serif";
+          const syns = ["(S₁,S₂)=(+1,+1) → Clean ✓", "(S₁,S₂)=(−1,+1) → Fix X₁", "(S₁,S₂)=(−1,−1) → Fix X₂", "(S₁,S₂)=(+1,−1) → Fix X₃"];
+          ctx7.fillText(`3-Qubit Syndrome Decoder: ${syns[flippedQ7]}`, sx, 28);
+          for (let q = 1; q <= 3; q++) {
+            const xq = sx + (q - 1) * 140;
+            const err = flippedQ7 === q;
+            ctx7.fillStyle = err ? "#7f1d1d" : "#064e3b";
+            ctx7.fillRect(xq, 44, 118, 42);
+            ctx7.strokeStyle = err ? "#f87171" : "#34d399"; ctx7.strokeRect(xq, 44, 118, 42);
+            ctx7.fillStyle = "#ffffff"; ctx7.font = "bold 12px Inter,sans-serif";
+            ctx7.fillText(`Qubit ${q}: ${err ? "FLIPPED!" : "Intact ✓"}`, xq + 12, 69);
+          }
+          const cx0 = sx + 26, cy0 = 212, cw = 404, ch = 88;
+          ctx7.strokeStyle = "#475569"; ctx7.beginPath();
+          ctx7.moveTo(cx0, cy0-ch); ctx7.lineTo(cx0, cy0); ctx7.lineTo(cx0+cw, cy0); ctx7.stroke();
+          ctx7.fillStyle = "#94a3b8"; ctx7.font = "10px Inter,sans-serif"; ctx7.textAlign = "right";
+          ctx7.fillText("100%", cx0 - 4, cy0 - ch + 8);
+          ctx7.fillText("0%", cx0 - 4, cy0 + 2);
+          ctx7.textAlign = "left";
+          ctx7.fillText("D=0", cx0, cy0 + 11);
+          ctx7.textAlign = "right";
+          ctx7.fillText("D=1000", cx0 + cw, cy0 + 11);
+          ctx7.textAlign = "left";
+          ctx7.strokeStyle = "#fbbf24"; ctx7.lineWidth = 2.4; ctx7.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const dStep = (i / 100) * 1000;
+            const f = Math.pow(1 - ppct/100, dStep);
+            const px = cx0 + (i/100)*cw, py = cy0 - f*ch;
+            if (i===0) ctx7.moveTo(px, py); else ctx7.lineTo(px, py);
+          }
+          ctx7.stroke();
+          const mx = cx0 + (D / 1000) * cw, my = cy0 - Math.pow(1 - ppct/100, D)*ch;
+          ctx7.fillStyle = "#f43f5e"; ctx7.beginPath(); ctx7.arc(mx, my, 5.5, 0, 2*Math.PI); ctx7.fill();
+          ctx7.fillStyle = "#cbd5e1"; ctx7.font = "11px Inter,sans-serif";
+          ctx7.fillText(`F(${D}) = ${(Math.pow(1-ppct/100,D)*100).toFixed(1)}% (p=${ppct.toFixed(1)}%/CNOT)`, cx0 + 48, cy0 + 23);
+        }
+        function updL07() {
+          const lam = Number(lamEl.value), D = Number(dEl.value), ppct = Number(pEl.value);
+          document.getElementById("l07-lam-val").textContent = lam.toFixed(2);
+          document.getElementById("l07-d-val").textContent = String(D);
+          document.getElementById("l07-p-val").textContent = `${ppct.toFixed(2)}%`;
+          drawQec7(lam, D, ppct);
+          const purity = 0.5 * (1.0 + lam * lam);
+          const pPlus = 0.5 * (1.0 + lam);
+          const fid = Math.pow(1.0 - ppct / 100.0, D);
+          outEl.innerHTML = `
+            <div class="metric-tile"><strong>Purity Tr(ρ²)</strong><br><span style="color:var(--accent); font-weight:700;">${purity.toFixed(3)}</span></div>
+            <div class="metric-tile"><strong>Visibility P(+)</strong><br><span style="color:var(--teal); font-weight:700;">${(pPlus*100).toFixed(1)}%</span></div>
+            <div class="metric-tile"><strong>Survival F = (1−p)^D</strong><br><span style="color:${fid>0.5?'var(--emerald)':'var(--red)'}; font-weight:700;">${(fid*100).toFixed(1)}%</span></div>
+            <div class="metric-tile"><strong>Coherence Status</strong><br>${fid>0.5?'Viable NISQ':'Noise-Dominated (Needs QEC)'}</div>`;
+        }
+        document.querySelectorAll("[data-syn]").forEach(btn => {
+          btn.addEventListener("click", () => { flippedQ7 = Number(btn.getAttribute("data-syn")); updL07(); });
+        });
+        lamEl.addEventListener("input", updL07); dEl.addEventListener("input", updL07); pEl.addEventListener("input", updL07); updL07();
+
+      renderQuiz();
+      renderStage(0, false);
+    })();
+  </script>
+</body>
+</html>
