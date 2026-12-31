@@ -9,12 +9,12 @@
       "type": "conceptual",
       "question": "In FEA modal analysis, mass-orthonormal eigenvectors satisfy phi_m^T M phi_n = delta_mn for real symmetric matrices K and M. Which quantum mechanical property is the direct mathematical counterpart?",
       "options": [
-        "Non-commuting operators always share identical eigenvectors.",
-        "Hermitian operators (A = A^dagger) have real eigenvalues and admit an orthonormal eigenbasis satisfying <m|n> = delta_mn.",
-        "Every quantum state vector must contain strictly real-valued entries.",
-        "Quantum measurements always return complex-valued eigenvalues."
+        "Non-commuting operators (AB != BA) always share identical eigenvectors and produce a single common eigenbasis <m|n> = delta_mn.",
+        "Every quantum state vector must contain strictly real-valued entries so that inner products match the real transpose u^T v.",
+        "Quantum measurements of Hermitian observables always yield strictly imaginary eigenvalues that encode phase across <m|n> = delta_mn.",
+        "Hermitian operators (A = A^dagger) have real eigenvalues and admit an orthonormal eigenbasis satisfying <m|n> = delta_mn."
       ],
-      "correct_index": 1,
+      "correct_index": 3,
       "explanation": "A Hermitian operator satisfies A = A^dagger (the complex generalization of a real symmetric matrix). By the spectral theorem, its eigenvalues are strictly real and its eigenvectors can be chosen to form an orthonormal basis <m|n> = delta_mn of the Hilbert space.",
       "me_analogy": "Just as real symmetric stiffness (K) and Cauchy stress (sigma) matrices yield real natural frequencies/principal stresses and mutually orthogonal mode shapes/principal axes, Hermitian observables guarantee real measurement outcomes and orthogonal eigenstates."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "An unnormalized qubit state is given by |psi_tilde> = 3|0> + 4i|1>. After normalizing to |psi>, what is the probability P(1) of measuring outcome |1> in the computational basis?",
       "options": [
-        "-16/7",
-        "4/7",
         "16/25 (0.64)",
+        "-16/7 (-2.29)",
+        "4/5 (0.80)",
         "9/25 (0.36)"
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "Using the Hermitian inner product, <psi_tilde|psi_tilde> = |3|^2 + |4i|^2 = 9 + (-4i)(4i) = 9 + 16 = 25, so ||psi_tilde|| = 5 and |psi> = (3/5)|0> + (4i/5)|1>. By Born's rule, P(1) = |<1|psi>|^2 = |4i/5|^2 = 16/25 = 0.64 (and P(0) = 9/25 = 0.36, summing to 1).",
       "me_analogy": "Normalizing a complex ket by sqrt(sum |c_j|^2) mirrors computing the magnitude of a complex vibration phasor |A e^{i*phi}| = A (or mass-normalizing a mode shape) so total energy or probability sums cleanly to 1."
     },
@@ -38,11 +38,11 @@
       "question": "Let |chi_+> = (1/sqrt(2))(|0> + i|1>) and |chi_-> = (1/sqrt(2))(|0> - i|1>). What is the Hermitian inner product <chi_+ | chi_->?",
       "options": [
         "1",
-        "0",
         "i",
+        "0",
         "-1"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "To form the bra <chi_+|, take the conjugate transpose of |chi_+>, flipping +i to -i: <chi_+| = (1/sqrt(2))[1, -i]. Multiplying by |chi_-> = (1/sqrt(2))[1, -i]^T gives (1/2)*(1*1 + (-i)*(-i)) = (1/2)*(1 + i^2) = (1/2)*(1 - 1) = 0. Thus |chi_+> and |chi_-> are orthogonal!",
       "me_analogy": "Forgetting the complex conjugate on the bra is like taking a dot product between two mode shapes without using the proper metric—you get a spurious overlap (1 instead of 0) and fail to recognize two orthogonal basis directions."
     },
@@ -51,12 +51,12 @@
       "type": "mathematical",
       "question": "Compare two normalized qubit states: |psi> = (3/5)|0> + (4i/5)|1> and |phi> = (3/5)|0> + (4/5)|1>. Which statement is true?",
       "options": [
-        "They are physically identical because they differ only by an unobservable global phase.",
-        "They have different probabilities in the {|0>, |1>} basis, but identical probabilities in the {|+>, |->} basis.",
-        "They have identical probabilities in the {|0>, |1>} basis (0.36 and 0.64), but different probabilities in the {|+>, |->} basis (P(+) = 0.50 vs. 0.98).",
-        "Neither state is properly normalized because one contains an imaginary amplitude."
+        "They are physically identical in every measurement basis because multiplying only the |1> amplitude by i creates an unobservable global phase shift.",
+        "Same probabilities in the {|0>, |1>} basis (0.36 and 0.64), but different probabilities in the {|+>, |->} basis (P(+) = 0.50 vs. 0.98).",
+        "They yield different probabilities in the {|0>, |1>} basis (P(1) = 0.36 vs. 0.64), yet identical probabilities in the {|+>, |->} basis (0.50 each).",
+        "State |phi> is properly normalized to 1, whereas |psi> fails normalization because its naive squared sum (3/5)^2 + (4i/5)^2 equals -7/25."
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "The factor i multiplies only the |1> component, so it is a relative phase (pi/2 vs. 0), not a global phase. Both states yield P(0)=0.36 and P(1)=0.64 in the computational basis, but projecting onto |+> = (|0>+|1>)/sqrt(2) gives P_psi(+) = |(3+4i)/(5*sqrt(2))|^2 = 25/50 = 0.50 versus P_phi(+) = |(3+4)/(5*sqrt(2))|^2 = 49/50 = 0.98.",
       "me_analogy": "Like combining two harmonic waves (of amplitudes 3/5 and 4/5) in a beam—if they are in phase (0 deg), their amplitudes add constructively, whereas a 90 deg phase shift eliminates the cross-term interference."
     },
@@ -65,14 +65,14 @@
       "type": "conceptual",
       "question": "How does reading out the state of a 1-qubit quantum superposition differ fundamentally from measuring the displacements of a classical 2-DOF coupled spring-mass oscillator?",
       "options": [
-        "Classical oscillators cannot conserve total energy, whereas qubits always do.",
-        "A classical oscillator's displacements x_1(t) and x_2(t) can be read continuously and deterministically in one experiment, whereas measuring a qubit yields a single binary outcome (0 or 1), collapses the state, and requires repeated shots to estimate |alpha|^2.",
-        "A single qubit automatically solves any N-DOF finite element mesh exponentially faster without measurement overhead.",
-        "Classical coupled oscillators require complex-valued spatial coordinates to beat between masses."
+        "Classical coupled oscillators cannot conserve total mechanical energy during free vibration, whereas real NISQ qubits never lose energy or experience gate and readout noise.",
+        "A single qubit directly reads out all N displacement values of any N-DOF finite element mesh in one measurement shot without collapse or sampling-noise overhead.",
+        "Classical x_1(t), x_2(t) are read continuously and deterministically in one run; a qubit yields one bit (0 or 1), collapses, and needs repeated shots for |alpha|^2.",
+        "Classical coupled oscillators require complex-valued spatial displacements to exhibit beating between masses, whereas qubits use strictly real amplitudes during readout."
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "While a 2-DOF oscillator's slow beat envelope mathematically mirrors a 1-qubit Rabi oscillation, physical readout is fundamentally different: quantum measurement collapses the superposition to a single basis state with probability given by Born's rule, requiring N_shots repeated runs (with O(1/sqrt(N_shots)) statistical noise) to estimate probabilities.",
-      "me_analogy": "In structural testing, two strain gauges/accelerometers simultaneously record the full continuous displacement history of both masses in one run; in quantum computing, you can only sample one collapsed snapshot per run and must rebuild statistics over many trials."
+      "me_analogy": "In structural testing, displacement sensors (or doubly integrated accelerometers, within sensor-noise and drift limits) simultaneously track the continuous motion of both masses in one run; in quantum computing, you can only sample one collapsed snapshot per run and must rebuild statistics over many trials."
     }
   ]
 }

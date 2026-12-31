@@ -9,7 +9,7 @@ math: katex
 # Module 2, Lesson 2: Stern–Gerlach, Spin-1/2 & Larmor Precession
 ### From Leonard Susskind & MIT 8.04 to Gyroscopes and Spin Qubits
 
-- **Big Idea:** Neutral silver atoms through a magnetic gradient split into **exactly two** discrete spots ($\pm\hbar/2$), exposing complementary spin axes ($[\hat{S}_x, \hat{S}_y] = i\hbar\hat{S}_z$) and the physical realization of a qubit!
+- **Big Idea:** Neutral silver atoms through a magnetic gradient split into **two narrow discrete bands** (later understood as spin-$1/2$, $\pm\hbar/2$), exposing complementary spin axes ($[\hat{S}_x, \hat{S}_y] = i\hbar\hat{S}_z$) and the physical realization of a qubit!
 - **ME Bridge:** Spinning mechanical flywheel gyroscopes ($\frac{d\mathbf{L}}{dt} = \boldsymbol{\Omega}_L\times\mathbf{L}$), optical polariscopes ($\cos^2\theta \to \cos^2(\theta/2)$), and MRI/ESR Larmor resonance.
 
 ---
@@ -26,8 +26,8 @@ math: katex
 
 `<!-- FLOW_VISUAL: Stern-Gerlach Silver Atom Two-Spot Splitting | Duration: 8s | Conceptual visualization contrasting a predicted continuous classical dipole smear against the sharp two-beam +hbar/2 and -hbar/2 silver-atom split inside an inhomogeneous magnet -->`
 
-- **Classical $1000\text{ K}$ Oven Prediction:** Smoothly smeared vertical bar ($\cos\theta \in [-1, +1]$).
-- **1922 Observation:** ONLY TWO sharp discrete spots ($+\frac{\hbar}{2}$ $\lvert 0\rangle$, $-\frac{\hbar}{2}$ $\lvert 1\rangle$)!
+- **Classical $1356\text{ K}$ ($\approx 1083\,^\circ\text{C}$) Oven Prediction:** Smoothly smeared vertical bar ($\cos\theta \in [-1, +1]$).
+- **1922 Observation:** TWO narrow discrete bands (read as Bohr–Sommerfeld quantization in 1922; later understood as spin-$1/2$ $\pm\frac{\hbar}{2}$ after 1925)!
 - **Worked Millimeter Check ($L=3.5\text{ cm}$, $\partial_z B_z = 1400\text{ T/m}$, $v=560\text{ m/s}$):** $a_z \approx 7.25\times 10^4\text{ m/s}^2 \implies$ upper/lower gap $2\,\Delta z \approx \mathbf{0.28\text{ mm}}$!
 
 ---
@@ -84,10 +84,10 @@ $$\lvert +\hat{n}\rangle = \begin{bmatrix} \cos(\theta/2) \\ e^{i\phi}\sin(\thet
 
 ---
 
-## Slide 10: Electron Spin Qubit ($20\text{ GHz}$) vs. Hospital MRI ($64\text{ MHz}$)
+## Slide 10: Electron Spin Qubit ($19.61\text{ GHz}$ at $0.70\text{ T}$) vs. Hospital MRI ($63.87\text{ MHz}$ at $1.50\text{ T}$)
 - Add weak horizontal $B_1\cos(\omega_{\text{drive}} t)\,\hat{\mathbf{x}}$ tuned to resonance $\omega_{\text{drive}} = \omega_0$ to flip $\lvert 0\rangle \leftrightarrow \lvert 1\rangle$ at Rabi rate $\Omega_R = \frac{1}{2}\gamma B_1$ ($X$-gate!).
 - **Silicon e-spin qubit ($B_0 = 0.70\text{ T}$, $\lvert\gamma_e\rvert/2\pi = 28.02\text{ GHz/T}$):** $f_0 \approx \mathbf{19.61\text{ GHz}}$ ($25.5\text{ ps}$ $\pi$-phase clock).
-- **Medical MRI $^1\text{H}$ proton ($B_0 = 1.50\text{ T}$, $\gamma_p/2\pi = 42.58\text{ MHz/T}$):** $f_0 \approx \mathbf{63.87\text{ MHz}}$ (safe VHF radio!).
+- **Medical MRI $^1\text{H}$ proton ($B_0 = 1.50\text{ T}$, $\gamma_p/2\pi = 42.58\text{ MHz/T}$):** $f_0 \approx \mathbf{63.87\text{ MHz}}$ (safe VHF radio; equal-field ratio $\lvert\gamma_e\rvert/\gamma_p \approx 658$: $42.04\text{ GHz}$ vs. $63.87\text{ MHz}$ at $1.50\text{ T}$, or $19.61\text{ GHz}$ vs. $29.80\text{ MHz}$ at $0.70\text{ T}$).
 
 ---
 
@@ -99,7 +99,7 @@ $$\lvert +\hat{n}\rangle = \begin{bmatrix} \cos(\theta/2) \\ e^{i\phi}\sin(\thet
 
 ## Slide 12: Common Pitfalls & Hardware Design Summary
 - **Malus Trap:** Spin uses $\theta/2$, light polarizers use $\theta$.
-- **Gradient vs. Uniform Field:** Spatial gradients ($\nabla B \neq 0$) split spots; uniform fields ($B_0\hat{\mathbf{z}}$) precess spins without splitting!
+- **Gradient vs. Uniform Field:** Spatial gradients ($\nabla B \neq 0$) split beams into two narrow bands; uniform fields ($B_0\hat{\mathbf{z}}$) precess spins without splitting!
 - **Charge Neutrality:** Using neutral $\text{Ag}$ eliminated $q\mathbf{v}\times\mathbf{B}$ Lorentz swamping.
 
 ---

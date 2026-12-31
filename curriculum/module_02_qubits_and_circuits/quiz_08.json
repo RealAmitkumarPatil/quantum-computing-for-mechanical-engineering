@@ -9,27 +9,27 @@
       "type": "mathematical",
       "question": "In the 1D explicit finite-difference heat solver T_j^(k+1) = r*T_(j-1)^k + (1 - 2r)*T_j^k + r*T_(j+1)^k, what is the CFL stability limit on r = alpha*dt/dx^2, and what does r = 0.25 give for RMS width sigma_heat = sqrt(2*r*t) after t = 100 steps?",
       "options": [
-        "Stability requires r <= 0.5, and at r = 0.25, t = 100 steps gives sigma_heat = sqrt(50) ~= 7.07 cells.",
-        "Stability requires r >= 2.0, giving sigma_heat = 50 cells.",
-        "Any r > 0 is stable, giving ballistic sigma_heat = 100 cells.",
-        "r = 0.5 violates energy conservation."
+        "r >= 2.0, giving sigma_heat = sqrt(400) = 20.0 cells at r = 0.25, t = 100.",
+        "r <= 1.0, giving sigma_heat = sqrt(25) = 5.00 cells at r = 0.25, t = 100.",
+        "r <= 0.25, giving sigma_heat = 2*0.25*100 = 50 cells (linear scaling in t).",
+        "r <= 0.5, giving sigma_heat = sqrt(50) ~= 7.07 cells at r = 0.25, t = 100."
       ],
-      "correct_index": 0,
+      "correct_index": 3,
       "explanation": "Non-negative stencil weights require 1 - 2r >= 0 => r <= 0.5 (CFL limit). With r = 0.25 and t = 100, sigma_heat = sqrt(2 * 0.25 * 100) = sqrt(50) ~= 7.07 cells.",
       "me_analogy": "At r = 0.5, thermal finite differences reduce literally to a fair coin flip, locking heat conduction onto slow diffusive sqrt(t) scaling."
     },
     {
       "id": "m02_l04_q02",
       "type": "conceptual",
-      "question": "Why does a discrete-time Hadamard quantum walk spread quadratically faster in width (sigma_QW ~ t) than a classical 1D random walk or heat pulse (sigma_heat ~ sqrt(t))?",
+      "question": "Why does a discrete-time Hadamard quantum walk spread linearly in t (sigma_QW ~ t) rather than as sqrt(t) (sigma_heat ~ sqrt(t))—a width ratio growing as sqrt(t) that yields a quadratic reduction in time to reach distance L (L vs L^2) and quadratic scaling in variance sigma^2?",
       "options": [
-        "Because the quantum walker breaks the speed of light.",
-        "Because unitary shifts heat the lattice exponentially.",
-        "Because complex path amplitudes interfere destructively near the center and constructively along twin outer ballistic wave fronts.",
-        "Because Hadamard gates double the lattice spacing at every step."
+        "Relativistic tunneling lets the coin qubit jump past the +/-t light cone and move faster than one site per step.",
+        "Complex path amplitudes interfere destructively near x = 0 and constructively along twin outer ballistic fronts.",
+        "Each unitary shift step exponentially amplifies total probability norm above 1, pushing tails outward over time.",
+        "The Hadamard coin gate doubles the lattice spacing dx at every iteration so outer sites sit 2^t units from x = 0."
       ],
-      "correct_index": 2,
-      "explanation": "Classical probabilities only add positively, piling up near the center at sqrt(t). Unitary complex amplitudes cancel in the middle and reinforce at the outer peaks, spreading linearly as t.",
+      "correct_index": 1,
+      "explanation": "Classical probabilities only add positively, piling up near the center at sigma_heat ~ sqrt(t). Unitary complex amplitudes cancel in the middle and reinforce along twin ballistic peaks near +/-t/sqrt(2), so width grows linearly as sigma_QW ~ 0.541*t (giving width ratio ~sqrt(t), variance sigma^2 ~ t^2 vs t, and time-to-distance L vs L^2).",
       "me_analogy": "Compare diffusive ink spreading passively through still water (~sqrt(t)) against a coherent acoustic wave packet propagating ballistically outward (~t)."
     },
     {
@@ -37,13 +37,13 @@
       "type": "mathematical",
       "question": "With symmetric initial coin state (|0> + i|1>)/sqrt(2) at x = 0, why does the Hadamard quantum walk produce a symmetric probability profile P(-x) = P(+x) at every step?",
       "options": [
-        "Only if you measure the coin after every step.",
-        "Because Hadamard has real entries while relative factor +i keeps left- and right-moving amplitudes orthogonal during step 1, yielding |1+i|^2 = |1-i|^2 = 2 and symmetric constructive peaks.",
-        "Because Hadamard outputs 0 amplitude on |1>.",
-        "Because probabilities vanish at all even sites."
+        "Because H is invariant under coin-flip conjugation XHX = H, so (R x X) commutes with U = S(I x H) and maps every coin state directly onto its own mirror partner with no phase change.",
+        "Because measuring the coin qubit after every shift removes the relative +i phase, turning each step into an unbiased classical 50/50 coin flip that stays strictly centered at x = 0.",
+        "Because U = S(I x H) satisfies (R x Y)U(R x Y) = -U (R reflects x -> -x, Y = [[0,-i],[i,0]]), and the initial coin is the +1 eigenstate of Y, giving (R x Y)|psi_t> = (-1)^t |psi_t>.",
+        "Because the +i factor causes H to output strictly zero amplitude on |1> at every odd step, so left-moving and right-moving amplitudes never meet or interfere at any lattice site x."
       ],
-      "correct_index": 1,
-      "explanation": "Initializing (|0> + i|1>)/sqrt(2) gives H|coin> = ((1+i)/2)|0> + ((1-i)/2)|1>, whose squared magnitudes both equal 0.50 and keep interference mirror-symmetric between +x and -x.",
+      "correct_index": 2,
+      "explanation": "Let R reflect position (R|x> = |-x>) and Y = [[0, -i], [i, 0]]. Since YHY = -H and (R x Y)S(R x Y) = S, the step operator U = S(I x H) obeys (R x Y)U(R x Y) = -U. Because (|0> + i|1>)/sqrt(2) is the +1 eigenstate of Y, induction gives (R x Y)|psi_t> = (-1)^t |psi_t> for every t >= 0; unitarity of Y then guarantees P(-x, t) = P(+x, t) at every step (equivalently, since U is real, the real |0,0> and imaginary |0,1> parts evolve independently into mirror-image distributions P_|1>(-x,t) = P_|0>(x,t)). Checking |1+i|^2 = |1-i|^2 = 2 alone only verifies step t = 1.",
       "me_analogy": "Launching a symmetric pair of 90-degree quadrature oscillators keeps left-traveling and right-traveling wave energy perfectly balanced."
     },
     {
@@ -51,12 +51,12 @@
       "type": "conceptual",
       "question": "What happens to a 1D quantum walk's spatial profile and spreading exponent if heavy T2 dephasing scrambles the coin phase at every step?",
       "options": [
-        "It spreads even faster as t^2.",
-        "Probabilities become negative.",
-        "Twin ballistic horns become taller and sharper.",
-        "Path interference disappears, the twin outer horns collapse, and spreading reverts back to classical diffusion (sigma ~ sqrt(t))."
+        "Path interference dies out, the twin ballistic horns collapse, and spreading reverts to classical diffusion (sigma ~ sqrt(t)).",
+        "Phase noise amplifies constructive interference at the edges, pushing the walk even faster to ballistic scaling (sigma ~ t^2).",
+        "Destructive cancellation intensifies everywhere along the line, producing negative site probabilities and violating unitarity.",
+        "The central trough deepens all the way to zero while both twin outer horns grow narrower and taller at speed +/-t sites/step."
       ],
-      "correct_index": 3,
+      "correct_index": 0,
       "explanation": "Decoherence destroys the relative complex phases responsible for interference; without coherence, each step acts like a classical coin toss with diffusive sqrt(t) scaling.",
       "me_analogy": "Just as random scatterers turn coherent laser light into an ordinary diffusive glow, dephasing turns a ballistic quantum walk back into classical diffusion."
     },
@@ -65,13 +65,13 @@
       "type": "conceptual",
       "question": "Can a coherent unitary Hadamard quantum walk directly replace classical explicit/implicit solvers to solve dissipative 1D heat transfer equations faster?",
       "options": [
-        "Yes—heat transfer is unitary, so quantum walks solve parabolic PDEs identically.",
-        "No—heat diffusion is dissipative and entropy-increasing (sigma ~ sqrt(t)), whereas quantum walks are strictly unitary/reversible (sigma ~ t); quantum walks target graph search rather than parabolic heat conduction.",
-        "Yes, whenever r > 0.5.",
-        "Only if Project 2 turns off Born's rule."
+        "Yes—Fourier heat conduction is strictly unitary and reversible, so evolving e^(-iLt) reproduces transient cooling temperatures T(x,t) identically.",
+        "Yes—whenever the CFL parameter exceeds r > 0.5, the negative center weight turns the explicit stencil into a coherent Hadamard quantum walk step.",
+        "Yes—provided Born's rule is switched off during readout so all 10^6 nodal temperatures can be copied out in a single shot without sampling noise.",
+        "No—heat diffusion is dissipative and entropy-increasing (~sqrt(t)), while quantum walks are unitary (~t) and target graph search, not cooling PDEs."
       ],
-      "correct_index": 1,
-      "explanation": "Unitary evolution preserves probability norm and produces ballistic waves, whereas parabolic heat conduction is dissipative. Quantum walks give quadratic speedups on search problems, not free parabolic PDE acceleration.",
+      "correct_index": 3,
+      "explanation": "Unitary evolution preserves probability norm and produces ballistic waves, whereas parabolic heat conduction is dissipative. Quantum walks give speedups on specific graph problems (such as O(sqrt(N)) spatial search on well-connected graphs or lattices with d > 2 discrete/Dirac or d > 4 continuous-time, Theta(N^(2/3)) element distinctness, and exponential glued-trees oracle separation), not free parabolic PDE acceleration.",
       "me_analogy": "You wouldn't use an undamped wave equation solver pretending to be transient cooling—different physics laws govern ballistic waves vs. diffusive dissipation."
     }
   ]

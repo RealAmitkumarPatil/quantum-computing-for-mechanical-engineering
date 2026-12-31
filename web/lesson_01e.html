@@ -452,9 +452,9 @@
 <p>Any linear combination <span class="math">α| 0⟩ + β| 1⟩</span> in the <span class="math">xy</span>-plane is an eigenvector of <span class="math"><strong>K</strong></span> with eigenvalue <span class="math">5</span>. Measuring <span class="math"><strong>K</strong></span> alone <strong>cannot uniquely label the state</strong> inside that 2D degenerate subspace!</p>
 <p>How do MIT 8.05 and structural vibration engineers break degeneracy cleanly? You introduce a <strong>second commuting observable</strong> <span class="math">B̂</span> satisfying <span class="math">[Â, B̂] = 0</span>. Because commuting Hermitian matrices share a <strong>common orthonormal eigenbasis</strong>, diagonalizing <span class="math">B̂</span> splits the degenerate eigenspace without disturbing <span class="math">Â</span>!</p>
 <h3>3.1 Worked Example 3: Resolving a Degenerate Matrix with a CSCO</h3>
-<p>Take <span class="math">Â = diag(5, 5, 1)</span> and <span class="math">B̂ = diag(+1, -1, 0)</span> (for example, rotational chirality or parity breaking the <span class="math">(0,1)</span> degeneracy):</p>
-<ol><li>Check commutativity: <span class="math">ÂB̂ = diag(5, -5, 0) = B̂Â ⇒ [Â, B̂] = 0</span>.</li><li>Inspect the joint eigenvalue pairs <span class="math">(a, b)</span> on the computational basis: <ul><li><span class="math">| 0⟩ ↦ (a = 5,  b = +1)</span></li><li><span class="math">| 1⟩ ↦ (a = 5,  b = -1)</span></li><li><span class="math">| 2⟩ ↦ (a = 1,  b = 0)</span></li></ul></li></ol>
-<p>Every basis state now carries a <strong>strictly unique ordered tuple</strong> <span class="math">(a, b)</span>. No ambiguity remains anywhere in the 3D Hilbert space <span class="math">ℂ<sup>3</sup></span>! That minimal set <span class="math">{Â, B̂}</span> is called a <strong>Complete Set of Commuting Observables (CSCO)</strong>.</p>
+<p>Take <span class="math">Â = diag(5, 5, 1)</span> and <span class="math">B̂ = diag(+1, -1, +1)</span> (for example, a reflection parity with eigenvalues <span class="math">±1</span> breaking the <span class="math">(0,1)</span> degeneracy):</p>
+<ol><li>Check commutativity: <span class="math">ÂB̂ = diag(5, -5, 1) = B̂Â ⇒ [Â, B̂] = 0</span>.</li><li>Inspect the joint eigenvalue pairs <span class="math">(a, b)</span> on the computational basis: <ul><li><span class="math">| 0⟩ ↦ (a = 5,  b = +1)</span></li><li><span class="math">| 1⟩ ↦ (a = 5,  b = -1)</span></li><li><span class="math">| 2⟩ ↦ (a = 1,  b = +1)</span></li></ul></li></ol>
+<p>Neither <span class="math">Â</span> alone (degenerate on <span class="math">| 0⟩, | 1⟩</span>) nor <span class="math">B̂</span> alone (degenerate on <span class="math">| 0⟩, | 2⟩</span>) uniquely labels all three states, yet together every basis state carries a <strong>strictly unique ordered tuple</strong> <span class="math">(a, b)</span>. No ambiguity remains anywhere in the 3D Hilbert space <span class="math">ℂ<sup>3</sup></span>! That minimal set <span class="math">{Â, B̂}</span> is called a <strong>Complete Set of Commuting Observables (CSCO)</strong>.</p>
 <div class="callout callout-info"><p><strong>Preview of Lesson 2.5 (Hydrogen Atom):</strong> You already use a CSCO whenever you read atomic orbital labels <span class="math">1s, 2p<sub>0</sub>, 3d<sub>-1</sub></span>! In 3D Hydrogen, energy <span class="math">Ĥ</span> alone is <span class="math">n<sup>2</sup></span>-fold degenerate, so quantum mechanics adds total orbital angular momentum <span class="math">L̂<sup>2</sup></span> and axial projection <span class="math">L̂<sub>z</sub></span> to form the CSCO <span class="math">{Ĥ, L̂<sup>2</sup>, L̂<sub>z</sub>}</span> with unique quantum-number tuple <span class="math">(n, ℓ, m)</span>.</p></div>
 <hr class="notes-rule">
 <h2 id="sec-4-generalized-measurements-positive-operator-valued-measures-povms" class="notes-h2">4. Generalized Measurements: Positive Operator-Valued Measures (POVMs)</h2>
@@ -571,7 +571,7 @@
     "subtitle": "Degeneracy Resolution &amp; CSCO",
     "narration": "When a symmetric stiffness matrix has repeated eigenvalues, a single measurement leaves modes ambiguous. Adding a commuting matrix B forms a Complete Set of Commuting Observables giving unique label tuples.",
     "audioSrc": "audio/l01e_slide_08.mp3",
-    "html": "<h3>Unique Mode Labels</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Symmetric K = diag(5, 5, 1) leaves a 2D degenerate block</li><li>Add commuting B = diag(+1, −1, 0) with [K, B] = 0</li><li>Unique eigenvalue pairs: (5,+1), (5,−1), (1,0)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CSCO Degeneracy Resolution\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Resolving Degenerate K = diag(5, 5, 1) with B = diag(+1, −1, 0)</text>\n        <rect x=\"28\" y=\"54\" width=\"90\" height=\"58\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"73\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">K = 5 Span</text>\n        <text x=\"73\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">{|0⟩, |1⟩} ambiguous</text>\n        <line x1=\"120\" y1=\"82\" x2=\"154\" y2=\"68\" stroke=\"#0f4c81\" stroke-width=\"2.2\"/>\n        <line x1=\"120\" y1=\"86\" x2=\"154\" y2=\"108\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n        <rect x=\"156\" y=\"48\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">|0⟩ → Unique Tuple (5, +1)</text>\n        <rect x=\"156\" y=\"92\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"243\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">|1⟩ → Unique Tuple (5, −1)</text>\n        <rect x=\"156\" y=\"140\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n        <text x=\"243\" y=\"163\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#334155\">|2⟩ → Unique Tuple (1, 0)</text></svg></div></div>"
+    "html": "<h3>Unique Mode Labels</h3><div class=\"slide-split\"><div class=\"slide-text-col\"><ul><li>Symmetric K = diag(5, 5, 1) leaves a 2D degenerate block</li><li>Add commuting B = diag(+1, −1, +1) with [K, B] = 0</li><li>Neither K nor B alone is non-degenerate; unique tuples: (5,+1), (5,−1), (1,+1)</li></ul></div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"CSCO Degeneracy Resolution\"><rect x=\"14\" y=\"16\" width=\"332\" height=\"188\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n        <text x=\"180\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Resolving Degenerate K = diag(5, 5, 1) with B = diag(+1, −1, +1)</text>\n        <rect x=\"28\" y=\"54\" width=\"90\" height=\"58\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#f59e0b\"/>\n        <text x=\"73\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">K = 5 Span</text>\n        <text x=\"73\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#78350f\">{|0⟩, |1⟩} ambiguous</text>\n        <line x1=\"120\" y1=\"82\" x2=\"154\" y2=\"68\" stroke=\"#0f4c81\" stroke-width=\"2.2\"/>\n        <line x1=\"120\" y1=\"86\" x2=\"154\" y2=\"108\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n        <rect x=\"156\" y=\"48\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#eff6ff\" stroke=\"#0f4c81\"/>\n        <text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f4c81\">|0⟩ → Unique Tuple (5, +1)</text>\n        <rect x=\"156\" y=\"92\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f0fdfa\" stroke=\"#0f766e\"/>\n        <text x=\"243\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">|1⟩ → Unique Tuple (5, −1)</text>\n        <rect x=\"156\" y=\"140\" width=\"174\" height=\"36\" rx=\"7\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n        <text x=\"243\" y=\"163\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#334155\">|2⟩ → Unique Tuple (1, +1)</text></svg></div></div>"
   },
   {
     "kind": "slide",
@@ -633,30 +633,30 @@
   {
     "id": "m01_l05_q02",
     "type": "conceptual",
-    "question": "Which algebraic condition guarantees that a time-independent observable A has a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
+    "question": "Which algebraic condition is both necessary and sufficient for a time-independent observable A to have a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
     "options": [
       "{A, H} = AH + HA = 0 (A and H anticommute)",
-      "A + H = I (A and H sum to identity)",
+      "A^2 = I (A is an involutory operator)",
       "[A, H] = AH - HA = 0 (A and H commute)",
-      "det(A) = 0 (A is singular)"
+      "det(A) = 0 (A is a singular matrix)"
     ],
     "correct_index": 2,
-    "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 guarantees A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all time.",
+    "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 is both necessary and sufficient for A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all states and times. Anticommutation {A, H} = 0, involutoriness A^2 = I, and singularity det(A) = 0 do not guarantee conservation (e.g., with H = Z, A = X satisfies the first two with [X, Z] != 0, and singular A = |+><+| has det(A) = 0 yet [A, Z] != 0).",
     "me_analogy": "Just as Noether's theorem in Lagrangian mechanics ties rotational symmetry of the potential directly to conservation of angular momentum.",
     "hint": "Look at dA_H/dt = (i/hbar)[H, A_H] when partial A_S / partial t = 0."
   },
   {
     "id": "m01_l05_q03",
     "type": "mathematical",
-    "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a valid Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
+    "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a minimal Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
     "options": [
-      "B = diag(+1, -1, 0)",
+      "B = diag(+1, -1, +1)",
       "B = diag(+1, +1, -1)",
       "B = [[0, 1, 0], [0, 0, 1], [1, 0, 0]] (cyclic shift)",
       "B = diag(0, 0, +1)"
     ],
     "correct_index": 0,
-    "explanation": "B = diag(+1, -1, 0) commutes with K ([K, B] = 0) and splits the degenerate eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, 0) on |2>. B = diag(1,1,-1) fails to separate |0> and |1>, while the cyclic shift does not commute with K.",
+    "explanation": "B = diag(+1, -1, +1) commutes with K ([K, B] = 0), is itself degenerate on {|0>, |2>}, and splits the eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, +1) on |2> (so {K, B} is a minimal CSCO). B = diag(+1, +1, -1) and B = diag(0, 0, +1) fail to separate |0> and |1>, while the cyclic shift does not commute with K.",
     "me_analogy": "Resolving degenerate transverse bending modes of an axisymmetric cylindrical shaft by introducing a commuting axial-chirality / parity observable.",
     "hint": "Which matrix commutes with K AND gives distinct tuples on |0> and |1>?"
   },
@@ -680,10 +680,10 @@
     "type": "conceptual",
     "question": "Why does Ehrenfest's theorem d<p>/dt = <-dV/dx> NOT always imply that the mean position <x>(t) follows Newton's trajectory x_classical(t) under an arbitrary nonlinear potential V(x)?",
     "options": [
-      "Because Planck's constant hbar makes mass time-dependent in the Heisenberg picture",
-      "Because for cubic or higher-order nonlinear V(x), <-V'(x)> generally differs from -V'(<x>) whenever the wavepacket has finite width",
-      "Because unitary operators U(t) cannot represent non-zero potential energy",
-      "Because the Heisenberg picture drops the imaginary unit i from dynamics"
+      "Because Planck's constant hbar couples mass m(t) to momentum p(t), making particle mass time-dependent in Heisenberg dynamics",
+      "Because for nonlinear V(x) of degree 3 or higher, <-V'(x)> generally differs from -V'(<x>) for finite-width wavepackets",
+      "Because unitary propagators U(t) = exp(-iHt/hbar) can represent kinetic energy terms only and drop potential energy V(x)",
+      "Because the Heisenberg picture drops the imaginary unit i from the equation of motion, replacing commutators with damping"
     ],
     "correct_index": 1,
     "explanation": "Only when V'(x) is affine-linear in x (free particle, uniform gravity, or quadratic harmonic spring) does Taylor linearity guarantee <V'(x)> == V'(<x>). Nonlinear anharmonic springs couple the centroid <x> to higher spread moments <(x - <x>)^2>.",

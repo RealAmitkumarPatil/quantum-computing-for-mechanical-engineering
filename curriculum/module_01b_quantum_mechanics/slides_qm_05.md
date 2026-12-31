@@ -6,15 +6,15 @@ math: katex
 ---
 
 # Module 2, Lesson 2.5: 3D Angular Momentum, Hydrogen & Pauli Exclusion
-**MIT 8.04 / 8.05 · Yale PHYS 201 (Shankar) · Stanford EE 222**
-*Spherical shells, atomic structure, and why Fermi pressure makes steel stiff*
+**MIT 8.04 / 8.05 · Shankar (Principles of QM) · Stanford EE 222 / EE 223**
+*Spherical shells, atomic structure, and how Fermi pressure contributes to metal stiffness*
 
 ---
 
 ## Slide 1: Basic Algebra Warm-Up — Why Atoms & Metals Don't Collapse
 - Classical EM predicts an orbiting electron radiates and crashes in $10^{-11}\,\text{s}$
 - Uncertainty confinement ($\Delta p \sim \hbar/r$) balances Coulomb attraction at Bohr radius $a_0 = 0.529\,\text{Å}$
-- Pauli antisymmetry prevents electrons stacking into $1s$, stiffening bulk solids!
+- Pauli antisymmetry prevents electrons stacking into $1s$, adding a large repulsive pressure that helps stabilize solids!
 
 ---
 
@@ -75,8 +75,9 @@ math: katex
 ---
 
 ## Slide 10: Mechanical Engineering Payoff — Fermi Pressure & Metal Stiffness
-- Packing $N$ electrons climbs the Fermi sea: $P_F \propto \frac{\hbar^2}{m_e} n_e^{5/3}$
-- Bulk modulus $B \sim 100\,\text{GPa}$ of steel & aluminum stems directly from Pauli exclusion!
+- Packing $N$ electrons climbs the Fermi sea: $P_F \propto \frac{\hbar^2}{m_e} n_e^{5/3}$ ($\sim 5.5\,\text{GPa}$ Na, $38\,\text{GPa}$ Cu, $135\,\text{GPa}$ Al)
+- At equilibrium ($P = 0$), electron-ion attraction and bonding balance $P_F$
+- Bulk modulus $B = V\,d^2 E_{\text{tot}}/dV^2$ (incl. $d$-bands in Fe/steel); free-electron $(5/3)P_F$ is an order-of-magnitude estimate only (Al $226$ vs. $76\,\text{GPa}$, Cu $64$ vs. $134\text{–}140\,\text{GPa}$)
 
 ---
 
@@ -94,5 +95,5 @@ math: katex
 ---
 
 ## Slide 13: Summary, Quiz & Path to Lesson 2.6
-- 3D CSCO $\{H, L^2, L_z\}$, Bohr shells, and fermion antisymmetry explain chemistry and material stiffness
+- 3D CSCO $\{H, L^2, L_z\}$, Bohr shells, and fermion antisymmetry explain chemistry and help stabilize solid matter
 - Next: Quiz 2.5, then **Lesson 2.6**: Perturbation Theory, Coherent States & Periodic Bloch Band Gaps!

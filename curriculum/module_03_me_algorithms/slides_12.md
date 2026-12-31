@@ -6,11 +6,11 @@ paginate: true
 math: katex
 ---
 
-# Module 4, Lesson 4 (Course Finale): Quantum Lattice Boltzmann & CFD Limits
+# Module 5, Lesson 5.6 (Course Finale): Quantum Lattice Boltzmann & CFD Limits
 ### Nonlinear Fluid Convection vs. Linear Unitary Quantum Mechanics
 
 - **Big Idea:** CFD convection $(\mathbf{u}\cdot\nabla)\mathbf{u}$ (*fluid carrying its own momentum $\propto u^2$*) is **nonlinear**, while quantum gates obey **strict linearity** ($U$).
-- **Quantum Bridge:** **Carleman Linearization** lifts quadratic ODEs onto multi-copy tensor ladders $[u, u^2, \dots, u^K]^T$ ($\text{dim} \sim O(N^K)$).
+- **Quantum Bridge:** **Carleman Linearization** lifts quadratic ODEs onto multi-copy tensor ladders $[u, u^2, \dots, u^K]^T$ (classical dim $\sum_{k=1}^K N^k = O(N^K)$; quantum address register $\approx K\log_2 N$ qubits).
 - **Engineering Synthesis:** Learn exactly where $R u_0 \ge 1$ breaks Carleman and how to audit quantum CFD/FEA claims rigorously!
 
 ---
@@ -49,7 +49,7 @@ $$\rho = \sum_{i=0}^8 f_i, \qquad \rho\mathbf{u} = \sum_{i=0}^8 f_i\mathbf{c}_i,
 
 ---
 
-## Slide 6: Carleman Linearization — Climbing the Tensor Ladder
+## Slide 6: Carleman Linearization — Classical Dimension Ladder
 
 <!-- FLOW_VISUAL: LBM Streaming Collision vs Carleman Linearization | Duration: 8s | Conceptual visualization showing linear LBM streaming vs quadratic collision coupling collapsing into expanding Carleman tensor ladder blocks bounded by Reynolds number Re -->
 
@@ -57,7 +57,8 @@ Lift $\frac{du}{dt} = -u + R\,u^2$ into linear monomial vector $\mathbf{y} = [u,
 
 $$\frac{d(u^k)}{dt} = k u^{k-1}(-u + R u^2) = -k y_k + k R\, y_{k+1}$$
 
-- Quantum state encodes tensor copies $\vert f\rangle \oplus \vert f\rangle^{\otimes 2} \oplus \dots \oplus \vert f\rangle^{\otimes K}$ ($\text{dim} \sim O(N^K)$)!
+- Quantum state encodes tensor copies $\vert f\rangle \oplus \vert f\rangle^{\otimes 2} \oplus \dots \oplus \vert f\rangle^{\otimes K}$ (classical dim $O(N^K)$, quantum register $\approx K\log_2 N$ qubits).
+- *Liu et al. (PNAS 2021, arXiv:2011.03185)* analyze dissipative quadratic ODEs & 1D viscous Burgers (not Navier–Stokes/LBM).
 
 ---
 
@@ -89,13 +90,13 @@ Compare exact **RK4** against truncated Carleman ($u_0 = 0.5$):
 
 ---
 
-## Slide 10: Why Turbulence Triggers $O(N^K)$ Tensor Memory Explosion
+## Slide 10: Classical $O(N^K)$ Dimension, $K\log_2 N$ Qubits & Growing $K$
 
-<!-- FLOW_VISUAL: Laminar Cavity Vortex vs Exponential Qubit Blowup | Duration: 9s | Conceptual visualization contrasting a smooth swirling 2D lid-driven cavity fluid eddy running cleanly on classical grids against a glowing quantum tensor tower overflowing when turbulence swirls upward -->
+<!-- FLOW_VISUAL: Laminar Cavity Vortex vs Carleman Tensor Dimension Growth | Duration: 9s | Conceptual visualization contrasting a smooth swirling 2D lid-driven cavity fluid eddy running cleanly on classical grids against a glowing Carleman tensor tower overflowing as classical O(N^K) dimension and truncation error grow -->
 
-- Even near moderate $R u_0 = 0.90$ on $N = 5 \times 10^5$ grid cells requiring $K = 4$:
-  $$N^4 = (5\times 10^5)^4 = \mathbf{6.25 \times 10^{22}\text{ variables}}$$
-- Combining $O(N^K)$ tensor conditioning with QEC depth + full-field readout tomography makes **multi-GPU LBM / FVM** vastly superior for industrial turbulence!
+- On $N = 5 \times 10^5$ cells at $R u_0 = 0.90$, exact error $[R u_0(1 - e^{-t})]^K$ gives **$K = 4$** ($N^4 = 6.25\times 10^{22}$ classical coords, **76 qubits**) = **$10.5\%$ err at $t=1$** ($36.7\%$ at $t=2$)!
+- **For $\le 1\%$ error:** needs **$K=9$** at $t=1$ ($1.95\times 10^{51}$, 171 qubits), **$K=19$** at $t=2$ ($1.91\times 10^{108}$, 360 qubits), **$K=30$** at $t=3$, and **$K=44$** as $t\to\infty$.
+- Real quantum bottlenecks: growing $K$, norm/sparsity/conditioning, decay factor $q$, state prep & readout — e.g. *Itani & Succi 2022* (Carleman LBM) and *Itani, Sreenivasan & Succi QALB 2024* (bosonic/Kowalski embedding); *Sanavio & Succi 2024* report $Re\sim 10\text{–}100$, 2nd-order truncation, and $\sim 10^4\text{–}10^5$ (tens of thousands) collision gates — all with no demonstrated advantage.
 
 ---
 
@@ -106,17 +107,17 @@ Compare exact **RK4** against truncated Carleman ($u_0 = 0.5$):
 | Static FEA ($Ku = f$) | `AMG-PCG` / `CHOLMOD` | **HHL** | Scalar straw, $\kappa^2$, QRAM, QEC |
 | Modal / Min $\Pi$ | Lanczos / `CG` | **VQE / VQLS** | $O(1/\epsilon^2)$ shots & $2^{-n}$ plateaus |
 | Truss Catalog Sizing | **MILP Branch-and-Bound** | **QAOA** | `SWAP` depth & soft penalty leakage |
-| High-$Re$ CFD | **Multi-GPU LBM / FVM** | **Carleman Q-LBM** | $R u_0 < 1$ wall & $O(N^K)$ blowup |
+| High-$Re$ CFD | **Multi-GPU LBM / FVM** | **Carleman Q-LBM** | $R u_0 < 1$ wall, classical $O(N^K)$ ($K\log_2 N$ qubits), $K$/cond./decay $q$/readout |
 
 ---
 
 ## Slide 12: Where Quantum Computing Truly Shines (Zero Hype!)
 
 - Quantum processors are **NOT** general-purpose speed boosters for classical parabolic diffusion or nonlinear turbulence PDEs.
-- True long-term quantum advantage targets **native exponential Hilbert problems**: molecular catalysis, battery chemistry, strongly correlated materials, and fault-tolerant linear primitives + $O(\sqrt{N})$ graph search!
+- True long-term quantum advantage targets **native exponential Hilbert problems**: molecular catalysis, battery chemistry, strongly correlated materials, and fault-tolerant linear primitives + quantum-walk algorithms ($O(\sqrt{N})$ spatial search: $d>2$ discrete/Dirac, $d>4$ continuous-time; $\Theta(N^{2/3})$ element distinctness)!
 
 ---
 
 ## Slide 13: Capstone Quiz 12, Interactive Carleman Lab & Socratic Course Tutor
 
-- Launch the **Lab & Quiz 12** tab to sweep $R$ and truncation order $K$ live against exact analytical trajectories, pass Final Quiz 12, and query our grounded **Course RAG Tutor** across all 16 lessons!
+- Launch the **Lab & Quiz 12** tab to sweep $R$ and truncation order $K$ live against exact analytical trajectories, pass Final Quiz 12, and query our grounded **Course RAG Tutor** across all 24 lessons!

@@ -208,15 +208,14 @@ A qubit sits in normalized state $\lvert\psi\rangle = \frac{1}{2}\lvert 0\rangle
 
 ### Problem 2 — Compiling Arbitrary Unitary Gates with $Z\text{--}Y\text{--}Z$ Euler & Virtual-Z Decomposition
 Consider the single-qubit **Pauli-$Y$ gate** $Y = \begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix}$ and the **$SX = \sqrt{X}$ gate** $\frac{1}{2}\begin{bmatrix} 1+i & 1-i \\ 1-i & 1+i \end{bmatrix}$.
-1. Find the exact global phase $\alpha$ and $Z\text{--}Y\text{--}Z$ Euler parameters $(\beta, \gamma, \delta)$ such that $Y = e^{i\alpha} R_z(\beta) R_y(\gamma) R_z(\delta)$ (providing both the compact $\beta = \delta = 0$ solution and the pure-$SU(2)$ $\alpha = 0$ form).
+1. Find the exact global phase $\alpha$ and $Z\text{--}Y\text{--}Z$ Euler parameters $(\beta, \gamma, \delta)$ such that $Y = e^{i\alpha} R_z(\beta) R_y(\gamma) R_z(\delta)$ (with compact choice $\beta = \delta = 0$), and explain why no pure-$SU(2)$ ($\alpha = 0$) decomposition exists.
 2. Prove $(SX)^2 = X$ directly by matrix multiplication, check $S^\dagger (SX) S$ vs. $S (SX) S^\dagger$, and show which one implements **$\sqrt{Y}$** using only calibrated $\sqrt{X}$ pulses and zero-duration software $Z$-frames!
 
 <details>
 <summary>Show Step-by-Step Solution</summary>
 
-1. **Check $Z\text{--}Y\text{--}Z$ factors for $Y$:** Compute $\det(Y) = 0 - (-i)(i) = -1 = e^{i\pi}$, giving determinant phase $e^{i\alpha} = +i$.
-   Substitute $\gamma = \pi$ into $R_y(\pi) = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$: multiplying directly by $i$ produces $i\,R_y(\pi) = \begin{bmatrix} 0 & -i \\ +i & 0 \end{bmatrix} = \mathbf{Y}$ identically with $\beta = \delta = 0, \gamma = \pi, \alpha = \pi/2$!
-   We can also eliminate the global phase ($\alpha = 0$): $R_z(\pi/2) R_y(\pi) R_z(-\pi/2) = \text{diag}(e^{-i\pi/4}, e^{i\pi/4})\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\text{diag}(e^{i\pi/4}, e^{-i\pi/4}) = \begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix} = Y\;\checkmark$.
+1. **Check $Z\text{--}Y\text{--}Z$ factors for $Y$:** Compute $\det(Y) = 0 - (-i)(i) = -1 = e^{i\pi}$. Every product $R_z(\beta) R_y(\gamma) R_z(\delta)$ belongs to $SU(2)$ and has determinant $+1$, so $\det(e^{i\alpha} R_z(\beta) R_y(\gamma) R_z(\delta)) = e^{2i\alpha}$ forces $e^{2i\alpha} = -1$, meaning global phase $e^{i\alpha} = \pm i$ ($\alpha = \pm\pi/2 \pmod{2\pi}$) is unavoidable—no $\alpha = 0$ decomposition exists!
+   Taking $e^{i\alpha} = +i$ ($\alpha = \pi/2$) and $\gamma = \pi$ gives $R_y(\pi) = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$: multiplying directly by $i$ produces $i\,R_y(\pi) = \begin{bmatrix} 0 & -i \\ +i & 0 \end{bmatrix} = \mathbf{Y}$ identically with $\beta = \delta = 0, \gamma = \pi, \alpha = \pi/2\;\checkmark$ (equivalently, $-iY = R_y(\pi) \in SU(2)$ up to global phase).
 2. **Verify $(SX)^2 = X$:** Factor out $\frac{1}{2}$:
    $$(SX)^2 = \frac{1}{4}\begin{bmatrix} 1+i & 1-i \\ 1-i & 1+i \end{bmatrix}^2$$
    Note $(1+i)^2 = 2i$, $(1-i)^2 = -2i$, and $(1+i)(1-i) = 1 - i^2 = 2$:

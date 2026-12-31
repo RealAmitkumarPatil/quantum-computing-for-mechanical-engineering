@@ -9,10 +9,10 @@
       "type": "conceptual",
       "question": "On the Bloch sphere |psi(theta, phi)> = cos(theta/2)|0> + e^(i*phi)sin(theta/2)|1>, where do orthogonal states |0> and |1> sit, and why does |psi> appear at (theta, phi)?",
       "options": [
-        "|0> sits at (+1, 0, 0) and |1> sits at (0, +1, 0) at 90 degrees apart on the sphere.",
+        "|0> sits at (+1, 0, 0) on the +X equator and |1> sits 90 degrees away at (0, +1, 0) on +Y, directly matching their 90-degree angle in Hilbert space.",
         "|0> sits at North Pole (theta = 0, z = +1) and |1> sits 180 degrees opposite at South Pole (theta = pi, z = -1) because of the half-angle theta/2.",
-        "|0> and |1> both sit at the center (0, 0, 0).",
-        "The Bloch sphere displays both single-qubit and 10-qubit entangled states simultaneously."
+        "|0> and |1> both sit at the origin (0, 0, 0), and only equal superpositions such as |+> and |-> extend outward to radius r = 1 on the surface.",
+        "|0> and |1> share the North Pole (theta = 0) and are distinguished only by their equatorial azimuth angle phi = 0 vs. phi = pi around Z."
       ],
       "correct_index": 1,
       "explanation": "Because the ket uses theta/2, theta = 0 yields |0> (North Pole, <Z> = +1) and theta = pi gives theta/2 = pi/2, yielding |1> (South Pole, <Z> = -1).",
@@ -23,9 +23,9 @@
       "type": "mathematical",
       "question": "Which gate sequence transforms |0> cleanly into |+i> = (1/sqrt(2))(|0> + i|1>) at equator point (x, y, z) = (0, +1, 0)?",
       "options": [
-        "Apply S then H (since S leaves |0> invariant, H|0> gives |+>, ending at x = +1).",
-        "Apply Z then X (giving -|1> at South Pole).",
-        "Apply T twice then Z (giving |0>).",
+        "Apply S first to leave |0> at the North Pole, then apply H to map |0> to |+> = (1/sqrt(2))(|0> + |1>) on +X.",
+        "Apply Z first to leave |0> unchanged at +Z, then apply X to flip |0> to |1> at the South Pole (0, 0, -1).",
+        "Apply T twice to turn +Z by 90 degrees, then apply Z to flip relative phase and leave |0> at (0, 0, +1).",
         "Apply H first to tip |0> to |+> on +X, then apply S = diag(1, i) to rotate +90 degrees around Z to |+i>."
       ],
       "correct_index": 3,
@@ -38,9 +38,9 @@
       "question": "Computing the sandwich product H * Z * H (called 'conjugating Z by H') yields which equivalent gate?",
       "options": [
         "Pauli X = [[0, 1], [1, 0]] (converts phase flip to bit flip).",
-        "Identity I = [[1, 0], [0, 1]].",
-        "Pauli Y = [[0, -i], [i, 0]].",
-        "Phase gate S = [[1, 0], [0, i]]."
+        "Identity I = [[1, 0], [0, 1]] (assuming H commutes past Z gate).",
+        "Pauli Y = [[0, -i], [i, 0]] (adds a 90-degree phase shift).",
+        "Phase gate S = [[1, 0], [0, i]] (halves the Z flip angle)."
       ],
       "correct_index": 0,
       "explanation": "Z*H = (1/sqrt(2))[[1, 1], [-1, 1]]. Multiplying by H on the left gives (1/2)[[0, 2], [2, 0]] = [[0, 1], [1, 0]] = X.",
@@ -51,10 +51,10 @@
       "type": "mathematical",
       "question": "How many consecutive applications of the T gate ([[1, 0], [0, e^(i*pi/4)]]) are needed to equal one S gate, and how many are needed to equal Z?",
       "options": [
-        "1 T gate = S, and 2 T gates = Z.",
-        "4 T gates = S, and 8 T gates = Z.",
+        "1 T gate = S (90-degree step), and 2 T gates = Z (180-degree step), so T^4 = I.",
+        "4 T gates = S (22.5 deg * 4 = 90 deg), and 8 T gates = Z (22.5 deg * 8 = 180 deg).",
         "2 T gates = S (45 deg * 2 = 90 deg), and 4 T gates = Z (45 deg * 4 = 180 deg).",
-        "8 T gates = S, and 16 T gates = Z."
+        "8 T gates = S (11.25 deg * 8 = 90 deg), and 16 T gates = Z (halving S each step)."
       ],
       "correct_index": 2,
       "explanation": "Since T steps phase by pi/4 (+45 deg), T^2 = diag(1, e^(i*pi/2)) = S (+90 deg), T^4 = diag(1, e^(i*pi)) = Z (+180 deg), and T^8 = I.",
@@ -65,10 +65,10 @@
       "type": "conceptual",
       "question": "Why is it critically misleading to picture a 2-qubit or 10-qubit entangled register as 2 or 10 separate arrows spinning on individual Bloch spheres?",
       "options": [
-        "Because single-qubit gates cannot rotate Bloch vectors around the Y axis.",
-        "Because the Bloch sphere holds only 3 numbers describing a single unentangled qubit—once qubits entangle in C^(2^n), individual reduced arrows shrink toward the dead center (0, 0, 0) and lose pure phase correlations.",
-        "Because Bloch vectors require real-only amplitudes without complex i.",
-        "Because HZH = -I destroys the sphere radius."
+        "Because single-qubit gates cannot rotate Bloch vectors around the Y axis, so circuits built from H, S, and T leave 3D sphere coordinates completely undefined for multi-qubit registers.",
+        "Because the Bloch sphere holds only 3 numbers for one unentangled qubit—once qubits entangle in C^(2^n), each reduced arrow shrinks toward (0, 0, 0) and misses joint correlations.",
+        "Because Bloch vectors require strictly real-valued amplitudes without imaginary i, whereas any register of two or more qubits introduces complex relative phases that cannot be plotted.",
+        "Because applying HZH = -I on every wire collapses the Bloch radius of each qubit to zero even when the qubits remain completely unentangled in a simple separable product state."
       ],
       "correct_index": 1,
       "explanation": "An n-qubit pure state lives in a 2^n-dimensional space with far more than 3 coordinates. Once entangled (as in a Bell pair), each individual qubit behaves locally like a random 50/50 coin at the dead center (0, 0, 0) of the Bloch sphere.",

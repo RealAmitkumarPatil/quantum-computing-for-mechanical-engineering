@@ -9,12 +9,12 @@
       "type": "mathematical",
       "question": "A qubit starts in |psi> = (3/5)|0> + (4i/5)|1>, and a computational-basis detector clicks outcome 0 (probability P(0) = 9/25 = 36%). Applying the collapse rule |psi'> = P_0 |psi> / sqrt(P(0)), what is the post-measurement state, and what happens if you measure Z a second time immediately afterward?",
       "options": [
-        "|psi'> = |0>, and an immediate repeat Z measurement returns outcome 0 with 100% probability (since P_0^2 = P_0).",
-        "|psi'> = (3/5)|0>, still leaving 36% chance of 0 and 64% chance of 1.",
-        "|psi'> = |1>, because the larger 64% component dominates.",
-        "|psi'> stays unchanged as (3/5)|0> + (4i/5)|1>, just like reading a classical strain gauge."
+        "|psi'> = (3/5)|0>, still leaving 36% chance of outcome 0 and 64% chance of outcome 1 on Z.",
+        "|psi'> = |0>, and an immediate repeat Z returns 0 with 100% chance (P_0^2 = P_0).",
+        "|psi'> = |1>, because the larger 64% probability branch dominates any immediate repeat Z.",
+        "|psi'> stays (3/5)|0> + (4i/5)|1>, repeating 0 at 36% like a classical passive strain gauge."
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "Projecting |psi> onto |0> gives P_0|psi> = (3/5)|0>. Dividing by sqrt(P(0)) = 3/5 renormalizes the survivor cleanly to |0>. Because P_0^2 = P_0, an immediate second measurement along the same basis yields outcome 0 with probability 1.00 (100%).",
       "me_analogy": "Once a projective measurement forces the vector completely onto principal axis 0, zero component remains along axis 1—so checking the exact same axis again returns the identical reading."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "You prepare |0> cleanly in the Z basis, then perform a diagonal X measurement in the middle (sequence Z -> X -> Z). What is the probability P(1) of observing outcome 1 on the final Z measurement?",
       "options": [
-        "0%, because the qubit started in |0>.",
-        "100%, because measuring X deterministically flips |0> into |1>.",
-        "25%, due to quarter-turn phase damping.",
-        "50%, because X collapses |0> equally onto |+> or |-> (each giving 50% outcome 1 in Z)."
+        "50%, since X collapses |0> to |+> or |-> (each 50% |1> in Z).",
+        "0%, since the qubit started in |0> and measurements never disturb Z.",
+        "100%, since an X measurement deterministically flips |0> into |1>.",
+        "25%, since splitting into |+> or |-> halves the outcome odds twice."
       ],
-      "correct_index": 3,
+      "correct_index": 0,
       "explanation": "Since |0> = (|+> + |->)/sqrt(2), measuring X collapses the state with 50% chance to |+> and 50% chance to |->. Measuring Z afterward yields P(1) = 1/2 on either branch, giving total P(1) = 0.5*0.5 + 0.5*0.5 = 0.50 (50%).",
       "me_analogy": "Unlike passive strain gauges on a steel girder, measuring an incompatible observable ([X, Z] != 0) physically rotates and scrambles the single-qubit state prior to the next check."
     },
@@ -38,11 +38,11 @@
       "question": "For |psi> = (3/5)|0> + (4i/5)|1>, the true probability of outcome |1> is p = 0.64. Using binomial shot-noise error sigma_p = sqrt(p*(1 - p)/N), approximately how many shots N are required to reach standard error sigma_p = 0.0048 (+/- 0.48%)?",
       "options": [
         "100 shots",
-        "10,000 shots (since sqrt(0.64 * 0.36) = 0.48, and 0.48 / sqrt(10,000) = 0.0048)",
         "1,000 shots",
-        "48 shots"
+        "10,000 shots",
+        "100,000 shots"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "First compute sqrt(p*(1-p)) = sqrt(0.64 * 0.36) = 0.8 * 0.6 = 0.48. Setting 0.48 / sqrt(N) = 0.0048 gives sqrt(N) = 100, so N = 100^2 = 10,000 repeated shots.",
       "me_analogy": "Just as Monte Carlo fatigue reliability estimates shrink standard error slowly at O(1/sqrt(N)), cutting quantum sampling uncertainty 10x always demands 100x more repeated runs."
     },
@@ -51,12 +51,12 @@
       "type": "conceptual",
       "question": "What does a linear unitary copier U_clone actually produce when fed |+>|0> (after being designed to clone |0>|0> -> |00> and |1>|0> -> |11>), and why does this prove the No-Cloning Theorem?",
       "options": [
-        "It outputs |+>|+>, proving cloning works with two CNOT gates.",
-        "It outputs |00>, erasing |1> automatically.",
-        "It outputs (|00> + |11>)/sqrt(2), missing the cross-terms |01> and |10> required for two independent copies |+>|+> = (|00> + |01> + |10> + |11>)/2.",
-        "It outputs zero vector because |+> violates normalization."
+        "It outputs |+>|+> = (|00> + |01> + |10> + |11>)/2, showing cloning works with two CNOT gates.",
+        "It outputs |00> deterministically, erasing the |1> branch to preserve total state normalization.",
+        "It outputs the zero vector [0, 0, 0, 0]^T, because superpositions violate unitary inner products.",
+        "It outputs (|00> + |11>)/sqrt(2), missing the |01> and |10> cross-terms required by |+>|+>."
       ],
-      "correct_index": 2,
+      "correct_index": 3,
       "explanation": "By linearity of unitary gates, U_clone(|+>|0>) = (U_clone|00> + U_clone|10>)/sqrt(2) = (|00> + |11>)/sqrt(2). Expanding |+>|+> yields (|00> + |01> + |10> + |11>)/2, which contains |01> and |10> cross-terms—proving no universal unitary cloner can exist.",
       "me_analogy": "Classical digital logic easily fans out wires carrying 0 or 1 to many gates; quantum linearity allows copying orthogonal basis bits, yet entangles superpositions instead of cloning them."
     },
@@ -65,12 +65,12 @@
       "type": "conceptual",
       "question": "Why do the No-Cloning Theorem and projective collapse impose an important bottleneck on quantum FEA solvers?",
       "options": [
-        "You cannot clone an intermediate quantum displacement state |u> to read out all N nodal entries at once—every shot yields only one collapsed sample, forcing O(1/epsilon^2) circuit runs even before NISQ hardware noise.",
-        "Projective measurement prevents quantum algorithms from computing real numbers.",
-        "No-cloning makes QAOA gates non-unitary and non-reversible.",
-        "Classical FEA solvers suffer worse 1/sqrt(N) coin-flip noise than qubits."
+        "Projective collapse restricts quantum algorithms strictly to integer eigenvalues, blocking real displacement or stress values.",
+        "No-cloning forces every QAOA and HHL rotation gate to become non-unitary and irreversible whenever more than two qubits couple.",
+        "Unknown |u> cannot be cloned and each shot returns one collapsed sample, forcing O(1/epsilon^2) runs to estimate outputs.",
+        "Classical FEA solvers suffer worse 1/sqrt(N) coin-flip noise per matrix entry than qubits do when printing nodal displacements."
       ],
-      "correct_index": 0,
+      "correct_index": 2,
       "explanation": "Because unknown states cannot be cloned and every projective readout collapses |u> to one basis index, extracting an entire N-node FEA field takes repeated circuit state-prep runs and O(N) / O(1/epsilon^2) readout cost, erasing theoretical exponential speedups unless only global scalar observables are queried.",
       "me_analogy": "Even if a quantum chip prepares the right stress/displacement wave inside its amplitudes, you cannot snapshot-copy the whole 3D mesh in one shot—you can only sample one collapsed snapshot per run."
     }

@@ -485,7 +485,7 @@
 <hr class="notes-rule">
 <h2 id="sec-5-physics-integrity-check-classical-cad-arrays-vs-quantum-state-copy-limits" class="notes-h2">5. Physics Integrity Check: Classical CAD Arrays vs. Quantum State Copy Limits</h2>
 <table class="eng-table"><thead><tr><th>Engineering Operation</th><th>Classical FEA / Digital CMOS</th><th>Quantum Hardware &amp; Circuit Reality</th></tr></thead><tbody><tr><td><strong>Signal Fan-Out / Memory Copy</strong></td><td>Copy 64-bit nodal displacement vector <span class="math"><strong>u</strong></span> across <span class="math">10,000</span> CPU threads freely</td><td><strong>No-Cloning Theorem:</strong> unknown <span class="math">|ψ⟩</span> cannot be copied; re-run full prep + gate sequence <span class="math">N</span> times</td></tr><tr><td><strong>Readout Precision Cost</strong></td><td>Deterministic single floating-point readout in 1 solve</td><td>Shot noise scales as <span class="math">1/√(N<sub>shots</sub>) ⇒ O(1/ε<sup>2</sup>)</span> repeated circuit executions!</td></tr><tr><td><strong>Mid-Circuit Probes</strong></td><td>Inspect displacement/stress at every solver iteration passively</td><td>Projective probes collapse superposition unless carefully structured as stabilizer syndromes</td></tr><tr><td><strong>Sensor Calibration</strong></td><td>Linear calibration matrix decouples cross-axis gauge sensitivity</td><td>Confusion matrix <span class="math">M<sup>-1</sup></span> mitigates readout bit flips up to small-sample statistical limits</td></tr></tbody></table>
-<p><strong>Engineering Reality Check:</strong> Because you cannot copy an unknown quantum state vector—and because extracting every amplitude to <span class="math">1%</span> precision demands <span class="math">∼ 10<sup>4</sup></span> shots per component—quantum algorithms NEVER give an efficient speedup if you need to dump out a full <span class="math">10<sup>7</sup></span>-DOF FEA displacement array! Instead, Modules 3 and 4 design quantum circuits whose output is a <strong>compact scalar</strong> (natural frequency, ground potential energy <span class="math">Π</span>, total truss compliance, or optimal discrete cross-section bitstring).</p>
+<p><strong>Engineering Reality Check:</strong> Because you cannot copy an unknown quantum state vector—and because extracting every amplitude to <span class="math">1%</span> precision demands <span class="math">∼ 10<sup>4</sup></span> shots per component—quantum algorithms NEVER give an efficient speedup if you need to dump out a full <span class="math">10<sup>7</sup></span>-DOF FEA displacement array! Instead, Module 5 designs quantum circuits whose output is a <strong>compact scalar</strong> (natural frequency, ground potential energy <span class="math">Π</span>, total truss compliance, or optimal discrete cross-section bitstring).</p>
 <hr class="notes-rule">
 <h2 id="sec-6-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">6. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
 <table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning &amp; Units</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Projector Axioms</strong></td><td><span class="math">P<sub>m</sub>† = P<sub>m</sub></span>, <span class="math">P<sub>m</sub><sup>2</sup> = P<sub>m</sub></span>, <span class="math">P<sub>m</sub> P<sub>k</sub> = 0</span> (<span class="math">m≠ k</span>), <span class="math">∑ P<sub>m</sub> = I</span></td><td>Directional shadow operators partitioning Hilbert space cleanly</td><td>Orthogonal modal projection matrices</td></tr><tr><td><strong>Projective Collapse</strong></td><td><span class="math">|ψ&#x27;⟩ = <span class="frac"><span class="num">P<sub>m</sub>|ψ⟩</span><span class="den">√(⟨ψ| P<sub>m</sub>|ψ⟩)</span></span></span></td><td>State snaps onto measured eigenspace &amp; re-normalizes to unit norm</td><td>Impulse projection / boundary constraint lock-in</td></tr><tr><td><strong>Shot-Noise Std Error</strong></td><td><span class="math">σ<sub>p̂</sub> = √(<span class="frac"><span class="num">p(1-p)</span><span class="den">N</span></span>) ≤ <span class="frac"><span class="num">0.5</span><span class="den">√N</span></span></span></td><td>Binomial uncertainty decaying inversely with <span class="math">√(N<sub>shots</sub>)</span></td><td>Monte Carlo random sampling error bar</td></tr><tr><td><strong><span class="math">95%</span> Shot Budget</strong></td><td><span class="math">N<sub>95%</sub> ≥ ⌈<span class="frac"><span class="num">(1.96)<sup>2</sup> p(1-p)</span><span class="den">ε<sup>2</sup></span></span>⌉</span></td><td>Minimum runs needed for <span class="math">p̂ ± ε</span> (<span class="math">95%</span> CI)</td><td>Experimental sample-size reliability formula</td></tr><tr><td><strong>Readout Mitigation</strong></td><td><span class="math"><strong>p</strong>̂<sub>true</sub> = M<sup>-1</sup><strong>p</strong><sub>meas</sub></span></td><td>Calibrated matrix inversion correcting detector <span class="math">0↔ 1</span> confusion flips</td><td>Load-cell cross-talk calibration inversion</td></tr><tr><td><strong>No-Cloning Equality</strong></td><td><span class="math">⟨ψ|φ⟩ = (⟨ψ|φ⟩)<sup>2</sup> ⇒ ⟨ψ|φ⟩ ∈ {0, 1}</span></td><td>Only orthogonal basis bits copy; unknown superpositions cannot clone</td><td>Zero quantum counterpart to CMOS wire fan-out</td></tr></tbody></table>
@@ -640,8 +640,8 @@
     "shortLabel": "13. FEA Bottleneck",
     "subtitle": "Physics Integrity Check · Classical Fan-Out vs. Quantum Readout",
     "audioSrc": "audio/l04_slide_09.mp3",
-    "narration": "Here is our engineering bottom line for Module 1! Because you cannot clone unknown quantum states and every shot yields only one bit, you cannot snapshot-copy an entire million-node finite element displacement vector in one shot. Classical FEA solvers win hands down for full-field vectors, while Module 4 shows why quantum algorithms aim at global scalar properties instead!",
-    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: No Free Fan-Out in QPUs</h3>\n              <ul>\n                <li><strong>No Copy Trick:</strong> You cannot duplicate |ψ⟩ in RAM—every shot re-runs full state preparation.</li>\n                <li><strong>Full-Vector Cost:</strong> Printing every displacement number in an N-node FEA mesh (u ∈ ℝᴺ) takes O(N / ε²) samples—wiping out speedup vs. fast classical sparse solvers (PCG / Cholesky)!</li>\n                <li><strong>Takeaway:</strong> Classical FEA wins for full-field arrays; Module 4 explores compact global scalar readouts instead.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Classical Fan-Out Copy vs Quantum Re-Run Readout Bottleneck\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical Array Copy</text>\n      <rect x=\"34\" y=\"48\" width=\"114\" height=\"32\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Vector u ∈ ℝᴺ</text>\n      <text x=\"91\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Free fan-out to</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">1,000 CPU threads</text>\n      <rect x=\"26\" y=\"148\" width=\"130\" height=\"42\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Full field read in 1 pass</text>\n      <text x=\"91\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">(CHOLMOD / PCG wins!)</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Quantum Circuit Runs</text>\n      <circle cx=\"269\" cy=\"66\" r=\"18\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n      <text x=\"269\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">|u⟩</text>\n      <text x=\"269\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Cannot clone unknown |u⟩</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Re-run circuit N times</text>\n      <rect x=\"202\" y=\"148\" width=\"134\" height=\"42\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Extract compact scalars,</text>\n      <text x=\"269\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#991b1b\">not all N nodal DOFs!</text>\n    </svg><div class=\"svg-caption\">Why No-Cloning and collapse favor scalar readouts over full arrays</div></div></div>"
+    "narration": "Here is our engineering bottom line for Module 1! Because you cannot clone unknown quantum states and every shot yields only one bit, you cannot snapshot-copy an entire million-node finite element displacement vector in one shot. Classical FEA solvers win hands down for full-field vectors, while Module 5 shows why quantum algorithms aim at global scalar properties instead!",
+    "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Physics Integrity: No Free Fan-Out in QPUs</h3>\n              <ul>\n                <li><strong>No Copy Trick:</strong> You cannot duplicate |ψ⟩ in RAM—every shot re-runs full state preparation.</li>\n                <li><strong>Full-Vector Cost:</strong> Printing every displacement number in an N-node FEA mesh (u ∈ ℝᴺ) takes O(N / ε²) samples—wiping out speedup vs. fast classical sparse solvers (PCG / Cholesky)!</li>\n                <li><strong>Takeaway:</strong> Classical FEA wins for full-field arrays; Module 5 explores compact global scalar readouts instead.</li>\n              </ul>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Classical Fan-Out Copy vs Quantum Re-Run Readout Bottleneck\">\n      <rect x=\"8\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"91\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Classical Array Copy</text>\n      <rect x=\"34\" y=\"48\" width=\"114\" height=\"32\" rx=\"6\" fill=\"#0f4c81\"/>\n      <text x=\"91\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#ffffff\">Vector u ∈ ℝᴺ</text>\n      <text x=\"91\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Free fan-out to</text>\n      <text x=\"91\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">1,000 CPU threads</text>\n      <rect x=\"26\" y=\"148\" width=\"130\" height=\"42\" rx=\"7\" fill=\"#d1fae5\" stroke=\"#047857\"/>\n      <text x=\"91\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#065f46\">Full field read in 1 pass</text>\n      <text x=\"91\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#065f46\">(CHOLMOD / PCG wins!)</text>\n\n      <rect x=\"186\" y=\"10\" width=\"166\" height=\"198\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n      <text x=\"269\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Quantum Circuit Runs</text>\n      <circle cx=\"269\" cy=\"66\" r=\"18\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/>\n      <text x=\"269\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">|u⟩</text>\n      <text x=\"269\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Cannot clone unknown |u⟩</text>\n      <text x=\"269\" y=\"120\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">Re-run circuit N times</text>\n      <rect x=\"202\" y=\"148\" width=\"134\" height=\"42\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#b91c1c\"/>\n      <text x=\"269\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">Extract compact scalars,</text>\n      <text x=\"269\" y=\"183\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#991b1b\">not all N nodal DOFs!</text>\n    </svg><div class=\"svg-caption\">Why No-Cloning and collapse favor scalar readouts over full arrays</div></div></div>"
   },
   {
     "id": "slide-10",
@@ -660,12 +660,12 @@
     "hint": "Step 1: Project [3/5 ; 4i/5] onto |0⟩ → keep only top slot [3/5 ; 0]. Step 2: Divide by √P(0) = √(9/25) = 3/5 → [1 ; 0] = |0⟩. Since P₀² = P₀, measuring Z again immediately reads 0 at 100%!",
     "question": "A qubit starts in |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, and a detector clicks outcome 0 (P(0) = 9/25 = 36%). Applying |ψ'⟩ = P₀|ψ⟩/√P(0), what is the post-measurement state and repeat Z probability?",
     "options": [
-      "|ψ'⟩ = |0⟩, and an immediate repeat Z measurement returns outcome 0 with 100% probability (since P₀² = P₀).",
-      "|ψ'⟩ = (3/5)|0⟩, still leaving 36% chance of 0 and 64% chance of 1.",
-      "|ψ'⟩ = |1⟩, because the larger 64% component dominates.",
-      "|ψ'⟩ stays unchanged as (3/5)|0⟩ + (4i/5)|1⟩, just like reading a classical strain gauge."
+      "|ψ'⟩ = (3/5)|0⟩, still leaving 36% chance of outcome 0 and 64% chance of outcome 1 on Z.",
+      "|ψ'⟩ = |0⟩, and an immediate repeat Z returns 0 with 100% chance (P₀² = P₀).",
+      "|ψ'⟩ = |1⟩, because the larger 64% probability branch dominates any immediate repeat Z.",
+      "|ψ'⟩ stays (3/5)|0⟩ + (4i/5)|1⟩, repeating 0 at 36% like a classical passive strain gauge."
     ],
-    "correct_index": 0,
+    "correct_index": 1,
     "explanation": "Projecting gives (3/5)|0⟩, and dividing by √0.36 = 3/5 normalizes cleanly to |0⟩. Because P₀² = P₀, a second Z measurement yields 0 with 100% certainty.",
     "me_analogy": "Once a projective measurement forces the vector onto axis 0, zero component remains along axis 1."
   },
@@ -675,12 +675,12 @@
     "hint": "Trace Z → X → Z: |0⟩ = (|+⟩ + |−⟩)/√2, so X turns it into 50% |+⟩ or 50% |−⟩. Both |+⟩ and |−⟩ have 50% chance of |1⟩ when measured in Z! Total P(1) = 0.5×0.5 + 0.5×0.5 = 50%.",
     "question": "You prepare |0⟩ cleanly in Z, then perform a diagonal X measurement in the middle (Z → X → Z). What is the probability P(1) on the final Z measurement?",
     "options": [
-      "0%, because the qubit started in |0⟩.",
-      "100%, because measuring X deterministically flips |0⟩ into |1⟩.",
-      "25%, due to quarter-turn phase damping.",
-      "50%, because X collapses |0⟩ equally onto |+⟩ or |−⟩ (each giving 50% outcome 1 in Z)."
+      "50%, since X collapses |0⟩ to |+⟩ or |−⟩ (each 50% |1⟩ in Z).",
+      "0%, since the qubit started in |0⟩ and measurements never disturb Z.",
+      "100%, since an X measurement deterministically flips |0⟩ into |1⟩.",
+      "25%, since splitting into |+⟩ or |−⟩ halves the outcome odds twice."
     ],
-    "correct_index": 3,
+    "correct_index": 0,
     "explanation": "Measuring X collapses |0⟩ 50/50 into |+⟩ or |−⟩; either eigenstate yields outcome 1 with 50% probability under Z.",
     "me_analogy": "Unlike passive strain gauges on a bridge girder, measuring an incompatible observable rotates the state before the next check."
   },
@@ -691,11 +691,11 @@
     "question": "For |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, P(1) = 0.64. Using binomial shot noise σ = √(p(1 − p)/N), how many shots N are required to reach σ = 0.0048 (± 0.48%)?",
     "options": [
       "100 shots",
-      "10,000 shots (since √(0.64 × 0.36) = 0.48, and 0.48 / √10,000 = 0.0048)",
       "1,000 shots",
-      "48 shots"
+      "10,000 shots",
+      "100,000 shots"
     ],
-    "correct_index": 1,
+    "correct_index": 2,
     "explanation": "√(0.64 × 0.36) = 0.48, so 0.48/√10,000 = 0.48/100 = 0.0048.",
     "me_analogy": "Just like Monte Carlo fatigue error shrinks as 1/√N, 10× higher precision requires 100× more runs."
   },
@@ -705,12 +705,12 @@
     "hint": "Apply linearity: U_clone((|0⟩+|1⟩)|0⟩/√2) = (|00⟩ + |11⟩)/√2. Now multiply out (|0⟩+|1⟩)/√2 × (|0⟩+|1⟩)/√2 = (|00⟩+|01⟩+|10⟩+|11⟩)/2—where did |01⟩ and |10⟩ go?!",
     "question": "What does a linear unitary copier U_clone actually produce when fed |+⟩|0⟩ (after cloning |0⟩|0⟩ → |00⟩ and |1⟩|0⟩ → |11⟩), proving No-Cloning?",
     "options": [
-      "It outputs |+⟩|+⟩, proving cloning works with two CNOT gates.",
-      "It outputs |00⟩, erasing |1⟩ automatically.",
-      "It outputs (|00⟩ + |11⟩)/√2, missing the cross-terms |01⟩ and |10⟩ required for two independent copies |+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2.",
-      "It outputs zero vector because |+⟩ violates normalization."
+      "It outputs |+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2, showing cloning works with two CNOT gates.",
+      "It outputs |00⟩ deterministically, erasing the |1⟩ branch to preserve total state normalization.",
+      "It outputs the zero vector [0, 0, 0, 0]ᵀ, because superpositions violate unitary inner products.",
+      "It outputs (|00⟩ + |11⟩)/√2, missing the |01⟩ and |10⟩ cross-terms required by |+⟩|+⟩."
     ],
-    "correct_index": 2,
+    "correct_index": 3,
     "explanation": "Linearity forces (|00⟩ + |11⟩)/√2 (an entangled Bell pair), missing |01⟩ and |10⟩ required by |+⟩|+⟩.",
     "me_analogy": "Digital CMOS fans out 0 or 1 freely, but quantum linearity entangles superpositions instead of copying them."
   },
@@ -720,12 +720,12 @@
     "hint": "Combine both limits: you cannot copy |u⟩ to read every nodal value simultaneously, and each shot collapses to one index, costing O(1/ε²) re-runs.",
     "question": "Why do the No-Cloning Theorem and projective collapse impose an important bottleneck on quantum FEA solvers?",
     "options": [
-      "You cannot clone an intermediate quantum displacement state |u⟩ to read out all N nodal entries at once—every shot yields only one collapsed sample, forcing O(1/ε²) circuit runs even before NISQ hardware noise.",
-      "Projective measurement prevents quantum algorithms from computing real numbers.",
-      "No-cloning makes QAOA gates non-unitary and non-reversible.",
-      "Classical FEA solvers suffer worse 1/√N coin-flip noise than qubits."
+      "Projective collapse restricts quantum algorithms strictly to integer eigenvalues, blocking real displacement or stress values.",
+      "No-cloning forces every QAOA and HHL rotation gate to become non-unitary and irreversible whenever more than two qubits couple.",
+      "Unknown |u⟩ cannot be cloned and each shot returns one collapsed sample, forcing O(1/ε²) runs to estimate outputs.",
+      "Classical FEA solvers suffer worse 1/√N coin-flip noise per matrix entry than qubits do when printing nodal displacements."
     ],
-    "correct_index": 0,
+    "correct_index": 2,
     "explanation": "Because unknown states cannot be cloned and measurement collapses |u⟩ to a single basis index, extracting an entire N-node FEA vector wipes out exponential speedups—motivating scalar observables.",
     "me_analogy": "Even if a QPU prepares the displacement wave in its amplitudes, you cannot snapshot-copy the whole 3D mesh in one shot."
   }

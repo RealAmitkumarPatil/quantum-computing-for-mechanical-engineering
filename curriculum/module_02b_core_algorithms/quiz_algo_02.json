@@ -9,10 +9,10 @@
       "type": "conceptual",
       "question": "Even though the n-qubit Quantum Fourier Transform uses only O(n^2) gates while classical FFT uses O(n 2^n) operations, why does QFT NOT speed up extracting the full vibration spectrum of a mechanical accelerometer trace?",
       "options": [
-        "Because QFT cannot compute complex exponential phases e^{2*pi*i*j*k/N}",
-        "Loading N classical samples and reading out all N frequency bins via projective measurement collapse each still require Omega(N = 2^n) operations",
-        "Because QFT has worse gate complexity than O(N^2)",
-        "Because mechanical vibrations have negative frequencies that quantum gates forbid"
+        "QFT only supports real cosine transforms and cannot compute the complex exponential phases e^{2*pi*i*j*k/N} used in FFTs",
+        "Loading N samples and reading all N bins after measurement collapse each still cost Omega(N = 2^n) operations",
+        "QFT actually has worse gate complexity than O(N^2), requiring O(N^3) two-qubit gates on standard linear-depth circuits",
+        "Mechanical vibration spectra contain negative frequencies and phase angles that unitary quantum gates cannot represent"
       ],
       "correct_index": 1,
       "explanation": "Measuring QFT returns only a single random frequency bin k with probability |X_k|^2. Extracting a full N-bin FFT spectrum requires Omega(N) shots plus O(N) state loading.",
@@ -37,10 +37,10 @@
       "type": "mathematical",
       "question": "When the same m = 3 QPE circuit estimates the non-dyadic phase phi = 1/3 (~0.3333), what happens to the Dirichlet measurement probability at nearest bin k = 3 (phi_hat = 0.375)?",
       "options": [
-        "Spectral leakage gives peak bin k = 3 probability ~68.78% (with remaining weight on neighboring bins like k = 2)",
-        "The circuit halts with an error because 1/3 has an infinite binary expansion",
-        "Bin k = 3 receives 100% probability automatically",
-        "Probability spreads uniformly at 12.5% across all 8 bins"
+        "Dirichlet leakage gives bin k = 3 ~68.78% probability, with side lobes on neighbors like k = 2",
+        "The QPE circuit aborts with a compilation error because 1/3 has a non-terminating binary expansion",
+        "Inverse QFT automatically snaps non-dyadic phases to the nearest grid point with 100% probability",
+        "Phase mismatch destroys all constructive interference, spreading 12.5% uniformly across all 8 bins"
       ],
       "correct_index": 0,
       "explanation": "Evaluating P(3) = sin^2(pi*(8/3 - 3)) / (64*sin^2(pi*(1/3 - 3/8))) = sin^2(-pi/3)/(64*sin^2(-pi/24)) = 0.6878 (68.78%). Adding guard qubits shrinks failure rate epsilon exponentially.",
@@ -63,15 +63,15 @@
     {
       "id": "m04_l02_q05",
       "type": "conceptual",
-      "question": "Which resource estimate accurately reflects running full uncompiled Shor's algorithm against 2048-bit RSA encryption on noisy physical hardware?",
+      "question": "Which resource estimate accurately reflects general-purpose fault-tolerant Shor's algorithm factoring RSA-2048 under standard superconducting assumptions (10^-3 gate error, 1 µs surface-code cycle, 10 µs reaction time)?",
       "options": [
-        "About 50 un-corrected NISQ qubits running in under 1 millisecond",
-        "Roughly 20 million physical superconducting qubits running fault-tolerantly for ~8 hours (Gidney-Ekera 2021), completely beyond NISQ chips",
-        "2,048 logical qubits with zero error correction overhead",
-        "Cannot run even with fault-tolerant error correction"
+        "About 50 uncorrected NISQ qubits running in under 1 millisecond (2021), or ~200 qubits in 1 second (2025) with zero error correction",
+        "~20M noisy physical qubits in ~8 hours (Gidney–Ekerå 2021), reduced to <1M noisy physical qubits in <1 week (Gidney 2025)",
+        "2,048 raw physical qubits running directly with no ancillas or surface-code cycles (2021), or 4,096 qubits in 10 minutes (2025)",
+        "Impossible even with fault-tolerant QEC: modular exponentiation needs more physical qubits than atoms in the observable universe"
       ],
       "correct_index": 1,
-      "explanation": "While ~4,096 logical qubits suffice algebraically, deep modular exponentiation requires surface-code error correction inflating physical counts to ~20 million noisy physical qubits.",
+      "explanation": "Gidney–Ekerå (2021) used 3n + 0.002n log2(n) ≈ 6,189 logical qubits for n = 2048 (~20M noisy physical qubits in ~8 hours; older 2n+2 / 2n+3 space-minimized circuits use ~4,098–4,099 logical qubits). Gidney (2025) lowered this to under 1M noisy physical qubits in under 1 week under the same 10^-3 error, 1 µs cycle, and 10 µs reaction-time assumptions using approximate residue arithmetic, yoked surface codes, and magic state cultivation.",
       "me_analogy": "Like comparing theoretical rigid-body DOF count against the actual heavily braced structural truss required to hold tolerances under thermal/vibrational noise."
     }
   ]

@@ -1,7 +1,7 @@
 # Project 2B — Core Quantum Algorithms: Grover Search, QFT vs. FFT, QPE & BB84 QKD
 
 **Module:** 4 — Core Quantum Algorithms, Cryptography & Physical Hardware (`curriculum/module_02b_core_algorithms/`)  
-**University Benchmarks:** MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford CS 269Q, Caltech Ph 219, TU Delft QuTech
+**University Benchmarks:** MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford CS 269Q, Caltech Ph 219, DelftX / TU Delft QIST4310
 
 ---
 

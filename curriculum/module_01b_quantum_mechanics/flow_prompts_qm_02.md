@@ -13,10 +13,10 @@
 - **Disclaimer Overlay (Required on Video):** *"Conceptual Visualization — Stern-Gerlach Spin Quantization (See web/lesson_qm_02.html)"*
 
 ### Google Flow Cinematic Prompt
-> Clean studio 3D scientific experiment animation on pale neutral grid: silver atoms stream from a warm furnace slit through a classic sharp-pointed North and grooved South inhomogeneous wedge magnet (`dB_z / dz`). Tiny glowing spin arrows enter at arbitrary angles yet cleanly bifurcate inside the magnetic gap into ONLY TWO crisp glowing trajectories (`+hbar/2` upper spot and `-hbar/2` lower spot) hitting a collector screen—zero continuous vertical smear. Sharp CAD lighting, zero garbled text.
+> Clean studio 3D scientific experiment animation on pale neutral grid: silver atoms stream from a warm furnace slit through a classic sharp-pointed North and grooved South inhomogeneous wedge magnet (`dB_z / dz`). Tiny glowing spin arrows enter at arbitrary angles yet cleanly bifurcate inside the magnetic gap into ONLY TWO crisp glowing trajectories (`+hbar/2` upper band and `-hbar/2` lower band) hitting a collector screen—zero continuous vertical smear. Sharp CAD lighting, zero garbled text.
 
 ### Matching Voiceover Narration Script (8 seconds, ~27 words)
-> "Shoot randomly oriented silver atoms through a shaped magnetic wedge! Instead of a continuous classical smear, nature snaps every atom into two crisp spin spots!"
+> "Shoot randomly oriented silver atoms through a shaped magnetic wedge! Instead of a continuous classical smear, nature splits the beam into two narrow bands, later understood as spin one-half!"
 
 ### Exact Physics Note
 - **What this clip captures:** Vertical gradient force $F_z = \mu_z \frac{\partial B_z}{\partial z}$ separating silver atoms into strictly two discrete spin-$1/2$ eigenvalues $\pm\hbar/2$.

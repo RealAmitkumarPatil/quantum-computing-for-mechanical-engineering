@@ -1,6 +1,6 @@
-# Module 4, Lesson 3: QAOA for Discrete Truss Sizing — Binary Catalog Optimization vs. MILP
+# Module 5, Lesson 5.5: QAOA for Discrete Truss Sizing — Binary Catalog Optimization vs. MILP
 
-**Course Bridge:** In `Lesson 4.2`, displacements $u_i \in \mathbb{R}$ were continuous variables smoothly minimizing total potential energy $\Pi(\mathbf{u})$. Structural optimization, however, often jumps from smooth calculus to **combinatorial integer choices**: steel suppliers only stock discrete catalog bar sizes—say *Light I-beam* ($x_i = 0$) or *Heavy I-beam* ($x_i = 1$). Across $M$ structural members, that leaves $2^M$ discrete configurations! With $M = 100$ bars, brute-force enumeration requires $2^{100} \approx 1.27 \times 10^{30}$ FEA solves.
+**Course Bridge:** In `Lesson 5.4`, displacements $u_i \in \mathbb{R}$ were continuous variables smoothly minimizing total potential energy $\Pi(\mathbf{u})$. Structural optimization, however, often jumps from smooth calculus to **combinatorial integer choices**: steel suppliers only stock discrete catalog bar sizes—say *Light I-beam* ($x_i = 0$) or *Heavy I-beam* ($x_i = 1$). Across $M$ structural members, that leaves $2^M$ discrete configurations! With $M = 100$ bars, brute-force enumeration requires $2^{100} \approx 1.27 \times 10^{30}$ FEA solves.
 
 The **Quantum Approximate Optimization Algorithm (QAOA)**—paired directly with **Project 3 Part C** (`projects/project_03_truss_fea_hhl_qaoa/`)—translates discrete catalog choices (**QUBO**: *Quadratic Unconstrained Binary Optimization*) into diagonal Ising Pauli spin Hamiltonians ($H_C$) and alternates phase-tagging rotations with transverse quantum mixers to amplify low-cost structural designs through interference. Just as importantly, **engineering honesty** demands comparing QAOA step by step against industrial Mixed-Integer Linear Programming (**MILP** Branch-and-Bound) solvers and exposing two practical barriers: **soft-penalty constraint leakage** and planar **`SWAP` routing depth**.
 
@@ -113,8 +113,8 @@ Should structural optimization groups replace `Gurobi`, `HiGHS`, or `SCIP` Branc
 
 1. **Circuit Depth vs. Bar Connectivity (`SWAP` Overhead):**  
    In a planar finite-element bridge truss where Node 1 connects across long diagonal braces to Nodes 8, 12, and 25, every $Z_i Z_j$ coupling needs a 2-qubit $R_{ZZ}$ interaction. On 2D nearest-neighbor superconducting chips (`Lesson 3.3`), each non-adjacent bar coupling forces chains of **`SWAP` gates** ($1\text{ SWAP} = 3\text{ CNOTs}$!). By $M = 30\text{--}50$ coupled bars, two-qubit depth explodes far past NISQ $(1 - \epsilon_2)^{N_{\text{2Q}}}$ survival limits.
-2. **Classical Branch-and-Bound Gives Exact Dual Certificates:**  
-   Linear programming relaxations + cutting planes prune suboptimal discrete branches rigorously and prove **exact global optimality gaps** across thousands of sparse catalog variables in seconds—whereas QAOA is an **approximate variational heuristic** with zero provable optimality guarantee at fixed finite $p$.
+2. **Classical Branch-and-Bound Gives Certified Optimality Gaps:**  
+   On linear or linearized formulations, LP relaxations and cutting planes prune suboptimal discrete branches rigorously and provide **certified global optimality gaps** (often fast on sparse instances, though discrete sizing is NP-hard and nonlinear truss constraints require linearization or MINLP; solve times are instance-dependent)—whereas NISQ QAOA is an **unproven variational heuristic** with no provable optimality guarantee at fixed finite $p$.
 3. **Soft Constraints Leak Infeasible Designs:**  
    MILP enforces hard stress, buckling, and equilibrium constraints ($x_1 + x_2 = 1$) natively. QUBO penalties require delicate penalty scaling $P$ and still risk outputting collapsed `00` shots if hardware noise or insufficient depth blurs the wavepacket.
 4. **Honest Research Frontier:** Where QAOA stays scientifically active involves dense spin-glass / MaxCut / non-convex graph topologies lacking tight linear relaxations, warm-started initial states, and high-connectivity neutral-atom / trapped-ion architectures—**always benchmarked fairly against classical Branch-and-Bound!**
@@ -148,7 +148,7 @@ Should structural optimization groups replace `Gurobi`, `HiGHS`, or `SCIP` Branc
 | **"Phase separator $U_C(\gamma)$ alone changes measurement probabilities."** | Diagonal $Z$ gates only shift complex phases ($\lvert e^{-i\gamma E}\rvert^2 = 1$). Without transverse $X$-mixer $U_M(\beta)$, every outcome probability remains locked at uniform $25\%$! |
 | **"Any positive penalty weight $P > 0$ enforces $x_1 + x_2 = 1$."** | If $P$ is too small (e.g., $P = 0.5 < c_{\min}$), violating the constraint (`00` collapse!) becomes cheaper than paying for a valid bar! Penalty $P$ must dominate objective savings. |
 | **"Huge penalty weight $P = 10^6$ is always safer in QAOA."** | Extreme $P$ makes tiny angle steps $\Delta\gamma$ wrap phases $e^{-i\gamma P}$ violently through $2\pi$ while creating steep narrow energy cliffs that cripple classical optimizers. |
-| **"QAOA automatically beats classical integer optimization on industrial trusses."** | Sparse truss MILP solves thousands of discrete bars to proven optimality via Branch-and-Bound + cutting planes, whereas dense `SWAP` chains and gate errors cap raw NISQ QAOA. |
+| **"QAOA automatically beats classical integer optimization on industrial trusses."** | On linearized formulations, MILP Branch-and-Bound with cutting planes provides certified optimality gaps (often fast on sparse instances, though runtime is instance-dependent and NP-hard), whereas dense `SWAP` chains and gate errors cap raw NISQ QAOA. |
 
 ---
 

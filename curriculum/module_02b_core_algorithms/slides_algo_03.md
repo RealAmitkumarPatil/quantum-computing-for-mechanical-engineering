@@ -6,7 +6,7 @@ math: katex
 ---
 
 # Module 4, Lesson 4.3: BB84 Quantum Cryptography & Qubit Hardware Engineering
-**MIT 8.370 · UC Berkeley CS 191 · Stanford EE 222 · TU Delft QuTech**
+**MIT 8.370 · UC Berkeley CS 191 · Stanford EE 222 · DelftX / TU Delft QIST4310**
 *No-Cloning security, 25% intercept-resend QBER, and 15 mK cryostat mechanics*
 
 ---
@@ -60,22 +60,23 @@ math: katex
 ---
 
 ## Slide 8: Cryogenic Heat Loads — An ME/Thermal Scaling Bottleneck
-- `15 mK` dilution plate handles only **$\sim 20\text{–}400\,\mu\text{W}$** cooling power
-- Every coaxial microwave cable conducts heat down `50K → 4K → 800mK → 15mK`
-- Drives `4 K` cryo-CMOS multiplexing & optical-to-microwave interconnect engineering!
+- Mixing-chamber power falls as $\dot{Q} \approx 84\,\dot{n}_3\,T_m^2$: **~8–17 μW at 15 mK** (`>14–30 μW` at 20 mK; modular 3-unit Kide `>90 μW` at 20 mK)
+- Higher stages carry more: **`>450–1,000 μW` at 100 mK**, **tens of mW at `0.7–0.8 K` still**, **`~1–2 W` at `4 K`**
+- Coax conduction down `50 K → 4 K → 0.7–0.8 K → 100 mK → 15 mK` drives `4 K` cryo-CMOS & optical interconnects!
 
 ---
 
-## Slide 9: Trapped Ions & Neutral Atom Tweezers
-- **Ions (`10⁻¹¹ Torr` UHV Paul traps):** $T_2 \sim 0.1\text{–}10\,\text{s}$, $> 20{,}000$ ops/$T_2$, all-to-all phonons—slow `100 μs` gates
-- **Neutral Atoms (optical tweezers):** Reconfigurable atom shuttling + Rydberg blockade (`~5,000` ops/$T_2$)
-- Mechanical vibration isolation critical to keep optical tweezers/traps sub-nanometer steady!
+## Slide 9: Coherent Gate Budgets ($T_2 / t_{2Q}$) vs. Gate Fidelity
+- Recomputed from each table row: **Transmons `500–15,000`** (ex. `1,500`), **Trapped Ions `500–10⁶`** (ex. `20,000`), **Si Spins `500–2×10⁵`**
+- **Neutral Atoms:** `0.1–2 s` idling/echo hyperfine $T_2$ / `0.2–1 μs` Rydberg gate = **`10⁵–10⁷`** (not $T_2^*$)
+- **2Q gate fidelity** (~99.5% neutral atoms, Evered et al. 2023), not $T_2/t_{2Q}$, usually binds real circuit depth!
 
 ---
 
-## Slide 10: Silicon Spins, Photonics & Fault-Tolerant Overhead
+## Slide 10: Silicon Spins, Photonics, UHV Traps & Fault-Tolerant Overhead
 - **Silicon Spins:** `30 nm` CMOS lithography scaling, nano-pitch coax wiring challenge
-- **Photonics:** Room-temp waveguides + `1–2 K` SNSPD detectors, probabilistic 2Q fusion
+- **Photonics:** Room-temp SiN waveguides + `0.8–2 K` SNSPDs (`~90–98%` on-chip), linear-optics fusion; loss (`~0.01–0.1 dB/cm`, `~0.1–0.5 dB` splitter, `~0.5–1.5 dB` edge, `2–4 dB` grating) dominates
+- **Trapped Ions / Neutral Atoms (ME):** `10⁻¹¹ Torr` UHV RF Paul traps, `0.2–1 μs` Rydberg blockade gates & `1.4 Hz` pulse-tube / optical-table vibration isolation for optical tweezers
 - Surface code at `10^-3` physical error needs ~**`1,000×` physical-to-logical overhead**!
 
 ---

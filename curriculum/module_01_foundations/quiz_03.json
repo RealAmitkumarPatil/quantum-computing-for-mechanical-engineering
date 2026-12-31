@@ -9,12 +9,12 @@
       "type": "conceptual",
       "question": "Why must time evolution of an isolated quantum computer follow a unitary matrix (U^dagger U = I), and what is its classical mechanical counterpart?",
       "options": [
-        "Unitarity forces every state amplitude to stay strictly real and non-negative.",
-        "Unitarity guarantees total probability remains 100% (<psi'|psi'> = <psi|U^dagger U|psi> = 1), keeps basis states orthogonal, and allows exact reversibility U^-1 = U^dagger—just like energy-conserving orthogonal coordinate rotations R^T R = I.",
-        "Unitarity measures an eigenvalue dial directly onto the laboratory screen.",
-        "Unitarity dissipates energy exponentially like viscous structural damping C u_dot."
+        "Unitarity forces every state amplitude to remain strictly real and non-negative, blocking complex interference terms just like static elastic loads.",
+        "Unitarity guarantees real eigenvalues on every diagonal entry so the matrix acts as a laboratory meter dial, matching symmetric stiffness matrices K = K^T.",
+        "Unitarity preserves total probability (U^dagger U = I), keeps basis states orthogonal, and ensures reversibility U^-1 = U^dagger, matching R^T R = I.",
+        "Unitarity shrinks amplitudes exponentially to suppress numerical drift over long gate sequences, matching viscous structural damping C u_dot in ODEs."
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "Because <U psi | U psi> = <psi | U^dagger U | psi>, the condition U^dagger U = I ensures every normalized state stays normalized (total probability = 1) and every gate has an exact inverse U^-1 = U^dagger. In classical mechanics, this mirrors orthogonal coordinate rotations R^T R = I and undamped energy-conserving dynamics.",
       "me_analogy": "An orthogonal rotation R = (1/5)[[3, -4], [4, 3]] turns a truss displacement vector without stretching or squashing it and rewinds via simple transpose R^T; unitary matrices generalize that exact lossless rule to complex Hilbert space."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "Suppose an engineer tests a damped contraction matrix D = [[1, 0], [0, 0.5]] on the normalized state |+> = (1/sqrt(2))[1 ; 1]. What is D^dagger D, and what happens to the vector's squared length?",
       "options": [
-        "D^dagger D = I, so the squared length remains 1.000.",
-        "D^dagger D = [[1, 0], [0, 0.5]], reducing the squared length to 0.750.",
-        "D^dagger D = [[1, 0], [0, 0.25]] != I (non-unitary), shrinking the squared length from 1.000 to (1 + 0.25)/2 = 0.625.",
-        "D^dagger D = [[0, 1], [1, 0]], rotating |+> cleanly into |->."
+        "D^dagger D = [[1, 0], [0, 0.25]] != I, shrinking squared length from 1.000 to 0.625.",
+        "D^dagger D = [[1, 0], [0, 1.00]] = I (unitary), leaving the squared length unchanged at 1.000.",
+        "D^dagger D = [[1, 0], [0, 0.50]] != I (non-unitary), reducing the squared length to 0.750.",
+        "D^dagger D = [[0, 1], [1, 0]] = X (unitary), rotating |+> into |-> with squared length 1.000."
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "Since D is real diagonal, D^dagger = D, so D^dagger D = diag(1^2, 0.5^2) = diag(1, 0.25) != I. Applying D to |+> gives (1/sqrt(2))[1 ; 0.5], whose squared norm is (1^2 + 0.5^2)/2 = 1.25/2 = 0.625 < 1.000. Probability leaks away, confirming D cannot describe closed unitary quantum evolution.",
       "me_analogy": "Just as adding a viscous dashpot damper C u_dot in structural dynamics causes modal energy to decay exponentially rather than stay constant, non-unitary contractions reduce norm and break reversibility."
     },
@@ -37,12 +37,12 @@
       "type": "mathematical",
       "question": "Recall Project 1's Rabi propagator U(t) = R_x(Omega*t) = cos(Omega*t/2) I - i sin(Omega*t/2) X acting on |0>. At the pi-pulse time Omega*t = pi, what state and measurement probability P(1) result?",
       "options": [
-        "-i|1>, giving P(1) = 1.00 (100% probability in |1>).",
-        "(1/sqrt(2))(|0> - i|1>), giving P(1) = 0.50 (50%).",
-        "+|0>, giving P(1) = 0.00 (0%).",
-        "(|0> + |1>)/sqrt(2), giving P(1) = 0.50."
+        "(|0> - i|1>)/sqrt(2), giving P(1) = 0.50 (50%).",
+        "+|0>, giving P(1) = 0.00 (0% transition to |1>).",
+        "(|0> + |1>)/sqrt(2), giving P(1) = 0.50 (50%).",
+        "-i|1>, giving P(1) = 1.00 (100% probability)."
       ],
-      "correct_index": 0,
+      "correct_index": 3,
       "explanation": "At Omega*t = pi, the half-angle is pi/2. Since cos(pi/2) = 0 and sin(pi/2) = 1, the first column gives cos(pi/2)|0> - i sin(pi/2)|1> = -i|1>. Taking the Born squared magnitude gives |-i|^2 = (-i)(+i) = 1.00 (100% transition to |1>).",
       "me_analogy": "A quantum pi-pulse transfers 100% probability weight from |0> to |1> in exact parallel to the beat peak in Project 1's weak-coupling spring system where 100% vibrational energy shifts from Block 1 to Block 2."
     },
@@ -51,12 +51,12 @@
       "type": "mathematical",
       "question": "A qubit evolves under energy Hamiltonian H = (hbar*omega/2) Z via U(t) = diag(e^{-i*omega*t/2}, e^{+i*omega*t/2}). Starting in superposition |psi(0)> = |+>, what is the probability P(+) of finding |+> at omega*t = pi?",
       "options": [
-        "1.00 (100%), because Z is diagonal so nothing can change.",
-        "0.50 (50%), regardless of time t.",
-        "0.25 (25%), decaying exponentially.",
-        "0.00 (0%), because relative phase e^{i*pi} = -1 flips the state cleanly into |->."
+        "1.00 (100%), because diagonal Z cannot alter relative phase in |+>.",
+        "0.00 (0%), as relative phase e^{i*pi} = -1 flips |+> into |->.",
+        "0.50 (50%), because |0> and |1> weights stay frozen at 50% each.",
+        "0.25 (25%), because phase rotation decays amplitude exponentially."
       ],
-      "correct_index": 3,
+      "correct_index": 1,
       "explanation": "Under H = (hbar*omega/2)Z, |+> evolves to (1/sqrt(2))(e^{-i*omega*t/2}|0> + e^{+i*omega*t/2}|1>). Projecting onto <+| gives cos(omega*t/2), so P(+) = cos^2(omega*t/2). At omega*t = pi, cos(pi/2) = 0, giving P(+) = 0.00 and P(-) = 1.00.",
       "me_analogy": "Two vibration modes spinning at slightly different natural frequencies drift 180 degrees out of phase after half a beat period, inverting an in-phase sum into an exact out-of-phase cancellation."
     },
@@ -65,12 +65,12 @@
       "type": "conceptual",
       "question": "Why are ideal quantum logic gates strictly reversible, whereas both real NISQ chips and damped mechanical structures behave irreversibly?",
       "options": [
-        "Ideal quantum gates use projective measurement at every step, making them reversible.",
-        "Ideal closed gates follow unitary dynamics (U^-1 = U^dagger) with no external information leak, whereas real NISQ devices interact with thermal environments (T1/T2 decoherence) and damped structures lose mechanical energy as heat.",
-        "Only Hermitian gates can be reversed, while unitary gates are one-way.",
-        "Reversibility is purely a classical FEA property and fails in quantum mechanics."
+        "Ideal quantum gates insert projective measurements after every operation to lock phase angles, whereas NISQ chips skip those checks under thermal load.",
+        "Only Hermitian gates (A = A^dagger) can be inverted in closed circuits, while non-Hermitian unitary gates erase input state information in a single step.",
+        "Closed gates are unitary (U^-1 = U^dagger) with no external leak; NISQ chips suffer T1/T2 decoherence, just as damped structures lose energy as heat.",
+        "Exact time reversibility applies strictly to classical FEA matrices and always fails in quantum mechanics because complex phases cannot spin backward."
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "Closed quantum circuits obey the Schrödinger equation and produce unitary evolutions U with exact inverses U^dagger. Real NISQ hardware is an open system coupled to ambient electromagnetic/thermal baths causing T1 relaxation and T2 dephasing, mirroring how structural dashpots dissipate organized motion irreversibly into heat.",
       "me_analogy": "Compare an ideal frictionless pendulum (reversible oscillation) with a shock absorber dripping heat into ambient oil—once phase and energy leak to the environment, simple backward playback cannot recover the original state."
     }

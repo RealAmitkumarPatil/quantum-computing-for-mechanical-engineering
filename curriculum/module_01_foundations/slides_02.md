@@ -102,7 +102,7 @@ Complete Pauli readout fingerprint for $\vert\psi\rangle = \frac{3}{5}\vert 0\ra
 
 ## Step 6: Spread ($\Delta A$) & Non-Commuting Rotations
 
-Measure scatter around the mean via **standard deviation** $\Delta A = \sqrt{\langle A^2\rangle - \langle A\rangle^2} = \sqrt{1 - \langle A\rangle^2}$ *(since every $(\pm 1)^2 = 1$)*:
+Measure scatter around the mean via **standard deviation** $\Delta A = \sqrt{\langle A^2\rangle - \langle A\rangle^2}$; for Pauli observables ($A^2 = I$, outcomes $\pm 1$), this simplifies to $\Delta A = \sqrt{1 - \langle A\rangle^2}$:
 - For $\vert\psi\rangle$: $\Delta Z = \sqrt{1 - 49/625} = \frac{24}{25} = \mathbf{0.96}$, $\Delta X = \mathbf{1.00}$, $\Delta Y = \frac{7}{25} = \mathbf{0.28}$.
 
 Define $[A, B] = AB - BA$ *(to multiply $AB$, feed each column of $B$ into $A$)*:
@@ -119,7 +119,7 @@ $$\Delta X \cdot \Delta Z \ge \frac{1}{2}\lvert \langle [X, Z] \rangle \rvert = 
 
 - **On $\vert\psi\rangle = [3/5;\; 4i/5]$:** $(1.00)(0.96) = \mathbf{0.96} \ge \lvert +0.96 \rvert$ *(exact saturation!)*.
 - **On $\vert 0\rangle$:** $\Delta Z = \mathbf{0}$ (100% sharp!), while $\vert 0\rangle = (\vert+\rangle+\vert-\rangle)/\sqrt{2}$ splits $50/50$ in $X$ ($\Delta X = \mathbf{1.00}$)!
-- **Golden Rule:** Non-commuting observables cannot be simultaneously sharp, even on an ideal zero-noise chip.
+- **Golden Rule:** Non-commuting observables cannot share a complete common eigenbasis; Pauli $X$ and $Z$ ($XZ = -ZX$, on $\mathbb{C}^2$ or any register) share no common eigenvector at all, even on an ideal zero-noise chip.
 
 ---
 

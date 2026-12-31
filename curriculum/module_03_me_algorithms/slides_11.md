@@ -6,7 +6,7 @@ paginate: true
 math: katex
 ---
 
-# Module 4, Lesson 3: QAOA for Discrete Truss Sizing
+# Module 5, Lesson 5.5: QAOA for Discrete Truss Sizing
 ### Paired with Project 3 Part C — Combinatorial Catalog Choices vs. MILP
 
 - **Big Idea:** Structural members often select discrete catalog steel cross-sections $x_i \in \{0, 1\}$ (**QUBO**: *Quadratic Unconstrained Binary Optimization*).
@@ -109,7 +109,7 @@ $$C = 24 - 16x_1 - 15x_2 - 13x_3 + 12(x_1 x_2 + x_1 x_3 + x_2 x_3)$$
 
 <!-- FLOW_VISUAL: QAOA Barren Angles vs Classical Branch and Bound | Duration: 9s | Conceptual visualization contrasting QAOA variational wave amplification across a combinatorial rugged cost landscape against classical branch-and-bound pruning tree searching catalog truss cross-sections -->
 
-- **Classical MILP (`HiGHS` / `Gurobi`):** Enforces linear stress/buckling constraints natively, prunes search trees rigorously, and returns **provable global optimality certificates** on thousands of sparse truss bars in seconds!
+- **Classical MILP (`HiGHS` / `Gurobi`):** Enforces linear/linearized constraints natively, prunes search trees rigorously, and returns **certified optimality gaps** (often fast on sparse instances, though NP-hard; nonlinear truss constraints need linearization/MINLP)!
 - **QAOA:** Variational heuristic without dual gap proofs—sensitive to penalty tuning, `SWAP` routing noise, and rugged $(\gamma, \beta)$ landscapes.
 
 ---

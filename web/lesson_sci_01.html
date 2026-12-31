@@ -440,11 +440,11 @@
 <ol><li>First look at an all-<span class="math">Z</span> interaction <span class="math">e<sup>-i θ (Z<sub>0</sub> ⊗ Z<sub>1</sub> ⊗ Z<sub>2</sub>)</sup></span> acting on computational basis state <span class="math">| b<sub>2</sub> b<sub>1</sub> b<sub>0</sub>⟩</span>: <p>Because <span class="math">Z| b⟩ = (-1)<sup>b</sup>| b⟩</span>, the product eigenvalue depends ONLY on the <strong>3-bit parity</strong> <span class="math">b<sub>0</sub> ⊕ b<sub>1</sub> ⊕ b<sub>2</sub> ∈ {0, 1}</span>!</p></li><li>Compute that parity onto qubit <span class="math">0</span> using two <code>CNOT</code>s (<code>CNOT(2→1)</code> then <code>CNOT(1→0)</code>): qubit <span class="math">0</span> now holds <span class="math">| b<sub>0</sub> ⊕ b<sub>1</sub> ⊕ b<sub>2</sub>⟩</span>.</li><li>Apply a <strong>single-qubit rotation</strong> <span class="math">R<sub>Z</sub>(2θ)</span> on qubit <span class="math">0</span> (recall <span class="math">R<sub>Z</sub>(2θ) = diag(e<sup>-iθ</sup>, e<sup>+iθ</sup>)</span> flips sign cleanly by <span class="math">(-1)<sup>b<sub>0</sub>⊕ b<sub>1</sub>⊕ b<sub>2</sub></sup></span>!).</li><li><strong>Uncompute the <code>CNOT</code> staircase strictly in reverse</strong> (<code>CNOT(1→0)</code> then <code>CNOT(2→1)</code>) so all qubits restore cleanly back to <span class="math">| b<sub>2</sub> b<sub>1</sub> b<sub>0</sub>⟩</span> with exact phase <span class="math">e<sup>-iθ (-1)<sup>b<sub>0</sub>⊕ b<sub>1</sub>⊕ b<sub>2</sub></sup></sup></span>!</li></ol>
 <h3>3.1 Worked Example 3: Compiling <span class="math">e<sup>-iθ (X ⊗ Z)</sup></span> Using Basis Change Gates</h3>
 <p>What if an interaction term mixes <span class="math">X</span> and <span class="math">Z</span>, such as <span class="math">e<sup>-iθ (X<sub>1</sub> ⊗ Z<sub>0</sub>)</sup></span>? Recall from Module 3 that Hadamard transforms <span class="math">X</span> into <span class="math">Z</span> (<span class="math">H Z H = X</span>), so <span class="math">e<sup>-iθ X</sup> = H e<sup>-iθ Z</sup> H</span>:</p>
-<ol><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> from <span class="math">X</span>-basis into <span class="math">Z</span>-basis (note: for a Pauli <span class="math">Y</span> factor, watch gate order carefully so the sign stays <span class="math">+Y</span>: since <span class="math">R<sub>X</sub>(-π/2)  Z  R<sub>X</sub>(+π/2) = +Y</span> and <span class="math">(S H)  Z  (H S†) = +Y</span>, apply <code>RX(+pi/2)</code> — or <code>H</code> then <code>S†</code> — <em>before</em> <code>RZ(2*theta)</code> and <code>RX(-pi/2)</code> — or <code>S</code> then <code>H</code> — <em>after</em>!).</li><li>Apply the <span class="math">2</span>-qubit <span class="math">Z⊗ Z</span> parity staircase: <code>CNOT(1 → 0)</code>, single-qubit <code>RZ(2*theta, 0)</code>, <code>CNOT(1 → 0)</code>.</li><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> cleanly back!</li></ol>
+<ol><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> from <span class="math">X</span>-basis into <span class="math">Z</span>-basis (note: for a Pauli <span class="math">Y</span> factor, watch gate order carefully so the sign stays <span class="math">+Y</span>: since <span class="math">R<sub>X</sub>(-π/2)  Z  R<sub>X</sub>(+π/2) = +Y</span> and <span class="math">(S H)  Z  (H S†) = +Y</span>, apply <code>RX(+pi/2)</code> — or <code>S†</code> then <code>H</code> — <em>before</em> <code>RZ(2*theta)</code> (and before the <code>CNOT</code> staircase for multi-qubit <span class="math">Y</span> terms) and <code>RX(-pi/2)</code> — or <code>H</code> then <code>S</code> — <em>after</em>!).</li><li>Apply the <span class="math">2</span>-qubit <span class="math">Z⊗ Z</span> parity staircase: <code>CNOT(1 → 0)</code>, single-qubit <code>RZ(2*theta, 0)</code>, <code>CNOT(1 → 0)</code>.</li><li>Apply <code>H(1)</code> to rotate qubit <span class="math">1</span> cleanly back!</li></ol>
 <p>Total cost for <strong>any</strong> <span class="math">k</span>-local Pauli interaction: strictly <strong><span class="math">2(k - 1)</span> <code>CNOT</code>s + <span class="math">1</span> <code>RZ</code> + local basis changes</strong>!</p>
 <h3>3.2 Worked Example 4: Why HHL &amp; Trotter Need Quantum Error Correction (QEC) for Large Meshes</h3>
 <p>Remember Lesson 5.2 (HHL for <span class="math"><strong>K</strong><strong>u</strong> = <strong>f</strong></span>): HHL computes <span class="math">e<sup>i <strong>K</strong> t</sup></span> inside controlled-<span class="math">U<sup>2<sup>j</sup></sup></span> phase estimation! Suppose a 10-qubit (<span class="math">1,024</span> degrees of freedom, <code>DOF</code>) stiffness matrix <span class="math"><strong>K</strong></span> splits into <span class="math">L = 12</span> Pauli terms simulated up to <span class="math">t = 20</span> with <span class="math">r = 100</span> Strang steps:</p>
-<ul><li>Controlled Pauli strings multiply two-qubit gates across <code>100</code> Strang steps <span class="math">×</span> <code>2</code> forward/backward sweeps <span class="math">×</span> <code>12</code> Pauli terms <span class="math">×</span> <code>~6</code> controlled CNOTs per multi-qubit term to roughly <strong><span class="math">100 × 2 × 12 × 6 ≈ 14,400</span> CNOT gates</strong>—far deeper than today's un-corrected NISQ coherence ceiling (<span class="math">D ∼ 50–300</span> gates from Lesson 3.3!).</li><li>Moreover, <strong>Lin Lin (UC Berkeley Math 275)</strong> emphasizes a key limitation of product formulas: while <strong>commutator scaling</strong> makes Trotter surprisingly fast on geometrically local 1D/3D lattice physics, long-range dense matrices suffer high <span class="math">O(t<sup>1+1/2k</sup>/ε<sup>1/2k</sup>)</span> precision cost—motivating <strong>Linear Combination of Unitaries (<code>LCU</code>), Block Encoding, and Quantum Singular Value Transformation (<code>QSVT</code>)</strong> in Lesson 5.3 with optimal logarithmic <strong><span class="math">O(log(1/ε))</span></strong> precision scaling!</li></ul>
+<ul><li>Controlled Pauli strings multiply two-qubit gates across <code>100</code> Strang steps <span class="math">×</span> <code>2</code> forward/backward sweeps <span class="math">×</span> <code>12</code> Pauli terms <span class="math">×</span> <code>~6</code> controlled CNOTs per multi-qubit term to roughly <strong><span class="math">100 × 2 × 12 × 6 ≈ 14,400</span> CNOT gates</strong>—far deeper than today's un-corrected NISQ coherence ceiling (<span class="math">D ∼ 50–300</span> gates from Lesson 3.3!).</li><li>Moreover, <strong>Lin Lin (UC Berkeley Math 275)</strong> emphasizes a key limitation of product formulas: while <strong>commutator scaling</strong> makes Trotter surprisingly fast on geometrically local 1D/3D lattice physics, long-range dense matrices suffer high <span class="math">O(t<sup>1+1/2k</sup>/ε<sup>1/2k</sup>)</span> precision cost—motivating <strong>Linear Combination of Unitaries (<code>LCU</code>), Block Encoding, and Quantum Singular Value Transformation (<code>QSVT</code>)</strong> in Lesson 5.3 with logarithmic <strong><span class="math">O(log(1/ε))</span></strong> precision scaling!</li></ul>
 <hr class="notes-rule">
 <h2 id="sec-4-chapter-cheat-sheet-amp-common-pitfalls" class="notes-h2">4. Chapter Cheat Sheet &amp; Common Pitfalls</h2>
 <table class="eng-table"><thead><tr><th>Concept</th><th>Core Formula</th><th>Mechanical Engineering Meaning</th></tr></thead><tbody><tr><td><strong>BCH Splitting Error</strong></td><td><span class="math">e<sup>AΔ t</sup>e<sup>BΔ t</sup> = e<sup>(A+B)Δ t + <span class="frac"><span class="num">Δ t<sup>2</sup></span><span class="den">2</span></span>[A,B] + …</sup></span></td><td>Non-commuting matrix order bias</td></tr><tr><td><strong>1st-Order Lie–Trotter</strong></td><td><span class="math">S<sub>1</sub>(t/r)<sup>r</sup></span>: global error <span class="math">O(t<sup>2</sup>/r)</span>, slope <strong><code>1.0</code></strong></td><td>Forward Euler operator splitting</td></tr><tr><td><strong>2nd-Order Strang–Suzuki</strong></td><td><span class="math">S<sub>2</sub>(Δ t) = e<sup>-iH<sub>A</sub><span class="frac"><span class="num">Δ t</span><span class="den">2</span></span></sup>e<sup>-iH<sub>B</sub>Δ t</sup>e<sup>-iH<sub>A</sub><span class="frac"><span class="num">Δ t</span><span class="den">2</span></span></sup></span>, error <span class="math">O(t<sup>3</sup>/r<sup>2</sup>)</span></td><td>Symplectic Verlet/leapfrog PDE splitting (slope <strong><code>2.0</code></strong>)</td></tr><tr><td><strong>Pauli Compilation</strong></td><td><code>H</code>/<code>RX</code> basis change + <code>CNOT</code> parity staircase + <span class="math">R<sub>Z</sub>(2θ)</span> + reverse</td><td>Converts <span class="math">e<sup>-iθ P<sub>1</sub>⊗…⊗ P<sub>k</sub></sup></span> into microchip gates</td></tr><tr><td><strong>Precision Cost</strong></td><td>Lie: <span class="math">O(1/ε)</span> steps; Strang: <span class="math">O(1/√ε)</span> steps</td><td>Quadratic depth savings for smooth wave dynamics</td></tr></tbody></table>
@@ -585,12 +585,12 @@
     "type": "conceptual",
     "question": "Why does splitting exp(-i(H_A + H_B)*dt) into exp(-i*H_A*dt)*exp(-i*H_B*dt) introduce error for H_A = Z and H_B = 0.8*X?",
     "options": [
+      "Because Pauli matrices X and Z are non-Hermitian operators, causing their exponentials to decay exponentially instead of rotating",
+      "Because matrix exponentials of Hermitian operators are never unitary, so multiplying two factors destroys state normalization",
       "Because H_A and H_B do not commute ([Z, X] = 2iY != 0), so Baker-Campbell-Hausdorff adds a nonzero O(dt^2) commutator term",
-      "Because Pauli matrices X and Z are non-Hermitian",
-      "Because matrix exponentials are never unitary",
-      "Because dt must equal an integer multiple of 2*pi"
+      "Because the time step dt must equal an exact integer multiple of 2*pi so the two rotations cancel their relative phase shift"
     ],
-    "correct_index": 0,
+    "correct_index": 2,
     "explanation": "By BCH, exp(A*dt)exp(B*dt) = exp((A+B)dt + 0.5*dt^2[A,B] + ...). Since [Z, 0.8X] = 1.6iY != 0, first-order splitting incurs local O(dt^2) error.",
     "me_analogy": "Rotating a 3D beam element around X then Z differs from simultaneous combined rotation by the non-commuting cross-coupling bracket.",
     "hint": "Check [Z, X] = 2iY inside the Baker-Campbell-Hausdorff series."
@@ -600,12 +600,12 @@
     "type": "mathematical",
     "question": "For a fixed simulation time t = 2, a 2nd-order Strang-Suzuki integrator gives global error 0.04 at r = 10 steps. Approximately how many steps r' are needed to cut the error 16x smaller down to 0.0025?",
     "options": [
-      "160 steps (linear 16x scaling)",
       "40 steps (quadratic sqrt(16) = 4x scaling)",
-      "20 steps (2x scaling)",
-      "2,560 steps (quadratic 16^2 scaling)"
+      "160 steps (linear 16x step scaling like Lie)",
+      "20 steps (doubling r to cut error sixteen-fold)",
+      "2,560 steps (squared 16^2 step scaling penalty)"
     ],
-    "correct_index": 1,
+    "correct_index": 0,
     "explanation": "Strang-Suzuki global error scales as O(t^3 / r^2). Cutting error 16x requires scaling r by sqrt(16) = 4x, from r=10 to r'=40 steps (matching Project 3B's log-log slope ~2.008).",
     "me_analogy": "Identical to 2nd-order Velocity-Verlet / Strang advection-diffusion splitting in structural dynamics and CFD: halving dt cuts global error by 4x.",
     "hint": "Strang global error scales as 1/r^2 -> take sqrt(16) = 4x more steps."
@@ -615,12 +615,12 @@
     "type": "mathematical",
     "question": "When compiling one Trotter sub-step exp(-i * theta * (Z0 x Z1 x Z2 x Z3)) into single-qubit rotations and CNOTs via a parity staircase, how many CNOT gates are required?",
     "options": [
-      "16 CNOTs (all-to-all pairs)",
-      "4 CNOTs (one per qubit)",
-      "6 CNOTs (3 forward parity CNOTs + 3 reverse uncompute CNOTs)",
-      "1 CNOT regardless of qubit count"
+      "16 CNOTs (one controlled gate for every ordered qubit pair)",
+      "4 CNOTs (one entangling gate per qubit with no uncomputing)",
+      "1 CNOT total (a single global parity gate plus RZ on qubit 0)",
+      "6 CNOTs (3 forward parity CNOTs + 3 reverse uncompute CNOTs)"
     ],
-    "correct_index": 2,
+    "correct_index": 3,
     "explanation": "Computing parity across k=4 qubits takes k-1=3 CNOTs onto target qubit 0, followed by RZ(2*theta), and 3 reverse CNOTs to uncompute cleanly: 2*(4-1) = 6 CNOTs.",
     "me_analogy": "Like folding a multi-node parity checksum down a chain to apply a single scalar phase multiplier, then unfolding identically.",
     "hint": "Forward parity ladder uses (k - 1) CNOTs, then RZ, then (k - 1) reverse CNOTs."
@@ -630,10 +630,10 @@
     "type": "conceptual",
     "question": "Why does implementing r steps of 2nd-order Strang-Suzuki (exp(-iH_A dt/2) exp(-iH_B dt) exp(-iH_A dt/2)) cost almost the EXACT same gate count as r steps of 1st-order Lie-Trotter?",
     "options": [
-      "Because all odd terms in H_B vanish automatically",
+      "Because all odd-indexed H_B rotations cancel identically with the preceding H_A terms, leaving only even layers in the circuit",
       "Because adjacent half-steps exp(-iH_A dt/2)*exp(-iH_A dt/2) merge directly into a single exp(-iH_A dt) rotation between steps",
-      "Because Qiskit automatically drops half-angle gates",
-      "Because Strang-Suzuki skips H_B every odd step"
+      "Because quantum compilers automatically delete every half-angle RZ rotation as negligible whenever dt falls below one radian",
+      "Because symmetric Strang-Suzuki skips evaluating H_B on every odd step and updates it only at the midpoint and final boundary"
     ],
     "correct_index": 1,
     "explanation": "Expanding S_2^r merges every adjacent trailing and leading half-step into full steps, yielding 2r+1 total sub-blocks vs. 2r for Lie-Trotter while cutting error from slope 1 to slope 2!",
@@ -645,12 +645,12 @@
     "type": "conceptual",
     "question": "If you double Trotter steps r indefinitely on a real noisy NISQ chip (non-zero gate error p > 0), what happens to the total output fidelity?",
     "options": [
-      "It improves monotonically to 100% accuracy regardless of p",
-      "It stays flat at (1 - p)",
       "Unitary splitting error keeps shrinking, while hardware gate noise (1 - p)^D degrades total fidelity into a U-shaped error trade-off",
-      "Hardware noise cancels Trotter commutator error automatically"
+      "Output fidelity improves monotonically toward 100% accuracy regardless of p, because smaller dt always shrinks total circuit error",
+      "Output fidelity stays permanently flat at (1 - p), since single-qubit Trotter gates add zero cumulative decoherence across depth D",
+      "Random hardware gate noise averages out the coherent BCH commutator error automatically, yielding exact dynamics at large step count"
     ],
-    "correct_index": 2,
+    "correct_index": 0,
     "explanation": "Smaller dt shrinks algorithmic Trotter error, yet increases total circuit depth D proportional to r, amplifying hardware decoherence (1-p)^D—requiring fault-tolerant QEC for long evolutions.",
     "me_analogy": "Like over-refining an explicit FEA mesh on fixed-precision noisy analog hardware: truncation error drops while floating-point/sensor drift accumulates.",
     "hint": "Smaller dt reduces algorithmic error while circuit depth D grows hardware gate noise (1-p)^D."

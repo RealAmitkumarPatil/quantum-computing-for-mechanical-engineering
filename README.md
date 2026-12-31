@@ -2,7 +2,7 @@
 
 A free, open, self-paced course that teaches quantum physics and quantum computing to **mechanical engineers**. Every quantum idea is anchored to something you already know: finite element modal analysis ($\mathbf{K}\boldsymbol{\phi} = \lambda \mathbf{M}\boldsymbol{\phi}$), Cauchy stress, vibrations, heat transfer, structural sizing, and CFD.
 
-The syllabus is benchmarked against **MIT 8.04 / 8.05 / 8.370**, **Stanford EE 222 / EE 223 / CS 269Q**, **UC Berkeley CS 191 / Math 275**, **Caltech Ph 219**, **Yale PHYS 201**, and **TU Delft QuTech**. See [curriculum/university_syllabus_benchmark.md](curriculum/university_syllabus_benchmark.md).
+The syllabus is benchmarked against **MIT 8.04 / 8.05 / 8.370**, **Stanford EE 222 / EE 223 / CS 269Q**, **UC Berkeley CS 191 / Math 275**, **Caltech Ph 219**, **Yale PHYS 201 (QM Lectures 19–25)**, and **TU Delft (QIST4310/4320 & DelftX QuTech MOOCs)**. See [curriculum/university_syllabus_benchmark.md](curriculum/university_syllabus_benchmark.md).
 
 > **Open & non-commercial.** This material is free to use. The site is 100% static (no ads, paywalls, or trackers) and every engineering example is a standard textbook problem: coupled spring-mass oscillators, 3D Cauchy stress tensors, 1D heat diffusion, 2-bar trusses, and D2Q9 cavity flows.
 

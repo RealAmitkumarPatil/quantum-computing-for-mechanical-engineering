@@ -300,7 +300,7 @@ Test whether $U = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & -i \\ -i & 1 \end{bmatri
    $$U^\dagger = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & +i \\ +i & 1 \end{bmatrix}$$
 2. **Verify $U^\dagger U = I$:**
    $$U^\dagger U = \frac{1}{2}\begin{bmatrix} 1 & i \\ i & 1 \end{bmatrix}\begin{bmatrix} 1 & -i \\ -i & 1 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 1 + 1 & -i + i \\ i - i & 1 + 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I \quad (\text{Unitary! }\checkmark)$$
-3. **Inverse:** $U^{-1} = U^\dagger = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & i \\ i & 1 \end{bmatrix}$ (literally $R_x(\pi/2)$!).
+3. **Inverse:** $U^{-1} = U^\dagger = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & i \\ i & 1 \end{bmatrix}$ (i.e., $R_x(-\pi/2)$, the inverse rotation of $U = R_x(\pi/2)$ by the same angle in the opposite sense).
 4. **Action on $\lvert 0\rangle$:** $U\lvert 0\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle - i\lvert 1\rangle) \implies P(0) = 50\%,\; P(1) = 50\%,\; \langle Z\rangle = \mathbf{0}$.
 
 </details>

@@ -61,8 +61,8 @@ math: katex
 
 ## Slide 8: Degenerate Modes & Complete Set of Commuting Observables (CSCO)
 - Symmetric stiffness $\mathbf{K} = \text{diag}(5, 5, 1)$ leaves a 2D degenerate subspace
-- Add commuting $\hat{B} = \text{diag}(+1, -1, 0)$ with $[\hat{K}, \hat{B}] = 0$
-- Unique eigenvalue tuples $(5,+1), (5,-1), (1,0)$ label every basis mode uniquely
+- Add commuting $\hat{B} = \text{diag}(+1, -1, +1)$ with $[\hat{K}, \hat{B}] = 0$
+- Neither $\hat{K}$ nor $\hat{B}$ alone is non-degenerate; unique tuples $(5,+1), (5,-1), (1,+1)$ label every mode
 
 ---
 

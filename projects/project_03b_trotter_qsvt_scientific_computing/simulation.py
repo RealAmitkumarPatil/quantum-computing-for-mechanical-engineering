@@ -307,7 +307,7 @@ def generate_project_03b_plots(output_dir: Path = WEB_ASSETS_DIR) -> list[Path]:
     ax1.grid(alpha=0.25)
 
     ax2.semilogy(kappas, hhl_cost, color="#b91c1c", lw=2.4, label=r"HHL Scaling $O(\kappa^2 / \epsilon)$")
-    ax2.semilogy(kappas, qsvt_cost, color="#047857", lw=2.4, label=r"QSVT Scaling $O(\kappa \log(1/\epsilon))$")
+    ax2.semilogy(kappas, qsvt_cost, color="#047857", lw=2.4, label=r"Leading degree scale $\kappa \ln(1/\epsilon)$")
     ax2.set_title(r"Query Complexity vs. Condition Number ($\epsilon = 10^{-3}$)")
     ax2.set_xlabel(r"Stiffness Matrix Condition Number $\kappa$")
     ax2.set_ylabel("Relative Matrix-Access Calls (log scale)")

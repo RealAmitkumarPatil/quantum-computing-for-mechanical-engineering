@@ -24,9 +24,11 @@
 
 ---
 
-### Act 4 — 1922: Stern–Gerlach Discrete Spin Splitting
+### Act 4 — 1922 (Spin-1/2 Recognized 1925–1927): Stern–Gerlach Space Quantization & Two-Spot Splitting
 **Output Filename:** `podcast_04_stern_gerlach_splitting.mp4`  
 > Photorealistic scientific animation in an early-1920s brass vacuum chamber, static three-quarter side view: a single thin glowing silver atomic beam shoots horizontally from a hot ceramic furnace slit through a wide open vertical air gap between a sharp downward-pointing brushed-steel wedge pole above and a flat grooved brushed-iron pole below (smooth unmarked bare metal, zero engraved letters). Immediately upon exiting the magnet poles, the single beam splits in a clean Y-fork into two separate diverging trajectories—one arcing upward and one arcing downward, with pure dark empty vacuum between them—striking an upright vertical frosted glass screen at the right as two completely separated small silver oval spots, one high and one low, with a wide blank middle gap. Clean scientific realism, zero text, zero faces.
+
+*Historical note:* The 1922 apparatus used a single magnet and measured $\mu_z \approx \pm 1\,\mu_B$, initially hailed as confirming Bohr–Sommerfeld space quantization; recognition as spin-$1/2$ followed Uhlenbeck & Goudsmit (1925) and Phipps & Taylor (1927).
 
 ---
 
@@ -54,9 +56,11 @@
 
 ---
 
-### Act 9 — 1964–1982: Bell's Theorem & Aspect Entanglement Experiments
+### Act 9 — 1964–1982: Bell–CHSH Inequality & Aspect's Entanglement Experiments
 **Output Filename:** `podcast_09_bell_aspect_entanglement.mp4`  
 > Sleek laser optics laboratory cinematography: a glowing central calcium atomic vapor chamber excited by pump lasers emits opposing pairs of linked emerald green and violet entangled photons flying symmetrically outward in opposite directions down long vacuum optical tables toward stationary ultrasonic optical switches routing photons into dual angled polarizing beam-splitter prisms and single-photon detectors flashing in synchronized correlated pairs across the room. Moody cinematic optics lab lighting with subtle haze, zero text or banners.
+
+*Historical note:* Conceptual composite of Aspect, Grangier & Roger (*PRL* 49, 91, 1982: static two-channel polarizing beam splitters, $S = 2.697 \pm 0.015$) and Aspect, Dalibard & Roger (*PRL* 49, 1804, 1982: ultrasonic switches with single-channel polarizers, $S_{\text{expt}} = 0.101 \pm 0.020$).
 
 ---
 

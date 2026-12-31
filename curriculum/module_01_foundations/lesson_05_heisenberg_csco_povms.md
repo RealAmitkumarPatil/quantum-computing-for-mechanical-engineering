@@ -133,15 +133,15 @@ How do MIT 8.05 and structural vibration engineers break degeneracy cleanly? You
 
 ### 3.1 Worked Example 3: Resolving a Degenerate Matrix with a CSCO
 
-Take $\hat{A} = \text{diag}(5, 5, 1)$ and $\hat{B} = \text{diag}(+1, -1, 0)$ (for example, rotational chirality or parity breaking the $(0,1)$ degeneracy):
+Take $\hat{A} = \text{diag}(5, 5, 1)$ and $\hat{B} = \text{diag}(+1, -1, +1)$ (for example, a reflection parity with eigenvalues $\pm 1$ breaking the $(0,1)$ degeneracy):
 
-1. Check commutativity: $\hat{A}\hat{B} = \text{diag}(5, -5, 0) = \hat{B}\hat{A} \implies [\hat{A}, \hat{B}] = 0$.
+1. Check commutativity: $\hat{A}\hat{B} = \text{diag}(5, -5, 1) = \hat{B}\hat{A} \implies [\hat{A}, \hat{B}] = 0$.
 2. Inspect the joint eigenvalue pairs $(a, b)$ on the computational basis:
    - $\lvert 0\rangle \mapsto (a = 5,\, b = +1)$
    - $\lvert 1\rangle \mapsto (a = 5,\, b = -1)$
-   - $\lvert 2\rangle \mapsto (a = 1,\, b = 0)$
+   - $\lvert 2\rangle \mapsto (a = 1,\, b = +1)$
 
-Every basis state now carries a **strictly unique ordered tuple** $(a, b)$. No ambiguity remains anywhere in the 3D Hilbert space $\mathbb{C}^3$! That minimal set $\{\hat{A}, \hat{B}\}$ is called a **Complete Set of Commuting Observables (CSCO)**.
+Neither $\hat{A}$ alone (degenerate on $\lvert 0\rangle, \lvert 1\rangle$) nor $\hat{B}$ alone (degenerate on $\lvert 0\rangle, \lvert 2\rangle$) uniquely labels all three states, yet together every basis state carries a **strictly unique ordered tuple** $(a, b)$. No ambiguity remains anywhere in the 3D Hilbert space $\mathbb{C}^3$! That minimal set $\{\hat{A}, \hat{B}\}$ is called a **Complete Set of Commuting Observables (CSCO)**.
 
 > **Preview of Lesson 2.5 (Hydrogen Atom):** You already use a CSCO whenever you read atomic orbital labels $1s, 2p_0, 3d_{-1}$! In 3D Hydrogen, energy $\hat{H}$ alone is $n^2$-fold degenerate, so quantum mechanics adds total orbital angular momentum $\hat{L}^2$ and axial projection $\hat{L}_z$ to form the CSCO $\{\hat{H}, \hat{L}^2, \hat{L}_z\}$ with unique quantum-number tuple $(n, \ell, m)$.
 

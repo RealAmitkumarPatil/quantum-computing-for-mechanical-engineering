@@ -72,8 +72,8 @@ Encode $\lvert\psi_L\rangle = \alpha\lvert 000\rangle + \beta\lvert 111\rangle$ 
 
 `<!-- FLOW_VISUAL: NISQ Circuit Depth Decay vs QEC Overhead | Duration: 9s | Conceptual visualization contrasting raw NISQ circuit fidelity exponentially decaying with depth D against a fault-tolerant surface-code patch bundling hundreds of physical qubits into one protected logical qubit -->`
 
-- Protecting against **both** $X$ and $Z$ errors requires topological 2D Surface Codes.
-- Below physical threshold ($\epsilon_2 \lesssim 0.5\text{–}1\%$), 1 logical qubit still demands **$100$ to $1{,}000+$ physical qubits**, sub-microsecond classical FPGA decoding, and $T$-gate distillation!
+- Practical scalable protection against **both** $X$ and $Z$ errors uses topological 2D Surface Codes (planar descendants of Kitaev's toric code, distinct from smaller codes such as Shor's concatenated 9-qubit code).
+- Below physical threshold ($\epsilon_2 \lesssim 0.5\text{–}1\%$), scaling code distance $d$ ($2d^2 - 1$ data + ancilla qubits per rotated patch) to reach $\sim 10^{-10}$ logical error rates still demands **$100$ to $1{,}000+$ physical qubits**, sub-microsecond classical FPGA decoding, routing, and $T$-gate distillation!
 
 ---
 

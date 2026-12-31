@@ -74,8 +74,8 @@ math: katex
 ---
 
 ## Slide 10: Cryptographic Scale vs. Hardware Reality
-- Full fault-tolerant RSA-2048 estimate (Gidney–Ekerå): ~**20M physical qubits for ~8 hours**
-- NISQ hardware cannot run uncompiled Shor; Post-Quantum Cryptography (ML-KEM/lattice crypto) defends classically
+- Fault-tolerant RSA-2048 estimates ($10^{-3}$ gate error, $1\,\mu\text{s}$ cycle, $10\,\mu\text{s}$ reaction time): ~**20M noisy physical qubits / ~8 h** (Gidney–Ekerå 2021), reduced to **<1M / <1 week** (Gidney 2025)
+- NISQ hardware cannot run full Shor; Post-Quantum Cryptography (ML-KEM/lattice crypto) defends classically
 - FEA/CFD lacks modular cyclic periods for Shor
 
 ---
@@ -89,7 +89,7 @@ math: katex
 ## Slide 12: Four QFT/QPE Pitfalls
 - QFT never emits all $2^n$ FFT bins at once
 - Arbitrary $\phi$ leaks across Dirichlet neighbors unless $m$ includes guard bits
-- High precision $\delta$ costs $O(1/\delta)$ controlled-$U$ depth ( motivates QSVT in Module 5!)
+- High precision $\delta$ costs $O(1/\delta)$ controlled-$U$ depth ($\Omega(1/\delta)$ Heisenberg limit; QSVT in Module 5 targets matrix-function approximation error $\varepsilon$ at polynomial degree $O(\kappa \log(\kappa/\varepsilon))$—near-linear in $\kappa$, logarithmic in $1/\varepsilon$—rather than beating phase-resolution bounds!)
 
 ---
 

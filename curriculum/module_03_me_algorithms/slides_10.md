@@ -6,7 +6,7 @@ paginate: true
 math: katex
 ---
 
-# Module 4, Lesson 2: VQE & Minimum Total Potential Energy ($\min\Pi$)
+# Module 5, Lesson 5.4: VQE & Minimum Total Potential Energy ($\min\Pi$)
 ### Paired with Project 3 Part B — Variational Quantum Rayleigh–Ritz
 
 - **Big Idea:** Static equilibrium minimizes potential energy $\Pi(\mathbf{u})$, while buckling/vibration lowest modes minimize the Rayleigh quotient $R(\mathbf{u})$.
@@ -26,7 +26,7 @@ $$\Pi(\mathbf{u}) = \frac{1}{2}\mathbf{u}^T\mathbf{K}\mathbf{u} - \mathbf{f}^T\m
 
 ---
 
-## Slide 3: Rayleigh Quotient = Unnormalized Quantum Expectation Value
+## Slide 3: Rayleigh Quotient = Normalized Quantum Expectation Value
 
 - Classical mechanical Rayleigh bound for any trial vector $\mathbf{u} = \sum_j \alpha_j\mathbf{v}_j \ne \mathbf{0}$:
   $$R(\mathbf{u}) = \frac{\mathbf{u}^T\mathbf{K}\mathbf{u}}{\mathbf{u}^T\mathbf{u}} \ge \lambda_{\min}$$

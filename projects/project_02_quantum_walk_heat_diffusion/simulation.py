@@ -17,8 +17,8 @@ Exact numerical simulations comparing two canonical 1D lattice transport process
 
 Physics Integrity Note:
 All outputs from this module are exact mathematical and numerical simulations
-(distinct from conceptual Google Flow animations). Ballistic quadratic spreading
-(sigma ~ t vs. sqrt(t)) requires full phase coherence across all coin and position
+(distinct from conceptual Google Flow animations). Ballistic spreading
+(sigma ~ t vs. sqrt(t); quadratic in variance and time-to-distance) requires full phase coherence across all coin and position
 steps; on noisy intermediate-scale quantum (NISQ) devices, dephasing (T2) and gate
 errors rapidly suppress quantum interference and revert the walk toward classical
 diffusive spreading. Moreover, simulating a 1D quantum walk on a classical computer

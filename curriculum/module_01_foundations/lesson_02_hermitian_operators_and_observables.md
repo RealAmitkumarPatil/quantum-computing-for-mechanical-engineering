@@ -290,7 +290,7 @@ Good engineers never confuse distinct physical mechanisms that happen to look no
 | **Spectral Decomposition** | $\hat{A} = \sum_m a_m \lvert a_m\rangle\langle a_m\rvert$ | Builds matrix back from orthonormal eigenvectors & real eigenvalues | Principal stress expansion $\boldsymbol{\sigma} = \sum_i \sigma_i \mathbf{n}_i \mathbf{n}_i^T$ |
 | **Expectation Sandwich** | $\langle \hat{A} \rangle = \langle\psi\rvert \hat{A} \lvert\psi\rangle = \sum_m a_m P(a_m)$ | Weighted average across many identical measurement shots | Normal traction along unit plane $\sigma_{nn} = \mathbf{n}^T \boldsymbol{\sigma}\mathbf{n}$ |
 | **Pauli Commutator** | $[\hat{A}, \hat{B}] = \hat{A}\hat{B} - \hat{B}\hat{A}$; $[X, Y] = 2iZ$ | Non-zero iff order matters (shared eigenbasis fails) | Non-commuting 3D finite rigid-body rotations ($R_z R_x \neq R_x R_z$) |
-| **Standard Deviation** | $\Delta A = \sqrt{\langle\hat{A}^2\rangle - \langle\hat{A}\rangle^2}$ | True shot-to-shot spread around the expectation average | RMS stress / signal variance around mean load |
+| **Standard Deviation** | $\Delta A = \sqrt{\langle\hat{A}^2\rangle - \langle\hat{A}\rangle^2}$ | True shot-to-shot spread around the expectation average | Stress / signal standard deviation (RMS fluctuation around mean load) |
 | **Robertson Uncertainty** | $\Delta A \cdot \Delta B \ge \frac{1}{2}\lvert\langle [\hat{A}, \hat{B}] \rangle\rvert$ | Fundamental lower floor preventing sharp simultaneous readouts | Conjugates: time/frequency FFT bandwidth floor |
 
 ---

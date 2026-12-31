@@ -66,9 +66,9 @@ Here:
 
 ### Compton Scattering: Proof That Photons Carry Real Linear Momentum ($p_\gamma = h/\lambda$)
 
-Did light just *quantize its energy* when absorbed by metal, or does an electromagnetic wavepacket actually recoil like a billiard ball in free space? **Arthur Holly Compton (1923)** settled that question definitively by firing hard monochromatic X-rays (molybdenum $K_\alpha$ line, $\lambda = 0.0709\text{ nm}$) at a graphite block containing nearly free valence electrons.
+Did light just *quantize its energy* when absorbed by metal, or does an electromagnetic wavepacket actually recoil like a billiard ball in free space? **Arthur Holly Compton (1923)** settled that question definitively by firing hard monochromatic X-rays (molybdenum $K_\alpha$ line, $\lambda_0 = 0.0709\text{ nm} \approx 17.5\text{ keV}$) at a graphite block containing nearly free valence electrons.
 
-Classical Thomson scattering says an electron shakes strictly at the incident electromagnetic frequency $f$, re-radiating X-rays at the **exact same wavelength $\lambda' = \lambda$** at every scatter angle $\theta$. Experimentally, however, Compton measured a **longer shifted X-ray wavelength $\lambda'(\theta) > \lambda$** whose shift depended *exclusively* on scattering angle $\theta$—not on target material or beam intensity!
+Classical Thomson scattering says an electron shakes strictly at the incident electromagnetic frequency $f$, re-radiating X-rays at the **exact same wavelength $\lambda' = \lambda_0$** at every scatter angle $\theta$. Experimentally, however, Compton measured **two peaks** at each angle (for example, $\Delta\lambda \approx 0.00243\text{ nm} = 0.0243\text{ \AA}$ at $\theta = 90^\circ$): a **modified (longer) shifted wavelength $\lambda'(\theta) > \lambda_0$** whose shift depended *exclusively* on scattering angle $\theta$—not on target material or beam intensity—plus an **unmodified peak at $\lambda_0$** caused by X-rays scattering coherently off tightly bound inner-shell electrons, where the entire carbon atom ($m_{\text{C}} \gg m_e$) recoils with negligible wavelength shift.
 
 Treating the collision as **relativistic elastic two-body billiards** (conservation of energy $E_\gamma + m_e c^2 = E'_\gamma + \sqrt{(p_e c)^2 + (m_e c^2)^2}$ and conservation of 2D momentum $\mathbf{p}_\gamma = \mathbf{p}'_\gamma + \mathbf{p}_e$ with $p_\gamma = h/\lambda = E_\gamma/c$):
 
@@ -216,7 +216,7 @@ Look carefully at the **two distinct wave speeds**:
   The probability packet **always travels at classical velocity** $p/m$!
 - **Free Wavepacket Spreading (Dispersion):** Because higher-$k$ Fourier components travel slightly faster ($v_g(k) = \hbar k/m$ increases linearly with $k$, just like flexural waves in an Euler–Bernoulli structural beam where $\omega \propto k^2$!), the Gaussian wavepacket **widens inexorably over time $t$**:
   $$\Delta x(t) = \sigma_0 \sqrt{1 + \left(\frac{\hbar t}{2 m \sigma_0^2}\right)^2}$$
-  A tightly localized electron ($\sigma_0 = 0.1\text{ nm}$) explodes outward at ballistic speed $\Delta v = \Delta p/m \approx \frac{\hbar}{2 m_e \sigma_0} \approx 5.8 \times 10^5\text{ m/s}$—doubling its width in less than **one femtosecond** ($10^{-15}\text{ s}$)—whereas a macroscopic $1\text{ g}$ ball bearing localized to $1\,\mu\text{m}$ takes $10^{13}\text{ years}$ (longer than the age of the universe!) to spread by $\sqrt{2}$!
+  A tightly localized electron ($\sigma_0 = 0.1\text{ nm}$) explodes outward at ballistic speed $\Delta v = \Delta p/m \approx \frac{\hbar}{2 m_e \sigma_0} \approx 5.8 \times 10^5\text{ m/s}$—doubling its width in less than **one femtosecond** ($10^{-15}\text{ s}$)—whereas a macroscopic $1\text{ g}$ ball bearing localized to $1\,\mu\text{m}$ takes $\approx 6\times 10^{11}\text{ years}$ (still $\approx 44\times$ the $13.8\text{ Gyr}$ age of the universe!) to spread by $\sqrt{2}$!
 
 > **Worked Example 5 — Minimum Velocity Uncertainty of an Electron vs. a Dust Speck:**
 > 1. **Conduction electron confined to a $1.0\text{ nm}$ quantum dot ($\Delta x = 1.0 \times 10^{-9}\text{ m}$):**
@@ -273,7 +273,7 @@ Keep our engineering boundary crystal clear across every tool in this course:
 An aerospace UV flame sensor uses a cesium-coated cathode with work function $\phi = 2.14\text{ eV}$. Ultraviolet light of wavelength $\lambda = 254\text{ nm}$ (mercury UV line) illuminates the plate.
 1. Compute single-photon energy $E_\gamma$ in $\text{eV}$.
 2. Find the stopping potential $V_s$ needed to arrest all photoelectrons, and the maximum speed $v_{\max}$ of escaping electrons.
-3. Determine the longest wavelength $\lambda_{\max}$ above which the flame sensor stops responding completely (zero false-alarm infrared/visible response!).
+3. Determine the longest wavelength $\lambda_{\max}$ above which the bare Cs cathode stops responding, and state whether bare Cs is truly solar-blind.
 
 <details>
 <summary>Show Step-by-Step Solution</summary>
@@ -284,18 +284,18 @@ An aerospace UV flame sensor uses a cesium-coated cathode with work function $\p
    $$K_{\max} = E_\gamma - \phi = 4.88 - 2.14 = \mathbf{2.74\text{ eV}} \implies V_s = \mathbf{2.74\text{ V}}$$
    Convert to joules: $K_{\max} = 2.74 \times 1.602 \times 10^{-19} = 4.39 \times 10^{-19}\text{ J}$:
    $$v_{\max} = \sqrt{\frac{2 K_{\max}}{m_e}} = \sqrt{\frac{2(4.39 \times 10^{-19})}{9.109 \times 10^{-31}}} \approx \mathbf{9.82 \times 10^5\text{ m/s}}$$
-3. **Solar-blind cutoff wavelength:** At threshold $K_{\max} = 0$, $hf_0 = hc/\lambda_{\max} = \phi$:
+3. **Cutoff wavelength (not solar-blind):** At threshold $K_{\max} = 0$, $hf_0 = hc/\lambda_{\max} = \phi$:
    $$\lambda_{\max} = \frac{hc}{\phi} = \frac{1240\text{ eV}\cdot\text{nm}}{2.14\text{ eV}} \approx \mathbf{579\text{ nm}}$$
-   Any red or infrared radiation longer than $579\text{ nm}$ produces zero photocurrent regardless of furnace glow brightness!
+   Because $579\text{ nm}$ is **yellow visible light**, a bare Cs cathode blocks only orange, red, and infrared radiation longer than $579\text{ nm}$ and is **NOT solar-blind**—it still responds to UV, violet, blue, green, and yellow sunlight. A true solar-blind UV flame sensor requires $\phi \gtrsim 4.3\text{--}4.4\text{ eV}$ (cutoff $\lambda_{\max} \lesssim 280\text{--}290\text{ nm}$, e.g., $\text{Cs}_2\text{Te}$ or wide-bandgap semiconductors) or a deep-UV bandpass filter.
 
 </details>
 
 ---
 
-### Problem 2 — Davisson–Germer Crystal Diffraction & Cryo-Neutron Wavelength Matching
-You want to probe residual stresses inside a steel turbine blade alloy whose crystal lattice plane spacing is $d_{\text{steel}} = 0.203\text{ nm}$ using neutrons ($m_n = 1.675 \times 10^{-27}\text{ kg}$) whose de Broglie wavelength matches $\lambda_{\text{dB}} = 0.150\text{ nm}$ (cold neutron diffractometer!).
+### Problem 2 — Davisson–Germer Crystal Diffraction & Thermal-Neutron Wavelength Matching
+You want to probe residual stresses inside a steel turbine blade alloy whose crystal lattice plane spacing is $d_{\text{steel}} = 0.203\text{ nm}$ using neutrons ($m_n = 1.675 \times 10^{-27}\text{ kg}$) whose de Broglie wavelength matches $\lambda_{\text{dB}} = 0.150\text{ nm}$ (thermal-neutron diffractometer).
 1. Calculate the required neutron momentum $p$ and speed $v$.
-2. Find the kinetic energy $K$ of these neutrons in $\text{meV}$ ($1\text{ meV} = 10^{-3}\text{ eV}$) and equivalent effective beam temperature $T \approx K / k_B$ ($k_B = 8.617 \times 10^{-5}\text{ eV/K}$)—explaining why reactor neutron beams are chilled in liquid hydrogen!
+2. Find the kinetic energy $K$ of these neutrons in $\text{meV}$ ($1\text{ meV} = 10^{-3}\text{ eV}$) and equivalent effective beam temperature $T \approx K / k_B$ ($k_B = 8.617 \times 10^{-5}\text{ eV/K}$), classifying the neutron regime (and explaining why liquid-hydrogen cold moderators are not used for this steel Bragg line).
 3. Compute the first-order Bragg diffraction angle $\theta_{\text{Bragg}}$ using $2 d_{\text{steel}}\sin\theta_{\text{Bragg}} = \lambda_{\text{dB}}$.
 
 <details>
@@ -306,7 +306,7 @@ You want to probe residual stresses inside a steel turbine blade alloy whose cry
    $$v = \frac{p}{m_n} = \frac{4.417 \times 10^{-24}}{1.675 \times 10^{-27}} \approx \mathbf{2637\text{ m/s}}$$
 2. **Kinetic energy & thermal equivalent:**
    $$K = \frac{p^2}{2 m_n} = \frac{(4.417 \times 10^{-24})^2}{2(1.675 \times 10^{-27})} = 5.825 \times 10^{-21}\text{ J} = \frac{5.825 \times 10^{-21}}{1.602 \times 10^{-19}}\text{ eV} \approx \mathbf{36.4\text{ meV}}$$
-   Effective temperature scale: $T \approx \frac{0.0364\text{ eV}}{8.617 \times 10^{-5}\text{ eV/K}} \approx \mathbf{422\text{ K}}$ (thermal/warm neutron regime—room-temperature thermal moderation naturally produces $\sim 25\text{--}40\text{ meV}$ neutrons matching crystal lattices, unlike multi-keV electrons!).
+   Effective temperature scale: $T \approx \frac{0.0364\text{ eV}}{8.617 \times 10^{-5}\text{ eV/K}} \approx \mathbf{422\text{ K}}$ (thermal neutron regime—room-temperature moderation naturally produces $\sim 25\text{--}40\text{ meV}$ neutrons that match crystal lattices and penetrate deeply into steel. By contrast, cold neutrons from liquid-hydrogen moderators have $K < 5\text{ meV}$ and $\lambda > 0.4\text{ nm}$, which cannot satisfy first-order Bragg diffraction $2 d_{\text{steel}}\sin\theta = \lambda$ for $d_{\text{steel}} = 0.203\text{ nm}$ since $2d_{\text{steel}} = 0.406\text{ nm}$. A $0.150\text{ nm}$ electron requires only $\approx 67\text{ eV}$ and penetrates only surface layers; multi-keV applies to X-ray photons of $\lambda = 0.150\text{ nm}$, where $E_\gamma \approx 8.3\text{ keV}$).
 3. **First-order Bragg angle:**
    $$\sin\theta_{\text{Bragg}} = \frac{\lambda_{\text{dB}}}{2 d_{\text{steel}}} = \frac{0.150\text{ nm}}{2(0.203\text{ nm})} = 0.3695 \implies \theta_{\text{Bragg}} \approx \mathbf{21.68^\circ}$$
 

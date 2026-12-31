@@ -32,9 +32,9 @@ math: katex
 ---
 
 ## Slide 4: Compton Scattering — Proof of Photon Momentum
-- **Compton (1923)** scattered hard X-rays off near-free graphite valence electrons and saw wavelength stretch purely with scatter angle $\theta$:
-  $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}(1 - \cos\theta), \qquad \lambda_C \approx 2.426\text{ pm}$$
-- **Worked $100\text{ keV}$ Backscatter ($\theta = 180^\circ$):** $\Delta\lambda = 2\lambda_C \approx 0.00485\text{ nm} \implies E'_\gamma \approx \mathbf{71.9\text{ keV}}$, imparting $\mathbf{28.1\text{ keV}}$ recoil kinetic energy identically to 2-body elastic billiards!
+- **Compton (1923)** scattered molybdenum $K_\alpha$ X-rays ($\lambda_0 = 0.0709\text{ nm} \approx 17.5\text{ keV}$) off graphite and saw a shifted peak ($\Delta\lambda \approx 0.00243\text{ nm}$ at $90^\circ$) plus an unmodified peak at $\lambda_0$ from tightly bound inner electrons (whole-atom recoil):
+  $$\Delta\lambda = \lambda' - \lambda_0 = \frac{h}{m_e c}(1 - \cos\theta), \qquad \lambda_C \approx 2.426\text{ pm}$$
+- **Hypothetical $100\text{ keV}$ Backscatter ($\theta = 180^\circ$):** $\Delta\lambda = 2\lambda_C \approx 0.00485\text{ nm} \implies E'_\gamma \approx \mathbf{71.9\text{ keV}}$, imparting $\mathbf{28.1\text{ keV}}$ recoil kinetic energy identically to 2-body elastic billiards!
 
 ---
 
@@ -106,5 +106,5 @@ Every moving mass carries wavelength $\lambda_{\text{dB}} = h/(mv)$:
 ---
 
 ## Slide 13: Practice & Bridge to Lesson 2.2 (Stern–Gerlach Spin-1/2)
-- **Self-Check Mastery (`lesson_01_wave_particle_duality_double_slit.md`):** Cesium UV stopping voltage, cold-neutron steel Bragg diffractometer, unbalanced slits, and $10\text{ ps}$ e-beam dispersion.
+- **Self-Check Mastery (`lesson_01_wave_particle_duality_double_slit.md`):** Cesium UV stopping voltage, thermal-neutron steel Bragg diffractometer, unbalanced slits, and $10\text{ ps}$ e-beam dispersion.
 - **Next Lesson (`lesson_qm_02.html`):** Enter Leonard Susskind and Allan Adams's **Stern–Gerlach discrete spin-1/2 laboratory**—the physical two-state basis of every quantum bit!

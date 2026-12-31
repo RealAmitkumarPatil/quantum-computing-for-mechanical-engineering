@@ -1,6 +1,6 @@
-# Module 4, Lesson 2: VQE & Minimum Total Potential Energy ($\min\Pi$) — Variational Quantum Search
+# Module 5, Lesson 5.4: VQE & Minimum Total Potential Energy ($\min\Pi$) — Variational Quantum Search
 
-**Course Bridge:** In HHL (`Lesson 4.1`), solving $\mathbf{K}\mathbf{u} = \mathbf{f}$ required Quantum Phase Estimation (`QPE`), controlled eigenvalue rotations, and full uncomputation—circuits far too deep for today's noisy intermediate-scale quantum (**NISQ**) hardware (`Lesson 3.3`). Can mechanical engineers turn physics variational principles into **ultra-shallow circuits**?
+**Course Bridge:** In HHL (`Lesson 5.2`), solving $\mathbf{K}\mathbf{u} = \mathbf{f}$ required Quantum Phase Estimation (`QPE`), controlled eigenvalue rotations, and full uncomputation—circuits far too deep for today's noisy intermediate-scale quantum (**NISQ**) hardware (`Lesson 3.3`). Can mechanical engineers turn physics variational principles into **ultra-shallow circuits**?
 
 Look back at undergraduate elasticity: every stable static equilibrium configuration $\mathbf{u}^*$ minimizes **Total Potential Energy** ($\Pi(\mathbf{u}) = \frac{1}{2}\mathbf{u}^T\mathbf{K}\mathbf{u} - \mathbf{f}^T\mathbf{u}$), and every fundamental natural vibration/buckling mode $\mathbf{v}_1$ minimizes the **Rayleigh Quotient** ($R(\mathbf{u}) = \frac{\mathbf{u}^T\mathbf{K}\mathbf{u}}{\mathbf{u}^T\mathbf{u}} \ge \lambda_{\min}$). Instead of inverting matrices in deep hardware, mechanical engineers guess a parameterized trial shape (**Rayleigh–Ritz approximation**) and let a classical optimizer adjust the knob parameters until energy hits bottom!
 
@@ -26,7 +26,7 @@ Recall two closely related variational theorems from structural mechanics:
    Setting the gradient to zero ($\nabla\Pi(\mathbf{u}) = \mathbf{K}\mathbf{u} - \mathbf{f} = \mathbf{0}$) proves that exact static displacement $\mathbf{u}^*$ sits at the unique global minimum of a convex parabolic bowl (assuming positive-definite $\mathbf{K} \succ 0$).
 2. **Lowest Vibration / Buckling Eigenmode ($\mathbf{K}\mathbf{v}_1 = \lambda_1\mathbf{v}_1$):** For any nonzero trial shape $\mathbf{u} \ne \mathbf{0}$ expanded in orthonormal eigenvectors $\mathbf{u} = \sum_{j=1}^N \alpha_j \mathbf{v}_j$:
    $$R(\mathbf{u}) \equiv \frac{\mathbf{u}^T\mathbf{K}\mathbf{u}}{\mathbf{u}^T\mathbf{u}} = \frac{\sum_{j=1}^N \lambda_j \lvert\alpha_j\rvert^2}{\sum_{j=1}^N \lvert\alpha_j\rvert^2} \ge \lambda_1 \frac{\sum_{j=1}^N \lvert\alpha_j\rvert^2}{\sum_{j=1}^N \lvert\alpha_j\rvert^2} = \lambda_{\min}$$
-   Because every quantum state $\vert\psi(\boldsymbol{\theta})\rangle$ automatically satisfies unit normalization $\langle\psi\vert\psi\rangle = 1$, its denominator vanishes identically—so **quantum expectation value = mechanical Rayleigh Quotient**:
+   Because every quantum state $\vert\psi(\boldsymbol{\theta})\rangle$ automatically satisfies unit normalization $\langle\psi\vert\psi\rangle = 1$, its denominator equals 1 and drops out of the fraction—so **quantum expectation value = mechanical Rayleigh Quotient**:
    $$E(\boldsymbol{\theta}) = \langle\psi(\boldsymbol{\theta})\vert\mathbf{K}\vert\psi(\boldsymbol{\theta})\rangle \ge \lambda_{\min}$$
 
 ### Worked Example 1 — Verifying Minimum Potential Energy $\Pi(\mathbf{u}^*)$ on Project 3's Truss

@@ -96,7 +96,7 @@ Verify four astonishing properties of $\lvert\alpha\rangle$ immediately:
    Let us check **Worked Example 3** numerically for $\alpha = 2$ ($\langle\hat{n}\rangle = 4$):
    - $P(0) = e^{-4} \approx \mathbf{0.01832}$ ($1.83\%$ vacuum probability)
    - $P(3) = e^{-4}\frac{4^3}{6} = \frac{64}{6}e^{-4} \approx \mathbf{0.19537}$ ($19.54\%$)
-   - $P(4) = e^{-4}\frac{4^4}{24} = \frac{256}{24}e^{-4} \approx \mathbf{0.19537}$ ($19.54\%$)! Notice how relative energy spread $\frac{\Delta E}{\langle E\rangle} \approx \frac{\Delta n}{\langle n\rangle} = \frac{1}{\lvert\alpha\rvert} \to 0$ as macroscopic amplitude grows ($\alpha = 10^{10}$ gives $0.000001\%$ jitter!).
+   - $P(4) = e^{-4}\frac{4^4}{24} = \frac{256}{24}e^{-4} \approx \mathbf{0.19537}$ ($19.54\%$)! Notice how relative energy spread $\frac{\Delta E}{\langle E\rangle} = \frac{\lvert\alpha\rvert}{\lvert\alpha\rvert^2 + 1/2} \approx \frac{1}{\lvert\alpha\rvert} \to 0$ for $\lvert\alpha\rvert \gg 1$ as macroscopic amplitude grows ($\alpha = 10^{10}$ gives $10^{-10}$ relative jitter, i.e., $10^{-8}\% = 0.00000001\%$!).
 2. **Time Evolution Preserves Coherence:** Multiplying each $\lvert n\rangle$ by $e^{-i(n + 1/2)\omega t}$ simply rotates $\alpha \mapsto \alpha(t) = \alpha e^{-i\omega t}$:
    $$\lvert\alpha(t)\rangle = e^{-i\omega t/2}\lvert \alpha e^{-i\omega t}\rangle$$
 3. **Exact Classical Sinusoidal Motion:** Compute $\langle \hat{x}(t)\rangle = \sqrt{\frac{\hbar}{2m\omega}}\langle\alpha(t)\rvert(\hat{a} + \hat{a}^\dagger)\lvert\alpha(t)\rangle$ using $\langle\alpha(t)\rvert \hat{a} \lvert\alpha(t)\rangle = \alpha e^{-i\omega t}$ and $\langle\alpha(t)\rvert \hat{a}^\dagger \lvert\alpha(t)\rangle = \alpha^* e^{+i\omega t}$, whose sum equals $\alpha e^{-i\omega t} + \alpha^* e^{i\omega t} = 2\lvert\alpha\rvert\cos(\omega t - \phi_0)$:
@@ -218,7 +218,7 @@ Finally, combine **Pauli Exclusion (Lesson 2.5)** with **Bloch Bands**:
 <details>
 <summary>Show Step-by-Step Solution</summary>
 
-1. Here $E_0 = 3.0\,\text{eV}$ and hopping $t = 1.5\,\text{eV}$, so the band runs from $3.0 - 2(1.5) = 0.0\,\text{eV}$ to $3.0 + 2(1.5) = 6.0\,\text{eV}$, giving full bandwidth $W = 4t = \mathbf{6.0\,\text{eV}}$.
-2. Because each spatial band state holds **2 spin states** ($\uparrow, \downarrow$), $N$ unit cells hold $2N$ total electrons, yet 1 electron/cell fills only $N$ slots (**50% full band**!). Because unoccupied states exist infinitesimally above the Fermi level, this crystal is an electrical **metal**.
+1. Matching $E(k) = E_0 - 2t\cos(ka)$ gives $E_0 = 3.0\,\text{eV}$ and $2t = 1.5\,\text{eV}$, so hopping is $t = 0.75\,\text{eV}$. Thus the band runs from $E(0) = 3.0 - 1.5 = 1.5\,\text{eV}$ to $E(\pi/a) = 3.0 + 1.5 = 4.5\,\text{eV}$, giving full bandwidth $W = 4t = \mathbf{3.0\,\text{eV}}$.
+2. Because each spatial band state holds **2 spin states** ($\uparrow, \downarrow$), $N$ unit cells hold $2N$ total electrons, yet 1 electron/cell fills only $N$ slots (**50% full band**!). Within the independent-electron band picture, unoccupied states exist infinitesimally above the Fermi level, so this crystal is an electrical **metal**.
 
 </details>

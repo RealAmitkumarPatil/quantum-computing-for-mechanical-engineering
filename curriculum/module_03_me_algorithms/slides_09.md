@@ -6,12 +6,12 @@ paginate: true
 math: katex
 ---
 
-# Module 4, Lesson 1: HHL Algorithm for Linear Systems ($\mathbf{K}\mathbf{u} = \mathbf{f}$)
+# Module 5, Lesson 5.2: HHL Algorithm for Linear Systems ($\mathbf{K}\mathbf{u} = \mathbf{f}$)
 ### Paired with Project 3 Part A — Toy 2-Bar Truss FEA
 
 - **Big Idea:** Static equilibrium $\mathbf{K}\mathbf{u} = \mathbf{f}$ inverts each stiffness eigenmode $\mathbf{v}_j$ independently by dividing force projection $\beta_j$ by stiffness eigenvalue $\lambda_j$.
 - **Quantum Bridge:** **HHL** prepares normalized displacement ket $\vert u\rangle = \mathbf{K}^{-1}\vert f\rangle / \lVert\mathbf{K}^{-1}\vert f\rangle\rVert$ coherently inside $\lceil\log_2 N\rceil$ qubits.
-- **Engineering Discipline:** Honest runtime $O(\log(N)\, s^2 \kappa^2 / \epsilon)$ carries four strict **Aaronson Fine Print** caveats!
+- **Engineering Discipline:** Honest runtime $O(\log(N)\, s^2 \kappa^2 / \epsilon)$ carries Aaronson's four fine-print caveats (*Nature Physics* 11, 291–293, 2015), plus separate fault-tolerant QEC requirements!
 
 ---
 
@@ -80,7 +80,7 @@ Solve $\mathbf{K}_2 = \begin{bmatrix} 4 & -2 \\ -2 & 7 \end{bmatrix}$ ($\text{Tr
 
 ---
 
-## Slide 8: Caveat 1 — The "Microscopic Straw" Output Bottleneck
+## Slide 8: Aaronson Caveat 4 — The "Microscopic Straw" Output Bottleneck
 
 <!-- FLOW_VISUAL: HHL Microscopic Straw Readout and Condition Number Caveats | Duration: 9s | Conceptual visualization depicting an entire volumetric displacement field compressed inside quantum amplitudes while a narrow single-scalar straw extracts only one global expectation readout, bounded by high condition number kappa -->
 
@@ -90,7 +90,7 @@ Solve $\mathbf{K}_2 = \begin{bmatrix} 4 & -2 \\ -2 & 7 \end{bmatrix}$ ($\text{Tr
 
 ---
 
-## Slide 9: Caveat 2 — Finite-Element Mesh Refinement Crushes $\kappa^2$
+## Slide 9: Aaronson Caveat 3 — Finite-Element Mesh Refinement Crushes $\kappa^2$
 
 - Any worst-case stiff mode scales amplitude by $\frac{C}{\lambda_{\max}} \le \frac{1}{\kappa}$, dropping post-selection rate to $O(1/\kappa^2)$.
 - For 2nd-order PDE grids ($\nabla^2 u = f$, $M$ elements per edge, mesh size $h = L/M$):
@@ -100,17 +100,18 @@ Solve $\mathbf{K}_2 = \begin{bmatrix} 4 & -2 \\ -2 & 7 \end{bmatrix}$ ($\text{Tr
 
 ---
 
-## Slide 10: Caveats 3 & 4 — Input Loading (QRAM), Sparsity $s$ & QEC Depth
+## Slide 10: Aaronson Caveats 1 & 2 — Input Loading (QRAM) & Sparsity $s$ (+ Separate QEC Depth)
 
-3. **QRAM & Sparsity:** Arbitrary nodal force vectors $\mathbf{f}$ assume unbuilt Quantum RAM (`QRAM`); dense BEM matrices ($s \sim N$) violate $O(s^2)$ Hamiltonian simulation assumptions.
-4. **Full QEC Mandatory:** Controlled $e^{i\mathbf{K}t_0}$ plus inverse QPE creates huge two-qubit depth—impossible on noisy un-corrected NISQ hardware.
+1. **Input Loading / State Prep:** Arbitrary nodal force vectors $\mathbf{f}$ assume fast state loading such as unbuilt Quantum RAM (`QRAM`).
+2. **Efficient $e^{-i\mathbf{K}t}$ (Sparsity $s$):** Dense BEM matrices ($s \sim N$) violate $O(s^2)$ sparse/row-computable Hamiltonian simulation assumptions.
+- **Separate Practical Caveat — Fault-Tolerant QEC:** Controlled $e^{i\mathbf{K}t_0}$ plus inverse QPE creates huge two-qubit depth and precision overhead—impossible on noisy un-corrected NISQ hardware.
 
 ---
 
 ## Slide 11: Uncomputation Audit — Why Skipping Stage 3 Breaks Solutions
 
 - What happens if you trace out/discard the QPE clock register *before* running $\text{QPE}^\dagger$?
-- Orthogonal clock tags $\langle 01\vert 10\rangle_{\text{clock}} = 0$ destroy off-diagonal modal interference, turning $\vert u\rangle$ into a classical mixture $\frac{16}{17}\vert v_1\rangle\langle v_1\vert + \frac{1}{17}\vert v_2\rangle\langle v_2\vert$ (in Problem 3, flattening $73.5\%/26.5\%$ into a useless $50\%/50\%$ coin)!
+- For the canonical 2-bar truss ($C = 2$), orthogonal clock tags $\langle 01\vert 10\rangle_{\text{clock}} = 0$ destroy off-diagonal modal interference, turning $\vert u\rangle$ into a classical mixture $\frac{4}{5}\vert v_1\rangle\langle v_1\vert + \frac{1}{5}\vert v_2\rangle\langle v_2\vert$ and flattening $90.0\%/10.0\%$ into a useless $50\%/50\%$ coin! (In Problem 3's $\mathbf{K}_a$ with 3-qubit tags $\langle 001\vert 100\rangle_{\text{clock}} = 0$, the mixture is $\frac{16}{17}\vert v_1\rangle\langle v_1\vert + \frac{1}{17}\vert v_2\rangle\langle v_2\vert$, flattening $73.53\%/26.47\%$ to $50\%/50\%$.)
 - **Every coherent quantum subroutine must cleanly uncompute temporary scratch registers!**
 
 ---

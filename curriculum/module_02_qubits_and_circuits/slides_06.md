@@ -42,7 +42,7 @@ $$\lvert a\rangle \otimes \lvert b\rangle = \begin{bmatrix} a_0 b_0 \\ a_0 b_1 \
 1. **$(H \otimes I)\lvert 00\rangle = \frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 10\rangle)$**
 2. **Apply $\text{CNOT}_{1\to 2}$:** $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle) = \frac{1}{\sqrt{2}}[1, 0, 0, 1]^T$.
 - Feeding $\lvert 10\rangle, \lvert 01\rangle, \lvert 11\rangle$ constructs $\lvert\Phi^-\rangle$, $\lvert\Psi^+\rangle$, and singlet $\lvert\Psi^-\rangle = \frac{1}{\sqrt{2}}(\lvert 01\rangle - \lvert 10\rangle)$!
-- Note $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert ++\rangle + \lvert --\rangle)$ correlates **$100\%$** in *both* $Z$ and $X$ bases!
+- Note $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert ++\rangle + \lvert --\rangle)$ correlates **$100\%$** in *both* $Z$ and $X$ bases (and anti-correlates in $Y$); classical sealed envelopes can match those aligned axes, so genuine nonclassicality requires rotated angles (CHSH, Slide 8).
 
 ---
 
@@ -68,7 +68,7 @@ Given $\lvert\psi\rangle = a\lvert 00\rangle + b\lvert 01\rangle + c\lvert 10\ra
   $$A_0(B_0 + B_1) + A_1(B_0 - B_1) \in \{+2, -2\} \implies \lvert S_{\text{class}}\rvert \le \mathbf{2}$$
 - **Quantum Mechanics ($\lvert\Phi^+\rangle$ at $A_0=Z, A_1=X, B_0=\frac{Z+X}{\sqrt{2}}, B_1=\frac{Z-X}{\sqrt{2}}$):**
   $$S_{\text{QM}} = \frac{1}{\sqrt{2}} + \frac{1}{\sqrt{2}} + \frac{1}{\sqrt{2}} - \left(-\frac{1}{\sqrt{2}}\right) = \mathbf{2\sqrt{2} \approx 2.8284 > 2}$$
-- Requires visibility $v > 1/\sqrt{2} \approx 70.71\%$ to prove genuine non-classical entanglement!
+- For Werner states $\rho_W(v) = v\lvert\Psi^-\rangle\langle\Psi^-\rvert + (1-v)I/4$, CHSH is violated iff $v > 1/\sqrt{2} \approx 70.71\%$ (Horodecki); the state is entangled for all $v > 1/3$ (PPT), with projective LHV models known up to $v \approx 0.6829$ (Werner 1989 gave $v \le 1/2$) and non-CHSH violations down to $v > 0.7056$.
 
 ---
 

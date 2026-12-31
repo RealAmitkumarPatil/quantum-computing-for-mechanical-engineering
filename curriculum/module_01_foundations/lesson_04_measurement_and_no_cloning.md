@@ -200,7 +200,7 @@ Look at that stunning scalar conclusion: **the ONLY states a fixed unitary copie
 | **Mid-Circuit Probes** | Inspect displacement/stress at every solver iteration passively | Projective probes collapse superposition unless carefully structured as stabilizer syndromes |
 | **Sensor Calibration** | Linear calibration matrix decouples cross-axis gauge sensitivity | Confusion matrix $M^{-1}$ mitigates readout bit flips up to small-sample statistical limits |
 
-**Engineering Reality Check:** Because you cannot copy an unknown quantum state vector—and because extracting every amplitude to $1\%$ precision demands $\sim 10^4$ shots per component—quantum algorithms NEVER give an efficient speedup if you need to dump out a full $10^7$-DOF FEA displacement array! Instead, Modules 3 and 4 design quantum circuits whose output is a **compact scalar** (natural frequency, ground potential energy $\Pi$, total truss compliance, or optimal discrete cross-section bitstring).
+**Engineering Reality Check:** Because you cannot copy an unknown quantum state vector—and because extracting every amplitude to $1\%$ precision demands $\sim 10^4$ shots per component—quantum algorithms NEVER give an efficient speedup if you need to dump out a full $10^7$-DOF FEA displacement array! Instead, Module 5 designs quantum circuits whose output is a **compact scalar** (natural frequency, ground potential energy $\Pi$, total truss compliance, or optimal discrete cross-section bitstring).
 
 ---
 

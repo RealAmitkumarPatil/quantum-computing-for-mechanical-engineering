@@ -1046,7 +1046,7 @@
 <p><strong>Key Engineering Takeaway:</strong> On an actual NISQ processor, <span class="math">T<sub>1</sub></span> amplitude damping, <span class="math">T<sub>2</sub></span> dephasing, and readout errors degrade your estimated <span class="math">⟨ X ⟩, ⟨ Y ⟩, ⟨ Z ⟩</span> on top of intrinsic shot noise. Meanwhile, computing eigenvalues and <span class="math"><strong>n</strong><sup>T</sup> <strong>σ</strong> <strong>n</strong></span> on an engineering FEA matrix remains deterministic, continuous, and far faster on classical computers for practical engineering meshes.</p>
 <hr class="notes-rule">
 <h2 id="sec-6-formula-amp-concept-quick-reference-cheat-sheet" class="notes-h2">6. Formula &amp; Concept Quick-Reference Cheat Sheet</h2>
-<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Hermitian Symmetry</strong></td><td><span class="math">Â† = Â</span> (<span class="math">A<sub>ij</sub> = A<sub>ji</sub><sup>*</sup></span>)</td><td>Mirror across diagonal and complex-conjugate; guarantees real eigenvalues</td><td>Symmetric Cauchy stress <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span> &amp; stiffness <span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup></span></td></tr><tr><td><strong>Spectral Decomposition</strong></td><td><span class="math">Â = ∑<sub>m</sub> a<sub>m</sub> | a<sub>m</sub>⟩⟨ a<sub>m</sub>|</span></td><td>Builds matrix back from orthonormal eigenvectors &amp; real eigenvalues</td><td>Principal stress expansion <span class="math"><strong>σ</strong> = ∑<sub>i</sub> σ<sub>i</sub> <strong>n</strong><sub>i</sub> <strong>n</strong><sub>i</sub><sup>T</sup></span></td></tr><tr><td><strong>Expectation Sandwich</strong></td><td><span class="math">⟨ Â ⟩ = ⟨ψ| Â |ψ⟩ = ∑<sub>m</sub> a<sub>m</sub> P(a<sub>m</sub>)</span></td><td>Weighted average across many identical measurement shots</td><td>Normal traction along unit plane <span class="math">σ<sub>nn</sub> = <strong>n</strong><sup>T</sup> <strong>σ</strong><strong>n</strong></span></td></tr><tr><td><strong>Pauli Commutator</strong></td><td><span class="math">[Â, B̂] = ÂB̂ - B̂Â</span>; <span class="math">[X, Y] = 2iZ</span></td><td>Non-zero iff order matters (shared eigenbasis fails)</td><td>Non-commuting 3D finite rigid-body rotations (<span class="math">R<sub>z</sub> R<sub>x</sub> ≠ R<sub>x</sub> R<sub>z</sub></span>)</td></tr><tr><td><strong>Standard Deviation</strong></td><td><span class="math">Δ A = √(⟨Â<sup>2</sup>⟩ - ⟨Â⟩<sup>2</sup>)</span></td><td>True shot-to-shot spread around the expectation average</td><td>RMS stress / signal variance around mean load</td></tr><tr><td><strong>Robertson Uncertainty</strong></td><td><span class="math">Δ A · Δ B ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>|⟨ [Â, B̂] ⟩|</span></td><td>Fundamental lower floor preventing sharp simultaneous readouts</td><td>Conjugates: time/frequency FFT bandwidth floor</td></tr></tbody></table>
+<table class="eng-table"><thead><tr><th>Quantity / Law</th><th>Mathematical Formula</th><th>Plain-English Meaning</th><th>Mechanical Engineering Twin</th></tr></thead><tbody><tr><td><strong>Hermitian Symmetry</strong></td><td><span class="math">Â† = Â</span> (<span class="math">A<sub>ij</sub> = A<sub>ji</sub><sup>*</sup></span>)</td><td>Mirror across diagonal and complex-conjugate; guarantees real eigenvalues</td><td>Symmetric Cauchy stress <span class="math"><strong>σ</strong> = <strong>σ</strong><sup>T</sup></span> &amp; stiffness <span class="math"><strong>K</strong> = <strong>K</strong><sup>T</sup></span></td></tr><tr><td><strong>Spectral Decomposition</strong></td><td><span class="math">Â = ∑<sub>m</sub> a<sub>m</sub> | a<sub>m</sub>⟩⟨ a<sub>m</sub>|</span></td><td>Builds matrix back from orthonormal eigenvectors &amp; real eigenvalues</td><td>Principal stress expansion <span class="math"><strong>σ</strong> = ∑<sub>i</sub> σ<sub>i</sub> <strong>n</strong><sub>i</sub> <strong>n</strong><sub>i</sub><sup>T</sup></span></td></tr><tr><td><strong>Expectation Sandwich</strong></td><td><span class="math">⟨ Â ⟩ = ⟨ψ| Â |ψ⟩ = ∑<sub>m</sub> a<sub>m</sub> P(a<sub>m</sub>)</span></td><td>Weighted average across many identical measurement shots</td><td>Normal traction along unit plane <span class="math">σ<sub>nn</sub> = <strong>n</strong><sup>T</sup> <strong>σ</strong><strong>n</strong></span></td></tr><tr><td><strong>Pauli Commutator</strong></td><td><span class="math">[Â, B̂] = ÂB̂ - B̂Â</span>; <span class="math">[X, Y] = 2iZ</span></td><td>Non-zero iff order matters (shared eigenbasis fails)</td><td>Non-commuting 3D finite rigid-body rotations (<span class="math">R<sub>z</sub> R<sub>x</sub> ≠ R<sub>x</sub> R<sub>z</sub></span>)</td></tr><tr><td><strong>Standard Deviation</strong></td><td><span class="math">Δ A = √(⟨Â<sup>2</sup>⟩ - ⟨Â⟩<sup>2</sup>)</span></td><td>True shot-to-shot spread around the expectation average</td><td>Stress / signal standard deviation (RMS fluctuation around mean load)</td></tr><tr><td><strong>Robertson Uncertainty</strong></td><td><span class="math">Δ A · Δ B ≥ <span class="frac"><span class="num">1</span><span class="den">2</span></span>|⟨ [Â, B̂] ⟩|</span></td><td>Fundamental lower floor preventing sharp simultaneous readouts</td><td>Conjugates: time/frequency FFT bandwidth floor</td></tr></tbody></table>
 <hr class="notes-rule">
 <h2 id="sec-7-common-engineering-misconceptions-amp-pitfalls" class="notes-h2">7. Common Engineering Misconceptions &amp; Pitfalls</h2>
 <table class="eng-table"><thead><tr><th>Pitfall / Mistake</th><th>Why It Breaks Math or Physics</th><th>Safe Engineering Habit</th></tr></thead><tbody><tr><td>Assuming <span class="math">⟨Â⟩</span> can appear on a single shot</td><td>For Pauli <span class="math">Z</span>, every shot returns <span class="math">+1</span> or <span class="math">-1</span>—never <span class="math">⟨ Z⟩ = -0.28</span>!</td><td>Distinguish possible eigenvalues (<span class="math">± 1</span>) from the ensemble average <span class="math">⟨ Z⟩ ∈ [-1, +1]</span>.</td></tr><tr><td>Treating <span class="math">(ÂB̂)† = Â†B̂†</span></td><td>Wrong order! Conjugating a product reverses sequence: <span class="math">(ÂB̂)† = B̂†Â†</span>.</td><td>Always reverse matrix order first (socks-and-shoes rule) before transposing.</td></tr><tr><td>Computing <span class="math">Δ A = ⟨Â<sup>2</sup>⟩ - ⟨Â⟩<sup>2</sup></span></td><td>Missing square root! Variance <span class="math">σ<sup>2</sup></span> is squared units; <span class="math">Δ A</span> is linear standard deviation.</td><td>Always take <span class="math">√·</span> at the end; for Pauli matrices (<span class="math">Â<sup>2</sup> = I</span>), <span class="math">Δ A = √(1 - ⟨Â⟩<sup>2</sup>)</span>.</td></tr><tr><td>Confusing uncertainty (<span class="math">Δ A</span>) with hardware noise</td><td>Even a zero-noise simulator obeys <span class="math">Δ XΔ Z ≥ |⟨ Y⟩|</span> strictly!</td><td>Separate intrinsic non-commuting variance from <span class="math">T<sub>1</sub>/T<sub>2</sub></span> thermal errors.</td></tr></tbody></table>
@@ -1333,7 +1333,7 @@
           <rect x="8" y="140" width="344" height="68" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
           <text x="180" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Pauli Operators Also Fail to Commute!</text>
           <text x="180" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">[X, Z] = XZ − ZX = [[0, −2], [2, 0]] = −2iY ≠ 0</text>
-          <text x="180" y="197" text-anchor="middle" font-size="10" fill="#475569">Because [X, Z] ≠ 0, X and Z share ZERO common eigenvectors.</text>
+          <text x="180" y="197" text-anchor="middle" font-size="9.5" fill="#475569">Pauli X, Z satisfy XZ = −ZX, sharing zero common eigenvectors.</text>
         </svg>`;
 
       const SVG_S11 = `
@@ -1500,7 +1500,7 @@
               </div>
               <div class="svg-card">
                 ${SVG_S4}
-                <div class="svg-caption">Pauli Y satisfies Y† = Y (real ±1), while asymmetric B fails (imaginary ±i)</div>
+                <div class="svg-caption">Pauli Y satisfies Y† = Y (real ±1), while non-Hermitian (skew-Hermitian) B fails (imaginary ±i)</div>
               </div>
             </div>`
         },
@@ -1607,12 +1607,12 @@
           shortLabel: "10. Commutator",
           subtitle: "Spread & Non-Commuting Operators · 3D Rotation Analogy",
           audioSrc: "audio/l02_slide_10.mp3",
-          narration: "How tightly clustered are those shots around the mean? Engineers use standard deviation delta A—square root of one minus bracket A squared! For our state, X has maximum spread one point zero zero, Z has spread zero point nine six, and Y is super tight at zero point two eight! Why can't X and Z both be tight at once? Hold a book in front of you: pitch forward ninety degrees then yaw right, versus yaw right first then pitch forward—you end up facing two totally different walls! Operators X and Z fail to commute just like 3D rotations, giving commutator X-Z minus Z-X equal to minus two i Y!",
+          narration: "How tightly clustered are those shots around the mean? For Pauli observables where A squared equals the identity, standard deviation delta A simplifies from the square root of bracket A squared minus bracket A, all squared, to the square root of one minus bracket A, all squared! For our state, X has maximum spread one point zero zero, Z has spread zero point nine six, and Y is super tight at zero point two eight! Why can't X and Z both be tight at once? Hold a book in front of you: pitch forward ninety degrees then yaw right, versus yaw right first then pitch forward—you end up facing two totally different walls! Operators X and Z fail to commute just like 3D rotations, giving commutator X-Z minus Z-X equal to minus two i Y!",
           html: `
             <div class="slide-split">
               <div class="slide-text-col">
                 <h3>Step 6: Spread (ΔA) &amp; Non-Commuting Operators</h3>
-                <p style="margin:0;">Since every (±1)² = 1, ⟨A²⟩ = 1, giving standard deviation <strong>ΔA = √(1 − ⟨A⟩²)</strong>:</p>
+                <p style="margin:0;">For general observables, <strong>ΔA = √(⟨A²⟩ − ⟨A⟩²)</strong>; for Pauli observables (A² = I, so ⟨A²⟩ = 1), this simplifies to <strong>ΔA = √(1 − ⟨A⟩²)</strong>:</p>
                 <div class="math-block">
                   On |ψ⟩: ΔZ = √(1 − (−7/25)²) = √(576/625) = <strong>24/25 (0.96)</strong>, &nbsp;ΔX = <strong>1.00</strong>, &nbsp;ΔY = 7/25 = <strong>0.28</strong>
                 </div>
@@ -1633,7 +1633,7 @@
           shortLabel: "11. Uncertainty",
           subtitle: "Robertson–Heisenberg Relation · Exact Bound Saturation",
           audioSrc: "audio/l02_slide_11.mp3",
-          narration: "That non-zero commutator leads straight to the Robertson–Heisenberg uncertainty relation: delta X times delta Z is always at least half the size of commutator X-Z, which equals the size of bracket Y! Plug in our Lesson 1.2 state: one point zero zero times zero point nine six equals zero point nine six, hitting the theoretical floor on the nose! Push state zero into a super crisp Z reading with delta Z equal to zero, and delta X immediately springs out to maximum spread one point zero zero! Check out this animation pairing 3D rotations with the uncertainty seesaw!",
+          narration: "That non-zero commutator leads straight to the Robertson–Heisenberg uncertainty relation: delta X times delta Z is always at least half the magnitude of the expectation value of commutator X-Z, which equals the magnitude of bracket Y! Plug in our Lesson 1.2 state: one point zero zero times zero point nine six equals zero point nine six, hitting the theoretical floor on the nose! Push state zero into a super crisp Z reading with delta Z equal to zero, and delta X immediately springs out to maximum spread one point zero zero! Check out this animation pairing 3D rotations with the uncertainty seesaw!",
           html: `
             <div class="slide-split">
               <div class="slide-text-col">
@@ -1646,7 +1646,7 @@
                   <li><strong>On |0⟩:</strong> ⟨Z⟩ = +1 ⇒ <strong>ΔZ = 0</strong> (100% sharp!), while |0⟩ = (|+⟩ + |−⟩)/√2 splits 50/50 in X (<strong>ΔX = 1.00</strong>).</li>
                 </ul>
                 <div class="callout callout-info" style="margin:0;">
-                  <strong>Rule of Thumb:</strong> Non-commuting observables share zero common eigenvectors—tightening one inevitably widens its partner.
+                  <strong>Rule of Thumb:</strong> Non-commuting observables cannot share a complete common eigenbasis; Pauli X and Z (XZ = −ZX) share no common eigenvector at all—tightening one widens its partner.
                 </div>
               </div>
               <div class="svg-card">
@@ -1720,77 +1720,77 @@
         {
           id: "m01_l02_q01",
           type: "conceptual",
-          hint: "Two-step test for A = A† (Hermitian): Step 1, mirror entries across the top-left-to-bottom-right diagonal (swap row 1 col 2 with row 2 col 1). Step 2, flip every +i to −i (and −i to +i). For Pauli Y = [[0, −i], [i, 0]]: mirroring swaps −i and +i, then flipping signs switches them right back to [[0, −i], [i, 0]] = Y! Notice any entry on the main diagonal must also be real (no i), eliminating [[i, 0], [0, −i]].",
+          hint: "Run the two-step adjoint test A† = (Aᵀ)* on each option: first swap the two off-diagonal entries (mirror across the main diagonal), then flip every +i ↔ −i. A valid Hermitian matrix equals the result, which also forces all main-diagonal entries to be real.",
           question: "Which 2×2 matrix is a valid Hermitian observable (satisfying A = A†), guaranteeing strictly real measurement eigenvalues and mutually orthogonal eigenstates?",
           options: [
-            "[[0, i], [i, 0]]",
-            "[[1, 1], [0, −1]]",
-            "Pauli Y = [[0, −i], [i, 0]]",
-            "[[i, 0], [0, −i]]"
+            "[[0, i], [i, 0]] (i · Pauli X)",
+            "[[0, −i], [i, 0]] (Pauli Y)",
+            "[[1, 1], [0, −1]] (Z + |0⟩⟨1|)",
+            "[[i, 0], [0, −i]] (i · Pauli Z)"
           ],
-          correct_index: 2,
+          correct_index: 1,
           explanation: "To form the Hermitian adjoint A†, mirror A across its main diagonal and flip every +i ↔ −i. For Pauli Y = [[0, −i], [i, 0]], the transpose is [[0, i], [−i, 0]] and complex conjugation restores [[0, −i], [i, 0]] = Y. By the spectral theorem, every Hermitian operator has strictly real eigenvalues (here +1 and −1) and orthogonal eigenstates.",
           me_analogy: "Just as real symmetric stiffness (K) and stress (σ) matrices always satisfy K = Kᵀ to yield real frequencies/principal stresses, complex quantum observables satisfy A = A† so diagonal entries stay real and eigenvalues never pick up imaginary units."
         },
         {
           id: "m01_l02_q02",
           type: "mathematical",
-          hint: "Do the two-step sandwich with basic arithmetic: Step 1, compute traction t = σn: Top slot = 100(3/5) + 40(4/5) = 60 + 32 = 92; Bottom slot = 40(3/5) + 40(4/5) = 24 + 32 = 56. Step 2, dot with nᵀ = [3/5, 4/5]: (3/5)(92) + (4/5)(56) = (276 + 224)/5 = 500/5!",
+          hint: "Use the two-step sandwich: first multiply the stress matrix σ by the column vector n to get the traction vector t = σn (two row-dot-column calculations), then take the dot product nᵀ · t to extract the normal stress.",
           question: "A 2D plate has plane-stress tensor σ = [[100, 40], [40, 40]] MPa. Using the directional 'sandwich' σₙₙ = nᵀ σ n along unit cut normal n = [3/5 ; 4/5], what is the normal stress σₙₙ?",
           options: [
             "70 MPa",
-            "100 MPa",
             "120 MPa",
-            "56 MPa"
+            "56 MPa",
+            "100 MPa"
           ],
-          correct_index: 1,
+          correct_index: 3,
           explanation: "First compute the traction vector t = σ n = [100·(3/5) + 40·(4/5) ; 40·(3/5) + 40·(4/5)] = [60 + 32 ; 24 + 32] = [92 ; 56] MPa. Then take the dot product with nᵀ: (3/5)(92) + (4/5)(56) = (276 + 224)/5 = 500/5 = 100 MPa (matching 120×80% + 20×20% = 100 MPa!).",
           me_analogy: "Computing nᵀ σ n in continuum mechanics follows the exact same sandwich recipe as computing a quantum expectation value ⟨ψ|A|ψ⟩: multiply the operator matrix by the vector on the right, then project onto the dual vector on the left."
         },
         {
           id: "m01_l02_q03",
           type: "mathematical",
-          hint: "Recall |+i⟩ = (1/√2)[1 ; i]. Multiply Pauli Y = [[0, −i], [i, 0]] row by column (ignore 1/√2 at first, then put it back): Top slot = (0)(1) + (−i)(i) = −i² = −(−1) = +1. Bottom slot = (i)(1) + (0)(i) = +i. Put 1/√2 back: (1/√2)[+1 ; i] = +1|+i⟩!",
+          hint: "Set the 1/√2 factor aside and multiply the matrix Y by the column [1 ; i] row by column, applying i² = −1 carefully to simplify the top entry. Then restore 1/√2 and compare the result with |+i⟩.",
           question: "Recall the complex state |+i⟩ = (1/√2)(|0⟩ + i|1⟩). Applying the Pauli Y matrix [[0, −i], [i, 0]] to |+i⟩ yields what result (and eigenvalue)?",
           options: [
-            "+1 |+i⟩ (eigenvalue +1)",
             "−1 |+i⟩ (eigenvalue −1)",
             "+i |−i⟩ (imaginary eigenvalue +i)",
-            "0 (annihilated)"
+            "+1 |+i⟩ (eigenvalue +1)",
+            "0 (null vector, eigenvalue 0)"
           ],
-          correct_index: 0,
+          correct_index: 2,
           explanation: "Multiplying row by column: top slot = (−i)(i/√2) = −i²/√2 = +1/√2; bottom slot = (i)(1/√2) = i/√2. Thus Y|+i⟩ = (1/√2)[1 ; i] = +1|+i⟩, proving |+i⟩ is an exact eigenstate of Y with eigenvalue +1.",
           me_analogy: "Just as multiplying the stress tensor σ by a principal direction n₁ stretches it purely along itself without twisting (σ n₁ = σ₁ n₁), Pauli Y maps |+i⟩ cleanly back onto itself scaled by real eigenvalue +1."
         },
         {
           id: "m01_l02_q04",
           type: "mathematical",
-          hint: "First compute ⟨Z⟩ via Born's weighted average: P(0) = (3/5)² = 9/25 = 0.36 (value +1) and P(1) = |4i/5|² = 16/25 = 0.64 (value −1). Multiply and add: (+1)(9/25) + (−1)(16/25) = −7/25 = −0.28. Second, remember the Die-Average Trap: like averaging 3.5 on a fair die, any SINGLE measurement can ONLY return one of Z's eigenvalues (+1 or −1)!",
+          hint: "Compute the Born probabilities P(0) and P(1) by squaring each amplitude's magnitude, then take the weighted average with Z's eigenvalues (+1 and −1). For single-shot readouts, remember the Die-Average Trap: distinguish the long-run average from the discrete eigenvalue a single shot returns.",
           question: "For the normalized qubit state |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, what is the expectation value ⟨Z⟩ = ⟨ψ|Z|ψ⟩, and what values can any single Z measurement actually return?",
           options: [
-            "⟨Z⟩ = +0.28, and a single shot can directly return +0.28.",
-            "⟨Z⟩ = 0.00, and every single shot returns +1 or −1.",
-            "⟨Z⟩ = −0.28, and every single shot returns −0.28.",
-            "⟨Z⟩ = −7/25 (−0.28), while every single shot strictly collapses to +1 or −1."
+            "⟨Z⟩ = −7/25 (−0.28); each shot collapses to |0⟩ or |1⟩ and returns readout +1 or −1.",
+            "⟨Z⟩ = +7/25 (+0.28); each shot collapses to |0⟩ or |1⟩ and returns readout +0.28 only.",
+            "⟨Z⟩ = 0/25 (0.00); each shot collapses to |+⟩ or |−⟩ and returns readout +1 or −1.",
+            "⟨Z⟩ = −7/25 (−0.28); each shot collapses to |1⟩ only and returns readout −0.28 always."
           ],
-          correct_index: 3,
-          explanation: "Using either ⟨ψ|Z|ψ⟩ = (3/5)² − |4i/5|² = 9/25 − 16/25 = −7/25 = −0.28 or Born's weighted average (+1)(0.36) + (−1)(0.64) = −0.28 gives ⟨Z⟩ = −0.28. However, like rolling a fair die whose average is 3.5, every individual measurement strictly returns one of Z's eigenvalues (+1 or −1), never −0.28.",
+          correct_index: 0,
+          explanation: "Using either ⟨ψ|Z|ψ⟩ = (3/5)² − |4i/5|² = 9/25 − 16/25 = −7/25 = −0.28 or Born's weighted average (+1)(0.36) + (−1)(0.64) = −0.28 gives ⟨Z⟩ = −0.28. However, like rolling a fair die whose average is 3.5, every individual shot collapses the qubit to eigenstate |0⟩ or |1⟩ and returns readout +1 or −1—never −0.28.",
           me_analogy: "Expectation value ⟨Z⟩ is the long-run sample average over many tensile/coin-flip coupons (which need not match any single coupon), whereas an individual shot returns only a discrete allowed eigenvalue—unlike deterministic classical gauges."
         },
         {
           id: "m01_l02_q05",
           type: "conceptual",
-          hint: "Substitute [X, Z] = −2iY into ½|⟨[X, Z]⟩|: because |−2i| = 2, the 1/2 and 2 cancel cleanly, leaving |⟨Y⟩| = 0.96! Also notice that [X, Z] ≠ 0 is a fundamental property of quantum operators (not hardware noise): even a zero-noise ideal chip cannot give zero spread to two non-commuting observables simultaneously.",
+          hint: "Substitute [X, Z] = −2iY into the Robertson bound ½|⟨[X, Z]⟩| and pull out the constant magnitude |−2i| to simplify in terms of ⟨Y⟩. Then recall that Pauli X and Z anticommute (XZ = −ZX), so this spread limit holds even on ideal noiseless hardware.",
           question: "Given [X, Z] = −2iY and ⟨Y⟩ = +0.96 on |ψ⟩ = (3/5)|0⟩ + (4i/5)|1⟩, what does the Robertson–Heisenberg uncertainty relation ΔX · ΔZ ≥ ½|⟨[X, Z]⟩| tell us?",
           options: [
-            "Only noisy NISQ hardware has ΔX · ΔZ ≥ 0.96; a perfect noiseless quantum computer would achieve ΔX = ΔZ = 0 simultaneously.",
-            "The uncertainty product satisfies ΔX · ΔZ ≥ 0.96 (saturated at 1.00 × 0.96 = 0.96), and because [X, Z] ≠ 0, no quantum state can ever have ΔX = 0 and ΔZ = 0 at the same time.",
-            "Since ⟨X⟩ = 0, ΔX must also equal 0.",
-            "X and Z share identical eigenvectors because they both have eigenvalues +1 and −1."
+            "Only noisy NISQ chips obey ΔX · ΔZ ≥ 0.96; ideal noiseless hardware achieves ΔX = ΔZ = 0.",
+            "Because ⟨X⟩ = 0 on this state, ΔX = 0 as well, so the product ΔX · ΔZ equals 0 rather than 0.96.",
+            "Pauli X and Z share the exact same eigenbasis (both have +1 and −1 eigenvalues), allowing ΔX · ΔZ = 0.",
+            "ΔX · ΔZ ≥ 0.96 (saturated at 1.00 × 0.96); since XZ = −ZX, no state achieves ΔX = ΔZ = 0."
           ],
-          correct_index: 1,
-          explanation: "With [X, Z] = −2iY, the uncertainty lower bound is (1/2)|⟨−2iY⟩| = |⟨Y⟩| = 0.96. For |ψ⟩, ΔX = √(1 − 0²) = 1.00 and ΔZ = √(1 − (−0.28)²) = 0.96, saturating 1.00 × 0.96 = 0.96. Because X and Z do not commute ([X, Z] ≠ 0), intrinsic quantum uncertainty forbids simultaneous zero spread even on ideal zero-noise hardware.",
-          me_analogy: "Just as finite 3D rigid-body rotations R<sub>z</sub>R<sub>x</sub> ≠ R<sub>x</sub>R<sub>z</sub> depend on sequence order, non-commuting observables X and Z share no common principal axes—sharpening one to zero scatter forces the other into maximum spread."
+          correct_index: 3,
+          explanation: "With [X, Z] = −2iY, the uncertainty lower bound is (1/2)|⟨−2iY⟩| = |⟨Y⟩| = 0.96. For |ψ⟩, ΔX = √(1 − 0²) = 1.00 and ΔZ = √(1 − (−0.28)²) = 0.96, saturating 1.00 × 0.96 = 0.96. Unlike general non-commuting matrices in d ≥ 3 (which may share an isolated eigenvector), Pauli X and Z anticommute (XZ = −ZX) with ±1 eigenvalues, forbidding any state from having ΔX = ΔZ = 0 even on ideal zero-noise hardware.",
+          me_analogy: "Just as finite 3D rigid-body rotations R<sub>z</sub>R<sub>x</sub> ≠ R<sub>x</sub>R<sub>z</sub> depend on sequence order, non-commuting observables cannot share a complete common eigenbasis; for anticommuting Pauli X and Z (XZ = −ZX), sharpening one to zero scatter forces the other into maximum spread."
         }
       ];
 

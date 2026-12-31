@@ -103,7 +103,7 @@ Suppose ANY fixed unitary $U$ clones two arbitrary states: $U(\lvert\psi\rangle\
 
 - **No State Fan-Out:** Cannot duplicate an unknown quantum state $\lvert\psi\rangle$ in memory—must re-prepare and re-run $N$ times.
 - **Readout Bottleneck:** Recovering $M$ output amplitudes directly from a $2^n$ state vector wipes out exponential speedups!
-- **Smart ME Algorithm Design (Module 4):** Target compact global scalars ($\Pi$, $\kappa$-bounded inner products, or discrete truss bitstrings), never full-field displacement dumps!
+- **Smart ME Algorithm Design (Module 5):** Target compact global scalars ($\Pi$, $\kappa$-bounded inner products, or discrete truss bitstrings), never full-field displacement dumps!
 
 ---
 

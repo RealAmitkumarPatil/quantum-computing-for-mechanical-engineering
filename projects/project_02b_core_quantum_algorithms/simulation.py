@@ -340,13 +340,31 @@ def generate_project_02b_plots(output_dir: Path = WEB_ASSETS_DIR) -> list[Path]:
     ax1.legend(frameon=True, fontsize=8.3)
     ax1.grid(alpha=0.25)
 
-    platforms = ["Supercond.\nTransmon", "Trapped\nIon", "Neutral\nAtom", "Silicon\nSpin"]
-    ops_per_t2 = [1500.0, 20000.0, 5000.0, 1200.0]  # representative log-scale gate-to-coherence ratio
+    platforms = ["Supercond.\nTransmon", "Trapped\nIon", "Neutral\nAtom*", "Silicon\nSpin"]
+    # T2 / t_2Q intervals computed directly from Lesson 4.3 §2 table ranges
+    ops_ranges = [
+        (50e-6 / 100e-9, 300e-6 / 20e-9),   # Transmon: 500 - 15,000
+        (0.1 / 200e-6, 10.0 / 10e-6),       # Trapped Ion: 500 - 1e6
+        (0.1 / 1.0e-6, 2.0 / 0.2e-6),       # Neutral Atom (echo hyperfine T2): 1e5 - 1e7
+        (100e-6 / 200e-9, 10e-3 / 50e-9),   # Silicon Spin: 500 - 2e5
+    ]
+    lo_vals = np.array([lo for lo, _ in ops_ranges])
+    hi_vals = np.array([hi for _, hi in ops_ranges])
     cols = ["#0f4c81", "#0f766e", "#b45309", "#7c3aed"]
-    ax2.bar(platforms, ops_per_t2, color=cols, width=0.52)
+    xs = np.arange(len(platforms))
+    ax2.bar(xs, hi_vals - lo_vals, bottom=lo_vals, color=cols, width=0.52, alpha=0.88)
+    # Highlight worked-example points (Transmon: 150 us/100 ns = 1,500; Ion: 2 s/100 us = 20,000)
+    ax2.plot([0, 1], [1500.0, 20000.0], "o", color="white", markeredgecolor="#0f172a", markersize=6.5, zorder=5, label="Ex. 4 (1,500; 20,000)")
+    range_labels = ["500–1.5e4", "500–1e6", "1e5–1e7", "500–2e5"]
+    for x, hi, lbl in zip(xs, hi_vals, range_labels):
+        ax2.text(x, hi * 1.25, lbl, ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    ax2.set_xticks(xs, platforms)
     ax2.set_yscale("log")
-    ax2.set_title("Physical Qubit Trade-Off: Approx. Gates per T2 Window")
-    ax2.set_ylabel("Coherent 2Q Gate Budget (~ T2 / t_gate, log scale)")
+    ax2.set_ylim(1e2, 4e7)
+    ax2.set_title("Coherent T2 / t_2Q Ranges (*Echo T2; 2Q Fidelity Often Binds)")
+    ax2.set_ylabel("Coherent 2Q Gate Budget (T2 / t_2Q, log scale)")
+    ax2.text(0.02, 0.03, "*Neutral-atom 2Q fidelity (~99.5%, Evered et al. 2023) usually binds depth.", transform=ax2.transAxes, fontsize=6.9, color="#475569")
+    ax2.legend(loc="upper left", frameon=True, fontsize=7.5)
     ax2.grid(axis="y", alpha=0.25)
     fig.tight_layout()
     p3 = output_dir / "project_02b_bb84_qber_hardware.png"

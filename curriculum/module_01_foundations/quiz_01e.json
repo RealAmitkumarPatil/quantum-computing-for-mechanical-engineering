@@ -21,29 +21,29 @@
     {
       "id": "m01_l05_q02",
       "type": "conceptual",
-      "question": "Which algebraic condition guarantees that a time-independent observable A has a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
+      "question": "Which algebraic condition is both necessary and sufficient for a time-independent observable A to have a strictly time-invariant probability distribution P(a_m) for EVERY quantum state evolving under a time-independent Hamiltonian H?",
       "options": [
         "{A, H} = AH + HA = 0 (A and H anticommute)",
-        "A + H = I (A and H sum to identity)",
+        "A^2 = I (A is an involutory operator)",
         "[A, H] = AH - HA = 0 (A and H commute)",
-        "det(A) = 0 (A is singular)"
+        "det(A) = 0 (A is a singular matrix)"
       ],
       "correct_index": 2,
-      "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 guarantees A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all time.",
+      "explanation": "By the Heisenberg equation dA_H/dt = (i/hbar)[H, A_H], [A, H] = 0 is both necessary and sufficient for A_H(t) = A_H(0) identically as operators, conserving every eigenvalue probability P(a_m) and moment <A^k> for all states and times. Anticommutation {A, H} = 0, involutoriness A^2 = I, and singularity det(A) = 0 do not guarantee conservation (e.g., with H = Z, A = X satisfies the first two with [X, Z] != 0, and singular A = |+><+| has det(A) = 0 yet [A, Z] != 0).",
       "me_analogy": "Just as Noether's theorem in Lagrangian mechanics ties rotational symmetry of the potential directly to conservation of angular momentum."
     },
     {
       "id": "m01_l05_q03",
       "type": "mathematical",
-      "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a valid Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
+      "question": "A 3-DOF structural stiffness matrix is K = diag(5, 5, 1) in basis {|0>, |1>, |2>}. Which auxiliary matrix B forms a minimal Complete Set of Commuting Observables (CSCO) {K, B} that uniquely labels all three modes?",
       "options": [
-        "B = diag(+1, -1, 0)",
+        "B = diag(+1, -1, +1)",
         "B = diag(+1, +1, -1)",
         "B = [[0, 1, 0], [0, 0, 1], [1, 0, 0]] (cyclic shift)",
         "B = diag(0, 0, +1)"
       ],
       "correct_index": 0,
-      "explanation": "B = diag(+1, -1, 0) commutes with K ([K, B] = 0) and splits the degenerate eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, 0) on |2>. B = diag(1,1,-1) fails to separate |0> and |1>, while the cyclic shift does not commute with K.",
+      "explanation": "B = diag(+1, -1, +1) commutes with K ([K, B] = 0), is itself degenerate on {|0>, |2>}, and splits the eigenvalue-5 pair into unique tuples (5, +1) and (5, -1), with (1, +1) on |2> (so {K, B} is a minimal CSCO). B = diag(+1, +1, -1) and B = diag(0, 0, +1) fail to separate |0> and |1>, while the cyclic shift does not commute with K.",
       "me_analogy": "Resolving degenerate transverse bending modes of an axisymmetric cylindrical shaft by introducing a commuting axial-chirality / parity observable."
     },
     {
@@ -65,10 +65,10 @@
       "type": "conceptual",
       "question": "Why does Ehrenfest's theorem d<p>/dt = <-dV/dx> NOT always imply that the mean position <x>(t) follows Newton's trajectory x_classical(t) under an arbitrary nonlinear potential V(x)?",
       "options": [
-        "Because Planck's constant hbar makes mass time-dependent in the Heisenberg picture",
-        "Because for cubic or higher-order nonlinear V(x), <-V'(x)> generally differs from -V'(<x>) whenever the wavepacket has finite width",
-        "Because unitary operators U(t) cannot represent non-zero potential energy",
-        "Because the Heisenberg picture drops the imaginary unit i from dynamics"
+        "Because Planck's constant hbar couples mass m(t) to momentum p(t), making particle mass time-dependent in Heisenberg dynamics",
+        "Because for nonlinear V(x) of degree 3 or higher, <-V'(x)> generally differs from -V'(<x>) for finite-width wavepackets",
+        "Because unitary propagators U(t) = exp(-iHt/hbar) can represent kinetic energy terms only and drop potential energy V(x)",
+        "Because the Heisenberg picture drops the imaginary unit i from the equation of motion, replacing commutators with damping"
       ],
       "correct_index": 1,
       "explanation": "Only when V'(x) is affine-linear in x (free particle, uniform gravity, or quadratic harmonic spring) does Taylor linearity guarantee <V'(x)> == V'(<x>). Nonlinear anharmonic springs couple the centroid <x> to higher spread moments <(x - <x>)^2>.",

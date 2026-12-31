@@ -538,7 +538,7 @@
 <h2 id="sec-7-self-check-practice-problems" class="notes-h2">7. Self-Check Practice Problems</h2>
 <h3>Problem 1 — Unitary Verification &amp; Inverse Reconstruction</h3>
 <p>Test whether <span class="math">U = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>-i</span><span>-i</span><span>1</span></span></span> is unitary. Then find <span class="math">U<sup>-1</sup></span> without Gaussian elimination and compute <span class="math">U| 0⟩</span> and <span class="math">⟨ Z⟩</span>.</p>
-<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Compute Hermitian adjoint <span class="math">U†</span>:</strong> Mirror across diagonal (symmetric) and flip <span class="math">-i → +i</span>: <div class="math-block">U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>+i</span><span>+i</span><span>1</span></span></div></li><li><strong>Verify <span class="math">U† U = I</span>:</strong> <div class="math-block">U† U = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span><span class="mat mat-2"><span>1</span><span>-i</span><span>-i</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1 + 1</span><span>-i + i</span><span>i - i</span><span>1 + 1</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I    (Unitary! ✓)</div></li><li><strong>Inverse:</strong> <span class="math">U<sup>-1</sup> = U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span></span> (literally <span class="math">R<sub>x</sub>(π/2)</span>!).</li><li><strong>Action on <span class="math">| 0⟩</span>:</strong> <span class="math">U| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - i| 1⟩) ⇒ P(0) = 50%,  P(1) = 50%,  ⟨ Z⟩ = <strong>0</strong></span>.</li></ol></div></details>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Compute Hermitian adjoint <span class="math">U†</span>:</strong> Mirror across diagonal (symmetric) and flip <span class="math">-i → +i</span>: <div class="math-block">U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>+i</span><span>+i</span><span>1</span></span></div></li><li><strong>Verify <span class="math">U† U = I</span>:</strong> <div class="math-block">U† U = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span><span class="mat mat-2"><span>1</span><span>-i</span><span>-i</span><span>1</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1 + 1</span><span>-i + i</span><span>i - i</span><span>1 + 1</span></span> = <span class="mat mat-2"><span>1</span><span>0</span><span>0</span><span>1</span></span> = I    (Unitary! ✓)</div></li><li><strong>Inverse:</strong> <span class="math">U<sup>-1</sup> = U† = <span class="frac"><span class="num">1</span><span class="den">√2</span></span><span class="mat mat-2"><span>1</span><span>i</span><span>i</span><span>1</span></span></span> (i.e., <span class="math">R<sub>x</sub>(-π/2)</span>, the inverse rotation of <span class="math">U = R<sub>x</sub>(π/2)</span> by the same angle in the opposite sense).</li><li><strong>Action on <span class="math">| 0⟩</span>:</strong> <span class="math">U| 0⟩ = <span class="frac"><span class="num">1</span><span class="den">√2</span></span>(| 0⟩ - i| 1⟩) ⇒ P(0) = 50%,  P(1) = 50%,  ⟨ Z⟩ = <strong>0</strong></span>.</li></ol></div></details>
 <h3>Problem 2 — Rabi Pulse Timing on a Coupled Qubit</h3>
 <p>A microwave drive implements <span class="math">U(t) = R<sub>x</sub>(Ω t)</span> with <span class="math">Ω = 4.0 × 10<sup>7</sup> rad/s</span> starting from <span class="math">|ψ(0)⟩ = | 0⟩</span>. Compute the exact minimum times <span class="math">t<sub>π/2</sub></span> (equal <span class="math">50/50</span> split) and <span class="math">t<sub>π</sub></span> (<span class="math">100%</span> inversion to <span class="math">| 1⟩</span>), plus <span class="math">P<sub>1</sub></span> at <span class="math">t = 26.18 ns</span> (<span class="math">Ω t ≈ π/3</span>).</p>
 <details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Equal <span class="math">50/50</span> split (<span class="math">Ω t<sub>π/2</sub> = π/2</span>):</strong> <div class="math-block">t<sub>π/2</sub> = <span class="frac"><span class="num">π</span><span class="den">2 × 4.0× 10<sup>7</sup></span></span> = <strong>39.27 ns</strong></div></li><li><strong>Full bit-flip <span class="math">π</span>-pulse (<span class="math">Ω t<sub>π</sub> = π</span>):</strong> <div class="math-block">t<sub>π</sub> = <span class="frac"><span class="num">π</span><span class="den">4.0× 10<sup>7</sup></span></span> = <strong>78.54 ns</strong></div></li><li><strong>Checkpoint at <span class="math">Ω t = π/3</span> (<span class="math">t ≈ 26.18 ns</span>):</strong> Half-angle <span class="math">Ω t/2 = π/6 = 30<sup>∘</sup></span>: <div class="math-block">P<sub>1</sub>(t) = sin<sup>2</sup>(30<sup>∘</sup>) = (0.5)<sup>2</sup> = <strong>0.2500   (25.0%)</strong></div></li></ol></div></details>
@@ -664,7 +664,7 @@
     "shortLabel": "11. Rewind S†S=I",
     "subtitle": "Worked Unitary Check · Rewinding With U⁻¹ = U†",
     "audioSrc": "audio/l03_slide_10b.mp3",
-    "narration": "Quick rewind check! Apply S to ket plus to reach ket plus-i. Now apply S-dagger, turning plus-i to minus-i, and you snap right back to ket plus—proving every unitary gate rewinds cleanly!",
+    "narration": "Quick rewind check! Apply S to ket plus to reach ket plus-i. Now apply S-dagger, which multiplies the lower entry by minus-i—turning (−i)(i) into +1—and takes ket plus-i straight back to ket plus. Every unitary gate rewinds cleanly!",
     "html": "<div class=\"slide-split\"><div class=\"slide-text-col\">\n              <h3>Worked Rewind Check: S†(S|+⟩) = |+⟩</h3>\n              <p style=\"margin:0;\">Test reversibility using Phase gate S = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>i</span></span> and S† = <span class=\"mat mat-2\"><span>1</span><span>0</span><span>0</span><span>−i</span></span>:</p>\n              <div class=\"math-block\">\n                1) Forward: S|+⟩ = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>i</span></span> = <strong>|+i⟩</strong><br>\n                2) Rewind: S†|+i⟩ = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>(−i)(i)</span></span> = (1/√2)<span class=\"mat mat-1\"><span>1</span><span>1</span></span> = <strong>|+⟩</strong> ✓\n              </div>\n            </div><div class=\"svg-card\"><svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Rewinding Phase Gate S on |+> with Adjoint Inverse S-dagger\">\n      <rect x=\"8\" y=\"10\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c81\">Step 1: Forward Phase Gate S</text>\n      <text x=\"180\" y=\"51\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">|+⟩ = (1/√2)[1; 1]  →  S|+⟩ = (1/√2)[1; i] = |+i⟩</text>\n\n      <rect x=\"8\" y=\"80\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#f0fdfa\" stroke=\"#5eead4\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"99\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">Step 2: Unitary Rewind S† = diag(1, −i)</text>\n      <text x=\"180\" y=\"121\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0f172a\">S†|+i⟩ = (1/√2)[1; (−i)(i)] = (1/√2)[1; +1] = |+⟩!</text>\n\n      <rect x=\"8\" y=\"150\" width=\"344\" height=\"60\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#34d399\" stroke-width=\"1.4\"/>\n      <text x=\"180\" y=\"172\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">Inverse = Conjugate Transpose (U⁻¹ = U†)</text>\n      <text x=\"180\" y=\"193\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">Since (−i)(i) = −(−1) = +1, every unitary gate reverses 100%!</text>\n    </svg><div class=\"svg-caption\">Unitary reversibility in action: S† undoes S exactly</div></div></div>"
   },
   {
@@ -702,12 +702,12 @@
     "hint": "Every valid quantum state has squared components summing to 1 (100%). Check <Uψ|Uψ> = <ψ|(U†U)|ψ>: when U†U = I, the norm stays 1 and inverse = U†, just like rigid-body rotations RᵀR = I.",
     "question": "Why must time evolution of an isolated quantum computer follow a unitary matrix (U†U = I), and what is its classical mechanical counterpart?",
     "options": [
-      "Unitarity forces every state amplitude to stay strictly real and non-negative.",
-      "Unitarity guarantees total probability remains 100% (⟨ψ'|ψ'⟩ = ⟨ψ|U†U|ψ⟩ = 1), keeps basis states orthogonal, and allows exact reversibility U⁻¹ = U†—just like energy-conserving orthogonal coordinate rotations RᵀR = I.",
-      "Unitarity measures an eigenvalue dial directly onto the laboratory screen.",
-      "Unitarity dissipates energy exponentially like viscous structural damping C u̇."
+      "Unitarity forces every state amplitude to remain strictly real and non-negative, blocking complex interference terms just like static elastic loads.",
+      "Unitarity guarantees real eigenvalues on every diagonal entry so the matrix acts as a laboratory meter dial, matching symmetric stiffness matrices K = Kᵀ.",
+      "Unitarity preserves total probability (U†U = I), keeps basis states orthogonal, and ensures reversibility U⁻¹ = U†, matching RᵀR = I.",
+      "Unitarity shrinks amplitudes exponentially to suppress numerical drift over long gate sequences, matching viscous structural damping C u̇ in ODEs."
     ],
-    "correct_index": 1,
+    "correct_index": 2,
     "explanation": "Because ⟨Uψ|Uψ⟩ = ⟨ψ|U†U|ψ⟩, U†U = I ensures normalized states remain normalized (total probability = 1) and every gate is reversible via U⁻¹ = U†—just like orthogonal coordinate rotations RᵀR = I.",
     "me_analogy": "An orthogonal rotation R = (1/5)[[3, −4], [4, 3]] turns a displacement vector without stretching it and rewinds via simple transpose Rᵀ."
   },
@@ -717,12 +717,12 @@
     "hint": "Multiply D†D: [[1, 0], [0, 0.5]] × [[1, 0], [0, 0.5]] = [[1, 0], [0, 0.25]] ≠ I. Then multiply D|+⟩ = (1/√2)[1 ; 0.5] and sum squared entries: (1² + 0.5²) / 2 = 1.25 / 2 = 0.625!",
     "question": "Suppose an engineer tests a damped contraction matrix D = [[1, 0], [0, 0.5]] on the normalized state |+⟩ = (1/√2)[1 ; 1]. What is D†D, and what happens to the vector's squared length?",
     "options": [
-      "D†D = I, so the squared length remains 1.000.",
-      "D†D = [[1, 0], [0, 0.5]], reducing the squared length to 0.750.",
-      "D†D = [[1, 0], [0, 0.25]] ≠ I (non-unitary), shrinking the squared length from 1.000 to (1 + 0.25)/2 = 0.625.",
-      "D†D = [[0, 1], [1, 0]], rotating |+⟩ cleanly into |−⟩."
+      "D†D = [[1, 0], [0, 0.25]] ≠ I, shrinking squared length from 1.000 to 0.625.",
+      "D†D = [[1, 0], [0, 1.00]] = I (unitary), leaving the squared length unchanged at 1.000.",
+      "D†D = [[1, 0], [0, 0.50]] ≠ I (non-unitary), reducing the squared length to 0.750.",
+      "D†D = [[0, 1], [1, 0]] = X (unitary), rotating |+⟩ into |−⟩ with squared length 1.000."
     ],
-    "correct_index": 2,
+    "correct_index": 0,
     "explanation": "D†D = diag(1², 0.5²) = diag(1, 0.25) ≠ I. Applying D to |+⟩ gives (1/√2)[1 ; 0.5], whose squared norm shrinks from 1.000 to (1 + 0.25)/2 = 0.625.",
     "me_analogy": "Just as viscous damping C u̇ drains vibrational energy exponentially, non-unitary contractions lose norm and cannot represent closed unitary gates."
   },
@@ -732,12 +732,12 @@
     "hint": "Remember I|0⟩ = |0⟩ and X|0⟩ = |1⟩! Plug Ωt = π into cos(Ωt/2)|0⟩ − i sin(Ωt/2)|1⟩: half-angle is π/2 (90°). Since cos(90°) = 0 and sin(90°) = 1, you get −i|1⟩! Squared size |−i|² = (+i)(−i) = +1 (100%).",
     "question": "Recall Project 1's Rabi propagator U(t) = Rₓ(Ωt) = cos(Ωt/2)I − i sin(Ωt/2)X acting on |0⟩. At the π-pulse time Ωt = π, what state and measurement probability P(1) result?",
     "options": [
-      "−i|1⟩, giving P(1) = 1.00 (100% probability in |1⟩).",
-      "(1/√2)(|0⟩ − i|1⟩), giving P(1) = 0.50 (50%).",
-      "+|0⟩, giving P(1) = 0.00 (0%).",
-      "(|0⟩ + |1⟩)/√2, giving P(1) = 0.50."
+      "(|0⟩ − i|1⟩)/√2, giving P(1) = 0.50 (50%).",
+      "+|0⟩, giving P(1) = 0.00 (0% transition to |1⟩).",
+      "(|0⟩ + |1⟩)/√2, giving P(1) = 0.50 (50%).",
+      "−i|1⟩, giving P(1) = 1.00 (100% probability)."
     ],
-    "correct_index": 0,
+    "correct_index": 3,
     "explanation": "At Ωt = π, Ωt/2 = π/2, giving cos(π/2)|0⟩ − i sin(π/2)|1⟩ = −i|1⟩, so P(1) = |−i|² = 1.00.",
     "me_analogy": "A quantum π-pulse mirrors the peak of Project 1's weak-coupling spring beat where 100% vibrational energy shifts from Block 1 to Block 2."
   },
@@ -747,12 +747,12 @@
     "hint": "Look at P(+; t) = cos²(ωt/2). At ωt = π, half-angle ωt/2 = π/2 = 90°, and cos(90°) = 0! Relative phase e^(iπ) = −1 flipped (|0⟩ + |1⟩)/√2 cleanly into (|0⟩ − |1⟩)/√2 = |−⟩.",
     "question": "A qubit evolves under energy Hamiltonian H = (ħω/2)Z via U(t) = diag(e^(−iωt/2), e^(+iωt/2)). Starting in superposition |ψ(0)⟩ = |+⟩, what is P(+) at ωt = π?",
     "options": [
-      "1.00 (100%), because Z is diagonal so nothing can change.",
-      "0.50 (50%), regardless of time t.",
-      "0.25 (25%), decaying exponentially.",
-      "0.00 (0%), because relative phase e^(iπ) = −1 flips the state cleanly into |−⟩."
+      "1.00 (100%), because diagonal Z cannot alter relative phase in |+⟩.",
+      "0.00 (0%), as relative phase e^(iπ) = −1 flips |+⟩ into |−⟩.",
+      "0.50 (50%), because |0⟩ and |1⟩ weights stay frozen at 50% each.",
+      "0.25 (25%), because phase rotation decays amplitude exponentially."
     ],
-    "correct_index": 3,
+    "correct_index": 1,
     "explanation": "Projecting onto ⟨+| gives P(+) = cos²(ωt/2). At ωt = π, cos(π/2) = 0, so P(+) = 0.00 and P(−) = 1.00.",
     "me_analogy": "Two modes running at different frequencies drift 180° out of phase after half a beat period, inverting + into −."
   },
@@ -762,12 +762,12 @@
     "hint": "Compare lossless closed physics (U⁻¹ = U†) against open systems interacting with heat/noise baths (T₁/T₂ decoherence and viscous shock absorbers).",
     "question": "Why are ideal quantum logic gates strictly reversible, whereas both real NISQ chips and damped mechanical structures behave irreversibly?",
     "options": [
-      "Ideal quantum gates use projective measurement at every step, making them reversible.",
-      "Ideal closed gates follow unitary dynamics (U⁻¹ = U†) with no external information leak, whereas real NISQ devices interact with thermal environments (T₁/T₂ decoherence) and damped structures lose mechanical energy as heat.",
-      "Only Hermitian gates can be reversed, while unitary gates are one-way.",
-      "Reversibility is purely a classical FEA property and fails in quantum mechanics."
+      "Ideal quantum gates insert projective measurements after every operation to lock phase angles, whereas NISQ chips skip those checks under thermal load.",
+      "Only Hermitian gates (A = A†) can be inverted in closed circuits, while non-Hermitian unitary gates erase input state information in a single step.",
+      "Closed gates are unitary (U⁻¹ = U†) with no external leak; NISQ chips suffer T₁/T₂ decoherence, just as damped structures lose energy as heat.",
+      "Exact time reversibility applies strictly to classical FEA matrices and always fails in quantum mechanics because complex phases cannot spin backward."
     ],
-    "correct_index": 1,
+    "correct_index": 2,
     "explanation": "Closed circuits follow Schrödinger's unitary propagator (invertible via U†). Real NISQ chips couple to ambient noise (T₁ relaxation and T₂ dephasing), mirroring irreversible viscous damping.",
     "me_analogy": "A frictionless pendulum can play backward identically; a shock absorber dissipates organized motion into heat."
   }

@@ -3,7 +3,7 @@
 **Course:** Quantum Physics & Computing for Mechanical Engineers  
 **Module:** 4 — Core Quantum Algorithms, Cryptography & Physical Hardware  
 **Estimated Reading & Problem Time:** 75–90 minutes  
-**University Alignment:** MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford EE 222, TU Delft QuTech  
+**University Alignment:** MIT 8.370 / 18.435, UC Berkeley CS 191, Stanford EE 222, DelftX / TU Delft QIST4310  
 **Paired Interactive Lab:** `web/lesson_algo_03.html` (`BB84 Eavesdropper QBER & Physical Hardware Comparator`)
 
 ---
@@ -53,7 +53,7 @@ Checking Project 2B's simulation (`simulate_bb84_channel` over `4,000` pulses) g
 
 ## 1. End-to-End BB84 Protocol & Shor–Preskill Security Threshold
 
-Let us trace all five operational stages of Bennett & Brassard's **1984 (BB84)** protocol step by step (**MIT 8.370**, **TU Delft QuTech**):
+Let us trace all five operational stages of Bennett & Brassard's **1984 (BB84)** protocol step by step (**MIT 8.370**, **DelftX (*The Quantum Internet and Quantum Computers*) / TU Delft QIST4310**):
 
 1. **Quantum Transmission:** Alice draws $N_{\text{raw}}$ random bits $b_i \in \{0,1\}$ and random basis choices $\theta_i \in \{Z, X\}$, firing weak attenuated laser pulses (ideally single photons) through optical fiber or free-space telescopes to Bob.
 2. **Independent Random Measurement:** Bob independently chooses random measurement bases $\theta'_i \in \{Z, X\}$ and records detector clicks $b'_i \in \{0,1\}$.
@@ -84,15 +84,17 @@ Should organizations deploy BB84 fiber hardware everywhere to defend against Sho
 
 ## 2. Physical Qubit Hardware Engineering: A Mechanical & Thermal Perspective
 
-Every quantum algorithm we have built—Grover, QFT, QPE, HHL, VQE, QAOA—assumes physical qubits exist on real laboratory hardware. Ask a mechanical, cryogenic, or systems engineer *how you actually build and cool a qubit chip*, and five competing architectures dominate research worldwide (**UC Berkeley CS 191**, **TU Delft QuTech**):
+Every quantum algorithm we have built—Grover, QFT, QPE, HHL, VQE, QAOA—assumes physical qubits exist on real laboratory hardware. Ask a mechanical, cryogenic, or systems engineer *how you actually build and cool a qubit chip*, and five competing architectures dominate research worldwide (**UC Berkeley CS 191**, **DelftX (*The Hardware of a Quantum Computer*)**):
 
 | Hardware Platform | Physical Qubit Carrier | Operating Temperature & Enclosure | 2-Qubit Gate Time | Typical $T_2$ Coherence | Core Engineering Bottleneck |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Superconducting Transmon** | Cooper-pair anharmonic LC oscillator ($\sim 5\,\text{GHz}$) | **`10–20 mK`** in multistage **${}^3\text{He}/{}^4\text{He}$ dilution cryostat** | **`20–100 ns`** (ultra-fast microwave pulses) | `50–300 μs` (~`1,500` ops/$T_2$) | Cryogenic coax heat load, planar nearest-neighbor 2D grid, two-level-system (TLS) oxide defects |
-| **Trapped Ion (${}^{171}\text{Yb}^+, {}^{40}\text{Ca}^+$)** | Hyperfine atomic clock states suspended in RF Paul trap | **Ultra-high vacuum (`10⁻¹¹ Torr`)**, cryogenic or room-temp RF electrodes | **`10–200 μs`** (phonon bus via laser Mølmer–Sørensen) | **`0.1–10 s`** (~`20,000+` ops/$T_2$) | Slow millisecond shuttling/gate speed, laser beam crosstalk at $> 50$ ions/chain |
-| **Neutral Atom Arrays** | Hyperfine states of ${}^{87}\text{Rb}$ / ${}^{171}\text{Yb}$ in optical tweezers | **UHV glass cell** + laser Doppler/Rydberg excitation | **`0.2–1 μs`** (Rydberg blockade) | `0.1–2 s` (~`5,000` ops/$T_2$) | Dynamic optical tweezer acoustic-optic shuttling latency, atom loss reload |
-| **Silicon Spin Qubits** | Single electron spin in isotopically purified ${}^{28}\text{Si}$ CMOS quantum dot | **`20–100 mK`** (up to `1 K` *"hot qubits"*) | **`50–200 ns`** (exchange / Electric-Dipole Spin Resonance, EDSR) | `100 μs – 10 ms` | Nanometer `30 nm` pitch gate wiring fan-out, charge/valley disorder |
-| **Photonic Qubits** | Dual-rail optical photons in integrated Silicon Nitride ($\text{SiN}$) waveguides | **Room temp** waveguides + **`0.8–2 K` Superconducting Nanowire Single-Photon Detectors (SNSPDs)** | Probabilistic measurement-induced fusion | Minimal decoherence in fiber | Probabilistic non-linear two-photon entangling gates & optical loss overhead |
+| **Superconducting Transmon** | Cooper-pair anharmonic LC oscillator ($\sim 5\,\text{GHz}$) | **`10–20 mK`** in multistage **${}^3\text{He}/{}^4\text{He}$ dilution cryostat** | **`20–100 ns`** (ultra-fast microwave pulses) | `50–300 μs` ($T_2/t_{2Q}$: `500–15,000`) | Cryogenic coax heat load, planar nearest-neighbor 2D grid, two-level-system (TLS) oxide defects |
+| **Trapped Ion (${}^{171}\text{Yb}^+, {}^{40}\text{Ca}^+$)** | Hyperfine atomic clock states suspended in RF Paul trap | **Ultra-high vacuum (`10⁻¹¹ Torr`)**, cryogenic or room-temp RF electrodes | **`10–200 μs`** (phonon bus via laser Mølmer–Sørensen) | **`0.1–10 s`** ($T_2/t_{2Q}$: `500–10⁶`) | Slow millisecond shuttling/gate speed, laser beam crosstalk at $> 50$ ions/chain |
+| **Neutral Atom Arrays** | Hyperfine states of ${}^{87}\text{Rb}$ / ${}^{171}\text{Yb}$ in optical tweezers | **UHV glass cell** + laser Doppler/Rydberg excitation | **`0.2–1 μs`** (Rydberg blockade) | `0.1–2 s` idling/echo hyperfine $T_2$ ($T_2/t_{2Q}$: `10⁵–10⁷`; not $T_2^*$ or gate fidelity) | Dynamic optical tweezer acoustic-optic shuttling latency, atom loss reload; **2Q gate fidelity (~99.5%)** usually limits depth |
+| **Silicon Spin Qubits** | Single electron spin in isotopically purified ${}^{28}\text{Si}$ CMOS quantum dot | **`20–100 mK`** (up to `1 K` *"hot qubits"*) | **`50–200 ns`** (exchange / Electric-Dipole Spin Resonance, EDSR) | `100 μs – 10 ms` ($T_2/t_{2Q}$: `500–2×10⁵`) | Nanometer `30 nm` pitch gate wiring fan-out, charge/valley disorder |
+| **Photonic Qubits** | Dual-rail optical photons in integrated Silicon Nitride ($\text{SiN}$) waveguides | **Room temp** waveguides + **`0.8–2 K` Superconducting Nanowire Single-Photon Detectors (SNSPDs)** | Probabilistic linear-optics measurement-induced / fusion gates (KLM/FBQC) | Photon loss dominates (not $T_2$): `~0.01–0.1 dB/cm` SiN waveguide, `~0.1–0.5 dB` coupler/splitter, `~0.5–1.5 dB` edge coupler (`2–4 dB` grating), `~0.1–1 dB` filter/switch, `~90–98%` on-chip SNSPD efficiency | Probabilistic linear-optics measurement-induced / fusion gates (photons do not interact natively in linear media; KLM/FBQC) and optical loss overhead |
+
+*Note on $T_2/t_{2Q}$ vs. gate fidelity:* Each ratio range above divides that row's own $T_2$ interval by its $t_{2Q}$ interval (worst-case $T_{2,\min}/t_{2Q,\max}$ to best-case $T_{2,\max}/t_{2Q,\min}$). For neutral atoms, the `0.1–2 s` figure is idling/echo hyperfine coherence rather than dephasing $T_2^*$, so $T_2/t_{2Q} = 10^5\text{–}10^7$ is an upper bound; **two-qubit gate fidelity** (~99.5%, Evered et al., *Nature* 622, 268, 2023) rather than $T_2/t_{2Q}$ is typically the binding depth limit before error correction.
 
 ### 2.1 Mechanical & Cryogenic Engineering Deep Dive (Why `15 mK` Matters!)
 
@@ -109,15 +111,25 @@ Recall Lesson 2.4's superconducting transmon qubit transition frequency $f_{01} 
      $$\frac{h f_{01}}{k_B T} = \frac{240\,\text{mK}}{15\,\text{mK}} = \mathbf{16.0} \implies P_1/P_0 = e^{-16.0} \approx \mathbf{1.125 \times 10^{-7}} \quad (\mathbf{99.99999\%}\text{ clean }\lvert 0\rangle\text{!})$$
 
 Look directly at the **cryogenic mechanical engineering challenge** when scaling from `100` qubits to `1,000,000` qubits:
-- A state-of-the-art dilution fridge's `15 mK` mixing plate absorbs only **$\sim 20\text{–}400\,\mu\text{W}$** of cooling power!
-- Every microwave coaxial line carries static thermal conduction ($\dot{Q} = k A\,\Delta T / L$) plus active RF dissipation down through `50 K`, `4 K`, `800 mK` still, `100 mK` cold plate, and `15 mK` mixing chamber stages!
+- Mixing-chamber cooling power falls **quadratically with temperature**, scaling roughly as $\dot{Q} \approx 84\,\dot{n}_3\,T_m^2$ (watts, for ${}^3\text{He}$ circulation rate $\dot{n}_3$ in $\text{mol/s}$ and mixing temperature $T_m$ in $\text{K}$). The often-quoted `~400–450 µW` specification applies to the **`100 mK` cold plate**, *not* `15 mK`! Dropping from `100 mK` to `15 mK` reduces available cooling power by roughly $(100/15)^2 \approx 44\times$. Representative **per-stage heat-load budgets** for large dilution refrigerators (single-unit Bluefors XLD450sl/XLD400 to XLD1000sl; modular 3-unit platforms such as Bluefors Kide reach `>90 µW` combined at `20 mK` and `>3,000 µW` at `100 mK`):
+
+| Cryostat Stage | Available Cooling Power (Single-Unit Large Fridge) | Typical Heat-Load Assignment |
+| :--- | :--- | :--- |
+| **`4 K` plate** (pulse-tube 2nd stage) | `~1–2 W` (up to `~2 W` at `4.5 K` with enhanced cooling) | Primary RF line attenuation, HEMT amplifiers, `4 K` cryo-CMOS logic |
+| **`~0.7–0.8 K` still plate** | `~tens of mW` (e.g., `~15 mW` at `0.7 K` on dedicated `1 K`/still setups) | Intermediate attenuators, stainless/CuNi coax heat-sinking, ${}^3\text{He}$ circulation |
+| **`100 mK` cold plate** | `>450–1,000 µW` (XLD450sl: `>450 µW`; XLD1000sl: `>1,000 µW`) | Sub-kelvin attenuators, superconducting NbTi line intercepts |
+| **`20 mK` mixing chamber** | `>14–30 µW` (XLD450sl: `>14 µW`; XLD1000sl: `>30 µW`; 3-unit Kide: `>90 µW`) | Rated spec flange; final thermalization & residual radiation |
+| **`15 mK` mixing chamber** ($T^2$-scaled) | **`~8–17 µW`** (`14×(15/20)² ≈ 7.9 µW` to `30×(15/20)² ≈ 16.9 µW`) | Sample package, qubit thermalization, stray RF/readout dissipation |
+
+- Every microwave coaxial line carries static thermal conduction ($\dot{Q} = k A\,\Delta T / L$) plus active RF dissipation down through `50 K`, `4 K`, `~0.7–0.8 K` still, `100 mK` cold plate, and `15 mK` mixing chamber stages!
 - Packing $10^6$ coax lines directly into one cryostat violates thermal and geometric flange limits—driving active ME/EE research into **4 K cryo-CMOS control electronics**, **optical-to-microwave transducers**, **mechanical vibration isolation** (keeping pulse-tube cryocooler acoustic harmonics from shaking optical traps or coaxial connectors), and **modular optical interconnects** linking multiple smaller cryostats!
 
 ### 2.2 Worked Example 4: Comparing Coherent Circuit Budgets ($T_2 / t_{\text{gate}}$) vs. Error Correction Thresholds
 
-Compare two platforms in Project 2B's plot (`project_02b_bb84_qber_hardware.png`):
-- **Transmon:** $T_2 = 150\,\mu\text{s}$, 2-qubit gate $t_{2Q} = 100\,\text{ns} \implies T_2 / t_{2Q} = \mathbf{1{,}500}$ coherent gate windows, and each circuit runs in **microseconds** (high repetition/shot throughput!).
-- **Trapped Ion:** $T_2 = 2.0\,\text{s}$, 2-qubit gate $t_{2Q} = 100\,\mu\text{s} \implies T_2 / t_{2Q} = \mathbf{20{,}000}$ gate windows with native all-to-all chain connectivity—yet `1,000x` slower clock speed per shot!
+Compare representative points and full table intervals from Project 2B's plot (`project_02b_bb84_qber_hardware.png`):
+- **Transmon:** Table range $T_2/t_{2Q} = \mathbf{500\text{–}15{,}000}$ (worked example: $T_2 = 150\,\mu\text{s}$, $t_{2Q} = 100\,\text{ns} \implies \mathbf{1{,}500}$ coherent gate windows), and each circuit runs in **microseconds** (high repetition/shot throughput!).
+- **Trapped Ion:** Table range $T_2/t_{2Q} = \mathbf{500\text{–}10^6}$ (worked example: $T_2 = 2.0\,\text{s}$, $t_{2Q} = 100\,\mu\text{s} \implies \mathbf{20{,}000}$ gate windows with native all-to-all chain connectivity—yet `100–10,000×` slower clock speed per shot!).
+- **Neutral Atom & Silicon Spin:** From the §2 table intervals, neutral atoms span $T_2/t_{2Q} = \mathbf{10^5\text{–}10^7}$ (`0.1–2 s` idling/echo hyperfine $T_2$ divided by `0.2–1 µs` Rydberg gates—*not* dephasing $T_2^*$), and silicon spins span $\mathbf{500\text{–}2\times 10^5}$. Crucially, **two-qubit gate fidelity** (~99.5% for neutral atoms, Evered et al., *Nature* 622, 268, 2023, giving ~200 2Q gates before an average error) rather than $T_2/t_{2Q}$ is usually the binding depth limit!
 
 Even with $20{,}000$ coherent windows or $99.9\%$ two-qubit gate fidelity ($p = 10^{-3}$), running a million-gate Shor or HHL FEA circuit requires **$1{,}000\times$ physical-to-logical surface-code overhead** ($\sim 10^3$ physical qubits per clean logical qubit!), explaining why **hardware systems engineering**—thermal management, UHV mechanics, vibration damping, and modular cryo-packaging—is just as decisive as quantum algorithm theory!
 
@@ -140,7 +152,7 @@ When mechanical engineers join national laboratories or quantum hardware compani
 | **BB84 Sifting** | Keep only $\theta_{\text{Alice}} = \theta_{\text{Bob}}$ ($\approx 50\%$) | Discard mismatched basis shots over public channel |
 | **Intercept-Resend QBER** | $\text{QBER} = 0.25\, p_{\text{Eve}}$ ($25\%$ full tap) | Triggers **$11\%$ Shor–Preskill abort** cleanly |
 | **Boltzmann Thermal Floor** | $h f_{01}/(k_B T) = 240\,\text{mK} / 15\,\text{mK} = 16$ | Why superconducting qubits need $15\,\text{mK}$ cryostats |
-| **Coherent Gate Budget** | $N_{\text{ops}} \sim T_2 / t_{2Q}$ (`1,500`–`20,000`) | Trades speed (`ns` transmons) vs. all-to-all longevity (`ms–s` ions/atoms) |
+| **Coherent Gate Budget** | $N_{\text{ops}} \sim T_2 / t_{2Q}$ (`500–10⁷` across platforms; e.g., `1,500` transmon, `20,000` ion examples) | Echo $T_2/t_{2Q}$ upper bound; 2Q gate fidelity (`~99.5%–99.9%`) usually binds depth |
 
 | Common Misconception | Reality Check |
 | :--- | :--- |

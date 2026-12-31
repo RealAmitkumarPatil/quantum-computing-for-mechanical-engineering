@@ -368,7 +368,7 @@ $$\boldsymbol{\sigma} = \begin{bmatrix} 50 & 40 & 0 \\ 40 & 110 & 0 \\ 0 & 0 & 2
 Engineering analogies accelerate intuition, but honest engineers always check where a model loses validity:
 
 1. **Deterministic Continuous Readout vs. Probabilistic Collapse:**
-   - With accelerometers on a 2-DOF coupled oscillator, a single run measures $u_1(t)$ and $u_2(t)$ simultaneously to machine precision.
+   - In simulation, a numerical ODE solver computes $u_1(t)$ and $u_2(t)$ simultaneously to solver/floating-point precision; on physical hardware, accelerometers measure both channels' continuous accelerations simultaneously (yielding displacements via drift-prone double integration, limited by sensor noise, ADC quantization, and finite bandwidth rather than quantum collapse).
    - Measuring a single qubit yields only one binary bit ($0$ or $1$) and collapses $|\psi\rangle$. Estimating $|\alpha|^2$ to statistical precision $\epsilon$ requires repeating the entire state preparation and measurement $N_{\text{shots}} = O(1/\epsilon^2)$ times (shot noise scales as $1/\sqrt{N_{\text{shots}}}$).
 2. **Linear vs. Exponential State-Space Scaling:**
    - Coupling $N$ classical spring-mass oscillators gives an $N$-dimensional displacement space (or $2N$-dimensional phase space). Adding one oscillator adds 1 DOF.
@@ -385,7 +385,7 @@ Engineering analogies accelerate intuition, but honest engineers always check wh
 | **Normalized State Ket** | $\lvert\psi\rangle = \alpha\lvert 0\rangle + \beta\lvert 1\rangle$, $\lvert\alpha\rvert^2 + \lvert\beta\rvert^2 = 1$ | Unit column vector of complex probability amplitudes (dimensionless) | Unit-norm normalized mode-shape vector $\boldsymbol{\phi}^T\mathbf{M}\boldsymbol{\phi} = 1$ |
 | **Bra Dual Vector** | $\langle\phi\rvert = (\lvert\phi\rangle)^\dagger = [\phi_1^*,\; \phi_2^*,\;\dots]$ | Transpose to row vector AND flip $+i \leftrightarrow -i$ | Row mode vector $\boldsymbol{\phi}_m^T$ |
 | **Inner Product (Overlap)** | $\langle\phi\vert\psi\rangle = \sum_j \phi_j^* \psi_j \in \mathbb{C}$ | Measures directional alignment; zero iff orthogonal | Generalized modal inner product $\boldsymbol{\phi}_m^T \mathbf{M} \mathbf{u}$ |
-| **Born's Probability Rule** | $P(j) = \lvert\langle j\vert\psi\rangle\rvert^2$ | Measurement probability equals squared amplitude magnitude | Modal energy fraction stored in $j$-th normal mode |
+| **Born's Probability Rule** | $P(j) = \lvert\langle j\vert\psi\rangle\rvert^2$ | Measurement probability equals squared amplitude magnitude | Mass-weighted squared-displacement share $q_j^2 / \sum_n q_n^2$ (when all velocities $\dot{q}_j = 0$, this equals the modal energy fraction if all $\omega_j > 0$ are equal, or approximately for weak coupling $k_c \ll k$; in general, $E_j / E_{\text{tot}} = \omega_j^2 A_j^2 / \sum_n \omega_n^2 A_n^2$ where $A_j^2 = q_j^2 + \dot{q}_j^2 / \omega_j^2$ for $\omega_j > 0$) |
 | **Projector & Identity** | $\hat{P}_j = \lvert j\rangle\langle j\rvert$, $\sum_j \lvert j\rangle\langle j\rvert = \mathbf{I}$ | Rank-1 directional shadow; completeness decomposes any vector | Modal expansion matrix $\sum_j \boldsymbol{\phi}_j \boldsymbol{\phi}_j^T \mathbf{M} = \mathbf{I}$ |
 | **Relative Phase Shift** | $\lvert\psi\rangle \sim \lvert\alpha\rvert\lvert 0\rangle + \lvert\beta\rvert e^{i\varphi}\lvert 1\rangle$ | Physically observable phase difference $\varphi$ driving interference | Relative phase lag between two coupled spring-mass modes |
 

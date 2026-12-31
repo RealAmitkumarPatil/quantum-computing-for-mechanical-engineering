@@ -3,7 +3,7 @@
 **Course:** Quantum Physics & Computing for Mechanical Engineers  
 **Module:** 5 — Scientific Computing & Mechanical Engineering Quantum Algorithms  
 **Estimated Reading & Problem Time:** 75–90 minutes  
-**University Alignment:** UC Berkeley Math 275 (Lin Lin), Caltech Ph 219, MIT 8.370  
+**University Alignment:** UC Berkeley Math 275 (Lin Lin), Caltech ACM 221 / Gilyén et al. (STOC 2019), MIT 8.370  
 **Paired Interactive Lab:** `web/lesson_sci_02.html` (`QSVT Chebyshev Matrix Inversion & Scaling Lab`)
 
 ---
@@ -11,10 +11,10 @@
 ## Learning Objectives
 
 By the end of this lesson, you will be able to:
-1. Contrast **HHL's $O(\kappa^2 / \epsilon)$ linear-solver bottleneck** against modern **post-HHL quantum linear algebra**, explaining how **Linear Combinations of Unitaries (`LCU`)** embeds non-unitary stiffness matrices $\mathbf{K} = \sum_j \alpha_j U_j$ into clean unitary circuits with 1-norm subnormalization $\alpha = \sum_j \lvert\alpha_j\rvert$.
+1. Contrast **HHL's $O(\kappa^2 / \epsilon)$ baseline** against the **post-HHL quantum linear algebra lineage** (Ambainis 2012, Childs–Kothari–Somma 2017, QSVT 2019, Costa et al. 2022), explaining how **Linear Combinations of Unitaries (`LCU`)** embeds non-unitary stiffness matrices $\mathbf{K} = \sum_j \alpha_j U_j$ into clean unitary circuits with 1-norm subnormalization $\alpha = \sum_j \lvert\alpha_j\rvert$.
 2. Build an **explicit 2-qubit Block Encoding circuit** (`PREPARE` + `SELECT` + `PREPARE†`) for our toy 2-bar truss stiffness matrix $\mathbf{K} = 3I - X$ ($\alpha = 4$), proving $(\langle 0\rvert_a \otimes I) U_K (\lvert 0\rangle_a \otimes I) = \mathbf{K}/4$ identically to machine precision.
 3. Explain **Quantum Signal Processing (QSP)** and **Quantum Singular Value Transformation (QSVT)**—applying odd Chebyshev polynomials $P_d(\mathbf{K}/\alpha) \approx c(\mathbf{K}/\alpha)^{-1}$ directly to matrix singular values using alternating signal rotations $W(x)$ and programmable phase angles $\Phi$.
-4. Prove why QSVT achieves **exponentially faster precision convergence** ($O(\kappa \log(1/\epsilon))$ vs. HHL $O(\kappa^2/\epsilon)$), link it directly to **Chebyshev polynomial preconditioning in Conjugate Gradient FEA**, and still apply honest engineering caveats (subnormalization $\alpha$, post-selection amplitude amplification, and QRAM/readout straw limits).
+4. Explain why **post-HHL polynomial solvers** achieve exponentially faster precision scaling (odd Chebyshev degree $O(\kappa \log(\kappa/\epsilon))$ in QSVT vs. HHL's $O(\kappa^2/\epsilon)$, building on Childs–Kothari–Somma 2017), distinguish QSVT's $\Theta(\kappa)$ polynomial-solver degree from classical SPD Conjugate Gradient's $O(\sqrt{\kappa}\log(1/\epsilon))$, and apply honest engineering caveats (subnormalization $\alpha$, amplitude-amplification repetition factors including naive QSVT's extra $O(\kappa)$ cost, and QRAM/readout straw limits).
 
 ---
 
@@ -67,11 +67,13 @@ $$\mathbf{A} = \sum_{j=0}^{L-1} \alpha_j U_j, \qquad \alpha_j > 0, \qquad \alpha
 - **`SELECT`:** $\sum_j \lvert j\rangle_a\langle j\rvert_a \otimes U_j$
 - **`PREPARE†`:** Returns ancilla interference so $(\langle 0\rvert_a \otimes I) U_A (\lvert 0\rangle_a \otimes I) = \mathbf{A}/\alpha$.
 
-**Watch the Subnormalization Penalty ($\alpha$):** Post-selecting ancilla $= \lvert 0\rangle_a$ succeeds with probability:
+**Watch the Subnormalization Penalty ($\alpha$) & Repetition Counts:** Post-selecting ancilla $= \lvert 0\rangle_a$ succeeds with single-shot probability:
 
-$$P(\text{ancilla} = 0) = \left\lVert \frac{\mathbf{A}\lvert\psi\rangle}{\alpha} \right\rVert^2$$
+$$p = P(\text{ancilla} = 0) = \left\lVert \frac{\mathbf{A}\lvert\psi\rangle}{\alpha} \right\rVert^2$$
 
-If $\alpha$ grows much larger than the actual target output norm $\lVert \mathbf{A}\lvert\psi\rangle\rVert$, post-selection success shrinks as $O(1/\alpha^2)$ (or $O(1/\alpha)$ with Grover **Amplitude Amplification**!). That is why keeping $\alpha$ as small as possible via tight Pauli decompositions is critical in scientific computing.
+Repeat-until-success therefore takes $O(1/p) = O(\alpha^2 / \lVert \mathbf{A}\lvert\psi\rangle\rVert^2)$ independent trials on average (for our truss on $\lvert +\rangle$, $p = 0.2500 \implies 4$ trials). **Grover Amplitude Amplification (`AA`)** does *not* change the single-shot probability $p$—instead, it reduces the number of **coherent repetitions** to $O(1/\sqrt{p}) = O(\alpha / \lVert \mathbf{A}\lvert\psi\rangle\rVert)$ (about $2$ on our truss). That is why keeping $\alpha$ small via tight sparse Pauli decompositions is critical in scientific computing.
+
+The same repetition rule hits **QSVT matrix inversion**: because a bounded odd polynomial $P_d(x) \approx (c/\kappa)/x$ scales outputs down by $\sim 1/\kappa$, the post-selected norm $\lVert P_d(\mathbf{A}/\alpha)\lvert f\rangle\rVert$ can shrink to $\Omega(1/\kappa)$, giving success probability $p = \Omega(1/\kappa^2)$. Wrapping **naive `AA`** around the entire degree-$O(\kappa \log(\kappa/\epsilon))$ circuit multiplies the query count by an extra $O(\kappa)$ factor—yielding **$O(\kappa^2 \log(\kappa/\epsilon))$** queries unless Variable-Time Amplitude Amplification (`VTAA`) or a discrete adiabatic / eigenstate-filtering solver (Costa et al., 2022) is used!
 
 ---
 
@@ -79,7 +81,12 @@ If $\alpha$ grows much larger than the actual target output norm $\lVert \mathbf
 
 Recall Lesson 5.2 (HHL): to invert $\mathbf{K}\mathbf{u} = \mathbf{f}$, HHL had to run **Quantum Phase Estimation (`QPE`)** (`e^{iKt}` $\to$ $m$ counting qubits $\to$ **inverse Quantum Fourier Transform (`QFT†`)** $\to$ controlled $C/\lambda_j$ rotations $\to$ uncompute QPE), incurring **$O(\kappa^2 / \epsilon)$** query scaling (even with amplitude amplification, precision $\epsilon$ still costs **$O(1/\epsilon)$** QPE depth!).
 
-Can we bypass QPE's $O(1/\epsilon)$ phase-clock bottleneck **completely**? Yes! **Gilyén, Su, Low, and Wiebe (2019)** unified almost all known quantum algorithms—Grover, Hamiltonian Simulation, and Matrix Inversion—into **Quantum Singular Value Transformation (QSVT)**.
+Can we bypass QPE's $O(1/\epsilon)$ phase-clock bottleneck **completely**? Yes—and it happened through a clear five-step lineage rather than a single leap:
+- **HHL (2009):** Original $O(\kappa^2 / \epsilon)$ baseline using QPE clocks ($\text{poly}(1/\epsilon)$ precision).
+- **Ambainis (2012):** Introduced **Variable-Time Amplitude Amplification (`VTAA`)**, cutting $\kappa^2$ down to $O(\kappa \log^3 \kappa)$ (still $\text{poly}(1/\epsilon)$ precision).
+- **Childs, Kothari & Somma (2017, arXiv:1511.02306):** Delivered the **first exponential precision breakthrough**—$O(\kappa\,\text{polylog}(\kappa/\epsilon))$—via Fourier/Chebyshev LCU expansions of quantum walks, bypassing QPE *before* QSVT!
+- **Gilyén, Su, Low & Wiebe (`GSLW19` / QSVT, 2019):** Unified Grover, Hamiltonian Simulation, and Matrix Inversion under one block-encoding framework with polynomial degree $O(\kappa \log(\kappa/\epsilon))$ ($O(\kappa^2 \log(\kappa/\epsilon))$ with naive `AA`, or $O(\kappa\,\text{polylog}(\kappa/\epsilon))$ with `VTAA`).
+- **Costa et al. (2022, *PRX Quantum* 3, 040303):** Achieved asymptotically optimal **$O(\kappa \log(1/\epsilon))$** query complexity in both $\kappa$ and $\epsilon$ via a discrete adiabatic theorem combined with eigenstate filtering.
 
 ### 2.1 How Single-Qubit QSP Shapes Polynomials of $x$
 
@@ -104,9 +111,11 @@ By **Jordan's Lemma**, every pair of singular vectors $(\lvert v_j\rangle, \lver
 To solve $\mathbf{K}\mathbf{u} = \mathbf{f}$, we want an **odd** bounded polynomial $P_d(x)$ approximating the matrix inverse function $c / x$ across the nonzero singular-value band $x \in [-1, -1/\kappa] \cup [1/\kappa, 1]$ (where $\kappa = \sigma_{\max} / \sigma_{\min}$ is the stiffness condition number):
 
 - Notice why $1/x$ must be **odd** ($P_d(-x) = -P_d(x)$) and clipped gracefully inside $(-1/\kappa, +1/\kappa)$ so $\lvert P_d(x)\rvert \le 1$ everywhere!
-- How rapidly does the best **odd Chebyshev expansion** converge to $1/(\kappa x)$ on $[1/\kappa, 1]$? By classic Chebyshev approximation theory (**Lin Lin, UC Berkeley Math 275**), error shrinks **exponentially** in degree $d$:
+- How rapidly does the best **odd Chebyshev expansion** converge to $c_0/(\kappa x)$ on $[-1, -1/\kappa]\cup[1/\kappa, 1]$ (with a fixed constant $c_0 \in (0, 1)$, such as $c_0 = 1/2$ or $3/4$, ensuring $\lvert P_d(x)\rvert \le 1$ on $[-1, 1]$)? By **GSLW19 Corollary 69** (arXiv:1806.01838, with cutoff $\delta = 1/\kappa$), the additive approximation error $\varepsilon'(d)$ on the scaled target $c_0/(\kappa x)$ shrinks as $\varepsilon'(d) \le O(e^{-c d/\kappa})$, giving $d = O(\kappa \log(1/\varepsilon'))$. Rescaling by $\kappa/c_0$ to obtain error $\epsilon$ in $1/x$—equivalently, choosing $\varepsilon' = c_0\epsilon/\kappa$ to maintain normalized-state error $\epsilon$ when the output norm can shrink to $c_0/\kappa$—multiplies the bound by $\kappa$:
 
-$$\epsilon(d) \le O\!\left(e^{-c d / \kappa}\right) \implies d = \mathbf{O\!\left(\kappa \log\!\left(\frac{1}{\epsilon}\right)\right)}$$
+$$\epsilon(d) \le O\!\left(\kappa e^{-c d / \kappa}\right) \implies d = \mathbf{O\!\left(\kappa \log\!\left(\frac{\kappa}{\epsilon}\right)\right)}$$
+
+*(Project 3B reports the unrescaled additive fit error $\varepsilon'$ on $(1/\kappa)/x$ at fixed $\kappa = 4$ and applies a safety factor afterward, so its raw fit follows $d = O(\kappa\log(1/\varepsilon'))$. Note also that naive `AA` around the QSVT circuit multiplies queries by another $O(\kappa)$ unless `VTAA` or adiabatic filtering is used.)*
 
 Check exact numbers verified in Project 3B (`qsvt_chebyshev_inverse_fit` at $\kappa = 4$):
 - **Degree $d = 5$:** coarse approximation (max error $= \mathbf{0.458}$ in Project 3B plot).
@@ -114,21 +123,24 @@ Check exact numbers verified in Project 3B (`qsvt_chebyshev_inverse_fit` at $\ka
 - **Degree $d = 15$:** max error plunges to **`0.05293`**, recovering our toy 2-bar truss inverse $\mathbf{K}^{-1} = \begin{bmatrix} 0.375 & 0.125 \\ 0.125 & 0.375 \end{bmatrix}$ to max entry error **`0.01291`**! (Because $\kappa = 4 = \alpha$, evaluating $(1/\kappa)/(\lambda/\alpha) = (1/4)/(\lambda/4) = 1/\lambda$ matches $\mathbf{K}^{-1}$ directly after rescaling the QSP safety factor!)
 - **Degree $d = 25$:** max error shrinks to **`0.00469`** (`< 0.005`, under half a percent)!
 
-Look at **Worked Example 3 (Query Depth Comparison at $\kappa = 100$, Tolerance $\epsilon = 10^{-4}$):**
-- **HHL ($O(\kappa^2 / \epsilon)$):** Relative query scale $(100)^2 / 10^{-4} = \mathbf{10^8}$ calls!
-- **QSVT ($O(\kappa \log_e(1/\epsilon))$):** Relative query scale $100 \times \ln(10^4) \approx 100 \times 9.21 = \mathbf{921}$ calls (**over $100{,}000\times$ fewer matrix accesses** at stiff meshes and tight tolerances!)!
+Look at **Worked Example 3 (Leading-Scale Comparison at $\kappa = 100$, Tolerance $\epsilon = 10^{-4}$):**
+- **HHL baseline ($O(\kappa^2 / \epsilon)$):** Relative query scale $(100)^2 / 10^{-4} = \mathbf{10^8}$ calls!
+- **QSVT leading degree scale ($\kappa \ln(1/\epsilon)$):** $100 \times \ln(10^4) \approx 100 \times 9.21 = \mathbf{921}$ queries (**over $100{,}000\times$ smaller leading scale** than HHL's $1/\epsilon$ baseline—though a full unamplified-to-amplified QSVT runtime also carries the $\log \kappa$ factor, subnormalization $\alpha$, and an extra $O(\kappa)$ naive-`AA` factor unless `VTAA` or Costa et al. adiabatic filtering is used!).
 
 ---
 
 ## 3. Mechanical Engineering Bridge & Honest Trade-Offs
 
-### 3.1 Chebyshev FEA Preconditioning $\leftrightarrow$ QSVT
-Mechanical engineers who study iterative FEA solvers (**Conjugate Gradient / Chebyshev Semi-Iterative Methods**) recognize QSVT immediately! Classical Conjugate Gradient solves $\mathbf{K}\mathbf{u} = \mathbf{f}$ by implicitly constructing the **optimal minimax polynomial $P_d(\mathbf{K}) \approx \mathbf{K}^{-1}$** across the condition interval $[\lambda_{\min}, \lambda_{\max}]$, converging geometrically at rate $\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^d \approx e^{-2d/\sqrt{\kappa}} \implies O(\sqrt{\kappa}\log(1/\epsilon))$! QSVT executes that exact polynomial matrix-filter paradigm coherently inside quantum amplitudes!
+### 3.1 Polynomial Filtering: Classical CG vs. QSVT (Different Degrees & Roles!)
+Mechanical engineers who study iterative FEA solvers (**Conjugate Gradient / Chebyshev Semi-Iterative Methods**) recognize QSVT's **polynomial-filtering concept**, yet the **degree and role differ fundamentally**:
+- **Role — Solver, Not Preconditioner:** QSVT is a **polynomial linear solver** (spectral filter) approximating $\mathbf{A}^{-1}$ directly, *not* a preconditioner that reduces $\kappa$ for an outer solver.
+- **Degree — $\Theta(\kappa)$ vs. $O(\sqrt{\kappa})$:** For a general (or Hermitian indefinite) matrix with singular values in $[1/\kappa, 1]$, keeping an odd polynomial bounded by $1$ on $[-1, 1]$ forces **$\Theta(\kappa)$ degree** ($O(\kappa \log(\kappa/\epsilon))$ block-encoding queries, matching the $\Omega(\kappa)$ lower bound of Harrow–Hassidim–Lloyd). By contrast, classical **Conjugate Gradient (`CG`)** on **symmetric positive-definite (`SPD`)** matrices constructs optimal minimax polynomials on $[\lambda_{\min}, \lambda_{\max}]$, converging at rate $\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^d \approx e^{-2d/\sqrt{\kappa}}$ in only **$O(\sqrt{\kappa}\log(1/\epsilon))$ matrix–vector products**!
+- **Direct Check at $\kappa = 100, \epsilon = 10^{-4}$:** From $2\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^d \le \epsilon$, classical SPD `CG` needs only **$\sim 46\text{–}50$ iterations** ($50$ with the factor of $2$, $46$ without), compared to the leading QSVT scale $\kappa \ln(1/\epsilon) \approx \mathbf{921}$ block-encoding queries! Therefore, any quantum advantage comes **only** from $\text{polylog}(N)$ per-query cost (with cheap state preparation and scalar readout)—**not** from fewer queries!
 
 ### 3.2 Honest Engineering Caveats (What QSVT Does *Not* Fix!)
 
-Never mistake an optimal **$O(\kappa \log(1/\epsilon))$** matrix-inversion algorithm for an end-to-end silver bullet over classical FEA:
-1. **Amplitude Amplification + Subnormalization $\alpha$ Still Apply:** While QSVT uses $O(\kappa \log(1/\epsilon))$ block-encoding calls relative to normalized $\mathbf{A}/\alpha$, **total runtime scales with $\alpha \kappa_{\text{eff}}$** (if $\alpha = \sum |\alpha_j|$ grows like $O(N)$ on poorly structured dense matrices, $\alpha$ wipes out speedup!). Sparse local finite-difference (`FD`) stencils ($s$ nonzeros/row) keep $\alpha \sim O(s)$ small!
+Never mistake a logarithmic-precision **$O(\kappa \log(\kappa/\epsilon))$** polynomial solver (or Costa et al.'s optimal $O(\kappa \log(1/\epsilon))$ adiabatic solver) for an end-to-end silver bullet over classical FEA:
+1. **Amplitude Amplification + Subnormalization $\alpha$ Still Apply:** While QSVT uses $d = O(\kappa \log(\kappa/\epsilon))$ block-encoding calls relative to normalized $\mathbf{A}/\alpha$, **naive `AA` multiplies by an extra $O(\kappa)$ factor** (giving $O(\kappa^2 \log(\kappa/\epsilon))$ unless `VTAA` or adiabatic filtering is used), and **effective condition number scales with $\alpha$** (if $\alpha = \sum |\alpha_j|$ grows like $O(N)$ on poorly structured dense matrices, $\alpha$ wipes out speedup!). Sparse local finite-difference (`FD`) stencils ($s$ nonzeros/row) keep $\alpha \sim O(s)$ small!
 2. **State Preparation & Readout Straw Remain Unchanged:** Just like HHL (Lesson 5.2), QSVT outputs a **normalized quantum state $\lvert u\rangle$**—you still need fast state preparation for $\lvert f\rangle$ and can ONLY extract scalar functionals ($\langle u\rvert \hat{M}\lvert u\rangle$, compliance, average displacement), **never** a full 10-million-node CAD stress contour table!
 3. **Fault-Tolerant Hardware Requirement:** Computing accurate QSP angles $\Phi = (\phi_0, \dots, \phi_d)$ classically takes negligible polynomial time, yet executing $d \sim 1{,}000$ multi-qubit block-encoding cycles requires clean **Quantum Error Correction (`QEC`)** on logical qubits, keeping near-term NISQ linear FEA firmly inferior to classical **Algebraic Multigrid Preconditioned Conjugate Gradient (`AMG-PCG`)** solvers (`CHOLMOD`, `PETSc`, multi-GPU CUDA solvers).
 
@@ -141,14 +153,14 @@ Never mistake an optimal **$O(\kappa \log(1/\epsilon))$** matrix-inversion algor
 | **Block Encoding** | $(\langle 0\rvert_a \otimes I)U_A(\lvert 0\rangle_a \otimes I) = \mathbf{A}/\alpha$ | Embeds non-unitary stiffness matrix into top-left unitary corner |
 | **LCU Construction** | `PREPARE` + `SELECT` + `PREPARE†`, $\alpha = \sum \lvert\alpha_j\rvert$ | Sums $L$ Pauli terms coherently (`Ry` + `CX` for truss $K=3I-X$) |
 | **QSP Signal** | Alternating $W(x)$ and $e^{i\phi_k Z}$ produces $P_d(x)$ ($\lvert P_d\rvert\le 1$) | Programmable polynomial filter without QPE or $\text{QFT}^\dagger$ |
-| **QSVT Matrix Inversion** | Odd Chebyshev $P_d(\sigma/\alpha) \approx c/\sigma$, $d = O(\kappa\log(1/\epsilon))$ | Quantum analog of Chebyshev FEA spectral preconditioning |
-| **HHL vs. QSVT** | HHL $O(\kappa^2/\epsilon)$ vs. QSVT $O(\kappa\log(1/\epsilon))$ | Eliminates QPE's painful $1/\epsilon$ depth overhead! |
+| **QSVT Matrix Inversion** | Odd Chebyshev $P_d(\sigma/\alpha) \approx c/\sigma$, $d = O(\kappa\log(\kappa/\epsilon))$ | Polynomial solver / spectral filter ($\Theta(\kappa)$ vs. SPD CG's $O(\sqrt{\kappa})$) |
+| **Post-HHL Lineage** | HHL $O(\kappa^2/\epsilon)$ $\to$ Ambainis12 `VTAA` $O(\kappa\log^3\kappa)$ $\to$ CKS17 $O(\kappa\,\text{polylog}(\kappa/\epsilon))$ $\to$ QSVT19 $d=O(\kappa\log(\kappa/\epsilon))$ $\to$ Costa22 $O(\kappa\log(1/\epsilon))$ | CKS17 first broke $1/\epsilon$; naive QSVT `AA` adds $O(\kappa)$ |
 
 | Common Misconception | Reality Check |
 | :--- | :--- |
 | *"QSVT eliminates all bottlenecks in HHL—so quantum FEA can now export full displacement arrays."* | False! QSVT speeds up matrix inversion depth & precision exponentially ($1/\epsilon \to \log(1/\epsilon)$), yet input loading ($\lvert f\rangle$) and readout collapse (**microscopic straw**) still restrict outputs to scalars! |
 | *"Any polynomial $P_d(x)$ works directly in QSP."* | Only bounded polynomials satisfying $\lvert P_d(x)\rvert \le 1$ on $[-1, 1]$ with consistent parity (strictly even or odd for real $P_d$) satisfy unitarity! |
-| *"Subnormalization factor $\alpha$ is free."* | Never! Post-selection success scales like $\lVert \mathbf{A}\lvert\psi\rangle\rVert^2 / \alpha^2$ (or $1/\alpha$ with amplitude amplification), so dense bad decompositions blow up $\alpha$. |
+| *"Subnormalization factor $\alpha$ is free."* | Never! Single-shot post-selection succeeds with probability $p = \lVert \mathbf{A}\lvert\psi\rangle\rVert^2 / \alpha^2$ (taking $O(\alpha^2/\lVert\mathbf{A}\lvert\psi\rangle\rVert^2)$ trials); `AA` does not change $p$, it cuts coherent repetitions to $O(1/\sqrt{p}) = O(\alpha/\lVert\mathbf{A}\lvert\psi\rangle\rVert)$. Naive QSVT inversion also adds an $O(\kappa)$ `AA` factor without `VTAA` or adiabatic filtering. |
 | *"QSVT needs QPE counting qubits and inverse QFT."* | Zero QPE registers! Projector phase shifts act purely on the block-encoding ancilla register! |
 
 ---
@@ -175,17 +187,17 @@ Never mistake an optimal **$O(\kappa \log(1/\epsilon))$** matrix-inversion algor
 
 </details>
 
-**Problem 3 (Condition Scaling Comparison):** Compare HHL query scale ($\kappa^2 / \epsilon$) against QSVT query scale ($\kappa \ln(1/\epsilon)$) for an ill-conditioned FEA mesh with $\kappa = 500$ and desired residual accuracy $\epsilon = 10^{-5}$.
+**Problem 3 (Condition Scaling Comparison):** Compare HHL's baseline scale ($\kappa^2 / \epsilon$) against QSVT's leading polynomial-degree scale ($\kappa \ln(1/\epsilon)$) for an ill-conditioned FEA mesh with $\kappa = 500$ and desired residual accuracy $\epsilon = 10^{-5}$.
 
 <details>
 <summary>Show Step-by-Step Solution</summary>
 
 1. **HHL ($O(\kappa^2/\epsilon)$):** $(500)^2 / 10^{-5} = 2.5\times 10^5 \times 10^5 = \mathbf{2.5 \times 10^{10}}$ scale!
-2. **QSVT ($O(\kappa \ln(1/\epsilon))$):** $500 \times \ln(10^5) \approx 500 \times 11.513 = \mathbf{5{,}756}$ scale (**over $4.3\times 10^6\times$ reduction** in asymptotic matrix-access complexity!).
+2. **QSVT leading degree scale ($\kappa \ln(1/\epsilon)$):** $500 \times \ln(10^5) \approx 500 \times 11.513 = \mathbf{5{,}756}$ (**over $4.3\times 10^6\times$ smaller leading scale**—noting that a full QSVT circuit also includes the $\log \kappa$ factor, subnormalization $\alpha$, and an extra $O(\kappa)$ naive-`AA` factor unless `VTAA` or adiabatic filtering is used!).
 
 </details>
 
-**Problem 4 (Why Readout Straw Still Holds Under QSVT):** A manager suggests replacing NASTRAN with QSVT to print all $N = 10^7$ nodal von Mises stresses of an engine block because QSVT takes only $O(\kappa \log(1/\epsilon))$ block-encoding calls. Explain clearly why that plan fails.
+**Problem 4 (Why Readout Straw Still Holds Under QSVT):** A manager suggests replacing NASTRAN with QSVT to print all $N = 10^7$ nodal von Mises stresses of an engine block because QSVT takes only $O(\kappa \log(\kappa/\epsilon))$ block-encoding calls (or $O(\kappa \log(1/\epsilon))$ with Costa et al.). Explain clearly why that plan fails.
 
 <details>
 <summary>Show Step-by-Step Solution</summary>

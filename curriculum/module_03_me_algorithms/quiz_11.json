@@ -10,11 +10,11 @@
       "question": "For discrete truss sizing objective C(x1, x2) = x1 + 2*x2 + 4*(x1 + x2 - 1)^2 on binary choices x1, x2 in {0, 1}, which design achieves the unique minimum cost and what is C?",
       "options": [
         "Design (0, 0) with C = 0.0",
-        "Design (1, 0) with C = 1.0",
         "Design (0, 1) with C = 2.0",
+        "Design (1, 0) with C = 1.0",
         "Design (1, 1) with C = 3.0"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "Checking all four binary combinations: C(0,0)=4, C(1,0)=1+0+4(0)=1, C(0,1)=0+2+4(0)=2, and C(1,1)=1+2+4(1)=7. Thus (1, 0) is the unique lightest valid choice with cost 1.0.",
       "me_analogy": "Catalog optimization chooses discrete steel section IDs satisfying equilibrium safety limits at minimum total structural mass."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "Converting QUBO variables x_i in {0, 1} into Pauli-Z operators using x_i = (1 - Z_i)/2 yields H_C = 3.5*I - 0.5*Z1 - 1.0*Z2 + 2.0*Z1*Z2. Evaluate H_C on computational basis state |10> (where Z1 = -1 and Z2 = +1).",
       "options": [
-        "1.0",
         "4.0",
         "2.0",
-        "7.0"
+        "7.0",
+        "1.0"
       ],
-      "correct_index": 0,
+      "correct_index": 3,
       "explanation": "Plugging Z1 = -1 and Z2 = +1 gives 3.5 - 0.5(-1) - 1.0(+1) + 2.0(-1)(+1) = 3.5 + 0.5 - 1.0 - 2.0 = 1.0, exactly matching C(1, 0) = 1.0.",
       "me_analogy": "Spin encoding maps every discrete catalog combination identically onto an energy level of a coupled Ising spring network without changing a single feasible score."
     },
@@ -37,12 +37,12 @@
       "type": "conceptual",
       "question": "Why does QAOA alternate the cost phase separator U_C(gamma) with the transverse mixer U_M(beta) = e^(-i*beta*(X1 + X2)) instead of applying U_C(gamma) alone?",
       "options": [
+        "The transverse X-mixer intentionally makes the Ising cost Hamiltonian H_C non-Hermitian so that higher-cost infeasible truss bitstrings decay exponentially away through dissipative energy loss during each QAOA circuit layer.",
         "U_C(gamma) alone only changes bitstring phases without altering measurement probabilities; the X-mixer flips bits to swap probability amplitudes so phase differences interfere constructively on low-cost solutions.",
-        "The X-mixer makes C(x) non-Hermitian.",
-        "U_C(gamma) erases all qubits to |00> automatically.",
-        "Mixers convert binary integers into floating-point stress tensors."
+        "The phase separator U_C(gamma) resets every qubit strictly back to the |00> computational ground state after encoding costs, so the X-mixer must regenerate the uniform equal superposition before every readout.",
+        "Transverse X-mixer rotations convert discrete binary bar-selection bits into continuous floating-point axial stress tensors, letting classical optimizers compute exact analytic derivatives directly from one shot."
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "Diagonal Hamiltonians H_C only spin relative phases on basis states; without off-diagonal X-mixing to mix neighboring states, Born probabilities |c_x|^2 would remain stuck at 25% forever.",
       "me_analogy": "Phase separation tags elevation contours as wave timing offsets, while the mixer lets waves hop across neighboring bars and interfere into the deepest valley."
     },
@@ -51,13 +51,13 @@
       "type": "conceptual",
       "question": "When comparing NISQ QAOA against classical Branch-and-Bound MILP on sparse mechanical engineering sizing problems, which assessment is scientifically accurate?",
       "options": [
-        "QAOA guarantees exponential speedup over Gurobi and CPLEX on every truss.",
-        "Branch-and-bound certifies exact optimality quickly on thousands of sparse integer variables, whereas NISQ QAOA is an approximate heuristic limited by SWAP connectivity depth, noise, and soft constraint leakage.",
-        "MILP solvers cannot optimize binary cross-sections.",
-        "QAOA eliminates finite-shot sampling completely."
+        "Branch-and-bound provides certified optimality gaps on linear/linearized formulations (often fast on sparse instances, though discrete sizing is NP-hard), whereas NISQ QAOA is an unproven heuristic limited by SWAP connectivity depth, noise, and soft-constraint leakage.",
+        "NISQ QAOA guarantees a provable exponential runtime speedup over commercial Gurobi, HiGHS, and CPLEX solvers on every sparse truss sizing benchmark regardless of qubit connectivity, gate error rates, or the penalty stiffness weights chosen to encode constraints.",
+        "Classical MILP branch-and-bound solvers operate strictly on smooth continuous variables and cannot optimize discrete binary cross-section catalogs, forcing structural engineers to run exhaustive 2^M enumeration whenever steel beams come in discrete stock sizes and loads.",
+        "Running QAOA with a single cost-and-mixer layer completely eliminates finite-shot sampling variance and hardware noise errors, returning the unique globally optimal truss design deterministically with 100% probability and a rigorous mathematical optimality proof in one run."
       ],
-      "correct_index": 1,
-      "explanation": "Classical MILP with LP relaxations and cutting planes solves sparse discrete truss benchmarks rigorously, while current NISQ QAOA faces noise, qubit connectivity SWAP overhead, and non-zero infeasible shot probability.",
+      "correct_index": 0,
+      "explanation": "Classical MILP with LP relaxations and cutting planes provides certified optimality gaps on linear or linearized formulations, while nonlinear truss constraints require linearization or MINLP and solve times are instance-dependent (discrete sizing is NP-hard). Current NISQ QAOA is an unproven heuristic facing noise, qubit connectivity SWAP overhead, and non-zero infeasible shot probability.",
       "me_analogy": "Always benchmark any new numerical heuristic directly against mature classical solvers on realistic hardware constraints before trusting marketing claims."
     }
   ]

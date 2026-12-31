@@ -13,13 +13,13 @@
 - **Disclaimer Overlay (Required on Video):** *"Conceptual Visualization — HHL Circuit Flow (See Project 3 for Exact Qiskit Circuit)"*
 
 ### Google Flow Cinematic Prompt
-> Clean studio minimalist 3D scientific flowchart animation on a bright pale slate grid. Left-to-right three glowing stages transform two modal bars of equal initial height: Stage 1 (QPE crystal prism) separates low-frequency blue mode and high-frequency teal mode; Stage 2 (rotary ancilla dial) tilts and scales amplitudes inversely by stiffness—tall low-stiffness mode stays dominant (90 percent glow) while stiff mode shrinks (10 percent glow); Stage 3 (post-selection filter gate) lets only the aligned amber ancilla-one beam pass into the clean inverted solution state at right. Sharp CAD vector lighting, 60fps fluid animation, zero distorted text.
+> Clean studio minimalist 3D scientific flowchart animation on a bright pale slate grid. Left-to-right three glowing stages transform two modal bars of equal initial height: Stage 1 (QPE crystal prism) separates low-frequency blue mode and high-frequency teal mode; Stage 2 (rotary ancilla dial) tilts and scales the ancilla-one amplitudes inversely by stiffness into a 2-to-1 amplitude ratio (0.5 vs. 0.125 raw probability weights) while diverting the leftover stiff-mode component into a dim ancilla-zero side beam; Stage 3 (post-selection filter gate) keeps only the aligned amber ancilla-one beam and renormalizes it into the clean inverted solution state (80 percent soft-mode weight glow, 20 percent stiff-mode weight glow) at right. Sharp CAD vector lighting, 60fps fluid animation, zero distorted text.
 
 ### Matching Voiceover Narration Script (8 seconds, ~27 words)
 > "HHL splits load into stiffness modes, tags eigenvalues in phase clocks, scales each weight by one over lambda, and post-selects to leave the inverted solution!"
 
 ### Exact Physics Note
-- **What this clip captures:** Three HHL steps ($\vert f\rangle \xrightarrow{\text{QPE}} \sum \beta_j\vert v_j\rangle\vert\lambda_j\rangle \xrightarrow{\text{RY}} \sum \beta_j\frac{C}{\lambda_j}\vert v_j\rangle\vert 1\rangle \to \vert u\rangle$) converting $50/50$ load into $90/10$ displacement amplitudes on Project 3's truss.
+- **What this clip captures:** Three HHL steps ($\vert f\rangle \xrightarrow{\text{QPE}} \sum \beta_j\vert v_j\rangle\vert\lambda_j\rangle \xrightarrow{\text{RY}} \sum \beta_j\frac{C}{\lambda_j}\vert v_j\rangle\vert 1\rangle \to \vert u\rangle$) transforming the $50\%/50\%$ load modal weights (equal $1/\sqrt{2}$ amplitudes in $\{\vert +\rangle, \vert -\rangle\}$) into $80\%/20\%$ displacement modal weights ($2{:}1$ amplitude ratio: $2/\sqrt{5}$ vs. $1/\sqrt{5}$ in the $\{\vert +\rangle, \vert -\rangle\}$ eigenbasis) on Project 3's truss. Note that $90\%/10\%$ applies only to the nodal Born probabilities $P(0), P(1)$ in the $\{\vert 0\rangle, \vert 1\rangle\}$ computational basis (nodal amplitudes $3/\sqrt{10}$ and $1/\sqrt{10}$), not to modal weights or amplitudes.
 - **Where the visual simplifies:** Hides multi-qubit controlled Hamiltonian simulation $e^{i\mathbf{K}t}$ Trotter steps required in real circuits.
 
 ---
@@ -38,5 +38,5 @@
 > "Beware the microscopic straw! HHL hides displacements inside amplitudes—reading every node kills the speedup, while stiff meshes choke success as condition number kappa grows!"
 
 ### Exact Physics Note
-- **What this clip captures:** End-to-end caveats (full-field readout destroys $O(\log N)$ advantage; $P_{\text{succ}}$ drops as $O(1/\kappa^2)$; QRAM required for generic $\mathbf{f}$).
+- **What this clip captures:** End-to-end caveats (full-field readout destroys $O(\log N)$ advantage; worst-case $P_{\text{succ}}$ drops as $O(1/\kappa^2)$; QRAM required for generic $\mathbf{f}$).
 - **Where the visual simplifies:** Metaphorical reservoir illustrates quantum amplitude encoding $|u\rangle \in \mathbb{C}^N$ qualitatively.

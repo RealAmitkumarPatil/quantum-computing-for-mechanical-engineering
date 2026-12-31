@@ -3,7 +3,7 @@
 **Course:** Quantum Physics & Computing for Mechanical Engineers  
 **Module:** 2 — Quantum Mechanics Core (Experiments, Spin-1/2, Schrödinger, 3D Atoms & Solids)  
 **Estimated Reading & Problem Time:** 75–90 minutes  
-**University Alignment:** MIT 8.04 & 8.05 (Adams / Zwiebach), Yale PHYS 201 (Shankar), Stanford EE 222 (Miller)  
+**University Alignment:** MIT 8.04 (Spring 2013, Lec. 19) & 8.05 (Adams / Zwiebach), Shankar (*Principles of Quantum Mechanics*, Ch. 12–13), Stanford EE 222/223 (Miller)  
 **Paired Interactive Lab:** `web/lesson_qm_05.html` (`Hydrogen Orbital & 2-Fermion Pauli Exclusion Lab`)
 
 ---
@@ -15,7 +15,7 @@ By the end of this lesson, you will be able to:
 2. Connect the **spherical harmonics** $Y_\ell^m(\theta, \phi)$ directly to spherical pressure-vessel and acoustic shell eigenmodes from structural vibrations, interpreting azimuthal nodes and spatial quantization cones.
 3. Solve the **Hydrogen radial Schrödinger equation** conceptually via the effective centrifugal potential $V_{\text{eff}}(r) = -\frac{e^2}{4\pi\epsilon_0 r} + \frac{\hbar^2\ell(\ell+1)}{2\mu r^2}$, extract Bohr energies $E_n = -13.6057\,\text{eV}/n^2$ and radial probability shells $P_{n,\ell}(r) = r^2\lvert R_{n\ell}(r)\rvert^2$, and recover spectral Balmer lines ($\lambda = 656.1\,\text{nm}$).
 4. Explain the **accidental $n^2$ spatial degeneracy** ($2n^2$ including spin) of the Coulomb potential and see why electron shell filling creates the periodic table of elements.
-5. Contrast **identical bosons** (symmetric $\Psi(x_1, x_2) = +\Psi(x_2, x_1)$) against **identical fermions** (antisymmetric Slater determinant $\Psi(x_1, x_2) = -\Psi(x_2, x_1)$), proving the **Pauli Exclusion Principle** and explaining why Fermi degeneracy pressure gives solid metals their bulk compressive stiffness.
+5. Contrast **identical bosons** (symmetric $\Psi(x_1, x_2) = +\Psi(x_2, x_1)$) against **identical fermions** (antisymmetric Slater determinant $\Psi(x_1, x_2) = -\Psi(x_2, x_1)$), proving the **Pauli Exclusion Principle** and explaining how Fermi degeneracy pressure supplies a major repulsive contribution to the bulk compressive stiffness of solid metals.
 
 ---
 
@@ -27,7 +27,7 @@ At the exact same time, remember a puzzle from classical electromagnetism: why d
 
 Quantum mechanics solves both mysteries together using two exact integer rules:
 1. **Confinement + Kinetic Curvature:** Pulling an electron tighter than the **Bohr radius** $a_0 \approx 0.529\,\text{Å}$ forces huge wavefunction curvature $\Delta p \sim \hbar / r$, raising kinetic energy $\propto 1/r^2$ faster than Coulomb attraction $\propto -1/r$ can pull it inward!
-2. **Pauli Antisymmetry Floor:** When two identical electrons try to occupy the exact same state, their total antisymmetric wavefunction **vanishes identically**, forcing additional electrons outward into higher shells ($n = 1 \to 2 \to 3$) and generating outward **Fermi degeneracy pressure** that stabilizes solid matter!
+2. **Pauli Antisymmetry Floor:** When two identical electrons try to occupy the exact same state, their total antisymmetric wavefunction **vanishes identically**, forcing additional electrons outward into higher shells ($n = 1 \to 2 \to 3$) and generating a large outward **Fermi degeneracy pressure** that helps resist collapse alongside electrostatic bonding!
 
 ### 0.1 Worked Example 1: Vector Length $\sqrt{\ell(\ell+1)}\,\hbar$ vs. Projection $m\hbar$
 
@@ -95,7 +95,7 @@ Plug $\hat{L}^2 \to \hbar^2\ell(\ell+1)$ and substitute $u(r) = r R(r)$ (using t
 
 $$-\frac{\hbar^2}{2\mu}\frac{d^2 u}{dr^2} + V_{\text{eff}}(r)\, u(r) = E\, u(r), \qquad V_{\text{eff}}(r) = -\frac{e^2}{4\pi\epsilon_0 r} + \frac{\hbar^2 \ell(\ell+1)}{2\mu r^2}$$
 
-Notice how clean the substitution $u(r) = r R(r)$ makes the math (**Yale PHYS 201 Shankar** emphasizes this): the 3D radial problem reduces to a **1D Schrödinger equation on $r \in [0, \infty)$** with boundary condition $u(0) = 0$ and an effective **centrifugal barrier** $\frac{\hbar^2\ell(\ell+1)}{2\mu r^2}$ that repels high-angular-momentum electrons away from the proton!
+Notice how clean the substitution $u(r) = r R(r)$ makes the math (Shankar's *Principles of Quantum Mechanics*, Ch. 13, emphasizes this): the 3D radial problem reduces to a **1D Schrödinger equation on $r \in [0, \infty)$** with boundary condition $u(0) = 0$ and an effective **centrifugal barrier** $\frac{\hbar^2\ell(\ell+1)}{2\mu r^2}$ that repels high-angular-momentum electrons away from the proton!
 
 Solving normalizable series solutions that decay at $r \to \infty$ (yielding Associated Laguerre polynomials) forces the **principal quantum number** $n \in \{1, 2, 3, \dots\}$ with $\ell \in \{0, 1, \dots, n-1\}$ and quantizes energy cleanly via $E_{\text{Ry}} = \frac{\hbar^2}{2\mu a_0^2}$:
 
@@ -143,7 +143,7 @@ Applying exchange **twice** returns every coordinate to its starting slot ($\hat
 
 $$\Psi_-(1, 2) = \frac{1}{\sqrt{2}}\big[\chi_a(1)\chi_b(2) - \chi_b(1)\chi_a(2)\big] = \frac{1}{\sqrt{2}}\det\begin{bmatrix} \chi_a(1) & \chi_b(1) \\ \chi_a(2) & \chi_b(2) \end{bmatrix}$$
 
-### 3.1 Worked Example 3 & 4: Why Solid Steel Resists Crushing (Pauli Floor = $2.5\times$!)
+### 3.1 Worked Examples 3 & 4: The Pauli Floor ($2.5\times$) and Metal Stiffness
 
 Look at what happens immediately if you try to put **two identical spin-aligned fermions** into the **exact same single-particle state** ($\chi_a = \chi_b$) or at the **exact same point** ($x_1 = x_2$ with identical spin):
 
@@ -157,11 +157,11 @@ Let us calculate a concrete numerical comparison (**Worked Example 4**): pack tw
 - **Because they are spin-aligned Fermions (antisymmetric spatial state $\frac{1}{\sqrt{2}}(\phi_1(x_1)\phi_2(x_2) - \phi_2(x_1)\phi_1(x_2))$):** The second electron is blocked from $n = 1$ and forced up to $n = 2$, raising total energy to:
   $$E_{\text{fermions}} = E_1 + E_2 = 1 E_0 + 4 E_0 = \mathbf{5 E_0}$$
 
-Just for 2 particles, Pauli exclusion **raises the minimum energy floor by $5 / 2 = \mathbf{2.5\times}$**! Now scale that exclusion staircase to $N$ conduction electrons in volume $V$ (number density $n_e = N/V$): pushing electrons up the **Fermi sea** gives kinetic energy density $U/V \propto n_e^{5/3}$, pressure $P_F \propto n_e^{5/3} \propto V^{-5/3}$, and by differentiating $-V\frac{\partial P_F}{\partial V} = \frac{5}{3}P_F$, an immense outward **Fermi degeneracy pressure & bulk modulus**:
+Just for 2 particles, Pauli exclusion **raises the minimum energy floor by $5 / 2 = \mathbf{2.5\times}$**! Now scale that exclusion staircase to $N$ conduction electrons in volume $V$ (number density $n_e = N/V$): pushing electrons up the **Fermi sea** gives free-electron kinetic energy density $U_{\text{kin}}/V \propto n_e^{5/3}$, a large repulsive kinetic pressure $P_F \propto n_e^{5/3} \propto V^{-5/3}$, and a free-electron bulk-modulus scale $B_{\text{FEG}} = -V\frac{\partial P_F}{\partial V} = \frac{5}{3}P_F$:
 
-$$P_F = -\frac{\partial E_{\text{tot}}}{\partial V} = \frac{(3\pi^2)^{2/3}\hbar^2}{5 m_e}\, n_e^{5/3}, \qquad B_F = -V\frac{\partial P_F}{\partial V} = \frac{5}{3}P_F \sim 10^{10}\text{–}10^{11}\,\text{Pa}$$
+$$P_F = -\frac{\partial E_{\text{kin}}}{\partial V} = \frac{(3\pi^2)^{2/3}\hbar^2}{5 m_e}\, n_e^{5/3}, \qquad B_{\text{FEG}} = -V\frac{\partial P_F}{\partial V} = \frac{5}{3}P_F \sim 10^{10}\text{–}10^{11}\,\text{Pa}$$
 
-Stop and appreciate that ME insight: **the bulk modulus $B \approx 160\,\text{GPa}$ of steel and $70\,\text{GPa}$ of aluminum is literally macroscopic quantum Pauli exclusion pressure!** Without antisymmetric fermions, all valence electrons would sink into $1s$ shells and ordinary solid engineering metals would collapse.
+Stop and keep the physics exact: **Pauli exclusion contributes a large repulsive kinetic pressure (roughly $5\text{–}140\,\text{GPa}$ across simple metals: $\sim 5.5\,\text{GPa}$ in Na, $\sim 38\,\text{GPa}$ in Cu, $\sim 135\,\text{GPa}$ in Al), balanced at equilibrium ($P = 0$) by electron-ion attraction and other bonding terms.** The measured bulk modulus $B = V\,\frac{d^2 E_{\text{tot}}}{dV^2}$ is therefore the curvature of the *total* energy—including exchange-correlation, ion-ion, and (in Fe/steel) $d$-band bonding—so free-electron $B_{\text{FEG}} = \frac{5}{3}P_F$ serves as an order-of-magnitude estimate only (missing measured values in both directions: Na $\sim 9.2$ vs. $6.3\,\text{GPa}$, Cu $\sim 64$ vs. $134\text{–}140\,\text{GPa}$, Al $\sim 226$ vs. $76\,\text{GPa}$). Still, without antisymmetric fermions, electrons would sink into $1s$ shells and ordinary solid matter could not sustain its observed density and stiffness.
 
 > **Important Note on Spin-Singlet vs. Spin-Triplet:** Two electrons CAN share the same spatial orbital (for example, both in $n=1$ of Helium or a chemical covalent bond) **only** if their spin part is the antisymmetric **spin singlet** $\lvert S\rangle = \frac{1}{\sqrt{2}}(\lvert\uparrow\downarrow\rangle - \lvert\downarrow\uparrow\rangle)$, leaving their spatial wavefunction symmetric under exchange!
 
@@ -175,7 +175,7 @@ Stop and appreciate that ME insight: **the bulk modulus $B \approx 160\,\text{GP
 | **Eigenvalues** | $\lvert\vec{L}\rvert = \sqrt{\ell(\ell+1)}\,\hbar$, $L_z = m\hbar$ | Spherical acoustic/pressure-vessel mode numbers $(\ell, m)$ |
 | **Hydrogen Spectrum** | $E_n = -13.6057\,\text{eV}/n^2$, $a_0 = 0.529\,\text{Å}$ | Quantized shells with $n^2$ spatial ($2n^2$ spin) degeneracy |
 | **Radial Shell Odds** | $P_{n,\ell}(r) = r^2\lvert R_{n\ell}(r)\rvert^2$ | Spherical shell probability weight (radial nodes $= n-\ell-1$) |
-| **Pauli Antisymmetry** | $\Psi_-(1,2) = -\Psi_-(2,1) \implies \Psi_-(x,x)=0$ | Forces Fermi energy staircase & bulk stiffness of metals |
+| **Pauli Antisymmetry** | $\Psi_-(1,2) = -\Psi_-(2,1) \implies \Psi_-(x,x)=0$ | Forces Fermi energy staircase; repulsive term in metal stiffness |
 
 | Common Misconception | Reality Check |
 | :--- | :--- |
@@ -224,6 +224,6 @@ Stop and appreciate that ME insight: **the bulk modulus $B \approx 160\,\text{GP
 <summary>Show Step-by-Step Solution</summary>
 
 1. **Three Bosons:** All three stack into $n=1$, yielding $E_{\text{bosons}} = 1^2 + 1^2 + 1^2 = \mathbf{3 E_0}$.
-2. **Three Spin-Aligned Fermions:** Pauli exclusion forces them into $n=1, 2, 3$, yielding $E_{\text{fermions}} = 1^2 + 2^2 + 3^2 = 1 + 4 + 9 = \mathbf{14 E_0}$ ($4.67\times$ higher!). Notice $E_{\text{fermions}} \propto N^3$ in 1D ($N^{5/3}$ density scaling in 3D), driving solid bulk stiffness.
+2. **Three Spin-Aligned Fermions:** Pauli exclusion forces them into $n=1, 2, 3$, yielding $E_{\text{fermions}} = 1^2 + 2^2 + 3^2 = 1 + 4 + 9 = \mathbf{14 E_0}$ ($4.67\times$ higher!). Notice $E_{\text{fermions}} \propto N^3$ in 1D ($N^{5/3}$ density scaling in 3D), supplying a major repulsive contribution to solid bulk stiffness.
 
 </details>

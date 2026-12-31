@@ -14,7 +14,7 @@ By the end of this lesson, you will be able to:
 1. Write the **Quantum Fourier Transform (QFT)** unitary transformation $\lvert j\rangle \mapsto \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1} e^{2\pi i j k / N}\lvert k\rangle$, trace its product representation and $O(n^2)$ circuit decomposition (`H` + controlled-$R_k$ rotations + bit-reversal `SWAP`s), and match it to exact machine precision against classical `np.fft.ifft`.
 2. State clearly **why QFT ($O(n^2)$ gates) does NOT speed up classical vibration FFTs ($O(n 2^n)$)**: classical vibration sensors need all $N = 2^n$ spectral peaks simultaneously, whereas QFT measurement collapses to 1 random frequency bin unless repeated $\Omega(2^n)$ shots!
 3. Build **Quantum Phase Estimation (QPE)** step by step using $m$ counting qubits, controlled modular powers $U^{2^j}$, and inverse $\text{QFT}^\dagger$, distinguishing exact **dyadic phase recovery** ($\phi = 3/8 \implies 100\%$) from non-dyadic **Dirichlet spectral leakage** ($\phi = 1/3 \implies 68.78\%$ peak bin).
-4. Explain how **Shor's Factoring Algorithm** converts integer factoring ($N = p q$) into **modular period finding** ($f(x) = a^x \bmod N$), extracts period $r$ from QPE + continued fractions, and assess realistic fault-tolerant RSA-2048 hardware costs (~20 million noisy physical qubits per Gidney–Ekerå).
+4. Explain how **Shor's Factoring Algorithm** converts integer factoring ($N = p q$) into **modular period finding** ($f(x) = a^x \bmod N$), extracts period $r$ from QPE + continued fractions, and assess realistic fault-tolerant RSA-2048 hardware costs (~20 million noisy physical qubits in ~8 hours per Gidney–Ekerå 2021; <1 million noisy physical qubits in <1 week per Gidney 2025).
 
 ---
 
@@ -100,7 +100,7 @@ Neighbor bin $k = 2$ ($\hat{\phi} = 0.250$, residual $\phi - 2/8 = 1/12$) captur
 
 $$m = t + \left\lceil \log_2\!\left(2 + \frac{1}{2\epsilon}\right)\right\rceil$$
 
-- High precision $\delta \ll 1$ pushes circuit depth linearly in $1/\delta$ (motivating Module 5 Lesson 5.3's **Quantum Singular Value Transformation, QSVT**, which achieves logarithmic $O(\log(1/\delta))$ precision!).
+- High precision $\delta \ll 1$ pushes circuit depth linearly in $1/\delta$ (QSVT in Module 5, Lesson 5.3 removes the QPE register and achieves error $\varepsilon$ in matrix functions such as inversion at polynomial degree $O(\kappa \log(\kappa/\varepsilon))$—logarithmic in $1/\varepsilon$, near-linear in $\kappa$; optimal $O(\kappa \log(1/\varepsilon))$ query cost is due to Costa et al., 2022, and naive AA on QSVT adds an extra $O(\kappa)$ factor—where $\varepsilon$ is matrix-function approximation error, distinct from the QPE failure probability above, whereas resolving an unknown eigenphase to additive precision $\delta$ still requires $\Omega(1/\delta)$ total $U$-evolution by the Heisenberg limit).
 
 ---
 
@@ -137,7 +137,7 @@ Walk through the classic textbook demonstration ($N = 15$, random base $a = 7$, 
 ### 3.2 Honest Cryptographic & Mechanical Reality Check
 
 Does Shor's algorithm factor RSA-2048 keys on today's NISQ hardware? **Nowhere close!**
-- **Record Hardware Runs vs. RSA-2048:** Even factoring $N = 21$ on physical qubits required pre-compiled shortcuts; full fault-tolerant RSA-2048 factoring (**Gidney & Ekerå, 2021**) requires roughly **~20 million noisy physical superconducting qubits** running for **~8 hours** using surface-code error correction (`10^-3` physical gate error).
+- **Record Hardware Runs vs. RSA-2048:** Even factoring $N = 21$ on physical qubits required pre-compiled shortcuts. Under standard superconducting surface-code assumptions ($10^{-3}$ physical gate error, $1\,\mu\text{s}$ cycle time, $10\,\mu\text{s}$ classical reaction time), general-purpose fault-tolerant RSA-2048 factoring (**Gidney & Ekerå, 2021**) requires roughly **~20 million noisy physical qubits** for **~8 hours** using $3n + 0.002n\log_2 n \approx 6{,}189$ logical qubits (for modulus bit length $n = 2048$, compared with ~4,098–4,099 logical qubits in older $2n+2 / 2n+3$ space-minimized circuits). Using the same hardware assumptions plus approximate residue arithmetic, yoked surface codes, and magic state cultivation, **Gidney (2025)** lowered this estimate to **under 1 million noisy physical qubits** running for **under 1 week**.
 - **Zero Impact on Finite Element Acceleration:** Shor's algorithm relies on special cyclic group structure ($\mathbb{Z}_N^\times$); mechanical engineering continuum PDEs ($\mathbf{K}\mathbf{u}=\mathbf{f}$ or Navier–Stokes) do not hide modular periods for Shor to exploit!
 
 ### 3.3 Iterative QPE (Single-Ancilla Kitaev Readout) & Eigenenergy Applications
@@ -167,7 +167,7 @@ Iterative QPE cuts qubit width drastically (saving $m - 1$ expensive error-corre
 | *"QFT makes general signal-processing vibration FFTs exponentially faster."* | False! Measuring QFT outputs 1 single random bin; loading $N$ samples + reading $N$ frequencies still takes $\Omega(N)$. |
 | *"QPE always returns the exact phase on a single shot."* | Only when $\phi = k/2^m$ is an exact dyadic fraction! Arbitrary $\phi$ exhibits Dirichlet spectral leakage unless extra precision ancillas are added. |
 | *"Shor's algorithm works for speeding up any optimization or FEA problem."* | Never! Shor exploits cyclic modular arithmetic order-finding—completely separate from structural mechanics. |
-| *"Today's 100-qubit chips can factor RSA-2048."* | False! Uncompiled fault-tolerant RSA-2048 estimates stand at ~20 million physical qubits for ~8 hours. |
+| *"Today's 100-qubit chips can factor RSA-2048."* | False! Compiled fault-tolerant RSA-2048 estimates ($10^{-3}$ gate error, $1\,\mu\text{s}$ cycle, $10\,\mu\text{s}$ reaction time) stand at ~20 million noisy physical qubits for ~8 hours (Gidney–Ekerå, 2021), reduced to <1 million noisy physical qubits in <1 week (Gidney, 2025). |
 
 ---
 

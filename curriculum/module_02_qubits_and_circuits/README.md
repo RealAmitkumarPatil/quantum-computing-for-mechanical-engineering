@@ -1,6 +1,6 @@
-# Module 2: Qubits, Gates & Circuits (Planned)
+# Module 3: Qubits, Gates & Circuits
 
-This module builds on Module 1 by introducing:
+This module builds on Modules 1 and 2 by introducing:
 - Single-qubit gates and Bloch sphere geometry (bridged to 3D Euler/Rodrigues rotations).
 - Multi-qubit tensor products, $2^n$ state-space scaling, and entanglement (Bell states).
 - NISQ hardware noise models ($T_1$ amplitude damping, $T_2$ dephasing) contrasted with viscous structural damping ($\zeta$).

@@ -9,27 +9,27 @@
       "type": "conceptual",
       "question": "In a classical D2Q9 Lattice Boltzmann Method (LBM) solver, which step is purely linear and which step introduces nonlinearity?",
       "options": [
-        "Both streaming and collision are unitary linear permutations.",
-        "Streaming simply permutes directional particle weights to neighbor cells (linear); BGK collision relaxes toward equilibrium containing (c_i . u)^2 (quadratic nonlinear).",
-        "Collision is linear and streaming squares velocities.",
-        "Neither step uses discrete lattice velocities."
+        "Both streaming and BGK collision are strictly linear unitary permutations once velocity moments rho and rho*u are summed at each lattice node.",
+        "BGK collision is a linear single-time relaxation independent of velocity, while streaming multiplies neighbor weights by (c_i . u)^2.",
+        "Streaming shifts directional weights f_i to neighbor cells (linear); BGK collision relaxes toward equilibrium containing (c_i . u)^2 (quadratic).",
+        "Streaming enforces a quadratic bounce-back rule across interior fluid cells, while BGK collision shifts particles along fixed vectors c_i."
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "LBM streaming just shifts particle weights along fixed discrete lattice vectors c_i (a linear permutation), whereas local Maxwell-Boltzmann collision contains u^2 quadratic velocity products.",
       "me_analogy": "Like convection in Navier-Stokes: moving grid stencils linearly is reversible, while quadratic momentum coupling (u . grad)u drives nonlinearity and turbulence."
     },
     {
       "id": "m03_l04_q02",
       "type": "conceptual",
-      "question": "Why can NO single unitary quantum gate directly execute f -> f^2 inside one quantum register?",
+      "question": "Why can no unitary quantum gate map every amplitude a_i of an arbitrary amplitude-encoded state sum_i a_i |i> to a_i^2?",
       "options": [
-        "Quantum mechanics is strictly linear: scaling input amplitude by 2 scales U(psi) by 2x, whereas quadratic convection scales by 2^2 = 4x.",
-        "Because unitary matrices only allow odd integers.",
-        "Because Hadamard gates cancel squared terms to 1.",
-        "Because LBM grids cannot be represented in 2D."
+        "Only Clifford gates are strictly linear on Hilbert spaces; non-Clifford T and rotation gates could implement a_i -> a_i^2 if arbitrary phase angles are available.",
+        "Unitary matrices cannot contain real negative entries, so they cannot square signed fluid amplitudes a_i without first shifting every velocity above zero classically.",
+        "Squaring amplitudes fails solely because fluid velocities can be negative, and a reversible global-phase shift could otherwise realize a_i -> a_i^2 for non-negative states.",
+        "Unitary gates are strictly linear (U(alpha|psi> + beta|phi>) = alpha*U|psi> + beta*U|phi>) and norm-preserving, whereas a_i -> a_i^2 is nonlinear and breaks unit norm."
       ],
-      "correct_index": 0,
-      "explanation": "Superposition and unitary evolution enforce U(c|psi>) = c U|psi>, making direct nonlinear squaring of amplitudes inside one isolated state impossible (closely tied to No-Cloning).",
+      "correct_index": 3,
+      "explanation": "Unitary evolution obeys U(alpha|psi> + beta|phi>) = alpha U|psi> + beta U|phi> and preserves norm, so amplitude-encoded squaring a_i -> a_i^2 is forbidden—following from the same linearity principle as No-Cloning. (By contrast, computational basis-state squaring |x>|0> -> |x>|x^2> is reversible and unitary.)",
       "me_analogy": "Just like linear spring superposition (double force -> double deflection), linear quantum operators cannot natively generate nonlinear amplitude multiplication."
     },
     {
@@ -37,12 +37,12 @@
       "type": "mathematical",
       "question": "For the scalar nonlinear damping-convection ODE du/dt = -u + R*u^2 with initial value u(0) = 0.5, how does Carleman truncation behave at R = 0.4 vs. R = 2.5?",
       "options": [
-        "Higher tensor powers u^k blow up at R = 0.4 and vanish at R = 2.5.",
-        "At R = 0.4 (R*u_0 = 0.2 < 1, weak laminar regime), powers u^k shrink quickly so low-order Carleman tracks accurately; at R = 2.5 (R*u_0 = 1.25 > 1), nonlinearity dominates and Carleman truncation error diverges.",
-        "Carleman linearization is exact at K = 1 for all R > 0.",
-        "Reynolds ratio R has zero impact on Carleman error."
+        "At R = 0.4 (R*u_0 = 0.20 < 1), powers u^k decay so low-order Carleman tracks accurately; at R = 2.5 (R*u_0 = 1.25 > 1), inertia dominates and truncation fails.",
+        "At R = 0.4 (R*u_0 = 0.20), truncation diverges because weak damping cannot stabilize u^k, while at R = 2.5 (R*u_0 = 1.25) rapid growth lets K = 2 converge.",
+        "Carleman truncation is exact at order K = 1 for all R > 0 whenever u(0) < 1, because dropping the u^2 term introduces only a constant phase offset.",
+        "The nonlinearity ratio R*u_0 cancels out of the truncated matrix A_K eigenvalues lambda_k = -k, so truncation error depends only on t and never on R."
       ],
-      "correct_index": 1,
+      "correct_index": 0,
       "explanation": "Carleman linearization converts polynomial nonlinearity into a truncated linear hierarchy y = [u, u^2, ..., u^K]^T. When R*u_0 < 1, decay dominates; when nonlinearity exceeds linear damping (high Re), truncation fails rapidly.",
       "me_analogy": "Like Stokes creeping flow (linear viscosity wins) versus turbulent boundary layers where convective inertia overwhelms viscous smoothing."
     },
@@ -51,12 +51,12 @@
       "type": "conceptual",
       "question": "Across Modules 1 to 3, what is the most honest engineering conclusion regarding today's CFD / FEA solvers versus near-term quantum computers?",
       "options": [
-        "Quantum chips already beat multi-GPU LBM on high-Reynolds aerospace CFD.",
-        "HHL prints 10-million-node FEA deflections in O(log N) total wall-clock time without bottlenecks.",
-        "Classical GPU CFD, preconditioned CG FEA, and MILP Branch-and-Bound dominate industrial engineering today, while quantum algorithms offer principled insight alongside real caveats (QRAM, kappa^2, shot noise, barren plateaus, Re limits).",
-        "Decoherence speeds up variational optimization."
+        "Near-term quantum processors already outperform multi-GPU LBM on high-Reynolds aerospace CFD by computing nonlinear BGK collisions natively in a single gate.",
+        "Classical GPU CFD, PCG FEA, and MILP lead engineering today, while quantum methods stay gated by QRAM, kappa^2, shot noise, barren plateaus, and Re limits.",
+        "HHL prints all 10 million nodal FEA stresses in O(log N) total wall-clock time because measurement reads every statevector amplitude from a single shot.",
+        "Hardware decoherence helps VQE and QAOA escape local minima quickly, giving noisy 50-qubit devices an exponential speedup over MILP and sparse Cholesky."
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "Honest mechanical engineering quantum literacy recognizes both genuine linear quantum primitives and the exact bottlenecks (readout, state prep, noise, nonlinearity) that make classical HPC superior for mainstream CFD/FEA today.",
       "me_analogy": "A capable engineer matches the right solver to the physics rather than forcing every nail through a single exotic tool."
     }

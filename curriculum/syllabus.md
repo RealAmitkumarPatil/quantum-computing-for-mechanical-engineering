@@ -4,7 +4,7 @@
 
 This self-paced, open-access course is built for **mechanical engineers** (undergraduates, graduate students, and practicing simulation engineers) who already understand classical linear algebra, structural dynamics, finite element analysis (FEA), and continuum mechanics—and want a rigorous, hype-free entry into quantum mechanics, core quantum algorithms, and quantum scientific computing.
 
-Benchmarked against **MIT (8.04, 8.05, 8.370/18.435)**, **Stanford (EE 222/223, CS 269Q)**, **UC Berkeley (CS 191, Math 275)**, **Caltech (Ph 219)**, **Yale (PHYS 201)**, and **TU Delft (QuTech)** (see [university_syllabus_benchmark.md](university_syllabus_benchmark.md)), every concept is anchored directly to a mechanical engineering counterpart and paired with exact numerical simulations in Python/NumPy/SciPy and Qiskit across **5 modules, 24 lessons, and 6 hands-on simulation projects**.
+Benchmarked against **MIT (8.04, 8.05, 8.370/18.435)**, **Stanford (EE 222/223, CS 269Q)**, **UC Berkeley (CS 191, Math 275)**, **Caltech (Ph 219)**, **Yale (PHYS 201, QM Lectures 19–25)**, and **TU Delft (MSc QIST4310/4320 & DelftX QuTech MOOCs)** (see [university_syllabus_benchmark.md](university_syllabus_benchmark.md)), every concept is anchored directly to a mechanical engineering counterpart and paired with exact numerical simulations in Python/NumPy/SciPy and Qiskit across **5 modules, 24 lessons, and 6 hands-on simulation projects**.
 
 ### Prerequisites
 - **Linear Algebra:** Vectors, matrices, inner products, eigenvalues/eigenvectors, symmetric matrices.
@@ -24,7 +24,7 @@ Benchmarked against **MIT (8.04, 8.05, 8.370/18.435)**, **Stanford (EE 222/223, 
 | Structural damping ratio $\zeta$ & thermal noise | Decoherence ($T_1$ amplitude damping, $T_2$ dephasing) & gate error | Destroys superposition and entanglement on microsecond timescales |
 | Lossless gear trains & optical/spectral FFT clocks | Reversible gates, Phase Kickback, Grover $O(\sqrt{N})$ reflection, QFT ($O(n^2)$) & QPE | QFT cannot emit all $2^n$ classical FFT spectrum bins in $O(\text{poly}(n))$ reads |
 | Symplectic / Strang operator splitting ($\mathbf{K}+\mathbf{M}$) | Lie–Trotter & Strang–Suzuki Hamiltonian simulation ($e^{-iHt}$) | Non-commuting $[H_A, H_B] \neq 0$ error shrinks quadratically in Strang step size |
-| Static FEA linear solve $\mathbf{K}\mathbf{u} = \mathbf{f}$ & Chebyshev preconditioners | HHL ($\kappa^2$) and LCU / Block Encoding + QSP / QSVT ($O(\kappa\log(1/\epsilon))$) | Output is quantum state $\lvert u\rangle$, not an explicit classical nodal displacement array |
+| Static FEA linear solve $\mathbf{K}\mathbf{u} = \mathbf{f}$ & Chebyshev polynomial spectral filtering | HHL ($\kappa^2/\epsilon$), QSVT (degree $O(\kappa\log(\kappa/\epsilon))$), & Costa et al. 2022 (optimal $O(\kappa\log(1/\epsilon))$) | Output is quantum state $\lvert u\rangle$, not an explicit classical nodal displacement array |
 | Minimum Total Potential Energy ($\min \Pi$) & discrete truss sizing | Variational Quantum Eigensolver (VQE) & QAOA | Barren plateaus, shot noise, and strong classical AMG/CG/MILP competition |
 | Classical Lattice Boltzmann CFD (lid-driven cavity) | Quantum Lattice Boltzmann Method (QLBM) | Nonlinear Navier–Stokes advection hits Carleman threshold $R u_0 < 1$ |
 

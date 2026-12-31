@@ -6,15 +6,14 @@ math: katex
 ---
 
 # Module 5, Lesson 5.3: LCU, Block Encoding & QSVT Matrix Inversion
-**UC Berkeley Math 275 (Lin Lin) · Caltech Ph 219 · MIT 8.370**
+**UC Berkeley Math 275 (Lin Lin) · Caltech ACM 221 / Gilyén et al. (STOC 2019) · MIT 8.370**
 *Embedding non-unitary FEA stiffness inside unitaries & Chebyshev inversion*
 
 ---
 
-## Slide 1: Going Beyond HHL's $O(\kappa^2 / \epsilon)$ Bottleneck
-- HHL uses QPE ($e^{i\mathbf{K}t}$ + $\text{QFT}^\dagger$) costing **$O(\kappa^2 / \epsilon)$** matrix calls
-- Tight engineering accuracy ($\epsilon = 10^{-4}$) blows up QPE controlled powers!
-- Can we invert $\mathbf{K}\mathbf{u} = \mathbf{f}$ **without QPE** in **$O(\kappa \log(1/\epsilon))$**?
+## Slide 1: Going Beyond HHL's $O(\kappa^2 / \epsilon)$ Baseline
+- HHL (2009) $O(\kappa^2/\epsilon)$ $\to$ Ambainis (2012) `VTAA` $O(\kappa\log^3\kappa)$ $\to$ Childs–Kothari–Somma (2017) **first $O(\kappa\,\text{polylog}(\kappa/\epsilon))$ without QPE!**
+- **QSVT (2019)** unified this framework (degree $O(\kappa \log(\kappa/\epsilon))$); Costa et al. (2022) hit optimal $O(\kappa\log(1/\epsilon))$ via discrete adiabatic filtering
 
 ---
 
@@ -40,10 +39,10 @@ math: katex
 
 ---
 
-## Slide 5: Subnormalization Penalty $\alpha$ & Success Probability
-- Ancilla success probability equals $\|(A/\alpha)|\psi\rangle\|^2$ (`0.2500` on truss $|+\rangle$)
-- Amplitude Amplification (AA) boosts $1/\alpha^2 \to 1/\alpha$ restarts
-- Dense unstructured decompositions inflate $\alpha$, eroding speedup!
+## Slide 5: Subnormalization Penalty $\alpha$ & Repetition Counts
+- Single-shot probability is $p = \|A|\psi\rangle\|^2 / \alpha^2$ (`0.2500` on truss $|+\rangle$, so ~4 trials)
+- Repeat-until-success takes $O(1/p) = O(\alpha^2 / \|A|\psi\rangle\|^2)$ trials; **AA** cuts coherent repetitions to $O(1/\sqrt{p}) = O(\alpha / \|A|\psi\rangle\|)$ (same $p$!)
+- Naive QSVT inversion adds an extra $O(\kappa)$ AA factor ($\implies O(\kappa^2\log(\kappa/\epsilon))$) unless `VTAA` or adiabatic filtering is used!
 
 ---
 
@@ -69,16 +68,16 @@ math: katex
 
 ---
 
-## Slide 9: Worked Example 3 — Query Complexity ($100{,}000\times$ Win at Stiff Meshes)
-- At $\kappa = 100$ and $\epsilon = 10^{-4}$:
-- **HHL ($O(\kappa^2/\epsilon)$):** $\sim \mathbf{10^8}$ relative matrix calls
-- **QSVT ($O(\kappa \ln(1/\epsilon))$):** $\sim \mathbf{921}$ relative calls (**$> 100{,}000\times$ lower!**)
+## Slide 9: Worked Example 3 — Leading Degree Scale ($\kappa = 100, \epsilon = 10^{-4}$)
+- **HHL baseline ($O(\kappa^2/\epsilon)$):** $\sim \mathbf{10^8}$ relative matrix calls
+- **QSVT leading degree ($\kappa \ln(1/\epsilon)$):** $\sim \mathbf{921}$ (note: omits $\log\kappa$, $\alpha$, and extra $O(\kappa)$ naive-AA factor without `VTAA`/adiabatic filtering!)
 
 ---
 
-## Slide 10: ME Bridge — Chebyshev FEA Preconditioning
-- Conjugate Gradient iteratively constructs optimal minimax polynomials $P_d(\mathbf{K}) \approx \mathbf{K}^{-1}$
-- QSVT lifts exact Chebyshev spectral filtering into coherent quantum amplitudes!
+## Slide 10: ME Bridge — Polynomial Filtering: CG vs. QSVT
+- QSVT shares CG's polynomial-filtering idea, **not** its degree or role: it is a **polynomial solver**, not a preconditioner
+- Bounding an odd polynomial on $[-1, 1]$ forces **$\Theta(\kappa)$** degree vs. SPD CG's **$O(\sqrt{\kappa}\log(1/\epsilon))$** (~46–50 matvecs vs. ~921 at $\kappa=100, \epsilon=10^{-4}$)
+- Quantum gain can come only from `polylog(N)` per-query cost with cheap state prep & scalar readout!
 
 ---
 

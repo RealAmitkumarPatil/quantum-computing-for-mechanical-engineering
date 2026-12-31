@@ -5,7 +5,7 @@
 **Estimated Reading & Problem Time:** 65–80 minutes  
 **Paired Interactive Lab & Project:** `web/lesson_08.html` & `projects/project_02_quantum_walk_heat_diffusion/`
 
-> **Pedagogy Anchor:** Connects classic 1D explicit finite-difference thermal diffusion ($r = \alpha\Delta t / \Delta x^2 \le 0.5$) side-by-side with **Discrete-Time Hadamard Quantum Walks** and **Continuous-Time Graph Quantum Walks ($e^{-iLt}$)**—proving algebraically and in Fourier space why coherent walks blast outward ballistically ($\sigma_{\text{QW}} \propto t$) instead of diffusively ($\sigma_{\text{heat}} \propto \sqrt{t}$), why $T_2$ decoherence collapses ballistic horns back to Gaussian bells, and why quantum walks speed up search ($O(\sqrt{N})$) rather than solving parabolic cooling PDEs!
+> **Pedagogy Anchor:** Connects classic 1D explicit finite-difference thermal diffusion ($r = \alpha\Delta t / \Delta x^2 \le 0.5$) side-by-side with **Discrete-Time Hadamard Quantum Walks** and **Continuous-Time Graph Quantum Walks ($e^{-iLt}$)**—proving algebraically and in Fourier space why coherent walks blast outward ballistically ($\sigma_{\text{QW}} \propto t$) instead of diffusively ($\sigma_{\text{heat}} \propto \sqrt{t}$), why $T_2$ decoherence collapses ballistic horns back to Gaussian bells, and why quantum walks speed up graph search and oracle tasks rather than solving parabolic cooling PDEs!
 
 ---
 
@@ -16,7 +16,7 @@ By the end of this lesson, you will be able to:
 2. Trace a 1D discrete-time **Hadamard quantum walk** step by step through $t = 1, 2, 3, 4$ steps using symmetric initial coin $\frac{1}{\sqrt{2}}(\lvert 0\rangle + i\lvert 1\rangle)$ and verify constructive vs. destructive interference amplitudes.
 3. Derive Fourier-space dispersion $\sin\omega_\pm(k) = \frac{1}{\sqrt{2}}\sin k$ of the Hadamard walk, proving exact ballistic group-velocity caustics at $\pm \frac{1}{\sqrt{2}}$ ($0.707\,c$)!
 4. Contrast **Continuous-Time Quantum Walks ($e^{-iLt}$)** vs. **Graph Heat Diffusion ($e^{-\alpha L t}$)** and prove why $T_2$ dephasing restores classical $\sqrt{t}$ Gaussian spreading.
-5. State honestly why unitary quantum walks target **$O(\sqrt{N})$ spatial search / Grover amplification** and do **NOT** replace classical parabolic heat-conduction solvers.
+5. State honestly why unitary quantum walks target **spatial search, element distinctness, triangle finding, and glued-trees oracle problems** rather than replacing classical parabolic heat-conduction solvers.
 
 ---
 
@@ -54,7 +54,7 @@ Notice total state norm stays strictly $\sum_{x} \bigl(\lvert\psi_0(x)\rvert^2 +
 
 ### 1.1 Worked Example 1 — First 4 Steps with Symmetric Coin $\lvert\psi_0\rangle = \lvert 0\rangle \otimes \frac{1}{\sqrt{2}}(\lvert 0\rangle + i\lvert 1\rangle)$
 
-Why start with complex phase $+i$ on $\lvert 1\rangle$? Because $H$ has real entries ($H\lvert 0\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle + \lvert 1\rangle)$, $H\lvert 1\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle - \lvert 1\rangle)$): starting in pure real $\lvert 0\rangle$ creates asymmetric constructive boost on $+x$ vs. destructive cancellation on $-x$! Using orthogonal $\frac{1}{\sqrt{2}}(\lvert 0\rangle + i\lvert 1\rangle)$ keeps left/right probabilities **$100\%$ mirror-symmetric** $P(-x) = P(+x)$! Trace $t = 1 \to 4$:
+Why start with complex phase $+i$ on $\lvert 1\rangle$? Because $H$ has real entries ($H\lvert 0\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle + \lvert 1\rangle)$, $H\lvert 1\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle - \lvert 1\rangle)$): starting in pure real $\lvert 0\rangle$ creates asymmetric constructive boost on $+x$ vs. destructive cancellation on $-x$! Using $\frac{1}{\sqrt{2}}(\lvert 0\rangle + i\lvert 1\rangle)$ (the $+1$ eigenstate of $Y = \begin{bmatrix}0 & -i\\ i & 0\end{bmatrix}$) keeps left/right probabilities **$100\%$ mirror-symmetric** $P(-x) = P(+x)$ at every step $t$: with position reflection $R\lvert x\rangle = \lvert -x\rangle$, we have $(R\otimes Y)U_{\text{step}}(R\otimes Y) = -U_{\text{step}}$ (since $YHY = -H$ and $(R\otimes Y)S_{\text{shift}}(R\otimes Y) = S_{\text{shift}}$), so $(R\otimes Y)\lvert\psi_t\rangle = (-1)^t\lvert\psi_t\rangle$ (equivalently, because $U_{\text{step}}$ is real, the real $\lvert 0,0\rangle$ and imaginary $\lvert 0,1\rangle$ parts evolve independently into mirror-image distributions $P_{\lvert 1\rangle}(-x,t) = P_{\lvert 0\rangle}(x,t)$). Trace $t = 1 \to 4$:
 
 1. **Step $t = 1$:** $H\frac{\lvert 0\rangle + i\lvert 1\rangle}{\sqrt{2}} = \frac{1+i}{2}\lvert 0\rangle + \frac{1-i}{2}\lvert 1\rangle \xrightarrow{S_{\text{shift}}} \frac{1+i}{2}\lvert +1, 0\rangle + \frac{1-i}{2}\lvert -1, 1\rangle$.
    - Probabilities: $P(+1) = \left\lvert\frac{1+i}{2}\right\rvert^2 = \mathbf{50\%}$, $P(-1) = \mathbf{50\%}$ ($\sigma_1 = 1.00$).
@@ -118,13 +118,18 @@ Now turn on phase-scrambling environment noise ($T_2$ dephasing with per-step co
 
 ---
 
-## 3. Physics Integrity Check: Quantum Walks Target Search ($O(\sqrt{N})$), NOT Heat PDEs!
+## 3. Physics Integrity Check: Quantum Walks Target Specific Graph Problems, NOT Heat PDEs!
 
 - **Never Confuse Parabolic Dissipation with Unitary Waves:** Classical heat conduction ($\partial_t T = \alpha\nabla^2 T$) is irreversible, non-unitary ($e^{-\alpha L t}$ shrinks high-frequency modes to zero!), and approaches steady state. Any unitary circuit ($U^\dagger U = I$) preserves $\sum \lvert\psi_j\rvert^2 = 1$ forever and **cannot** naturally dissipate toward thermal equilibrium without coupling ancilla bath sinks!
-- **Real Algorithmic Role (Grover & Spatial Search):** Quantum walks achieve genuine quadratic **$O(\sqrt{N})$ speedup** over classical $O(N)$ search on marked spatial graphs, glued trees, and triangle/element-distinctness queries (mirroring Grover amplitude amplification)—while standard industrial heat-conduction finite-difference/FEM meshes remain overwhelmingly faster and simpler on classical CPUs/GPUs!
+- **Real Algorithmic Roles (Distinct Query-Complexity Bounds):** Quantum walks yield different speedups depending on the problem rather than a single universal $O(\sqrt{N})$ law:
+  - **Spatial Search on $d$-Dimensional Lattices:** $O(\sqrt{N})$ for $d > 4$ and $O(\sqrt{N}\,\text{polylog}\,N)$ at $d = 4$ in continuous-time walks (Childs–Goldstone, `quant-ph/0306054`), and $O(\sqrt{N})$ for $d > 2$ and $O(\sqrt{N}\log N)$ at $d = 2$ for Dirac/discrete-time walks (Childs–Goldstone, `quant-ph/0405120`; improved to $O(\sqrt{N\log N})$ with an ancilla by Tulsi 2008).
+  - **Element Distinctness:** $\Theta(N^{2/3})$ quantum queries vs. $\Theta(N)$ classical (Ambainis, `quant-ph/0311001`).
+  - **Triangle Finding ($n$-vertex adjacency matrix):** $\tilde{O}(n^{5/4})$ quantum queries (Le Gall 2014, improving $\tilde{O}(n^{1.3})$ of Magniez–Santha–Szegedy) vs. $\Theta(n^2)$ classical.
+  - **Glued Trees:** Exponential oracle separation—$\text{poly}(n)$ quantum queries vs. $\Omega(2^{n/6})$ classical (Childs–Cleve–Deotto–Farhi–Gutmann–Spielman, `quant-ph/0209131`).
+  Meanwhile, standard industrial heat-conduction finite-difference/FEM meshes remain overwhelmingly faster and simpler on classical CPUs/GPUs!
 
 > **Worked Example 3 — Spatial Search Step Count ($N = 1{,}000{,}000$ Marked Node Query vs. Heat Solver):**
-> Finding one faulty finite-element node inside an unstructured $N = 10^6$-node graph classically averages $N/2 = 500{,}000$ queries. A unitary marked-node quantum walk (or Grover diffusion operator $\approx \frac{\pi}{4}\sqrt{N}$) isolates the marked node in $\frac{\pi}{4}\sqrt{10^6} \approx \mathbf{785}$ coherent oracle queries—provided every step preserves coherence across $1000\times$ gate layers ($T_2$ + low $\epsilon_2$!), whereas solving steady-state conduction across all $10^6$ temperatures still requires outputting $10^6$ floats (blocked by Module 1's $O(1/\epsilon^2)$ No-Cloning sampling ceiling!).
+> Finding one faulty finite-element node inside an unstructured $N = 10^6$-node graph (e.g., all-to-all / well-connected limit) classically averages $N/2 = 500{,}000$ queries. A unitary marked-node quantum walk (or Grover diffusion operator $\approx \frac{\pi}{4}\sqrt{N}$) isolates the marked node in $\frac{\pi}{4}\sqrt{10^6} \approx \mathbf{785}$ coherent oracle queries—provided every step preserves coherence across $1000\times$ gate layers ($T_2$ + low $\epsilon_2$!), whereas solving steady-state conduction across all $10^6$ temperatures still requires outputting $10^6$ floats (blocked by Module 1's $O(1/\epsilon^2)$ No-Cloning sampling ceiling!).
 
 ---
 
@@ -145,7 +150,7 @@ Now turn on phase-scrambling environment noise ($T_2$ dephasing with per-step co
 
 | Misconception | Why It Fails | Correct Quantum Principle |
 | :--- | :--- | :--- |
-| *"Because quantum walks spread linearly ($\sigma \propto t$), they solve heat conduction exponentially faster than FEA."* | Heat diffusion is dissipative ($e^{-\alpha Lt}$), whereas quantum walks are strictly unitary ($e^{-iLt}$) and also give quadratic ($t$ vs $\sqrt{t}$), not exponential, spreading! | Quantum walks provide $O(\sqrt{N})$ speedups for **marked-node graph search**, not replacing dissipative Fourier cooling PDEs. |
+| *"Because quantum walks spread linearly ($\sigma \propto t$), they solve heat conduction exponentially faster than FEA."* | Heat diffusion is dissipative ($e^{-\alpha Lt}$), whereas quantum walks are strictly unitary ($e^{-iLt}$) and spread linearly in $t$ rather than as $\sqrt{t}$ (width ratio grows as $\sqrt{t}$, giving quadratic scaling in variance $\sigma^2$ and time to reach distance $L$: $L$ vs $L^2$), not exponentially! | Quantum walks provide $O(\sqrt{N})$ speedups for **marked-node spatial search on well-connected graphs or lattices with $d > 2$ (discrete/Dirac) or $d > 4$ (continuous-time)** (plus $\Theta(N^{2/3})$ element distinctness and exponential glued-trees oracle speedups), not replacing dissipative Fourier cooling PDEs. |
 | *"Starting a Hadamard walk in $\lvert 0\rangle$ always spreads symmetrically Left and Right."* | $H\lvert 0\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle + \lvert 1\rangle)$, $H\lvert 1\rangle = \frac{1}{\sqrt{2}}(\lvert 0\rangle - \lvert 1\rangle)$ assigns $+1$ right vs $-1$ left signs, skewing constructive interference rightward! | Mirror symmetry $P(-x) = P(+x)$ requires complex symmetric coin $\frac{1}{\sqrt{2}}(\lvert 0\rangle + i\lvert 1\rangle)$ (or balanced $Y$-coin). |
 | *"You can inspect which direction the quantum walker moved at step 10 and still get ballistic $\sigma \propto t$."* | Measuring coin position collapses path interference, destroying $\psi_{\text{left}} \leftrightarrow \psi_{\text{right}}$ cancellation! | Repeated coin measurement reduces the quantum walk literally to a classical diffusive $\sqrt{t}$ walk. |
 | *"Explicit heat FD works identically cleanly at CFL $r = 0.75$."* | Negative center weight $1 - 2(0.75) = -0.5$ explodes alternating positive/negative spikes! | Explicit 1D FD stability strictly requires $r = \frac{\alpha\Delta t}{\Delta x^2} \le 0.5$. |
@@ -244,7 +249,7 @@ Take the simplest 2-node connected thermal bar ($L = \begin{bmatrix} +1 & -1 \\ 
 
 ---
 
-## 7. Summary & Bridge Forward to Module 4 (ME Quantum Algorithms: HHL, VQE, QAOA & QLBM)
+## 7. Summary & Bridge Forward to Modules 4–5 (Core & ME Quantum Algorithms)
 - **Diffusive vs. Ballistic Spreading:** Classical random walks & explicit heat FD ($r \le 0.5$) grow diffusively ($\sigma \propto \sqrt{t}$); unitary Hadamard walks interfere constructively along $\pm 0.707$ Fourier caustics ($\sigma \propto t$) until $T_2$ dephasing restores diffusion.
-- **Physics Guardrail:** Coherent quantum walks drive quadratic search speedups ($O(\sqrt{N})$), not free parabolic heat PDE acceleration.
-- **Verify Live & Module 4 Ahead:** Explore the live Hadamard vs. Heat Diffusion `<canvas>` in `web/lesson_08.html` and run `projects/project_02_quantum_walk_heat_diffusion/`, then advance to **Module 4 (`lesson_09.html`) — Mechanical Engineering Quantum Algorithms: HHL ($Ku = f$), VQE, QAOA Truss Optimization & Quantum LBM CFD**!
+- **Physics Guardrail:** Coherent quantum walks drive distinct graph-algorithm speedups ($O(\sqrt{N})$ spatial search for $d > 2$ discrete/Dirac, $d > 4$ continuous-time, or well-connected graphs; $\Theta(N^{2/3})$ element distinctness; exponential glued trees), not free parabolic heat PDE acceleration.
+- **Verify Live & Modules 4–5 Ahead:** Explore the live Hadamard vs. Heat Diffusion `<canvas>` in `web/lesson_08.html` and run `projects/project_02_quantum_walk_heat_diffusion/`, then advance to **Module 4 (`lesson_algo_01.html`)** for Grover, QFT/QPE, Shor, and BB84, followed by **Module 5 (`lesson_sci_01.html`, `lesson_09.html`, `lesson_sci_02.html`, `lesson_10.html`–`lesson_12.html`) — Mechanical Engineering Quantum Algorithms: Trotter–Suzuki, HHL ($Ku = f$), QSVT, VQE, QAOA Truss Optimization & Quantum LBM CFD**!

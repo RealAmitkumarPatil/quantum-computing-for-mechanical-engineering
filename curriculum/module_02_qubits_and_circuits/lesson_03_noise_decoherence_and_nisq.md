@@ -105,7 +105,7 @@ And notice that even with zero magnetic flux noise ($T_\phi \to \infty$), amplit
 
 ## 3. NISQ Circuit Depth Limits & Quantum Error Correction (QEC) Overhead
 
-Before celebrating any quantum algorithm in Module 4, compute a strict hardware budget! Besides passive $T_1/T_2$ idling decay, every physical gate carries pulse infidelity—and 2-qubit entangling gates ($\text{CNOT}, \text{CZ}$) dominate error rates by $5\text{--}10\times$ ($\epsilon_2 \approx 0.002\text{--}0.01$, i.e., $99.0\%\text{--}99.8\%$ fidelity!).
+Before celebrating any quantum algorithm in Modules 4–5, compute a strict hardware budget! Besides passive $T_1/T_2$ idling decay, every physical gate carries pulse infidelity—and 2-qubit entangling gates ($\text{CNOT}, \text{CZ}$) dominate error rates by $5\text{--}10\times$ ($\epsilon_2 \approx 0.002\text{--}0.01$, i.e., $99.0\%\text{--}99.8\%$ fidelity!).
 
 If a circuit executes $N_{\text{2Q}}$ two-qubit layers sequentially over total runtime $t_{\text{circ}}$ before measurement, independent survival fidelity decays exponentially:
 
@@ -136,9 +136,9 @@ How does QEC work without cloning or collapsing $\alpha, \beta$? **Encode via CN
 >
 > **Look at the magic:** Measuring $(S_1, S_2) = (-1, +1)$ detects *which qubit flipped* while learning **ZERO** information about $\alpha$ and $\beta$, preserving coherent superposition untouched!
 
-Because real hardware suffers BOTH bit flips ($X$) AND phase flips ($Z$), practical fault-tolerant chips scale to **distance-$d$ Surface Codes** (like Shor's 9-qubit generalization tiled in 2D arrays):
+Because real hardware suffers BOTH bit flips ($X$) AND phase flips ($Z$), practical fault-tolerant chips scale to **distance-$d$ Surface Codes** (planar descendants of Kitaev's toric code, protecting against both $X$ and $Z$ errors using local stabilizer checks on a 2D lattice; distinct from Shor's 9-qubit code, the first concatenated code handling both bit- and phase-flip errors):
 - **Threshold Condition:** Error suppression kicks in ONLY once physical 2-qubit errors fall cleanly below $\epsilon_{\text{thresh}} \approx 0.5\text{--}1.0\%$ (Google's Willow 2024 milestone demonstrated below-threshold exponential error suppression!).
-- **Honest Overhead:** Protecting $1$ logical qubit to $\sim 10^{-10}$ logical error per cycle typically consumes **$\sim 2 d^2$ data + ancilla qubits ($100$ to $1{,}000+$ physical qubits per logical qubit!)**, PLUS massive classical FPGA decoders solving syndrome matching in real time ($< 1\,\mu\text{s}$ per round) and $T$-gate magic-state distillation factories!
+- **Honest Overhead:** Scaling code distance $d$ to push near-threshold physical errors down to $\sim 10^{-10}$ logical error per cycle typically consumes **$2d^2 - 1$ data + ancilla qubits per rotated patch ($100$ to $1{,}000+$ physical qubits per logical qubit, or higher very near threshold)**, PLUS routing, massive classical FPGA decoders solving syndrome matching in real time ($< 1\,\mu\text{s}$ per round), and $T$-gate magic-state distillation factories!
 
 <!-- FLOW_VISUAL: NISQ Circuit Depth Decay vs QEC Overhead | Duration: 9s | Conceptual visualization contrasting raw NISQ circuit fidelity exponentially decaying with depth D against a fault-tolerant surface-code patch bundling hundreds of physical qubits into one protected logical qubit -->
 

@@ -11,10 +11,10 @@
       "options": [
         "0.0% (undetectable unless Eve guesses Bob's bit)",
         "50.0% (half of all sifted bits flip)",
-        "12.5% (one-eighth error rate)",
-        "25.0% (0.25 * p_Eve)"
+        "25.0% (0.25 * p_Eve)",
+        "12.5% (one-eighth error rate)"
       ],
-      "correct_index": 3,
+      "correct_index": 2,
       "explanation": "With probability 1/2 Eve picks the right basis (0 error); with probability 1/2 she picks the wrong basis and projects Bob into an incompatible basis, causing a 50% bit flip: (1/2)*(0) + (1/2)*(1/2) = 1/4 = 25.0%.",
       "me_analogy": "Like an unauthorized technician inspecting a tamper-evident torque seal with the wrong wrench 50% of the time—re-torquing leaves random misalignment detectable upon audit."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "If Eve intercepts p_Eve = 60% of photons on a noiseless BB84 optical channel, what sifted QBER is expected, and does it cross the 11% Shor-Preskill security abort bound?",
       "options": [
-        "6.0% QBER — safely below 11% so the key is kept without warning",
-        "15.0% QBER — yes, exceeds 11% and triggers immediate protocol abort",
-        "60.0% QBER — every intercepted bit flips",
-        "10.0% QBER — just below the abort threshold"
+        "15.0% QBER — yes, exceeds 11% and triggers protocol abort",
+        "6.0% QBER — safely below 11%, so the sifted key is kept",
+        "60.0% QBER — every intercepted pulse flips on measurement",
+        "10.0% QBER — just below 11%, allowed after error correction"
       ],
-      "correct_index": 1,
+      "correct_index": 0,
       "explanation": "QBER = 0.25 * p_Eve = 0.25 * 0.60 = 0.150 (15.0%). Because 15.0% > 11.0%, Alice and Bob reject the compromised channel immediately.",
       "me_analogy": "A 15% structural tolerance deviation easily crosses the 11% safety tripwire for emergency shutdown."
     },
@@ -37,12 +37,12 @@
       "type": "mathematical",
       "question": "A superconducting transmon qubit has transition frequency f_01 = 5.0 GHz (equivalent temperature T_q = h*f_01/k_B = 240 mK). Approximately what Boltzmann excited-to-ground ratio P_1/P_0 = exp(-h*f_01/(k_B*T)) survives at dilution refrigerator stage T = 15 mK vs. liquid Helium T = 4.2 K?",
       "options": [
-        "~10^-3 at 15 mK vs. ~10^-5 at 4.2 K",
-        "~0.50 at 15 mK vs. ~0.01 at 4.2 K",
-        "~1.1 x 10^-7 at 15 mK (99.99999% ground state) vs. P_1/P_0 ~ 94.4% (P_1 ~ 48.6%, near 50/50 mixed) at 4.2 K",
-        "0.000 at 4.2 K because Helium already freezes microwave photons"
+        "~1.2 x 10^-3 at 15 mK vs. ~4.5 x 10^-1 (P_1 ~ 31%) at 4.2 K because k_B*T scales linearly",
+        "~5.0 x 10^-1 at 15 mK vs. ~1.1 x 10^-2 (P_1 ~ 1.1%) at 4.2 K from reversed Boltzmann scaling",
+        "~0.0 at 15 mK vs. ~2.3 x 10^-4 (P_1 ~ 0.02%) at 4.2 K since Helium freezes 5 GHz photons",
+        "~1.1 x 10^-7 at 15 mK (99.99999% |0>) vs. ~94.4% (P_1 ~ 48.6%) at 4.2 K"
       ],
-      "correct_index": 2,
+      "correct_index": 3,
       "explanation": "At 15 mK, h*f_01/(k_B*T) = 240/15 = 16.0, giving P_1/P_0 = exp(-16) = 1.125 x 10^-7! At 4.2 K, 0.240/4.2 = 0.057, giving Boltzmann ratio P_1/P_0 = exp(-0.057) = 94.4% (meaning P_1 ~ 48.6% excited, near 50/50 thermal scrambling).",
       "me_analogy": "Just like cooling a sensitive cryogenic sensor well below its resonant thermal activation threshold so ambient k_B*T noise cannot trigger false counts."
     },
@@ -51,13 +51,13 @@
       "type": "conceptual",
       "question": "Comparing Superconducting Transmons and Trapped Ions for variational/QEC workloads, which systems-engineering trade-off is accurate?",
       "options": [
-        "Transmons execute gates ~1,000x faster (ns) under millikelvin coax heat-load limits, while Trapped Ions offer longer T2/t_gate ratios and all-to-all connectivity at slower microsecond gate speeds",
-        "Trapped Ions require 15 mK dilution refrigerators while Transmons run at room temperature",
-        "Transmons achieve 10-second T2 coherence times with zero two-qubit gate errors",
-        "Both platforms have identical gate speeds and wiring footprints"
+        "Trapped Ions require 15 mK dilution fridges with 100 ns microwave gates, while Transmons run at room temperature in UHV Paul traps",
+        "Transmons run ns gates (~100-10,000x faster) under 15 mK heat limits; Ions get higher typical T2/t_2Q and all-to-all us links",
+        "Transmons hit 10 s T2 coherence with all-to-all wiring and zero 2Q errors, while Trapped Ions are limited to 150 us T2 in silicon",
+        "Both platforms share identical ~1 us gate speeds, 10 mK cryostat footprints, and planar nearest-neighbor 2D coupling connectivity"
       ],
-      "correct_index": 0,
-      "explanation": "Superconducting transmons run fast ns microwave pulses limited by 15 mK dilution cryostat cooling budgets (~uW scale), whereas UHV RF trapped ions achieve 0.1-10 s coherence and ~20,000+ ops/T2 with slower us laser gates.",
+      "correct_index": 1,
+      "explanation": "Superconducting transmons run fast ns microwave pulses (20-100 ns, ~100-10,000x faster than 10-200 us ion gates) limited by 15 mK dilution cryostat cooling budgets (~uW scale), whereas UHV RF trapped ions achieve 0.1-10 s coherence (T2/t_2Q = 500-10^6, e.g., ~20,000 at 2 s / 100 us) with slower us laser gates.",
       "me_analogy": "Like comparing a high-RPM turbine rotor (fast throughput, tight thermal management) against a precision low-drift inertial reference pendulum (high Q-factor, slower cycle time)."
     },
     {
@@ -65,12 +65,12 @@
       "type": "conceptual",
       "question": "Why are classical NIST Post-Quantum Cryptography (PQC) lattice standards still deployed across global internet TLS networks instead of replacing all fiber cables with BB84 QKD?",
       "options": [
-        "Because QKD violates Shannon's No-Cloning theorem",
-        "Because BB84 is broken by Grover's search algorithm",
-        "Because PQC relies on sending un-cloned single photons over copper Ethernet",
-        "BB84 suffers exponential optical fiber attenuation (~0.2 dB/km, limiting spans to ~100-150 km without trusted repeaters) and dedicated hardware costs, whereas PQC runs purely in software"
+        "QKD violates the No-Cloning theorem whenever Alice broadcasts bases over an authenticated classical Ethernet channel during sifting",
+        "BB84 is broken exponentially by Grover's search algorithm, whereas NIST lattice PQC achieves unconditional physics-backed security",
+        "BB84 faces ~0.2 dB/km fiber loss (~100-150 km unrepeatered) and hardware cost; PQC runs purely in software",
+        "PQC relies on transmitting single photons over legacy copper Ethernet cables, avoiding the optical attenuation limits of QKD fiber"
       ],
-      "correct_index": 3,
+      "correct_index": 2,
       "explanation": "Lattice-based PQC deploys instantaneously via software updates worldwide at near-zero cost, whereas optical fiber loss restricts unrepeatered BB84 links to ~100-150 km metropolitan distances.",
       "me_analogy": "Software cryptographic upgrades work like rolling out a firmware filter globally overnight, whereas QKD requires laying specialized tamper-monitored optical instrumentation hardware."
     }

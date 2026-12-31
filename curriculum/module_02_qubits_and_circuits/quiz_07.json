@@ -9,12 +9,12 @@
       "type": "conceptual",
       "question": "Both |+> = (|0> + |1>)/sqrt(2) and a noisy 50/50 mixture rho_mix = diag(0.5, 0.5) yield P(0)=50% and P(1)=50% in Z. How does the density matrix distinguish them?",
       "options": [
-        "They cannot be distinguished by any measurement or matrix entry.",
-        "Pure |+> has off-diagonal coherences rho_01 = rho_10 = 0.5 and purity Tr(rho^2) = 1.00 (giving 100% |+>), whereas rho_mix has zero off-diagonals and minimal purity Tr(rho^2) = 0.50 (giving 50/50 in every basis).",
-        "rho_mix has Tr(rho^2) = 2.00 while |+> has Tr(rho^2) = 0.50.",
-        "Only |+> has diagonal entries summing to 1."
+        "They cannot be told apart in any basis because identical Z-basis populations always force identical X-basis and Y-basis probabilities and the same purity Tr(rho^2) = 0.50.",
+        "rho_mix carries larger off-diagonal entries rho_01 = rho_10 = 0.5 with purity Tr(rho^2) = 2.00, while pure |+> is diagonal with reduced purity Tr(rho^2) = 0.50 in every basis.",
+        "Pure |+> keeps off-diagonal coherences rho_01 = rho_10 = 0.5 with Tr(rho^2) = 1.00 (100% |+>), while rho_mix has zero off-diagonals and Tr(rho^2) = 0.50 (50/50 in all bases).",
+        "Both states share zero off-diagonal coherences and Tr(rho^2) = 0.50, and differ only because pure |+> violates the unit-trace condition rho_00 + rho_11 = 1 after noise is added."
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "Off-diagonal elements encode relative quantum phase coherence. For pure |+>, Tr(rho^2) = 1.00 and <X> = +1; for the incoherent mixture diag(0.5, 0.5), off-diagonals vanish, Tr(rho^2) = 0.25 + 0.25 = 0.50, and <X> = <Y> = <Z> = 0.",
       "me_analogy": "Like comparing a coherent standing vibration wave against uncorrelated thermal white noise carrying the same total RMS energy—only the coherent mode interferes constructively when rotated."
     },
@@ -23,12 +23,12 @@
       "type": "mathematical",
       "question": "A superposition |+> undergoes pure dephasing until its off-diagonal coherence factor drops to lambda = 0.40, yielding rho = [[0.5, 0.2], [0.2, 0.5]]. What is its purity Tr(rho^2) and X expectation <X>?",
       "options": [
-        "Tr(rho^2) = 1.00 and <X> = 1.00",
-        "Tr(rho^2) = 0.50 and <X> = 0.00",
-        "Tr(rho^2) = 0.58 and <X> = 0.40 (giving P(+) = 70%, P(-) = 30%)",
-        "Tr(rho^2) = 0.29 and <X> = 0.20"
+        "Tr(rho^2) = 0.58 and <X> = 0.40 (so P(+) = 70%, P(-) = 30%)",
+        "Tr(rho^2) = 1.00 and <X> = 1.00 (so P(+) = 100%, P(-) = 0%)",
+        "Tr(rho^2) = 0.50 and <X> = 0.00 (so P(+) = 50%, P(-) = 50%)",
+        "Tr(rho^2) = 0.29 and <X> = 0.20 (so P(+) = 60%, P(-) = 40%)"
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "The top-left entry of rho^2 is 0.5^2 + 0.2^2 = 0.29, and bottom-right is 0.2^2 + 0.5^2 = 0.29, so Tr(rho^2) = 0.58. Also <X> = Tr(rho*X) = 0.2 + 0.2 = 0.40, reducing P(+) from 100% to (1 + 0.40)/2 = 70%.",
       "me_analogy": "Just as phase jitter among vibrating sub-beams attenuates net constructive interference peak, off-diagonal decay pulls the state inward inside the Bloch ball."
     },
@@ -37,12 +37,12 @@
       "type": "conceptual",
       "question": "How do T1 relaxation and T2 dephasing differ physically, and why is T2 always bounded by T2 <= 2*T1?",
       "options": [
-        "T1 is energy loss (|1> -> |0>, like viscous structural damping), whereas T2 scrambles phase coherence; since energy decay itself destroys phase via 1/T2 = 1/(2*T1) + 1/T_phi, T2 can never exceed 2*T1.",
-        "T1 only affects diagonal phases while T2 cools the cryostat.",
-        "T2 is always larger than 10*T1 on superconducting chips.",
-        "T1 and T2 are only present when measuring with classical FEA solvers."
+        "T1 shifts only relative phase on the equator while T2 cools |1> to |0>; because both rates subtract via 1/T2 = 1/T1 - 1/T_phi, T2 stays at 2*T1.",
+        "T1 and T2 are independent exponential cooling channels with no coupling; superconducting chips routinely measure T2 exceeding 10*T1 after tuning.",
+        "T1 measures classical readout fidelity while T2 tracks microwave pulse length; both errors appear only during final Z-basis measurement on hardware.",
+        "T1 dumps energy (|1> -> |0>) while T2 scrambles phase coherence; because energy loss itself dephases via 1/T2 = 1/(2*T1) + 1/T_phi, T2 <= 2*T1."
       ],
-      "correct_index": 0,
+      "correct_index": 3,
       "explanation": "Energy relaxation (T1) damps probability weight toward |0>, while pure dephasing (T_phi) jitters clock phase. Together they satisfy 1/T2 = 1/(2*T1) + 1/T_phi, capping T2 <= 2*T1.",
       "me_analogy": "T1 mirrors viscous damping draining mechanical amplitude into heat, while T_phi mirrors temperature drift shifting natural frequencies out of phase."
     },
@@ -51,12 +51,12 @@
       "type": "mathematical",
       "question": "Suppose each noisy CNOT layer has error probability p = 0.005 (99.5% fidelity). Roughly what circuit fidelity (1 - p)^D survives after D = 200 CNOT layers without error correction?",
       "options": [
-        "99.5%",
-        "90.0%",
-        "100.0% because errors cancel symmetrically",
-        "Approximately 36.7% (0.995^200 ~= e^-1 ~= 0.367)"
+        "About 99.5%, assuming only the final layer fails",
+        "About 36.7%, since 0.995^200 ~= e^-1 ~= 0.367",
+        "About 60.7%, applying the half-rate factor e^-0.5",
+        "About 0.67%, which is the D = 1,000 survival rate"
       ],
-      "correct_index": 3,
+      "correct_index": 1,
       "explanation": "(0.995)^200 ~= 0.367 (about 36.7% probability of zero errors, and by D = 1000 only ~0.67% survives!), explaining why deep NISQ circuits quickly degrade into noise.",
       "me_analogy": "Like chaining 200 noisy analog sensors with 99.5% transmission efficiency each: cumulative signal decays exponentially as (0.995)^200."
     },
@@ -65,13 +65,13 @@
       "type": "conceptual",
       "question": "Why does fault-tolerant Quantum Error Correction (QEC) typically require 100 to 1,000+ physical qubits per logical qubit rather than simple 3x wire copying?",
       "options": [
-        "Because classical computers cannot solve parity checks.",
-        "Because QEC increases T1 relaxation exponentially.",
-        "Because No-Cloning forbids copying unknown superpositions, forcing entanglement across multi-qubit code patches (checking X and Z error syndromes non-destructively) to suppress errors below threshold.",
-        "Because logical qubits only exist on the Bloch equator."
+        "3-, 5-, and 9-qubit codes already evade No-Cloning via entanglement; 100-1,000+ qubits come from scaling code distance d (2d^2 - 1 per rotated patch) to reach ~10^-10 logical error, plus routing, decoding, and magic-state factories.",
+        "No-Cloning forbids any code smaller than 100 qubits from storing entangled parity syndromes; classical wire copying breaks down only because syndrome checks must run offline inside liquid-helium dilution refrigerators at 15 mK.",
+        "Every physical qubit must carry its own private cryogenic amplifier and FPGA decoder on-chip, and a single X- or Z-error check requires 100+ dedicated readout resonators even when the target logical error rate is only 10^-2.",
+        "Adding redundant qubits increases T1 relaxation exponentially even above the fault-tolerance threshold, so architectures pack 100-1,000+ idle spectator qubits around each data qubit purely to absorb stray microwave crosstalk photons."
       ],
-      "correct_index": 2,
-      "explanation": "Because No-Cloning forbids simple copying and qubits suffer both bit-flip (X) and phase-flip (Z) errors, surface codes spread 1 logical qubit over many physical data + ancilla syndrome qubits.",
+      "correct_index": 0,
+      "explanation": "No-Cloning explains why quantum codes must use entangled states and non-destructive syndrome checks rather than cloning—already achieved by 3-qubit (bit-flip or phase-flip), 5-qubit, and Shor's 9-qubit codes (the latter two handle arbitrary single-qubit X and Z errors). The 100-1,000+ (or higher near threshold) physical-qubit overhead arises from scaling code distance d (2d^2 - 1 data + ancilla qubits per rotated surface-code patch, with p_L ~= A*(p/p_th)^((d+1)/2)) to suppress near-threshold physical errors down to ~10^-10 logical error rates, plus routing, classical decoding, and magic-state distillation factories.",
       "me_analogy": "Compare building a fail-safe truss with many redundant load-sharing members monitored by strain syndromes rather than trying to photocopy a fragile vibration wave."
     }
   ]

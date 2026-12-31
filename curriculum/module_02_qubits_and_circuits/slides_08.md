@@ -74,9 +74,9 @@ On a 2-node thermal bar ($L = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$), 
 
 ---
 
-## Slide 10: Real Quantum Walk Target — $O(\sqrt{N})$ Spatial Graph Search
+## Slide 10: Real Quantum Walk Targets — Spatial Search & Graph Algorithms
 - Unitary interference cannot solve irreversible cooling faster than classical FD/FEM.
-- Instead, coherent ballistic traversal powers **quadratic $O(\sqrt{N})$ graph search & Grover amplitude amplification** ($N = 10^6$ unsorted nodes found in $\sim \frac{\pi}{4}\sqrt{10^6} \approx 785$ coherent queries!).
+- Instead, coherent ballistic traversal powers **quadratic $O(\sqrt{N})$ spatial search** on well-connected graphs or higher-dimensional lattices ($d > 2$ discrete/Dirac, $d > 4$ continuous-time; Grover finds 1 of $N = 10^6$ unsorted items in $\sim \frac{\pi}{4}\sqrt{10^6} \approx 785$ queries), plus $\Theta(N^{2/3})$ element distinctness and exponential glued-trees oracle speedups!
 
 ---
 
@@ -87,12 +87,12 @@ On a 2-node thermal bar ($L = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$), 
 ---
 
 ## Slide 12: Common Pitfalls Summary
-- **Speedup clarity:** $\sigma \propto t$ vs $\sqrt{t}$ is a quadratic spreading gain (useful for search), NOT exponential PDE speedup.
+- **Speedup clarity:** $\sigma \propto t$ vs $\sqrt{t}$ gives a $\sqrt{t}$ width ratio—quadratic in variance $\sigma^2$ and time-to-distance ($L$ vs $L^2$), NOT exponential PDE speedup.
 - **Coin initialization symmetry:** Real $\lvert 0\rangle$ drifts asymmetrically; symmetric $\frac{\lvert 0\rangle + i\lvert 1\rangle}{\sqrt{2}}$ balances $P(-x) = P(+x)$.
 - **Mid-flight peeking:** Measuring coin paths mid-walk collapses $\sigma_{\text{QW}}$ back into a classical walk!
 
 ---
 
-## Slide 13: Interactive Walk Lab, Project 2 & Module 4 Ahead
+## Slide 13: Interactive Walk Lab, Project 2 & Modules 4–5 Ahead
 - **Live Lab & Project (`web/lesson_08.html` & `project_02`):** Adjust $t$ steps and decoherence $p_{\text{dec}}$ live on our Hadamard vs. Heat `<canvas>`, run Project 2 Qiskit circuits, and finish Quiz 8!
-- **Next Module (`lesson_09.html`):** Step into **Module 4: Mechanical Engineering Quantum Algorithms — HHL ($Ku = f$), VQE, QAOA Truss Optimization & Quantum LBM CFD**!
+- **Next Up:** Continue into **Module 4 (`lesson_algo_01.html`)** for core algorithms (Grover, QFT/QPE, Shor, BB84), then **Module 5 (`lesson_sci_01.html`, `lesson_09.html`–`lesson_12.html`)** — Scientific Computing & ME Algorithms: Trotter–Suzuki, HHL ($Ku = f$), QSVT, VQE, QAOA Truss Optimization & Quantum LBM CFD!

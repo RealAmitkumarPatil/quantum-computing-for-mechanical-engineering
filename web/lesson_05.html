@@ -497,8 +497,8 @@
 <hr class="notes-rule">
 <h3>Problem 2 — Compiling Arbitrary Unitary Gates with <span class="math">Z–Y–Z</span> Euler &amp; Virtual-Z Decomposition</h3>
 <p>Consider the single-qubit <strong>Pauli-<span class="math">Y</span> gate</strong> <span class="math">Y = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span></span> and the <strong><span class="math">SX = √X</span> gate</strong> <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="mat mat-2"><span>1+i</span><span>1-i</span><span>1-i</span><span>1+i</span></span></span>.</p>
-<ol><li>Find the exact global phase <span class="math">α</span> and <span class="math">Z–Y–Z</span> Euler parameters <span class="math">(β, γ, δ)</span> such that <span class="math">Y = e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)</span> (providing both the compact <span class="math">β = δ = 0</span> solution and the pure-<span class="math">SU(2)</span> <span class="math">α = 0</span> form).</li><li>Prove <span class="math">(SX)<sup>2</sup> = X</span> directly by matrix multiplication, check <span class="math">S† (SX) S</span> vs. <span class="math">S (SX) S†</span>, and show which one implements <strong><span class="math">√Y</span></strong> using only calibrated <span class="math">√X</span> pulses and zero-duration software <span class="math">Z</span>-frames!</li></ol>
-<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Check <span class="math">Z–Y–Z</span> factors for <span class="math">Y</span>:</strong> Compute <span class="math">det(Y) = 0 - (-i)(i) = -1 = e<sup>iπ</sup></span>, giving determinant phase <span class="math">e<sup>iα</sup> = +i</span>. <p>Substitute <span class="math">γ = π</span> into <span class="math">R<sub>y</sub>(π) = <span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span></span>: multiplying directly by <span class="math">i</span> produces <span class="math">i R<sub>y</sub>(π) = <span class="mat mat-2"><span>0</span><span>-i</span><span>+i</span><span>0</span></span> = <strong>Y</strong></span> identically with <span class="math">β = δ = 0, γ = π, α = π/2</span>! We can also eliminate the global phase (<span class="math">α = 0</span>): <span class="math">R<sub>z</sub>(π/2) R<sub>y</sub>(π) R<sub>z</sub>(-π/2) = diag(e<sup>-iπ/4</sup>, e<sup>iπ/4</sup>)<span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span>diag(e<sup>iπ/4</sup>, e<sup>-iπ/4</sup>) = <span class="mat mat-2"><span>0</span><span>-i</span><span>i</span><span>0</span></span> = Y ✓</span>.</p></li><li><strong>Verify <span class="math">(SX)<sup>2</sup> = X</span>:</strong> Factor out <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span></span>: <div class="math-block">(SX)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">4</span></span><span class="mat mat-2"><span>1+i</span><span>1-i</span><span>1-i</span><span>1+i</span></span><sup>2</sup></div>
+<ol><li>Find the exact global phase <span class="math">α</span> and <span class="math">Z–Y–Z</span> Euler parameters <span class="math">(β, γ, δ)</span> such that <span class="math">Y = e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)</span> (with compact choice <span class="math">β = δ = 0</span>), and explain why no pure-<span class="math">SU(2)</span> (<span class="math">α = 0</span>) decomposition exists.</li><li>Prove <span class="math">(SX)<sup>2</sup> = X</span> directly by matrix multiplication, check <span class="math">S† (SX) S</span> vs. <span class="math">S (SX) S†</span>, and show which one implements <strong><span class="math">√Y</span></strong> using only calibrated <span class="math">√X</span> pulses and zero-duration software <span class="math">Z</span>-frames!</li></ol>
+<details class="solution-box"><summary>Show Step-by-Step Solution</summary><div class="solution-body"><ol><li><strong>Check <span class="math">Z–Y–Z</span> factors for <span class="math">Y</span>:</strong> Compute <span class="math">det(Y) = 0 - (-i)(i) = -1 = e<sup>iπ</sup></span>. Every product <span class="math">R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)</span> belongs to <span class="math">SU(2)</span> and has determinant <span class="math">+1</span>, so <span class="math">det(e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)) = e<sup>2iα</sup></span> forces <span class="math">e<sup>2iα</sup> = -1</span>, meaning global phase <span class="math">e<sup>iα</sup> = ±i</span> (<span class="math">α = ±π/2 (mod 2π)</span>) is unavoidable—no <span class="math">α = 0</span> decomposition exists! <p>Taking <span class="math">e<sup>iα</sup> = +i</span> (<span class="math">α = π/2</span>) and <span class="math">γ = π</span> gives <span class="math">R<sub>y</sub>(π) = <span class="mat mat-2"><span>0</span><span>-1</span><span>1</span><span>0</span></span></span>: multiplying directly by <span class="math">i</span> produces <span class="math">i R<sub>y</sub>(π) = <span class="mat mat-2"><span>0</span><span>-i</span><span>+i</span><span>0</span></span> = <strong>Y</strong></span> identically with <span class="math">β = δ = 0, γ = π, α = π/2</span> ✓ (equivalently, <span class="math">-iY = R<sub>y</sub>(π) ∈ SU(2)</span> up to global phase).</p></li><li><strong>Verify <span class="math">(SX)<sup>2</sup> = X</span>:</strong> Factor out <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span></span>: <div class="math-block">(SX)<sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">4</span></span><span class="mat mat-2"><span>1+i</span><span>1-i</span><span>1-i</span><span>1+i</span></span><sup>2</sup></div>
 <p>Note <span class="math">(1+i)<sup>2</sup> = 2i</span>, <span class="math">(1-i)<sup>2</sup> = -2i</span>, and <span class="math">(1+i)(1-i) = 1 - i<sup>2</sup> = 2</span>:</p>
 <ul><li>Diagonal entries: <span class="math">(2i + (-2i)) / 4 = <strong>0</strong></span>.</li><li>Off-diagonal entries: <span class="math">(2 + 2) / 4 = <strong>1</strong></span>.</li></ul>
 <p>Thus <span class="math">(SX)<sup>2</sup> = <span class="mat mat-2"><span>0</span><span>1</span><span>1</span><span>0</span></span> = <strong>X</strong> ✓</span>.</p></li><li><strong>Zero-pulse-recalibration <span class="math">√Y</span> via <span class="math">S (SX) S†</span>:</strong> Remember from Worked Example 2 that <span class="math">S X S† = Y</span>! Squaring <span class="math">U = S (SX) S†</span> cancels inner <span class="math">S† S = I</span>: <div class="math-block">U<sup>2</sup> = S(SX)S† S(SX)S† = S(SX)<sup>2</sup> S† = S X S† = <strong>Y</strong></div>
@@ -665,10 +665,10 @@
     "type": "conceptual",
     "question": "On the Bloch sphere |psi(theta, phi)> = cos(theta/2)|0> + e^(i*phi)sin(theta/2)|1>, where do orthogonal states |0> and |1> sit, and why does |psi> appear at (theta, phi)?",
     "options": [
-      "|0> sits at (+1, 0, 0) and |1> sits at (0, +1, 0) at 90 degrees apart on the sphere.",
+      "|0> sits at (+1, 0, 0) on the +X equator and |1> sits 90 degrees away at (0, +1, 0) on +Y, directly matching their 90-degree angle in Hilbert space.",
       "|0> sits at North Pole (theta = 0, z = +1) and |1> sits 180 degrees opposite at South Pole (theta = pi, z = -1) because of the half-angle theta/2.",
-      "|0> and |1> both sit at the center (0, 0, 0).",
-      "The Bloch sphere displays both single-qubit and 10-qubit entangled states simultaneously."
+      "|0> and |1> both sit at the origin (0, 0, 0), and only equal superpositions such as |+> and |-> extend outward to radius r = 1 on the surface.",
+      "|0> and |1> share the North Pole (theta = 0) and are distinguished only by their equatorial azimuth angle phi = 0 vs. phi = pi around Z."
     ],
     "correct_index": 1,
     "explanation": "Because the ket uses theta/2, theta = 0 yields |0> (North Pole, <Z> = +1) and theta = pi gives theta/2 = pi/2, yielding |1> (South Pole, <Z> = -1).",
@@ -680,9 +680,9 @@
     "type": "mathematical",
     "question": "Which gate sequence transforms |0> cleanly into |+i> = (1/sqrt(2))(|0> + i|1>) at equator point (x, y, z) = (0, +1, 0)?",
     "options": [
-      "Apply S then H (since S leaves |0> invariant, H|0> gives |+>, ending at x = +1).",
-      "Apply Z then X (giving -|1> at South Pole).",
-      "Apply T twice then Z (giving |0>).",
+      "Apply S first to leave |0> at the North Pole, then apply H to map |0> to |+> = (1/sqrt(2))(|0> + |1>) on +X.",
+      "Apply Z first to leave |0> unchanged at +Z, then apply X to flip |0> to |1> at the South Pole (0, 0, -1).",
+      "Apply T twice to turn +Z by 90 degrees, then apply Z to flip relative phase and leave |0> at (0, 0, +1).",
       "Apply H first to tip |0> to |+> on +X, then apply S = diag(1, i) to rotate +90 degrees around Z to |+i>."
     ],
     "correct_index": 3,
@@ -696,9 +696,9 @@
     "question": "Computing the sandwich product H * Z * H (called 'conjugating Z by H') yields which equivalent gate?",
     "options": [
       "Pauli X = [[0, 1], [1, 0]] (converts phase flip to bit flip).",
-      "Identity I = [[1, 0], [0, 1]].",
-      "Pauli Y = [[0, -i], [i, 0]].",
-      "Phase gate S = [[1, 0], [0, i]]."
+      "Identity I = [[1, 0], [0, 1]] (assuming H commutes past Z gate).",
+      "Pauli Y = [[0, -i], [i, 0]] (adds a 90-degree phase shift).",
+      "Phase gate S = [[1, 0], [0, i]] (halves the Z flip angle)."
     ],
     "correct_index": 0,
     "explanation": "Z*H = (1/sqrt(2))[[1, 1], [-1, 1]]. Multiplying by H on the left gives (1/2)[[0, 2], [2, 0]] = [[0, 1], [1, 0]] = X.",
@@ -710,10 +710,10 @@
     "type": "mathematical",
     "question": "How many consecutive applications of the T gate ([[1, 0], [0, e^(i*pi/4)]]) are needed to equal one S gate, and how many are needed to equal Z?",
     "options": [
-      "1 T gate = S, and 2 T gates = Z.",
-      "4 T gates = S, and 8 T gates = Z.",
+      "1 T gate = S (90-degree step), and 2 T gates = Z (180-degree step), so T^4 = I.",
+      "4 T gates = S (22.5 deg * 4 = 90 deg), and 8 T gates = Z (22.5 deg * 8 = 180 deg).",
       "2 T gates = S (45 deg * 2 = 90 deg), and 4 T gates = Z (45 deg * 4 = 180 deg).",
-      "8 T gates = S, and 16 T gates = Z."
+      "8 T gates = S (11.25 deg * 8 = 90 deg), and 16 T gates = Z (halving S each step)."
     ],
     "correct_index": 2,
     "explanation": "Since T steps phase by pi/4 (+45 deg), T^2 = diag(1, e^(i*pi/2)) = S (+90 deg), T^4 = diag(1, e^(i*pi)) = Z (+180 deg), and T^8 = I.",
@@ -725,10 +725,10 @@
     "type": "conceptual",
     "question": "Why is it critically misleading to picture a 2-qubit or 10-qubit entangled register as 2 or 10 separate arrows spinning on individual Bloch spheres?",
     "options": [
-      "Because single-qubit gates cannot rotate Bloch vectors around the Y axis.",
-      "Because the Bloch sphere holds only 3 numbers describing a single unentangled qubit—once qubits entangle in C^(2^n), individual reduced arrows shrink toward the dead center (0, 0, 0) and lose pure phase correlations.",
-      "Because Bloch vectors require real-only amplitudes without complex i.",
-      "Because HZH = -I destroys the sphere radius."
+      "Because single-qubit gates cannot rotate Bloch vectors around the Y axis, so circuits built from H, S, and T leave 3D sphere coordinates completely undefined for multi-qubit registers.",
+      "Because the Bloch sphere holds only 3 numbers for one unentangled qubit—once qubits entangle in C^(2^n), each reduced arrow shrinks toward (0, 0, 0) and misses joint correlations.",
+      "Because Bloch vectors require strictly real-valued amplitudes without imaginary i, whereas any register of two or more qubits introduces complex relative phases that cannot be plotted.",
+      "Because applying HZH = -I on every wire collapses the Bloch radius of each qubit to zero even when the qubits remain completely unentangled in a simple separable product state."
     ],
     "correct_index": 1,
     "explanation": "An n-qubit pure state lives in a 2^n-dimensional space with far more than 3 coordinates. Once entangled (as in a Bell pair), each individual qubit behaves locally like a random 50/50 coin at the dead center (0, 0, 0) of the Bloch sphere.",

@@ -24,10 +24,10 @@
 
 ---
 
-## Clip 26: Laminar Cavity Vortex vs Exponential Qubit Blowup
+## Clip 26: Laminar Cavity Vortex vs Carleman Tensor Dimension Growth
 
 - **Matching Lecture Tag (Section 2):**  
-  `<!-- FLOW_VISUAL: Laminar Cavity Vortex vs Exponential Qubit Blowup | Duration: 9s | Conceptual visualization contrasting a smooth swirling 2D lid-driven cavity fluid eddy running cleanly on classical grids against a glowing quantum tensor tower overflowing when turbulence swirls upward -->`
+  `<!-- FLOW_VISUAL: Laminar Cavity Vortex vs Carleman Tensor Dimension Growth | Duration: 9s | Conceptual visualization contrasting a smooth swirling 2D lid-driven cavity fluid eddy running cleanly on classical grids against a glowing Carleman tensor tower overflowing as classical O(N^K) dimension and truncation error grow -->`
 - **Duration:** 9 seconds
 - **Disclaimer Overlay (Required on Video):** *"Conceptual Visualization — High-Re CFD Limits & Classical GPU Advantage"*
 
@@ -39,4 +39,4 @@
 
 ### Exact Physics Note
 - **What this clip captures:** Breakdown of finite-order Carleman linearization beyond stability threshold $R_c$ vs. mature parallel GPU LBM scalability.
-- **Where the visual simplifies:** Stylized overflowing tower represents $O(N^K)$ Hilbert dimension growth and error divergence.
+- **Where the visual simplifies:** Stylized overflowing tower represents classical Carleman state dimension $O(N^K)$ and truncation error growth (whereas quantum address registers scale as $\approx K\log_2 N$ qubits, with real quantum costs driven by growing $K$, conditioning, solution decay $q$, state prep, and readout).

@@ -81,11 +81,11 @@ Feed all four computational inputs $\lvert 00\rangle, \lvert 10\rangle, \lvert 0
 | $\lvert 01\rangle$ | $\frac{1}{\sqrt{2}}(\lvert 01\rangle + \lvert 11\rangle)$ | $\lvert\Psi^+\rangle = \frac{1}{\sqrt{2}}(\lvert 01\rangle + \lvert 10\rangle)$ | $(-1,\; +1)$ — opposite $Z$, same $X$! |
 | $\lvert 11\rangle$ | $\frac{1}{\sqrt{2}}(\lvert 01\rangle - \lvert 11\rangle)$ | $\lvert\Psi^-\rangle = \frac{1}{\sqrt{2}}(\lvert 01\rangle - \lvert 10\rangle)$ | $(-1,\; -1)$ — **singlet**: anti-correlated on EVERY axis! |
 
-> **Worked Example 2 — Proving $\lvert\Phi^+\rangle$ Matches in *Both* $Z$ and $X$ Bases (Zero Classical Twin!):**
+> **Worked Example 2 — Proving $\lvert\Phi^+\rangle$ Correlates Perfectly in $X$, $Y$, and $Z$ (and Why Bell Still Needs Rotated Angles):**
 > 1. In computational $Z$-basis: measuring $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$ yields `00` ($50\%$) or `11` ($50\%$), so $(Z\otimes Z)\lvert\Phi^+\rangle = +\lvert\Phi^+\rangle$ (**100% matched!**).
 > 2. Rewrite $\lvert 0\rangle = \frac{1}{\sqrt{2}}(\lvert +\rangle+\lvert -\rangle)$ and $\lvert 1\rangle = \frac{1}{\sqrt{2}}(\lvert +\rangle-\lvert -\rangle)$ inside $\lvert\Phi^+\rangle$:
 >    $$\lvert\Phi^+\rangle = \frac{1}{2\sqrt{2}}\Bigl[(\lvert +\rangle+\lvert -\rangle)(\lvert +\rangle+\lvert -\rangle) + (\lvert +\rangle-\lvert -\rangle)(\lvert +\rangle-\lvert -\rangle)\Bigr] = \mathbf{\frac{\lvert ++\rangle + \lvert --\rangle}{\sqrt{2}}}$$
->    Measuring BOTH qubits along horizontal $X$ STILL gives **`++` ($50\%$) or `--` ($50\%$)—100% matched!** And rewrite in $Y$ basis: $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert +i, -i\rangle + \lvert -i, +i\rangle)$, giving **100% anti-correlated** $Y$-outcomes! Classical sealed envelopes cannot guarantee simultaneous correlations across incompatible $X, Y, Z$ bases simultaneously—let's prove this mathematically right after checking separability!
+>    Measuring BOTH qubits along horizontal $X$ STILL gives **`++` ($50\%$) or `--` ($50\%$)—100% matched!** And rewrite in $Y$ basis: $\lvert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\lvert +i, -i\rangle + \lvert -i, +i\rangle)$, giving **100% anti-correlated** $Y$-outcomes! Note an important subtlety: taken *only* along these three aligned axes ($X, Y, Z$), these correlations DO have a classical twin! A uniform 8-row local hidden-variable table of pre-set values $(a_x, a_y, a_z) \in \{+1, -1\}^3$ with Bob assigned $b_x = a_x$, $b_z = a_z$, and $b_y = -a_y$ reproduces $\langle ZZ\rangle = \langle XX\rangle = +1$, $\langle YY\rangle = -1$, all zero cross-axis expectations, and the uniform $50/50$ marginals identically. Genuine nonclassicality appears only at *intermediate rotated angles*, as proved by the CHSH inequality in §4!
 
 ---
 
@@ -123,7 +123,7 @@ Look how cleanly **2-qubit entanglement strength** reads directly off $\lambda_1
 
 ## 4. CHSH Bell Inequality ($\lvert S\rvert \le 2$ vs. $2\sqrt{2}$) & Quantum Teleportation
 
-Could Einstein have been right that entangled particles carry hidden classical random instruction lists $\lambda$ agreed upon back at the source (**Local Hidden Variable / LHV theory**)? **John Bell (1964)** and **Clauser–Horne–Shimony–Holt (1969, Nobel Prize 2022)** turned philosophy into an ironclad experimental inequality!
+Could Einstein have been right that entangled particles carry hidden classical random instruction lists $\lambda$ agreed upon back at the source (**Local Hidden Variable / LHV theory**)? **John Bell (1964)** and **Clauser–Horne–Shimony–Holt (1969)** turned philosophy into an ironclad experimental inequality (the 2022 Nobel Prize in Physics was awarded to Alain Aspect, John F. Clauser, and Anton Zeilinger for experiments with entangled photons establishing the violation of Bell inequalities)!
 
 Alice picks randomly between two local $\pm 1$-valued spin settings $A_0$ or $A_1$, and Bob independently picks $B_0$ or $B_1$ far away:
 - **Any Classical LHV Model:** On EVERY single particle pair emitted with hidden instructions, $A_0, A_1, B_0, B_1 \in \{+1, -1\}$ are pre-existing fixed numbers! Factor this elementary integer combination cleanly:
@@ -135,7 +135,7 @@ Alice picks randomly between two local $\pm 1$-valued spin settings $A_0$ or $A_
   $$\langle A_0 B_0\rangle = \frac{1}{\sqrt{2}}\langle Z\otimes Z + Z\otimes X\rangle = +\frac{1}{\sqrt{2}}, \qquad \langle A_0 B_1\rangle = +\frac{1}{\sqrt{2}}, \qquad \langle A_1 B_0\rangle = +\frac{1}{\sqrt{2}}, \qquad \langle A_1 B_1\rangle = -\frac{1}{\sqrt{2}}$$
   Combine with the CHSH sign on $A_1 B_1$:
   $$\boxed{S_{\text{quantum}} = \frac{1}{\sqrt{2}} + \frac{1}{\sqrt{2}} + \frac{1}{\sqrt{2}} - \left(-\frac{1}{\sqrt{2}}\right) = \mathbf{2\sqrt{2} \approx 2.8284 > 2}}$$
-  Real photonic and trapped-ion loophole-free Bell experiments routinely measure $S \approx 2.7\text{--}2.82$, **experimentally refuting local classical hidden variables**!
+  Earlier landmark photon tests with the detection loophole open reached $S \approx 2.70\text{--}2.73$ (e.g., Aspect, Grangier & Roger 1982: $2.697 \pm 0.015$; Weihs et al. 1998: $2.73 \pm 0.02$), and detection-loophole-free trapped-ion tests reached e.g. $2.677 \pm 0.006$ (Nadlinger et al. 2022, locality loophole open). Simultaneous loophole-free CHSH tests report smaller values with significance quoted as $p$-values (Hensen et al. 2015 NV spins: $2.42 \pm 0.20$, $p = 0.039$; Rosenfeld et al. 2017 atoms: $2.221 \pm 0.033$, $p < 2.57 \times 10^{-9}$; Storz et al. 2023 superconducting circuits: $2.0747 \pm 0.0033$, $p < 10^{-108}$), while the 2015 loophole-free photonic tests (Giustina et al., Shalm et al.) used CH/Eberhard inequalities rather than CHSH and the ideal quantum maximum is $2\sqrt{2} \approx 2.8284$—**experimentally refuting local classical hidden variables**!
 
 ### 4.1 Quantum Teleportation: Shipping an Unknown Qubit via 1 Bell Pair + 2 Classical Bits
 
@@ -240,7 +240,7 @@ Consider two normalized 2-qubit states:
 ### Problem 3 — Checking CHSH Violation at Suboptimal vs. Optimal Angles
 Using the singlet Bell state $\lvert\Psi^-\rangle = \frac{1}{\sqrt{2}}(\lvert 01\rangle - \lvert 10\rangle)$, any two linear analyzers in the $XZ$ plane separated by angle difference $\Delta = \theta_a - \theta_b$ satisfy exact negative quantum spin correlation $E(\theta_a, \theta_b) = -\cos(\theta_a - \theta_b)$.
 1. Choose Alice's angles $\theta_{a0} = 0^\circ$, $\theta_{a1} = 90^\circ$ and Bob's angles $\theta_{b0} = 45^\circ$, $\theta_{b1} = -45^\circ$. Compute $S = E(a_0, b_0) + E(a_0, b_1) + E(a_1, b_0) - E(a_1, b_1)$ explicitly and confirm Bell violation $\lvert S\rvert > 2$!
-2. What happens to $S$ if noisy hardware cuts Bell entanglement visibility $v$ down from $1.00$ to $0.65$ (so $E_{\text{noisy}} = v\,E_{\text{QM}}$)? Can classical hidden variables mimic $v = 0.65$?
+2. For a two-qubit Werner state $\rho_W(v) = v\lvert\Psi^-\rangle\langle\Psi^-\rvert + (1-v)I/4$ (where $E_{\text{noisy}} = v\,E_{\text{QM}}$), what happens to $S$ if noisy hardware cuts visibility $v$ down from $1.00$ to $0.65$? Does $\lvert S\rvert \le 2$ prove the state is unentangled, and can local hidden variables mimic projective measurements at $v = 0.65$?
 
 <details>
 <summary>Show Step-by-Step Solution</summary>
@@ -254,7 +254,7 @@ Using the singlet Bell state $\lvert\Psi^-\rangle = \frac{1}{\sqrt{2}}(\lvert 01
    $$S = \left(-\frac{\sqrt{2}}{2}\right) + \left(-\frac{\sqrt{2}}{2}\right) + \left(-\frac{\sqrt{2}}{2}\right) - \left(+\frac{\sqrt{2}}{2}\right) = \mathbf{-2\sqrt{2} \approx -2.8284} \implies \lvert S\rvert = 2\sqrt{2} > 2\;\checkmark$$
 2. **Noise visibility threshold ($v = 0.65$):** Scaling every correlation by $v = 0.65$ yields:
    $$\lvert S_{\text{noisy}}\rvert = 0.65 \times 2.8284 \approx \mathbf{1.838 < 2}$$
-   Because $1.838 \le 2$, hardware errors dropped visibility below **Werner's threshold $v_{\text{crit}} = 1/\sqrt{2} \approx 70.71\%$**! Once gate/readout errors drag Bell contrast below $70.71\%$, classical local hidden variable models CAN reproduce all measured correlations cleanly—showing why CHSH tests double as a strict hardware entanglement benchmark!
+   Because $1.838 \le 2$, noise pushed visibility below the **Horodecki CHSH-violation threshold $v = 1/\sqrt{2} \approx 70.71\%$**: for $\rho_W(v) = v\lvert\Psi^-\rangle\langle\Psi^-\rvert + (1-v)I/4$, CHSH is violated iff $v > 1/\sqrt{2}$. However, failing CHSH ($\lvert S\rvert \le 2$) does **not** prove the state is unentangled—$\rho_W(v)$ is entangled for all $v > 1/3$ via the PPT criterion (at $v = 0.65$, its minimum partial-transpose eigenvalue is $(1 - 3v)/4 = -0.2375 < 0$) or entanglement witnesses. Nor does $\lvert S\rvert \le 2$ by itself prove all measurements admit an LHV model: for projective measurements, Werner (1989) gave an LHV model for $v \le 1/2$, later extended to $v \approx 0.6829$ by Hirsch et al. (2017), while non-CHSH Bell inequalities detect nonlocality down to $v > 0.7056$ (Vértesi 2008). Thus $v = 0.65$ lies in the projective-measurement LHV regime yet remains genuinely entangled!
 
 </details>
 

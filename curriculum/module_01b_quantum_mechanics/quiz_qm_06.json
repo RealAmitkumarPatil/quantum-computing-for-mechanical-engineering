@@ -23,10 +23,10 @@
       "type": "conceptual",
       "question": "Why does standard non-degenerate perturbation theory break down immediately when two unperturbed levels have E_m^(0) = E_n^(0) and <m^(0)| H' |n^(0)> != 0?",
       "options": [
-        "Because Planck's constant becomes zero at degeneracy",
-        "Because Hermitian operators always have purely imaginary eigenvalues when degenerate",
-        "Because energy conservation forbids any matrix element between degenerate states",
-        "The second-order denominator E_n^(0) - E_m^(0) vanishes while the numerator is non-zero, requiring direct diagonalization inside the degenerate subspace first"
+        "Planck's constant drops to zero at every exact degeneracy, causing the entire Schrodinger expansion to stop working",
+        "Hermitian Hamiltonians always acquire purely imaginary eigenvalues whenever two unperturbed energy levels coincide",
+        "Energy conservation strictly forbids any non-zero coupling matrix element between states sharing the same energy",
+        "The denominator E_n^(0) - E_m^(0) vanishes with a non-zero numerator, so H' must be diagonalized in the subspace"
       ],
       "correct_index": 3,
       "explanation": "A non-zero perturbation mixing two equal-energy states blows up the 1/(E_n^(0) - E_m^(0)) series. You resolve this by diagonalizing H' first inside that degenerate block (just like coupled twin-beam modes).",
@@ -65,10 +65,10 @@
       "type": "conceptual",
       "question": "If a periodic crystal lattice has one valence electron per unit cell (with 2 spin orientations allowed per spatial k-state in each Bloch band), is the resulting material an electrical metal or an insulator?",
       "options": [
-        "An insulator, because every band holds exactly 1 electron per unit cell",
-        "A metal, because 1 electron per cell fills only half of the 2N available spin-orbital states in the lowest band",
-        "Always a wide-gap semiconductor above 4 eV",
-        "Impossible because electrons cannot propagate in periodic potentials"
+        "An insulator, because each spatial Bloch band holds at most 1 electron per unit cell regardless of spin",
+        "A metal, because 1 electron per cell fills only half of the 2N spin-orbital states in the lowest band",
+        "A wide-gap semiconductor above 4 eV, because any odd valence count automatically opens a forbidden gap",
+        "Impossible in a crystal, because electrons scatter backward off every periodic ion core and cannot move"
       ],
       "correct_index": 1,
       "explanation": "Each spatial Bloch band holds 2N states (factor 2 from spin-1/2). With 1 valence electron per unit cell, the band is only 50% filled, leaving infinitesimally adjacent empty k-states for conduction.",

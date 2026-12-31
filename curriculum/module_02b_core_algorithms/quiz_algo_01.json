@@ -9,10 +9,10 @@
       "type": "mathematical",
       "question": "A reversible oracle U_f maps |x>|y> -> |x>|y XOR f(x)> and acts on control |x> paired with ancilla |-> = (|0> - |1>)/sqrt(2). What state exits when f(x) = 1?",
       "options": [
-        "|x>|0> (XOR collapses the ancilla)",
-        "+|x>|+> (ancilla flips to |+>)",
-        "-|x>|-> (a -1 phase kicks onto control |x> while |-> stays unchanged)",
-        "0 (destructive cancellation erases the state)"
+        "|x>|0> (XOR resets the ancilla back to |0> and erases its superposition)",
+        "+|x>|+> (XOR flips the relative phase of the ancilla from |-> to |+>)",
+        "-|x>|-> (a -1 phase kicks onto control |x>; ancilla |-> is unchanged)",
+        "0 (equal +1 and -1 branches cancel destructively and erase the state)"
       ],
       "correct_index": 2,
       "explanation": "Applying XOR 1 swaps |0> and |1>, turning (|0> - |1>)/sqrt(2) into (|1> - |0>)/sqrt(2) = -|->. Factoring out the -1 stamps (-1)^{f(x)} cleanly onto |x>.",
@@ -37,10 +37,10 @@
       "type": "conceptual",
       "question": "Why does Bennett's reversible computing rule require uncomputing temporary ancilla qubits before running further interference gates (like the Grover diffuser)?",
       "options": [
-        "Because ancillas violate energy conservation if left in |1>",
-        "Because Qiskit forbids circuits with more than two ancilla wires",
-        "Because uncomputing speeds up classical transistor clocks by 2x",
-        "Dirty ancillas whose values depend on x become entangled with x and act like which-way detectors, destroying quantum interference"
+        "Ancilla qubits left in |1> violate energy conservation across unitary gates and trigger spontaneous thermal reset to |0>",
+        "Quantum SDK compilers such as Qiskit reject any circuit that allocates more than two unmeasured scratchpad ancilla wires",
+        "Uncomputing scratchpad bits reverses gate latency and doubles the effective clock rate of classical control electronics",
+        "Dirty x-dependent ancillas stay entangled with |x> and act like which-way detectors, destroying quantum interference"
       ],
       "correct_index": 3,
       "explanation": "If |x1>|0>_anc and |x2>|1>_anc carry different orthogonal ancilla states, their off-diagonal coherence vanishes when ancillas are traced out, collapsing interference exactly like a slit detector.",
@@ -51,10 +51,10 @@
       "type": "mathematical",
       "question": "For N = 16 items (n = 4 qubits), the optimal Grover stopping count is k* = 3 (P_w = 96.13%). What happens if you run k = 4 iterations instead?",
       "options": [
-        "Over-rotation sweeps past 90 degrees and drops P_w(4) down to ~58.17%",
-        "Probability climbs monotonically closer to 99.9%",
-        "The circuit automatically freezes at 96.13%",
-        "Qubit decoherence forces P_w(4) = 0% mathematically"
+        "Over-rotation sweeps past 90 deg and drops P_w(4) to ~58.17%",
+        "Probability keeps climbing monotonically closer to ~99.9% on step 4",
+        "The amplitude stays locked at the optimal 96.13% peak after step 3",
+        "Unitary cancellation drives P_w(4) identically down to 0% at step 4"
       ],
       "correct_index": 0,
       "explanation": "With sin(theta) = 1/4 (theta = 14.48 deg), k*=3 sits at 7*theta = 101.3 deg (96.13%), while k=4 moves to 9*theta = 130.3 deg where sin^2 drops to 0.5817!",
@@ -65,10 +65,10 @@
       "type": "conceptual",
       "question": "When benchmarking unstructured search against classical methods for a mechanical engineering component catalog of N = 10^6 entries, what is the BBBV limit and real trade-off?",
       "options": [
-        "Grover beats gradient-based FEA topology optimization exponentially",
-        "Grover solves all N = 10^6 problems in O(1) constant time regardless of oracle depth",
-        "Grover requires Omega(sqrt(N)) ~ 785 sequential oracle steps (strictly quadratic limit) and loses to O(log N) classical sorted binary search plus QRAM loading costs",
-        "Grover needs zero error correction even for 1,000 sequential Toffoli layers"
+        "Grover beats gradient-based FEA topology optimization exponentially by searching all 2^20 truss designs simultaneously in a single shot",
+        "Grover solves any unstructured N = 10^6 catalog query in O(1) constant time once all entries are loaded into a uniform superposition",
+        "BBBV sets an Omega(sqrt(N)) (~785-step) quadratic floor, losing to O(log N) sorted binary search plus QRAM loading overhead",
+        "Grover needs zero error correction at N = 10^6 because shallow diffuser layers cancel physical gate noise automatically across qubits"
       ],
       "correct_index": 2,
       "explanation": "By the BBBV lower bound, O(sqrt(N)) is mathematically optimal for unstructured search. Whenever classical structure (sorted trees, gradients, MILP bounds) exists, classical solvers beat Grover.",

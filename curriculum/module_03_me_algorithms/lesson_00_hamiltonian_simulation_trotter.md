@@ -111,7 +111,7 @@ Watch the **Parity-Staircase Circuit Identity** (**UC Berkeley Math 275**, **Sta
 ### 3.1 Worked Example 3: Compiling $e^{-i\theta (X \otimes Z)}$ Using Basis Change Gates
 
 What if an interaction term mixes $X$ and $Z$, such as $e^{-i\theta (X_1 \otimes Z_0)}$? Recall from Module 3 that Hadamard transforms $X$ into $Z$ ($H Z H = X$), so $e^{-i\theta X} = H e^{-i\theta Z} H$:
-1. Apply `H(1)` to rotate qubit $1$ from $X$-basis into $Z$-basis (note: for a Pauli $Y$ factor, watch gate order carefully so the sign stays $+Y$: since $R_X(-\pi/2)\, Z\, R_X(+\pi/2) = +Y$ and $(S H)\, Z\, (H S^\dagger) = +Y$, apply `RX(+pi/2)` — or `H` then `S†` — *before* `RZ(2*theta)` and `RX(-pi/2)` — or `S` then `H` — *after*!).
+1. Apply `H(1)` to rotate qubit $1$ from $X$-basis into $Z$-basis (note: for a Pauli $Y$ factor, watch gate order carefully so the sign stays $+Y$: since $R_X(-\pi/2)\, Z\, R_X(+\pi/2) = +Y$ and $(S H)\, Z\, (H S^\dagger) = +Y$, matrices apply right-to-left on a ket—so apply `RX(+pi/2)` — or `S†` then `H` — *before* `RZ(2*theta)` (and before the `CNOT` staircase for multi-qubit $Y$ terms) and `RX(-pi/2)` — or `H` then `S` — *after*!).
 2. Apply the $2$-qubit $Z\otimes Z$ parity staircase: `CNOT(1 → 0)`, single-qubit `RZ(2*theta, 0)`, `CNOT(1 → 0)`.
 3. Apply `H(1)` to rotate qubit $1$ cleanly back!
 
@@ -121,7 +121,7 @@ Total cost for **any** $k$-local Pauli interaction: strictly **$2(k - 1)$ `CNOT`
 
 Remember Lesson 5.2 (HHL for $\mathbf{K}\mathbf{u} = \mathbf{f}$): HHL computes $e^{i \mathbf{K} t}$ inside controlled-$U^{2^j}$ phase estimation! Suppose a 10-qubit ($1{,}024$ degrees of freedom, `DOF`) stiffness matrix $\mathbf{K}$ splits into $L = 12$ Pauli terms simulated up to $t = 20$ with $r = 100$ Strang steps:
 - Controlled Pauli strings multiply two-qubit gates across `100` Strang steps $\times$ `2` forward/backward sweeps $\times$ `12` Pauli terms $\times$ `~6` controlled CNOTs per multi-qubit term to roughly **$100 \times 2 \times 12 \times 6 \approx 14{,}400$ CNOT gates**—far deeper than today's un-corrected NISQ coherence ceiling ($D \sim 50\text{–}300$ gates from Lesson 3.3!).
-- Moreover, **Lin Lin (UC Berkeley Math 275)** emphasizes a key limitation of product formulas: while **commutator scaling** makes Trotter surprisingly fast on geometrically local 1D/3D lattice physics, long-range dense matrices suffer high $O(t^{1+1/2k}/\epsilon^{1/2k})$ precision cost—motivating **Linear Combination of Unitaries (`LCU`), Block Encoding, and Quantum Singular Value Transformation (`QSVT`)** in Lesson 5.3 with optimal logarithmic **$O(\log(1/\epsilon))$** precision scaling!
+- Moreover, **Lin Lin (UC Berkeley Math 275)** emphasizes a key limitation of product formulas: while **commutator scaling** makes Trotter surprisingly fast on geometrically local 1D/3D lattice physics, long-range dense matrices suffer high $O(t^{1+1/2k}/\epsilon^{1/2k})$ precision cost—motivating **Linear Combination of Unitaries (`LCU`), Block Encoding, and Quantum Singular Value Transformation (`QSVT`)** in Lesson 5.3 with logarithmic **$O(\log(1/\epsilon))$** precision scaling!
 
 ---
 
